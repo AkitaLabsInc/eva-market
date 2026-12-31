@@ -1,0 +1,9 @@
+[project]
+name = "eva-sec-edgar"
+version = "0.1.0"
+description = "SEC EDGAR for Eva - keyless official SEC filings, full-text search, XBRL financials and Form 4 insider trades"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.eva]
+plugin-id = "sec-edgar"

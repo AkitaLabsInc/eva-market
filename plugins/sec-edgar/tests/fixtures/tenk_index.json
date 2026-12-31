@@ -1,0 +1,62 @@
+{
+ "directory": {
+  "item": [
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "0000320193-26-000026.zip",
+    "type": "compressed.gif",
+    "size": ""
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "0000320193-26-000026-index.json",
+    "type": "text.gif",
+    "size": ""
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "a10-kexhibit21109262026.htm",
+    "type": "text.gif",
+    "size": "12832"
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "a10-kexhibit31109262026.htm",
+    "type": "text.gif",
+    "size": "10548"
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "aapl-20260926.htm",
+    "type": "text.gif",
+    "size": "1650003"
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "aapl-20260926_cal.xml",
+    "type": "text.gif",
+    "size": "180513"
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "aapl-20260926_g1.jpg",
+    "type": "image2.gif",
+    "size": "10963"
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "FilingSummary.xml",
+    "type": "text.gif",
+    "size": "48480"
+   },
+   {
+    "last-modified": "2026-11-03 08:05:15",
+    "name": "R1.htm",
+    "type": "text.gif",
+    "size": "86672"
+   }
+  ],
+  "name": "/Archives/edgar/data/320193/000032019326000026",
+  "parent-dir": "/Archives/edgar/data/320193"
+ }
+}

@@ -1,0 +1,78 @@
+name: sec-edgar
+label: SEC EDGAR
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/sec-edgar
+manifest_version: 2
+description: >
+  SEC EDGAR for Eva: keyless official US Securities and Exchange Commission data for the
+  finance suite. Eight tools (toolset sec_edgar: edgar_company, edgar_filings, edgar_search,
+  edgar_financials, edgar_concept, edgar_document, edgar_insider_trades,
+  edgar_filing_changes) and the `eva edgar company|filings|search|financials|insider|document|changes`
+  CLI cover company profiles, recent filings by form type, EDGAR full-text search (EFTS),
+  XBRL statement metrics and raw concepts, filing document text and indexes, Form 4 insider
+  trades and new-filing watches. No API key is needed. Disclosure: requests go only to
+  data.sec.gov, www.sec.gov and efts.sec.gov, always with a descriptive User-Agent
+  (EVA_SEC_USER_AGENT or the user_agent setting; the SEC requires one) and the
+  ticker/name/accession you supply in the URL; requests are serialised to stay well under
+  the SEC's 10 requests/second fair-access limit and retried on 403/408/425/429/5xx with
+  Retry-After or exponential backoff. Responses are cached as JSON under the plugin data
+  directory (submissions 10 min, company facts/concepts 12 h, ticker index 24 h, search
+  5 min, documents 1 h; TTLs configurable, 0 disables caching). No credentials are stored,
+  no telemetry, no subprocesses, nothing is written outside the cache and no financial
+  advice is given - SEC data is public record and may be amended or delayed.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_SEC_USER_AGENT
+    description: "Descriptive User-Agent required by the SEC, naming an organisation and contact email (e.g. 'Your Name you@example.com'). Overrides the user_agent setting."
+    prompt: "SEC EDGAR User-Agent (name + email)"
+    password: false
+provides_tools:
+  - edgar_company
+  - edgar_concept
+  - edgar_document
+  - edgar_filing_changes
+  - edgar_filings
+  - edgar_financials
+  - edgar_insider_trades
+  - edgar_search
+provides_hooks: []
+config_schema:
+  user_agent:
+    type: str
+    default: ""
+    label: "SEC User-Agent"
+    description: "User-Agent sent to SEC hosts: organisation/name plus contact email. Used when EVA_SEC_USER_AGENT is not set."
+  min_request_interval_ms:
+    type: int
+    default: 220
+    label: "Minimum request gap (ms)"
+    description: "Minimum milliseconds between request starts. 220 ms keeps automated traffic comfortably under the SEC's 10 requests/second fair-access limit."
+  submissions_ttl_minutes:
+    type: int
+    default: 10
+    label: "Submissions cache TTL (minutes)"
+    description: "How long company submissions JSON (profile, filings, insider list) stays cached. 0 disables caching."
+  companyfacts_ttl_minutes:
+    type: int
+    default: 720
+    label: "Company facts cache TTL (minutes)"
+    description: "How long XBRL companyfacts/companyconcept responses stay cached (default 12 hours)."
+  tickers_ttl_minutes:
+    type: int
+    default: 1440
+    label: "Ticker index cache TTL (minutes)"
+    description: "How long the official company_tickers.json index stays cached (default 24 hours)."
+  search_ttl_minutes:
+    type: int
+    default: 5
+    label: "Search cache TTL (minutes)"
+    description: "How long EFTS search responses stay cached (default 5 minutes)."
+  documents_ttl_minutes:
+    type: int
+    default: 60
+    label: "Document cache TTL (minutes)"
+    description: "How long cleaned filing documents and filing index JSON stay cached (default 60 minutes)."
+tags: [finance, sec, edgar, filings, xbrl, insider, research, official]
