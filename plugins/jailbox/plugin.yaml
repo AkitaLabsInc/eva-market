@@ -1,0 +1,53 @@
+name: jailbox
+label: Jailbox
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/jailbox
+license: MIT
+description: >
+  Jailbox for Eva: throwaway FreeBSD jail sandboxes cloned from ZFS template
+  snapshots. `eva jailbox init` builds a template dataset from FreeBSD's
+  base.txz, snapshots it as @base, and `eva jailbox run "cmd"` clones that
+  snapshot, starts a persistent jail (VNET with no interfaces unless --network,
+  so no connectivity by default), optional nullfs mounts of host paths, runs the
+  command through jexec, then removes the jail and destroys the clone. Tools:
+  jailbox_run, jailbox_templates, jailbox_status, jailbox_gc. FreeBSD only —
+  hidden on other systems. Disclosure: runs jail(8), jexec(8), zfs(8), tar(1),
+  mount(8)/umount(8) as root; init downloads base.txz from
+  download.freebsd.org (or takes --base-txz) and writes a resolv.conf copy
+  inside the template; runs write under <dataset>/runs/<id> and are destroyed
+  after the call unless kept; no telemetry.
+requires_hermes: ">=1.0.6"
+provides_tools:
+  - jailbox_gc
+  - jailbox_run
+  - jailbox_status
+  - jailbox_templates
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  dataset:
+    type: str
+    default: ""
+    description: "ZFS dataset holding templates/ and runs/ (e.g. zroot/jailbox); needed before init or run"
+  template:
+    type: str
+    default: "base"
+    description: "Default template name used when a run does not name one"
+  timeout:
+    type: int
+    default: 120
+    description: "Default seconds before a sandbox command is aborted"
+  max_output:
+    type: int
+    default: 20000
+    description: "Maximum characters of stdout and stderr returned per run"
+  network:
+    type: bool
+    default: false
+    description: "Default network mode: false = VNET jail with no interfaces (no connectivity), true = share the host network stack"
+  keep_on_failure:
+    type: bool
+    default: false
+    description: "Leave the jail and clone in place when the command fails or times out"

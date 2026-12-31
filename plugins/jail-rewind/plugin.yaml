@@ -1,0 +1,40 @@
+name: jail-rewind
+label: Jail Time Machine
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/jail-rewind
+license: MIT
+description: >
+  Jail Time Machine for Eva: ZFS snapshots and one-command undo for FreeBSD jails.
+  Resolves a jail to its ZFS dataset (running path from jls, otherwise the
+  jail.conf path), takes rewind-<timestamp> snapshots with optional notes, lists
+  the timeline, prunes old ones, and rolls a dataset back to a snapshot —
+  stopping the jail first when it is running and starting it again afterwards.
+  Tools: jail_snapshots, jail_snapshot, jail_restore. CLI:
+  eva jail-rewind snapshots|snapshot|timeline|restore|prune. Pairs with Jail
+  Warden's snapshot_before_stop. FreeBSD only — the tools stay hidden on other
+  systems. Disclosure: runs zfs(8), jls(8), service(1) and jail(8) as root; a
+  restore destroys newer snapshots and stops/restarts the jail, and is only
+  performed when a command or tool asks; notes are stored in plugin state; no
+  subprocesses, no telemetry, no background work.
+requires_hermes: ">=1.0.6"
+provides_tools:
+  - jail_restore
+  - jail_snapshot
+  - jail_snapshots
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  jail_conf:
+    type: str
+    default: "/etc/jail.conf"
+    description: "Main jail(8) configuration file (for jails that are not running)"
+  jail_conf_d:
+    type: str
+    default: "/etc/jail.conf.d"
+    description: "Directory of additional *.conf jail definitions"
+  keep:
+    type: int
+    default: 10
+    description: "How many rewind-* snapshots prune keeps per dataset"

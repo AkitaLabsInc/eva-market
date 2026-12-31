@@ -1,0 +1,44 @@
+name: jail-warden
+label: Jail Warden
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/jail-warden
+license: MIT
+description: >
+  Jail Warden for Eva: see and manage every FreeBSD jail from chat or the shell.
+  Lists running jails from jls(8) and configured-but-stopped jails parsed from
+  jail.conf + jail.conf.d, shows each jail's state, jid, hostname, path,
+  addresses and ZFS usage, and starts, stops, restarts or execs into jails
+  through the system's `service jail` script (falling back to jail -c / jail -r).
+  Tools: jail_list, jail_status, jail_start, jail_stop, jail_restart, jail_exec.
+  CLI: eva jail-warden list|status|start|stop|restart|exec|doctor. FreeBSD only —
+  the tools stay hidden on other systems. Disclosure: runs jls(8), jail(8),
+  jexec(8), service(1) and (optionally) zfs(8) as root; a jail can be stopped,
+  started or restarted only when a command or tool asks; when
+  snapshot_before_stop is on, stopping takes a ZFS snapshot named
+  rewind-<timestamp> of the jail's dataset; no subprocesses, no telemetry, no
+  background work.
+requires_hermes: ">=1.0.6"
+provides_tools:
+  - jail_exec
+  - jail_list
+  - jail_restart
+  - jail_start
+  - jail_status
+  - jail_stop
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  jail_conf:
+    type: str
+    default: "/etc/jail.conf"
+    description: "Main jail(8) configuration file"
+  jail_conf_d:
+    type: str
+    default: "/etc/jail.conf.d"
+    description: "Directory of additional *.conf jail definitions"
+  snapshot_before_stop:
+    type: bool
+    default: false
+    description: "Take a ZFS snapshot (rewind-YYYYMMDD-HHMMSS) of the jail dataset before stopping it (pairs with Jail Time Machine)"
