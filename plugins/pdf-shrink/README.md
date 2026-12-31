@@ -103,7 +103,10 @@ structure, `pypdfium2` for the preview render, and `pillow` for image work.
 requirements are marked for the platforms that do (Linux, macOS, Windows) and
 the plugin loads without them. On NetBSD install pikepdf from pkgsrc —
 `pkgin install py314-pikepdf` (use the `py3XX-pikepdf` that matches your Python
-3.x; this host runs 3.14) — and on FreeBSD `pkg install py311-pikepdf`. The
+3.x; this host runs 3.14) — and on FreeBSD `pkg install py311-pikepdf`. On
+**Adamantium** (Akita Labs' FreeBSD-based OS) install it from the signed app
+catalog (`sudo adam apps install py3XX-pikepdf`; its general FreeBSD package
+repositories are disabled by default, so enable them first if you prefer `pkg`). The
 engine appends the system site-packages directory (`/usr/pkg/lib/pythonX.Y/site-packages`,
 `/usr/local/lib/pythonX.Y/site-packages`) at the end of `sys.path` on first use,
 so Eva's isolated plugin environment picks up the pkgsrc/ports package; `pdf_shrink`

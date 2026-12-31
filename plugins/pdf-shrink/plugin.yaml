@@ -1,6 +1,6 @@
 name: pdf-shrink
 label: PDF Shrink
-version: 1.1.0
+version: 1.1.1
 manifest_version: 2
 kind: standalone
 author: Akita Labs
@@ -29,8 +29,9 @@ description: >-
   and no telemetry. The only destructive option is drop_attachments=true
   (off by default). On NetBSD/FreeBSD pikepdf comes from pkgsrc/ports
   (pkgin install py314-pikepdf / pkg install py311-pikepdf) and is picked up
-  from the system site-packages; the PDFium preview image is unavailable
-  there.
+  from the system site-packages; on Akita Labs Adamantium (FreeBSD ABI) use
+  the app catalog (`sudo adam apps install py3XX-pikepdf`) or enable the
+  FreeBSD package repositories; the PDFium preview image is unavailable on BSD.
 requires_hermes: ">=1.1.0"
 tags: [pdf, documents, compression, files, privacy, local]
 provides_tools:

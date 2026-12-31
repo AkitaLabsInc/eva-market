@@ -11,8 +11,9 @@ dependency degrades to a clear message instead of a plugin that will not load.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from pathlib import Path
+import shutil
 import sys
+from pathlib import Path
 
 from hermes_sdk import ToolError
 
@@ -76,16 +77,28 @@ def _tool_error(services, status: str, message: str, **extra) -> ToolError:
     return ToolError(_redact(services, message), details)
 
 
+def _pkg_hint(module: str) -> str:
+    """Install hint for a missing native library on BSD systems (pkgin / pkg / Adamantium catalog)."""
+    if module != "pikepdf":
+        return ""
+    package = f"py{sys.version_info.major}{sys.version_info.minor}-pikepdf"
+    if sys.platform.startswith("netbsd"):
+        return f" On NetBSD install it with `pkgin install {package}`."
+    if sys.platform.startswith("freebsd"):
+        if shutil.which("adam") or shutil.which("adamantium"):
+            # Akita Labs Adamantium: FreeBSD ABI, signed app catalog, FreeBSD pkg repos off by default.
+            return (f" On Adamantium install it with `sudo adam apps install {package}` (signed app "
+                    f"catalog) or, with the FreeBSD package repositories enabled, `pkg install {package}`.")
+        return f" On FreeBSD install it with `pkg install {package}`."
+    return ""
+
+
 def _missing_dependency(services, exc: Exception) -> ToolError:
     module = getattr(exc, "module", None)
     if not module:
         text = str(exc)
         module = text.split("'")[1] if "'" in text else text
-    hint = ""
-    if module == "pikepdf" and sys.platform.startswith(("netbsd", "freebsd")):
-        package = f"py{sys.version_info.major}{sys.version_info.minor}-pikepdf"
-        manager = "pkgin install" if sys.platform.startswith("netbsd") else "pkg install"
-        hint = f" On {sys.platform.rstrip('0123456789.')} install it with `{manager} {package}`."
+    hint = _pkg_hint(module)
     return _tool_error(
         services,
         "missing_dependency",

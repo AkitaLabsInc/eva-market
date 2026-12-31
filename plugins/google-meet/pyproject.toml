@@ -1,6 +1,6 @@
 [project]
 name = "eva-google-meet"
-version = "0.8.0"
+version = "0.8.1"
 description = "Google Meet bot for Eva: join, transcribe, speak, follow up"
 readme = "README.md"
 license = { text = "MIT" }

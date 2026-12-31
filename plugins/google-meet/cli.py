@@ -223,13 +223,19 @@ def _install_selenium(ctx: CliContext, system: str, *, realtime: bool, assume_ye
             # pkgsrc's chromium package ships chromedriver alongside the browser.
             cmd = [*_root_prefix(), "pkgin", "install", "-y", "chromium"]
             hint = "pkgin install chromium  (the package ships chromedriver)"
+        elif browser_driver.is_adamantium():
+            # Adamantium disables the general FreeBSD package repositories by default; its catalog
+            # is the supported path, so point at it instead of running pkg.
+            cmd = None
+            hint = browser_driver.system_package_hint("chromium", "chromedriver")
         else:
             cmd = [*_root_prefix(), "pkg", "install", "-y", "chromium", "chromedriver"]
             hint = "pkg install chromium chromedriver"
         lines.append(f"  missing — install with: {hint}")
-        _run_pkgs(ctx, f"  install now with: {' '.join(cmd)}?", cmd,
-                  "  package install failed — install Chromium and ChromeDriver manually",
-                  assume_yes=assume_yes, lines=lines)
+        if cmd is not None:
+            _run_pkgs(ctx, f"  install now with: {' '.join(cmd)}?", cmd,
+                      "  package install failed — install Chromium and ChromeDriver manually",
+                      assume_yes=assume_yes, lines=lines)
         chrome, driver_path = browser_driver.find_chromium(), browser_driver.find_chromedriver()
         if chrome and driver_path:
             lines.append(f"  ok (chromium: {chrome}; chromedriver: {driver_path})")
@@ -247,13 +253,17 @@ def _install_selenium(ctx: CliContext, system: str, *, realtime: bool, assume_ye
             if system == "NetBSD":
                 cmd = [*_root_prefix(), "pkgin", "install", "-y", "pulseaudio"]
                 hint = "pkgin install pulseaudio"
+            elif browser_driver.is_adamantium():
+                cmd = None
+                hint = browser_driver.system_package_hint("pulseaudio")
             else:
                 cmd = [*_root_prefix(), "pkg", "install", "-y", "pulseaudio"]
                 hint = "pkg install pulseaudio"
             lines.append(f"  missing — install with: {hint}")
-            _run_pkgs(ctx, f"  install PulseAudio ({hint})?", cmd,
-                      "  package install failed — install PulseAudio manually",
-                      assume_yes=assume_yes, lines=lines)
+            if cmd is not None:
+                _run_pkgs(ctx, f"  install PulseAudio ({hint})?", cmd,
+                          "  package install failed — install PulseAudio manually",
+                          assume_yes=assume_yes, lines=lines)
         lines.append("\n  NOTE: realtime needs a running PulseAudio server (pactl/paplay) on this host.")
     lines.append("\ndone. verify with: eva meet setup")
     return CliResult("\n".join(lines), 0)

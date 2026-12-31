@@ -140,6 +140,30 @@ def find_chromedriver() -> Optional[str]:
     return shutil.which("chromedriver")
 
 
+def is_adamantium() -> bool:
+    """True on Akita Labs Adamantium: FreeBSD ABI (``sys.platform`` is ``freebsdXX``) plus its CLI.
+
+    Adamantium is FreeBSD-based but ships its own signed app catalog and disables the general
+    FreeBSD package repositories by default, so system packages normally come from
+    ``sudo adam apps install <app>``.
+    """
+    if not sys.platform.startswith("freebsd"):
+        return False
+    return bool(shutil.which("adam") or shutil.which("adamantium"))
+
+
+def system_package_hint(*packages: str) -> str:
+    """Install-command hint for system packages: pkgin (NetBSD), pkg (FreeBSD), adam apps (Adamantium)."""
+    system = platform.system().strip().lower()
+    joined = " ".join(packages)
+    if system == "netbsd":
+        return f"pkgin install {joined}"
+    if is_adamantium():
+        return (f"sudo adam apps install {packages[0]}  (Adamantium app catalog; with FreeBSD "
+                f"package repositories enabled: pkg install {joined})")
+    return f"pkg install {joined}"
+
+
 def playwright_available() -> bool:
     """Playwright is importable on an OS where its Chromium build is published."""
     return platform.system().strip().lower() in _PLAYWRIGHT_PLATFORMS and _find_spec("playwright")
@@ -176,7 +200,8 @@ def unavailable_reason() -> str:
     """Human-readable explanation + fix for a missing backend (used in error messages)."""
     system = platform.system()
     if system.lower() in ("netbsd", "freebsd"):
-        pkg = "pkgin install chromium" if system.lower() == "netbsd" else "pkg install chromium chromedriver"
+        pkg = (system_package_hint("chromium") if system.lower() == "netbsd"
+               else system_package_hint("chromium", "chromedriver"))
         missing = []
         if not _find_spec("selenium"):
             missing.append("selenium")

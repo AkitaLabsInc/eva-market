@@ -817,3 +817,20 @@ def test_error_messages_are_redacted(tmp_path, monkeypatch):
     assert isinstance(out, ToolError)
     assert "hunter2-secret" not in out.message
     assert "[REDACTED]" in out.message
+
+
+def test_pkg_hint_names_the_right_bsd_installer(monkeypatch):
+    import sys as _sys
+    tools_mod = _plugin().tools
+    hint = tools_mod._pkg_hint
+    monkeypatch.setattr(_sys, "platform", "netbsd11")
+    assert hint("pikepdf").startswith(" On NetBSD install it with `pkgin install py")
+    monkeypatch.setattr(_sys, "platform", "freebsd14")
+    monkeypatch.setattr(tools_mod.shutil, "which", lambda _name: None)
+    assert hint("pikepdf").startswith(" On FreeBSD install it with `pkg install py")
+    monkeypatch.setattr(tools_mod.shutil, "which", lambda name: "/usr/local/bin/adam" if name == "adam" else None)
+    adam = hint("pikepdf")
+    assert "sudo adam apps install py" in adam and "pkg install py" in adam
+    monkeypatch.setattr(_sys, "platform", "linux")
+    assert hint("pikepdf") == ""
+    assert hint("other") == ""

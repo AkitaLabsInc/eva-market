@@ -4,6 +4,11 @@ Plugins built and maintained by AkitaLabs for Eva. Everything here is a normal E
 directory (`plugin.yaml` + `__init__.py` + `README.md` + `tests/`), installable from the
 [Eva Market catalog](https://github.com/AkitaLabsInc/eva/tree/main/plugin-catalog) by name.
 
+Every plugin is developed and tested on **NetBSD** first and must also work on **FreeBSD**,
+**Linux** and **Adamantium** — Akita Labs' FreeBSD-based OS (FreeBSD ABI; `adam` CLI; signed
+app catalog with the general FreeBSD `pkg` repositories off by default). Plugins detect
+Adamantium and point install hints at `sudo adam apps install <app>` instead of `pkg`.
+
 | Plugin | What it does | Install |
 |---|---|---|
 | [Soul Courier](plugins/soul-courier/README.md) | Export Eva's sealed soul archive (`eva-<host>-<date>-soul.tar.gz`) and courier it to other devices over rsync, scp, Taildrop, rclone or a local folder; pull the newest archive back for `eva setup --import`. | `eva plugins install soul-courier` |

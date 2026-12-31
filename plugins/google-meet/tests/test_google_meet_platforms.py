@@ -313,3 +313,55 @@ def test_child_env_keeps_browser_backend_overrides(plugin_module, tmp_path, monk
         services.dispose()
     assert env["EVA_MEET_CHROME"] == "/usr/pkg/bin/chromium"
     assert env["HERMES_HOME"] == str(tmp_path / "profile")
+
+
+# ── Adamantium (FreeBSD-based, adam CLI, signed app catalog) ─────────────────
+
+def test_adamantium_detection_and_system_package_hint(plugin_module, monkeypatch):
+    bd = plugin_module.browser_driver
+    monkeypatch.setattr(bd.sys, "platform", "netbsd11")
+    assert bd.is_adamantium() is False
+    monkeypatch.setattr(bd.platform, "system", lambda: "FreeBSD")
+    monkeypatch.setattr(bd.sys, "platform", "freebsd16")
+    monkeypatch.setattr(bd.shutil, "which", lambda name: "/usr/local/bin/adam" if name == "adam" else None)
+    assert bd.is_adamantium() is True
+    hint = bd.system_package_hint("chromium", "chromedriver")
+    assert hint.startswith("sudo adam apps install chromium")
+    assert "pkg install chromium chromedriver" in hint
+    monkeypatch.setattr(bd.shutil, "which", lambda _name: None)
+    assert bd.is_adamantium() is False
+    assert bd.system_package_hint("chromium", "chromedriver") == "pkg install chromium chromedriver"
+    monkeypatch.setattr(bd.platform, "system", lambda: "NetBSD")
+    assert bd.system_package_hint("chromium") == "pkgin install chromium"
+
+
+def test_meet_install_on_adamantium_points_at_the_app_catalog(plugin_module, tmp_path, monkeypatch):
+    chromium, chromedriver = {"path": None}, {"path": None}
+    calls: list[list[str]] = []
+    _patch_install_env(plugin_module, monkeypatch, system="FreeBSD", chromium=chromium,
+                       chromedriver=chromedriver, calls=calls)
+    bd = plugin_module.browser_driver
+    monkeypatch.setattr(bd.sys, "platform", "freebsd16")
+    monkeypatch.setattr(plugin_module.cli.shutil, "which",
+                        lambda name: "/usr/local/bin/adam" if name == "adam" else None)
+    _services, host = _host(plugin_module, tmp_path)
+    with host:
+        res = host.run_command("meet install", ["--yes"])
+    assert res.status == 1
+    assert calls == []  # never runs the FreeBSD pkg manager on Adamantium
+    assert "sudo adam apps install chromium" in res.text
+    assert "still missing" in res.text
+
+
+def test_join_prerequisites_on_adamantium_names_the_catalog_fix(plugin_module, tmp_path, monkeypatch):
+    _patch_backend(plugin_module, monkeypatch, system="FreeBSD", playwright=False, selenium=False,
+                   chromium=None, chromedriver=None)
+    bd = plugin_module.browser_driver
+    monkeypatch.setattr(bd.sys, "platform", "freebsd16")
+    monkeypatch.setattr(bd.shutil, "which", lambda name: "/usr/local/bin/adam" if name == "adam" else None)
+    _services, host = _host(plugin_module, tmp_path)
+    with host:
+        out = host.call_tool("meet_join", {"url": URL})
+    assert isinstance(out, ToolError)
+    assert "sudo adam apps install chromium" in out.message
+    assert "pkg install chromium chromedriver" in out.message

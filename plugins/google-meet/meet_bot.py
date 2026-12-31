@@ -307,7 +307,7 @@ def _start_pcm_pump(rt: dict, bridge_info: dict, pcm_path: Path, state: _BotStat
         elif platform_tag == "netbsd":
             missing = "paplay not found — install PulseAudio (pkgin install pulseaudio) for realtime on NetBSD"
         else:
-            missing = "paplay not found — install PulseAudio (pkg install pulseaudio) for realtime on FreeBSD"
+            missing = ("paplay not found — install PulseAudio (pkg install pulseaudio; Adamantium: sudo adam apps install pulseaudio) for realtime on FreeBSD")
     elif platform_tag == "darwin":
         # User must have BlackHole as default input; ffmpeg targets it by audiotoolbox index.
         if not shutil.which("ffmpeg"):

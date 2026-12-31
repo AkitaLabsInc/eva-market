@@ -76,7 +76,7 @@ class AudioBridge:
         except FileNotFoundError as exc:
             raise RuntimeError(
                 "pactl not found — install PulseAudio (pulseaudio-utils on Linux; "
-                "`pkgin install pulseaudio` on NetBSD; `pkg install pulseaudio` on FreeBSD)") from exc
+                "`pkgin install pulseaudio` on NetBSD; `pkg install pulseaudio` on FreeBSD; on Adamantium `sudo adam apps install pulseaudio`)") from exc
         except subprocess.TimeoutExpired as exc:
             raise RuntimeError("pactl load-module null-sink timed out") from exc
         except subprocess.CalledProcessError as exc:

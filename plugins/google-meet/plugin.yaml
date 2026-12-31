@@ -1,6 +1,6 @@
 name: google-meet
 label: Google Meet
-version: 0.8.0
+version: 0.8.1
 manifest_version: 2
 author: Akita Labs
 kind: standalone
@@ -13,10 +13,13 @@ description: >
   design: only joins meet.google.com URLs passed in, with no calendar scanning and no auto-dial.
   Formerly built into Eva core as google_meet.
   Disclosure: spawns a detached headless Chromium child process per meeting, driven by Playwright on
-  Linux/macOS/Windows and by Selenium + the system ChromeDriver on NetBSD/FreeBSD; runs
+  Linux/macOS/Windows and by Selenium + the system ChromeDriver on NetBSD/FreeBSD and Akita Labs
+  Adamantium (FreeBSD ABI; on Adamantium packages come from `sudo adam apps install chromium` -
+  the general FreeBSD package repositories are disabled there by default); runs
   `python -m playwright install chromium` from `eva meet install` (Linux/macOS/Windows) or, after a
   prompt (or --yes), pkgin install chromium / pkg install chromium chromedriver (NetBSD/FreeBSD), and
-  apt-get/brew (or pkgin/pkg install pulseaudio on NetBSD/FreeBSD) for audio packages; reads
+  apt-get/brew (or pkgin/pkg install pulseaudio on NetBSD/FreeBSD, `sudo adam apps install
+  pulseaudio` on Adamantium) for audio packages; reads
   meet.google.com with that browser, wss://api.openai.com for realtime speech, and ws:// to
   operator-approved remote nodes; writes a Google session cookie file (auth.json, mode 0600), node
   tokens (mode 0600), transcripts and status JSON under the plugin data dir.

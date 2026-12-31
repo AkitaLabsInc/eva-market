@@ -175,8 +175,8 @@ def meet_setup(ctx: CliContext, args) -> CliResult:
     arguments=(
         CliArgument("--realtime", flag=True,
                     help="Also install realtime audio tools (pulseaudio-utils on Linux, BlackHole+ffmpeg on macOS, "
-                         "PulseAudio on NetBSD/FreeBSD). Installs system packages (apt-get, brew, pkgin or pkg) "
-                         "after a prompt."),
+                         "PulseAudio on NetBSD/FreeBSD). Installs system packages (apt-get, brew, pkgin, pkg or Adamantium's "
+                         "adam apps install) after a prompt."),
         CliArgument("--yes", flag=True, aliases=("-y",),
                     help="Answer yes to all prompts (use with care: system packages get installed without asking)."),
     ),
