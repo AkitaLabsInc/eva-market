@@ -1,5 +1,5 @@
 name: Submit a Mod
-description: Propose a plugin, connector, tool, skill, or other mod for Eva Market.
+description: Propose an EvaOS/NetBSD-first or compatible plugin, connector, tool, skill, or other mod for Eva Market.
 title: "[Mod]: "
 body:
   - type: markdown
@@ -7,7 +7,9 @@ body:
       value: |
         Thanks for building for Eva! Use this form to propose a mod for Eva Market.
 
-        Eva Market lists reviewed pins from the Eva plugin catalog. A maintainer will review your submission and guide it through the catalog PR process. Read [Submitting to the plugin catalog](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md) before you start.
+        Eva is EvaOS/NetBSD-first, with FreeBSD and Linux support also important. We care about deep host integration, stability, and speed, and Eva's focus differs from Hermes. Hermes-compatible mods are welcome when they meet those priorities.
+
+        Eva Market lists reviewed pins from the Eva plugin catalog. A maintainer will review your submission and guide it through the catalog PR process. Read [Submitting to the plugin catalog](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md#platform-focus) before you start.
 
         Please do not include secrets, tokens, or private credentials in this issue.
   - type: input
@@ -64,6 +66,21 @@ body:
         - Other
     validations:
       required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Supported platforms
+      description: Select every platform the mod supports. NetBSD (EvaOS)-first or compatible mods are our biggest focus, followed by FreeBSD and Linux.
+      multiple: true
+      options:
+        - NetBSD (EvaOS)
+        - FreeBSD
+        - Linux
+        - macOS
+        - Windows
+        - Any platform
+    validations:
+      required: true
   - type: textarea
     id: disclosures
     attributes:
@@ -89,6 +106,8 @@ body:
         - label: The mod does not update itself or patch Eva core or Desktop files at runtime.
           required: true
         - label: I have read the catalog admission rules and the submission guide.
+          required: true
+        - label: I have listed the platforms this mod supports and tested it on them where possible.
           required: true
         - label: The mod is my own work or I have permission to submit it, and I have disclosed all permissions and network access.
           required: true

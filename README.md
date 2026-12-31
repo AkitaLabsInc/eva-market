@@ -57,10 +57,19 @@ scripts/validate_all.sh          # every plugin directory
    and open the catalog PR. The entry pins the exact commit — bump `sha` in the same PR as every
    plugin change, exactly like any other catalog entry.
 
+## Platform focus
+
+Eva is EvaOS/NetBSD-first. We prioritize plugins that run on NetBSD (EvaOS) or
+are explicitly compatible with it, with FreeBSD and Linux support close behind.
+Eva's focus differs from Hermes: deep host integration, stability, and speed come
+first. Hermes-compatible plugins remain welcome when they meet those priorities.
+
 ## Scope
 
 First-party (AkitaLabs-owned) plugins live here. Community and third-party plugins keep their own
-repositories and get their own catalog entries — see the catalog admission rules.
+repositories and get their own catalog entries — see the catalog admission rules. To propose a
+community mod, open the [Submit a Mod](https://github.com/AkitaLabsInc/eva-market/issues/new?template=submit-mod.yml)
+issue form.
 
 ## License
 
