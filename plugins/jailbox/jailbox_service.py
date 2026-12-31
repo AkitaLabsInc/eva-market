@@ -25,7 +25,22 @@ from .jail_core import JailError
 
 TEMPLATE_SNAPSHOT = "base"
 SANDBOX_PREFIX = "jb-"
-FREEBSD_BASE_URL = "https://download.freebsd.org/releases/amd64/{release}/base.txz"
+FREEBSD_RELEASE_URLS = (
+    "https://download.freebsd.org/releases/amd64/{release}/base.txz",
+    "https://download.freebsd.org/releases/amd64/amd64/{release}/base.txz",
+)
+FREEBSD_SNAPSHOT_URLS = (
+    "https://download.freebsd.org/snapshots/amd64/{release}/base.txz",
+    "https://download.freebsd.org/snapshots/amd64/amd64/{release}/base.txz",
+)
+
+
+def base_urls(release: str) -> list[str]:
+    """Candidate base.txz URLs for a FreeBSD release name (RELEASE under releases/, STABLE/CURRENT under snapshots/)."""
+    name = str(release or "").strip()
+    upper = name.upper()
+    templates = FREEBSD_SNAPSHOT_URLS if ("CURRENT" in upper or "STABLE" in upper) else FREEBSD_RELEASE_URLS
+    return [template.format(release=name) for template in templates]
 
 
 @dataclass
@@ -195,15 +210,30 @@ def init_template(
             used_release = "local archive"
         else:
             used_release = (release or os.uname().release).strip()
-            url = FREEBSD_BASE_URL.format(release=used_release)
             temporary_dir = tempfile.mkdtemp(prefix="jailbox-")
             archive = os.path.join(temporary_dir, "base.txz")
-            _download(url, archive)
-            source = url
+            errors: list[str] = []
+            for url in base_urls(used_release):
+                try:
+                    _download(url, archive)
+                    source = url
+                    break
+                except JailError as exc:
+                    errors.append(str(exc))
+            else:
+                raise JailError(
+                    f"could not download base.txz for {used_release!r} ({errors[-1] if errors else 'no URL'}) — "
+                    "pass --release X.Y-RELEASE (e.g. 15.2-RELEASE) or --base-txz /path/to/base.txz"
+                )
         proc = jc.run(["tar", "-xpf", archive, "-C", mountpoint], timeout=1800)
         if proc.returncode != 0:
-            jc.zfs_destroy(dataset)
             raise JailError(f"extracting base.txz failed: {jc.fail_text(proc)}")
+    except JailError:
+        try:
+            jc.zfs_destroy(dataset)
+        except JailError:
+            pass
+        raise
     finally:
         if temporary_dir:
             shutil.rmtree(temporary_dir, ignore_errors=True)

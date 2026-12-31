@@ -10,6 +10,12 @@ Machine.
 
 FreeBSD only. On other systems the tools stay hidden.
 
+## Compatibility
+
+FreeBSD with `jail(8)`/`jls(8)`, including **Akita Labs Adamantium**
+(https://github.com/AkitaLabsInc/Adamantium) — its kernel reports FreeBSD and
+the jail tools behave the same. Standard library only: no packages to install.
+
 ## CLI
 
 ```bash

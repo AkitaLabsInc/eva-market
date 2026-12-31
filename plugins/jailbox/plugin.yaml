@@ -12,8 +12,11 @@ description: >
   snapshot, starts a persistent jail (VNET with no interfaces unless --network,
   so no connectivity by default), optional nullfs mounts of host paths, runs the
   command through jexec, then removes the jail and destroys the clone. Tools:
-  jailbox_run, jailbox_templates, jailbox_status, jailbox_gc. FreeBSD only —
-  hidden on other systems. Disclosure: runs jail(8), jexec(8), zfs(8), tar(1),
+  jailbox_run, jailbox_templates, jailbox_status, jailbox_gc. FreeBSD only,
+  including Akita Labs Adamantium (FreeBSD ABI, jails and ZFS) — hidden on
+  other systems; on Adamantium pass --release 15.2-RELEASE or --base-txz
+  because FreeBSD-CURRENT snapshots are not published as base.txz.
+  Disclosure: runs jail(8), jexec(8), zfs(8), tar(1),
   mount(8)/umount(8) as root; init downloads base.txz from
   download.freebsd.org (or takes --base-txz) and writes a resolv.conf copy
   inside the template; runs write under <dataset>/runs/<id> and are destroyed

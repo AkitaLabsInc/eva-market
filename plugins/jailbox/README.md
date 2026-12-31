@@ -11,12 +11,27 @@ run starts from the same clean state.
 FreeBSD only. On other systems the tools stay hidden and the CLI says what this
 host is.
 
+## Compatibility
+
+- **FreeBSD** — `eva jailbox init` uses `releases/amd64/<release>/base.txz`
+  for `X.Y-RELEASE` and `snapshots/amd64/<release>/base.txz` for `X.Y-STABLE`
+  or `X.Y-CURRENT`, trying the plain and the `amd64/amd64/` paths.
+- **Akita Labs Adamantium** (https://github.com/AkitaLabsInc/Adamantium) — the
+  FreeBSD-based Workstation/Core OS keeps the FreeBSD ABI, `jail(8)` and ZFS,
+  so Jailbox works as-is. Adamantium builds track FreeBSD-CURRENT, and
+  CURRENT snapshots are not published as `base.txz` on download.freebsd.org:
+  call `eva jailbox init --release 15.2-RELEASE` (any release at or below your
+  host's version works as a jail userland) or point `--base-txz` at a local
+  archive.
+- Standard library only — no packages to install (Adamantium ships without the
+  general FreeBSD package repositories by default).
+
 ## Setup
 
 ```bash
 eva config set --force plugins.entries.jailbox.settings.dataset zroot/jailbox
 eva jailbox init                      # downloads base.txz for the host's uname -r
-# or: eva jailbox init --release 14.2-RELEASE
+# or: eva jailbox init --release 15.2-RELEASE
 # or: eva jailbox init --base-txz /path/to/base.txz
 eva jailbox templates
 ```

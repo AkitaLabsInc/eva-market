@@ -13,6 +13,13 @@ there and every stop leaves a `rewind-…` snapshot here to go back to.
 
 FreeBSD + ZFS only. On other systems the tools stay hidden.
 
+## Compatibility
+
+FreeBSD + ZFS, including **Akita Labs Adamantium**
+(https://github.com/AkitaLabsInc/Adamantium) — its kernel reports FreeBSD and
+ZFS boot environments/snapshots work the same. Standard library only: no
+packages to install.
+
 ## CLI
 
 ```bash

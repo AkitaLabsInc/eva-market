@@ -13,7 +13,8 @@ description: >
   stopping the jail first when it is running and starting it again afterwards.
   Tools: jail_snapshots, jail_snapshot, jail_restore. CLI:
   eva jail-rewind snapshots|snapshot|timeline|restore|prune. Pairs with Jail
-  Warden's snapshot_before_stop. FreeBSD only — the tools stay hidden on other
+  Warden's snapshot_before_stop. FreeBSD + ZFS only, including Akita Labs
+  Adamantium (FreeBSD ABI, jails and ZFS) — the tools stay hidden on other
   systems. Disclosure: runs zfs(8), jls(8), service(1) and jail(8) as root; a
   restore destroys newer snapshots and stops/restarts the jail, and is only
   performed when a command or tool asks; notes are stored in plugin state; no

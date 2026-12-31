@@ -200,3 +200,47 @@ def test_cli_and_tools_through_testhost(monkeypatch, tmp_path):
         assert tool["ok"] is True and tool["exit_code"] == 0
         st = host.call_tool("jailbox_status", {})
         assert st["freebsd"] is True
+
+
+def test_base_urls_follow_release_kind():
+    svc_mod = _sub("jailbox_service")
+    assert svc_mod.base_urls("15.2-RELEASE")[0] == (
+        "https://download.freebsd.org/releases/amd64/15.2-RELEASE/base.txz"
+    )
+    assert len(svc_mod.base_urls("15.2-RELEASE")) == 2
+    assert svc_mod.base_urls("16.0-CURRENT")[0] == (
+        "https://download.freebsd.org/snapshots/amd64/16.0-CURRENT/base.txz"
+    )
+    assert svc_mod.base_urls("15.2-STABLE")[0].startswith("https://download.freebsd.org/snapshots/")
+
+
+def test_init_download_tries_candidates_and_cleans_up_on_failure(monkeypatch, tmp_path):
+    fake = FakeFreeBSD(tmp_path / "zfs")
+    services = _services(tmp_path)
+    svc_mod = _sub("jailbox_service")
+    fake.install(monkeypatch, _sub("jail_core"))
+
+    calls = []
+
+    def first_fails(url, destination, timeout=900.0):
+        calls.append(url)
+        if len(calls) == 1:
+            raise svc_mod.JailError("download failed (404)")
+        Path(destination).write_bytes(b"fake")
+        return 4
+
+    monkeypatch.setattr(svc_mod, "_download", first_fails)
+    row = svc_mod.init_template(services, release="15.2-RELEASE")
+    assert calls == svc_mod.base_urls("15.2-RELEASE")
+    assert row["source"] == svc_mod.base_urls("15.2-RELEASE")[1]
+
+    def always_fails(url, destination, timeout=900.0):
+        raise svc_mod.JailError("HTTP 404")
+
+    monkeypatch.setattr(svc_mod, "_download", always_fails)
+    with pytest.raises(svc_mod.JailError) as excinfo:
+        svc_mod.init_template(services, release="16.0-CURRENT", name="cur")
+    message = str(excinfo.value)
+    assert "--release" in message and "--base-txz" in message
+    assert "zroot/jailbox/templates/cur" not in fake.datasets
+    assert svc_mod.list_templates(services)[0]["name"] == "base"
