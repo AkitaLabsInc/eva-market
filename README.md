@@ -46,6 +46,8 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [MyFolks](plugins/myfolks/README.md) | Encrypted local contacts memory: AES-256-GCM vault, backups, vCard/CSV import, Google Contacts sync (OAuth), owner-gated messaging use (adapted from fresfrida/myfolks, MIT). | `eva plugins install myfolks` |
 | [Markets](plugins/markets/README.md) | Unified market data: quotes, OHLCV history, symbol search and FX conversion. Keyless crypto (Coinbase/Kraken) and FX (Frankfurter/ECB/BoC); equities with your own Finnhub/Twelve Data/FMP/Alpha Vantage key; honest realtime/delayed/EOD labels. | `eva plugins install markets` |
 | [Portfolio](plugins/portfolio/README.md) | Local-first investment ledger: multi-account holdings with FIFO/ACB lots, dividends, splits and transfers, valuations in your base currency, P&L, allocation, CSV import/export and snapshots. | `eva plugins install portfolio` |
+| [Finance News](plugins/finance-news/README.md) | Breaking finance news stream from official feeds (Fed, SEC, BLS, BEA) with watchlists, dedupe, priority scoring, cron polling and delivery; tools `news_latest`, `news_search`, `news_watch`, `news_sources`, `news_symbol`, `news_poll` + CLI. | `eva plugins install finance-news` |
+| [SEC EDGAR](plugins/sec-edgar/README.md) | Keyless official SEC access: company profiles, filings by form, full-text search (EFTS), XBRL financials/concepts, document text with paging, Form 4 insider trades and filing-change watches; 8 `edgar_*` tools + `eva edgar` CLI. | `eva plugins install sec-edgar` |
 
 ## Layout
 
