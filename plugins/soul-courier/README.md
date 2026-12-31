@@ -38,6 +38,7 @@ eva soul-courier target list
 eva soul-courier target add NAME KIND DEST [--port N]
 eva soul-courier target remove NAME
 eva soul-courier pull TARGET            fetch the newest archive from a target into the archive folder
+eva soul-courier key [PATH]             show or set the seal key file (a path is remembered in plugin state)
 ```
 
 `KIND` is one of:
@@ -70,8 +71,9 @@ eva cron add "0 5 * * 0" "Run: eva soul-courier send --fresh" --name "Soul Couri
 ## The key file
 
 `export` seals the archive with `~/.config/eva-soul.key` (created 0600 on first use; override with
-the plugin setting `key_file`). Keep a copy somewhere safe — **an archive cannot be restored
-without it**:
+`eva soul-courier key PATH` or the plugin setting `key_file`). The path is remembered in plugin
+state, so `eva plugins remove` / reinstall keeps it. Keep a copy of the key somewhere safe — **an
+archive cannot be restored without it**:
 
 ```bash
 eva setup --import eva-<host>-<date>-soul.tar.gz     # asks for the passphrase from the key file

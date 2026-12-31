@@ -71,3 +71,26 @@ def test_local_push_copies_the_archive(tmp_path):
         assert result.status == 0, result.text
         assert (dest / archive.name).read_bytes() == b"sealed"
         assert "copied to" in result.text
+
+
+def test_key_command_shows_and_remembers_a_path_in_state(tmp_path):
+    _module, host = _host(tmp_path)
+    key = tmp_path / "my-seal.key"
+    with host:
+        assert host.run_command("soul-courier key").text.endswith("eva-soul.key")
+        set_result = host.run_command("soul-courier key", [str(key)])
+        assert set_result.status == 0 and str(key) in set_result.text
+        assert host.services.state.get("key_file") == str(key)
+        assert host.run_command("soul-courier key").text == f"Key file: {key}"
+
+
+def test_settings_key_file_is_remembered_in_plugin_state(tmp_path):
+    module = _plugin()
+    services = FakeServices(profile_home=tmp_path, profile="default",
+                            settings={"key_file": "/tmp/offbox.key"})
+    host = TestHost(module.plugin, services=services, plugin_id="soul-courier")
+    with host:
+        shown = host.run_command("soul-courier key")
+        assert shown.text == "Key file: /tmp/offbox.key"
+        # remembered in state, which outlives `eva plugins remove`
+        assert host.services.state.get("key_file") == "/tmp/offbox.key"

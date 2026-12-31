@@ -72,8 +72,19 @@ def _save_targets(ctx: CliContext, targets: list[dict[str, Any]]) -> None:
 
 
 def _key_path(ctx: CliContext) -> Path:
+    """The seal key file: the ``key_file`` plugin setting, else the path remembered in plugin
+    state, else ``~/.config/eva-soul.key``. A setting value is remembered in plugin state too, so
+    it survives ``eva plugins remove`` (which clears the plugin's settings entry)."""
     override = ctx.services.settings.get("key_file")
-    return Path(str(override)).expanduser() if override else Path(DEFAULT_KEY).expanduser()
+    if override:
+        resolved = str(Path(str(override)).expanduser())
+        if ctx.services.state.get("key_file") != resolved:
+            ctx.services.state.set("key_file", resolved)
+        return Path(resolved)
+    stored = ctx.services.state.get("key_file")
+    if isinstance(stored, str) and stored.strip():
+        return Path(stored).expanduser()
+    return Path(DEFAULT_KEY).expanduser()
 
 
 def _passphrase(ctx: CliContext) -> str:
@@ -197,6 +208,24 @@ def soul_courier_status(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
                  f"{pushed.get('detail')})" if isinstance(pushed, dict) else "never pushed")
         lines.append(f"  {t['name']}: {t['kind']} {t['dest']}  — {state}")
     return CliResult("\n".join(lines))
+
+
+@plugin.cli_command(
+    "soul-courier key",
+    "Show or set the seal key file (remembered in plugin state, so remove/reinstall keeps it)",
+    arguments=(CliArgument("path", "Key file path to remember (omit to show the current one)",
+                           optional=True),))
+def soul_courier_key(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    path = args.get("path")
+    if path:
+        resolved = str(Path(str(path)).expanduser())
+        ctx.services.state.set("key_file", resolved)
+        try:
+            ctx.services.settings.set("key_file", resolved)
+        except Exception:  # the state copy already survives a remove/reinstall
+            pass
+        return CliResult(f"Key file set to {resolved}")
+    return CliResult(f"Key file: {_key_path(ctx)}")
 
 
 @plugin.cli_command("soul-courier export", "Write a sealed soul archive into the archive folder now")
