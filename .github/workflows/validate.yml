@@ -1,0 +1,39 @@
+name: Validate plugins
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Eva (the validator)
+        uses: actions/checkout@v4
+        with:
+          repository: AkitaLabsInc/eva
+          persist-credentials: false
+
+      - name: Set up Eva's locked Python toolchain
+        uses: ./.github/actions/setup-pm
+        with:
+          extras: '[]'
+          prune-python-cache: true
+
+      - name: Checkout this market
+        uses: actions/checkout@v4
+        with:
+          path: market
+
+      - name: Validate every plugin directory
+        run: |
+          set -euo pipefail
+          for dir in market/plugins/*/; do
+            echo "== $dir"
+            python3 -m hermes_cli.main plugins validate "$dir" --require-sdk
+          done
