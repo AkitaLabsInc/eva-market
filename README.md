@@ -59,10 +59,11 @@ scripts/validate_all.sh          # every plugin directory
 
 ## Platform focus
 
-Eva is EvaOS/NetBSD-first. We prioritize plugins that run on NetBSD (EvaOS) or
-are explicitly compatible with it, with FreeBSD and Linux support close behind.
-Eva's focus differs from Hermes: deep host integration, stability, and speed come
-first. Hermes-compatible plugins remain welcome when they meet those priorities.
+Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally. NetBSD/EvaOS offers our
+tightest integration for autonomy, so NetBSD-first or NetBSD-compatible plugins
+are especially valuable. Eva's focus differs from Hermes: deep host integration,
+stability, and speed come first. Hermes-compatible plugins remain welcome when
+they meet those priorities.
 
 ## Scope
 
