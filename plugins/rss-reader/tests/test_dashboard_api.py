@@ -170,7 +170,7 @@ def test_download_decodes_gzip_feed_to_text(dashboard_api, tmp_path, monkeypatch
 def test_download_reports_http_redirect_targets(dashboard_api, tmp_path, monkeypatch):
     from urllib.error import HTTPError
 
-    def fail_open(_req, timeout=None):
+    def fail_open(self, req, timeout=None):
         raise HTTPError(
             "https://example.com/feed",
             302,
@@ -188,7 +188,7 @@ def test_download_reports_http_redirect_targets(dashboard_api, tmp_path, monkeyp
         with pytest.raises(HTTPException) as exc:
             dashboard_api._download(services, "https://example.com/feed", {})
     assert exc.value.status_code == 400
-    assert "public HTTP(S) feed URL without credentials" in exc.value.detail
+    assert "Private feed hosts are blocked" in exc.value.detail
 
 
 # ── Reddit sign-in bridge ─────────────────────────────────────────────────────

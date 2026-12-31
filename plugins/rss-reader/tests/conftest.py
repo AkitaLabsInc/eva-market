@@ -38,3 +38,18 @@ def _clear_reddit_cache(dashboard_api):
     dashboard_api._REDDIT_CACHE.clear()
     yield
     dashboard_api._REDDIT_CACHE.clear()
+
+class _RootIsNotATestPackage:
+    """Keep pytest from collecting the plugin root (__init__.py with relative imports) as a Package."""
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_collect_directory(self, path, parent):
+        if Path(path).resolve() == ROOT:
+            return pytest.Dir.from_parent(parent, path=path)
+        return None
+
+
+def pytest_configure(config):
+    if not config.pluginmanager.has_plugin("rss-reader-root"):
+        config.pluginmanager.register(_RootIsNotATestPackage(), "rss-reader-root")
+

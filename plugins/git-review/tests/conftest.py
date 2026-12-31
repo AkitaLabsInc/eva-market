@@ -7,6 +7,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 from hermes_sdk.testing import FakeServices
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,3 +63,18 @@ def make_services(home: Path, *, settings: dict | None = None, cwd: str = "",
         settings={"repos": "", "roots": "", **(settings or {})},
         host_settings=host_settings if host_settings is not None else HostSettings(cwd),
     )
+
+class _RootIsNotATestPackage:
+    """Keep pytest from collecting the plugin root (__init__.py with relative imports) as a Package."""
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_collect_directory(self, path, parent):
+        if Path(path).resolve() == ROOT:
+            return pytest.Dir.from_parent(parent, path=path)
+        return None
+
+
+def pytest_configure(config):
+    if not config.pluginmanager.has_plugin("git-review-root"):
+        config.pluginmanager.register(_RootIsNotATestPackage(), "git-review-root")
+

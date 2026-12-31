@@ -237,10 +237,14 @@ def _validate_url(raw: str) -> str:
         raise ValueError("Feed URLs must use a standard HTTP or HTTPS port.")
     if not parsed.hostname or "." not in parsed.hostname:
         raise ValueError("Feed host must be public.")
-    if parsed.hostname.lower().endswith((".local", ".internal")) or parsed.hostname.lower() in {
-        "localhost",
-        "local",
-    }:
+    host = parsed.hostname.lower()
+    if host.endswith((".local", ".internal")) or host in {"localhost", "local"}:
+        raise ValueError("Private feed hosts are blocked.")
+    try:
+        literal = ipaddress.ip_address(host)
+    except ValueError:
+        literal = None
+    if literal is not None and not literal.is_global:
         raise ValueError("Private feed hosts are blocked.")
     return parsed.geturl()
 

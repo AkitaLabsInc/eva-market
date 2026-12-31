@@ -182,7 +182,8 @@ class BackendTests(unittest.TestCase):
                                    snapshot='../../etc').status_code, 400)
         other = self.make_repo(self.root / 'other-repo')
         (other / 'x.txt').write_text('x\n', newline='\n')
-        foreign = gitx._load_snapshot(other, snap['snapshot'])
+        with runtime.using(self._services()):
+            foreign = gitx._load_snapshot(other, snap['snapshot'])
         self.assertIsNone(foreign)
 
     def test_turn_snapshots_are_pruned_and_large_trees_fall_back(self):
