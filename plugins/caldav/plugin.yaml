@@ -62,7 +62,7 @@ config_schema:
   timezone:
     type: str
     default: ""
-    description: "IANA timezone for reading and writing times (e.g. America/Toronto); blank = system local time"
+    description: "IANA timezone for reading and writing times (e.g. Europe/Berlin); blank = system local time"
   lookahead_days:
     type: int
     default: 14

@@ -172,7 +172,7 @@ class CalDav:
                 return ZoneInfo(name)
             except (ZoneInfoNotFoundError, ValueError):
                 raise CalDavError(
-                    f"unknown timezone {name!r} — use an IANA name such as America/Toronto"
+                    f"unknown timezone {name!r} — use an IANA name such as Europe/Berlin"
                 ) from None
         return datetime.now().astimezone().tzinfo or timezone.utc
 

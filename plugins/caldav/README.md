@@ -22,8 +22,8 @@ server from DNS SRV records (`_caldavs._tcp.<domain>`, `_caldav._tcp.<domain>`) 
 
 ```bash
 eva config set plugins.entries.caldav.settings.username you@example.com
-eva config set --force plugins.entries.caldav.settings.timezone America/Toronto
-eva config set --force plugins.entries.caldav.settings.default_calendar "Main Calendar"
+eva config set --force plugins.entries.caldav.settings.timezone Europe/Berlin
+eva config set --force plugins.entries.caldav.settings.default_calendar "Family Calendar"
 # then add to the profile .env:
 #   CALDAV_PASSWORD=your-app-password
 eva caldav discover      # show which candidate URLs answer (and what they offer)
@@ -51,9 +51,9 @@ Secret: `CALDAV_PASSWORD` (declared in `plugin.yaml`; stored in the profile `.en
 eva caldav status                          # connection, calendars, modules, last sync
 eva caldav calendars --counts               # collections and item counts
 eva caldav events --days 14                 # upcoming events (all enabled calendars)
-eva caldav events --calendar Main --days 7
+eva caldav events --calendar Family --days 7
 eva caldav add-event "Dentist" --start "2027-01-07 09:00" --end "2027-01-07 09:30" \
-    --calendar Main --location "Clinic"
+    --calendar Family --location "Clinic"
 eva caldav add-event "Holiday" --start 2027-07-01 --all-day
 eva caldav tasks                            # open tasks
 eva caldav tasks --all                      # include completed

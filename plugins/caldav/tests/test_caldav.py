@@ -285,7 +285,7 @@ def _services(base_url: str, tmp_path: Path, **overrides) -> FakeServices:
         "calendar": True,
         "tasks": True,
         "contacts": True,
-        "timezone": "America/Toronto",
+        "timezone": "America/New_York",
         "lookahead_days": 30,
         "default_calendar": "Test Calendar",
     }
@@ -299,8 +299,8 @@ def _services(base_url: str, tmp_path: Path, **overrides) -> FakeServices:
 
 SAMPLE_EVENT = (
     "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//test//EN\r\nBEGIN:VEVENT\r\n"
-    "UID:evt-1\r\nDTSTART;TZID=America/Toronto:20270105T160000\r\n"
-    "DTEND;TZID=America/Toronto:20270105T170000\r\nSUMMARY:Team sync\r\n"
+    "UID:evt-1\r\nDTSTART;TZID=America/New_York:20270105T160000\r\n"
+    "DTEND;TZID=America/New_York:20270105T170000\r\nSUMMARY:Team sync\r\n"
     "LOCATION:Room 1\r\nDESCRIPTION:Weekly catch-up\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 )
 
@@ -365,7 +365,7 @@ def test_set_component_properties_completes_todo():
 
 def test_recurrence_expansion():
     ical = _sub("caldav_ical")
-    tz = ical.resolve_tzid("America/Toronto")
+    tz = ical.resolve_tzid("America/New_York")
     yearly = ical.ICalItem(
         kind="VEVENT", uid="b", summary="Birthday",
         start=datetime(2020, 7, 27, tzinfo=tz), rrule="FREQ=YEARLY;INTERVAL=1",

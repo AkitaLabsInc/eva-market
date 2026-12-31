@@ -56,7 +56,7 @@ def resolve_tzid(raw: str | None) -> ZoneInfo | None:
             return ZoneInfo(_WINDOWS_TZIDS[name])
         except ZoneInfoNotFoundError:
             return None
-    # Some exporters prefix the zone id ("/mozilla.org/20050126_1/America/Toronto").
+    # Some exporters prefix the zone id ("/mozilla.org/20050126_1/America/New_York").
     parts = [p for p in name.strip("/").split("/") if p]
     for i in range(len(parts)):
         candidate = "/".join(parts[i:])
