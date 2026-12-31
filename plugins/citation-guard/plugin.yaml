@@ -1,0 +1,65 @@
+name: citation-guard
+label: Citation Guard
+version: 0.2.0
+manifest_version: 2
+api_version: 1
+description: >
+  Catches fabricated, mismatched and retracted references before you rely on them. Checks every
+  DOI / PMID / arXiv id and every full reference entry against doi.org, Crossref, PubMed and arXiv;
+  flags ids that do not exist, ids that point to a different paper, wrong year or first author,
+  works not found in any registry, and retractions (Crossref notices incl. Retraction Watch). Adds
+  a verify_citations tool (toolset citation_guard), a /citecheck command for manuscripts
+  (.md .txt .bib .docx), and a reply guard that appends a warning footer when the agent's own
+  answer cites something that does not check out. Deterministic, no LLM calls, no API keys,
+  stdlib only. Network calls go through Eva's HTTP service (services.http.request, host policy
+  checked) to doi.org, api.crossref.org, eutils.ncbi.nlm.nih.gov and export.arxiv.org, sending
+  the citation strings being checked (DOI / PMID / arXiv id, title, first author, year) and
+  nothing else; optional contact_email (Crossref/NCBI polite pool) and ncbi_api_key (NCBI only)
+  settings are sent only to those services; no keys are required. The reply text is never
+  rewritten, only a footer is appended. Writes registry_cache.json under the plugin data
+  directory. Adapted from ChienNguyen23/hermes-citation-guard (MIT).
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/citation-guard
+requires_hermes: ">=1.1.0"
+tags: [research, citations, academic, fact-checking, hallucination, retraction, doi, pubmed]
+config_schema:
+  guard_replies:
+    type: bool
+    default: true
+    label: Guard replies
+    description: "Check references in every final reply and append a warning footer when one fails."
+  announce_clean:
+    type: bool
+    default: false
+    label: Announce clean replies
+    description: "Also append a one-line note when every reference in a reply was verified."
+  guard_timeout_s:
+    type: int
+    default: 15
+    label: Reply check time budget (s)
+    description: "Time budget (seconds) for checking one reply. References not checked in time are reported as not checked."
+  request_timeout_s:
+    type: int
+    default: 8
+    label: Registry request timeout (s)
+    description: "Timeout for a single registry request."
+  max_items:
+    type: int
+    default: 40
+    label: Maximum references
+    description: "Maximum references checked per reply or tool call."
+  contact_email:
+    type: str
+    default: ""
+    label: Contact email (polite pool)
+    description: "Optional. Sent to Crossref and NCBI as the polite-pool contact address (their etiquette); used for nothing else."
+  ncbi_api_key:
+    type: str
+    default: ""
+    label: NCBI API key
+    description: "Optional free NCBI API key, sent only to NCBI. NCBI then counts requests per key instead of per IP (10/s instead of 3/s)."
+provides_tools:
+  - verify_citations
+provides_hooks:
+  - transform_llm_output

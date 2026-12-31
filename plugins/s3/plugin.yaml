@@ -1,0 +1,55 @@
+name: s3
+label: S3 Backup
+kind: standalone
+version: 0.2.0
+manifest_version: 2
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/s3
+requires_hermes: ">=1.1.0"
+tags: [s3, backup, restore, storage, aws, minio, r2]
+description: >
+  Back up files and directory trees to any S3-compatible object store (AWS S3,
+  Cloudflare R2, MinIO, ...) and restore, list or safely remove remote objects.
+  Four tools — s3_push, s3_pull, s3_ls and s3_rm (the originals were hyphenated
+  s3-push/s3-pull/s3-ls/s3-rm; Eva SDK tool names come from Python function
+  names, so they are snake_case here) — an `eva s3 push|pull|ls|rm` CLI, named
+  YAML backup rules with date placeholders, and a bundled s3 skill. Adapted from
+  lagoon-labs/hermes-s3-plugin by Tane Piper (MIT). Disclosure: talks to the S3
+  endpoint you configure via boto3 using the S3_BACKUP_* credentials; reads
+  local files you name on push and writes local files on pull only after Eva's
+  read/write policy checks; creates and deletes the remote objects or prefixes
+  you name (rm requires confirm=true, and recursive=true for a prefix). No
+  telemetry, no other network targets, no subprocesses.
+optional_env:
+  - name: S3_BACKUP_ENDPOINT
+    description: "Custom S3 endpoint URL for providers such as R2 or MinIO (omit for AWS S3)"
+    prompt: "S3 endpoint URL"
+    password: false
+  - name: S3_BACKUP_REGION
+    description: "Provider region, for example us-east-1 (optional when boto3 can resolve one)"
+    prompt: "S3 region"
+    password: false
+  - name: S3_BACKUP_BUCKET
+    description: "Bucket that receives backups and restores"
+    prompt: "S3 bucket"
+    password: false
+  - name: S3_BACKUP_ACCESS_KEY
+    description: "Access key for the S3-compatible store"
+    prompt: "S3 access key"
+    password: true
+  - name: S3_BACKUP_SECRET_KEY
+    description: "Secret key for the S3-compatible store"
+    prompt: "S3 secret key"
+    password: true
+  - name: S3_BACKUP_RULES
+    description: "Optional YAML rules file path (default: <profile home>/s3-backup.rules.yaml)"
+    prompt: "S3 backup rules file"
+    password: false
+provides_tools:
+  - s3_ls
+  - s3_pull
+  - s3_push
+  - s3_rm
+provides_hooks: []
+provides_middleware: []

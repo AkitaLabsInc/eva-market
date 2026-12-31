@@ -1,0 +1,24 @@
+[project]
+name = "eva-holographic"
+version = "0.58.0"
+description = "Holographic memory provider for Eva: local SQLite FTS5 fact store with trust scoring and optional HRR/embeddings"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = [
+  # Word forms in search. Pure Python and installs on NetBSD/FreeBSD/Linux/macOS/Windows.
+  "snowballstemmer>=2.2,<4",
+  # HRR vectors and embeddings math. Wheels exist for Linux/macOS/Windows; there is no NetBSD
+  # wheel and the source build needs ninja/scikit-build-core (not available here), so on NetBSD
+  # and FreeBSD numpy comes from pkgsrc/ports (pkgin install py314-numpy / pkg install py311-numpy)
+  # and the plugin picks it up from the system site-packages on first use. Without numpy, keyword
+  # recall and FTS5 still work; structural/HRR and search-by-meaning stay off.
+  "numpy>=1.26,<3; sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32'",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/holographic"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

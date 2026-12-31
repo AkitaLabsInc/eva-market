@@ -1,0 +1,39 @@
+name: calibre-library
+label: Calibre Library
+version: 0.2.0
+manifest_version: 2
+kind: standalone
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/calibre-library
+description: >-
+  Search your calibre e-book libraries and read their EPUB and TXT books, read-only and offline.
+  Three tools (calibre_search, calibre_book, calibre_read; toolset calibre_library) work on the
+  calibre libraries you configure in plugins.entries.calibre-library.settings.paths: the
+  metadata.db database and the book files beside it, with case- and accent-insensitive search,
+  filters, sorting and paged book text. Disclosure: reads only the configured library folders
+  and files inside them; metadata.db is opened read-only and closed after each call; EPUB files
+  are read in place, never extracted; configured library paths and every book file are checked
+  against Eva's read policy before opening. Writes nothing, starts no subprocesses, makes no
+  network calls, uses no credentials and runs no background work. Only EPUB and TXT can be read
+  as text; calibre itself does not need to be installed.
+requires_hermes: ">=1.1.0"
+tags: [calibre, ebooks, epub, library, offline]
+provides_tools:
+  - calibre_book
+  - calibre_read
+  - calibre_search
+provides_hooks: []
+config_schema:
+  paths:
+    type: list
+    default: []
+    description: >-
+      calibre library folders (each one holds a metadata.db). Each library's id is its folder
+      name, for example Calibre_Library for "Calibre Library".
+  max_chars:
+    type: int
+    default: 12000
+    description: >-
+      Characters of book text calibre_read returns per call (1000-100000); longer books are
+      read in parts.

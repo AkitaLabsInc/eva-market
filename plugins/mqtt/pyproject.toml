@@ -1,0 +1,12 @@
+[project]
+name = "eva-mqtt"
+version = "0.8.0"
+description = "MQTT gateway platform for Eva — standard-library MQTT 3.1.1/5.0 client and per-topic routing"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mqtt"

@@ -1,0 +1,15 @@
+[project]
+name = "eva-s3"
+version = "0.2.0"
+description = "Back up, restore, list and remove objects in any S3-compatible store for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = [
+  "boto3>=1.28,<2",
+  "pyyaml>=6,<7",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/s3"

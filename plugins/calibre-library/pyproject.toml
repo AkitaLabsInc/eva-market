@@ -1,0 +1,13 @@
+[project]
+name = "eva-calibre-library"
+version = "0.2.0"
+description = "Calibre Library tools for Eva: search calibre e-book libraries and read their EPUB and TXT books, read-only and offline"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+# Standard library only (sqlite3, zipfile, xml.etree, html.parser).
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/calibre-library"

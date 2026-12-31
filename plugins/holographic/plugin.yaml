@@ -1,0 +1,285 @@
+name: holographic
+label: Holographic
+version: 0.58.0
+kind: exclusive
+author: "Akita Labs — adapted from itpartypattaya/hermes-plugin-holographic (MIT)"
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/holographic
+requires_hermes: ">=1.1.0"
+description: >-
+  Local fact-store memory provider for Eva: SQLite with FTS5 keyword search, trust scoring,
+  entities with aliases, fact history, and HRR (holographic reduced representation) compositional
+  recall, with no API key, network or model calls unless an optional online feature is switched on.
+  Word forms are matched in English, Russian, Spanish, French, Portuguese, Indonesian, German,
+  Hindi, Arabic, Bengali, Italian, Turkish, Polish, Dutch, Estonian and Finnish with bundled
+  Snowball/stem dictionaries, plus Ukrainian, Belarusian, Swahili, Hausa, Yoruba, Somali, Zulu,
+  Afrikaans, Amharic and Tigrinya; Chinese, Japanese, Korean and Thai match by character n-grams.
+  Tools offered to the model: fact_store (add/search/probe/related/reason/contradict/update/change/
+  end/correct/revert/forget/merge/history/list/stats/export/review/entities/alias/rename/
+  delete_entity/split/rebuild_entities/enrich), fact_feedback, and optional fact_experience /
+  fact_bridge. Converted from the MIT community plugin itpartypattaya/hermes-plugin-holographic
+  (original by dusterbloom), keeping the provider name "holographic" and its settings.
+  Disclosure — local only unless an optional online feature is switched on: reads and writes one
+  SQLite file per profile under the plugin data directory
+  ($HERMES_HOME/plugin-data/holographic/memory_store.db unless db_path says otherwise), or with
+  scope: user / chat / thread one file per user or chat in holographic-users/ or holographic-chats/
+  next to it; the legacy plugins.hermes-memory-store config section and $HERMES_HOME/memory_store.db
+  are still read when selected. Each fact version records where it was written (platform, chat type,
+  chat/thread id, session id, turn author's id and display name, and whether the person said it or
+  the agent inferred it; never chat titles) and confirmations keep time, session id and person id;
+  forget deletes facts, versions, vectors and confirmations and keeps only keyed HMAC tombstones.
+  No subprocesses and no telemetry (debug logs carry fact ids and scores, never text). Network is
+  used only when embeddings: on or rerank: on (both off by default): embeddings sends fact texts,
+  non-trivial messages and fact_store search queries to the OpenAI-compatible embeddings endpoint
+  the user configures (embedding_url; HTTPS, plain HTTP only to localhost/private/local names) with
+  a Bearer token whose name comes from embedding_key_env (read from the process environment or the
+  profile .env, never stored in config; no redirects followed); vectors stay in the same SQLite file
+  and are deleted when the option is turned off. rerank: on sends the user's message and up to
+  rerank_top_k (40) candidate fact texts to the configured Cohere-shaped /v1/rerank endpoint with no
+  credential and no redirects; secrets-looking texts and non-recallable facts are screened out and
+  nothing returned is stored. bridge_received (off while absent) reads a separate received store
+  under $HERMES_HOME/holographic-bridge/ only for its configured owner in private chats; pairing
+  with a PC is opt-in. The bundled language dictionaries are gzip-compressed word lists from the
+  sources listed in LICENSES/ (OpenCC, DerivBase.Ru, Open English Wordnet, SudachiDict, jieba,
+  mecab-ko-dic, Wikidata Lexemes, stopwords-iso, spaCy, Snowball). Optional Python packages:
+  snowballstemmer (pure Python; without it words compare exactly) and numpy (pkgsrc/ports
+  py314-numpy / py311-numpy on NetBSD/FreeBSD; without it keyword recall works and HRR/embeddings
+  stay off). No credentials are stored by the plugin.
+tags: [memory, sqlite, fts5, local, privacy]
+provides_tools:
+  - fact_feedback
+  - fact_store
+provides_hooks: []
+provides_middleware: []
+optional_env:
+  - name: OPENAI_API_KEY
+    description: "API key used by the optional embeddings endpoint when embedding_key_env is OPENAI_API_KEY (embeddings off by default)."
+    prompt: "Embeddings API key (optional)"
+    password: true
+config_schema:
+  db_path:
+    type: str
+    default: "$HERMES_HOME/plugin-data/holographic/memory_store.db"
+    description: "SQLite database path; $HERMES_HOME expands to the active profile home."
+  auto_extract:
+    type: bool
+    default: false
+    description: "Store user sentences that state a preference or decision after each turn (off by default)."
+  default_trust:
+    type: float
+    default: 0.5
+    description: "Default trust score for new facts."
+  min_trust_threshold:
+    type: float
+    default: 0.3
+    description: "Minimum trust for search, probe, related, reason and review."
+  temporal_decay_half_life:
+    type: int
+    default: 0
+    description: "Days for temporal trust decay; 0 disables decay."
+  hrr_dim:
+    type: int
+    default: 1024
+    description: "HRR vector dimensions (numpy required for vectors)."
+  hrr_weight:
+    type: float
+    default: 0.3
+    description: "Weight of HRR similarity in ranking when numpy is available."
+  mirror_memory_writes:
+    type: bool
+    default: false
+    description: "Also store built-in memory add writes (MEMORY.md / USER.md) as facts."
+  prefetch_min_coverage:
+    type: float
+    default: 0.3
+    description: "How much of a message a fact must match to be recalled automatically (0-1)."
+  prefetch_repeat_turns:
+    type: int
+    default: 6
+    description: "Turns before a fact may be injected again."
+  prefetch_presence_gate:
+    type: bool
+    default: false
+    description: "Hold back a fact while this session can still see its recall line or fact_store result."
+  prefetch_line_chars:
+    type: int
+    default: 600
+    description: "Characters of a fact shown in recall before a turn; 0 = whole facts."
+  prefetch_max_tokens:
+    type: int
+    default: 0
+    description: "Approximate token budget for the recalled block; 0 = off (up to five facts)."
+  prefetch_max_hints:
+    type: int
+    default: 0
+    description: "Maximum wiki-pointer page stubs in one recall block; 0 = no cap."
+  prefetch_skip_phrases:
+    type: list
+    default: []
+    description: "Messages that are only an approval (for example 'go') and recall nothing."
+  prefetch_clause_coverage:
+    type: bool
+    default: false
+    description: "Experimental: give each of two questions in one message a second coverage look."
+  graph_expansion:
+    type: bool
+    default: false
+    description: "Experimental one-hop memory graph over the entity index."
+  recall_indicator:
+    type: bool
+    default: true
+    description: "Show Eva's recall status line when facts were recalled before a turn."
+  recall_source:
+    type: str
+    default: "off"
+    choices: [off, short]
+    description: "Append where a recalled fact was written (off, or short: date, person, this/another chat)."
+  recall_history:
+    type: bool
+    default: true
+    description: "Mark a recalled fact whose text was changed or corrected in the last 90 days."
+  recall_workspace:
+    type: bool
+    default: false
+    description: "Label facts recalled before a turn that were written in another local Git worktree."
+  feedback_hint:
+    type: bool
+    default: false
+    description: "Append a line asking the agent to rate helpful/misleading facts with fact_feedback."
+  compact_tools:
+    type: bool
+    default: false
+    description: "Short fact_store/fact_feedback descriptions (about 2.4 KB of the tool list)."
+  absolute_dates:
+    type: bool
+    default: true
+    description: "Add the resolved day after a relative day word (today, tomorrow, yesterday...) stored through fact_store."
+  cron_writes:
+    type: bool
+    default: true
+    description: "Allow explicit fact_store/fact_feedback calls in cron runs to write."
+  scope:
+    type: str
+    default: "profile"
+    choices: [profile, user, chat, thread]
+    description: "Store scope: one profile store, or a separate store per user / chat / thread."
+  embeddings:
+    type: str
+    default: "off"
+    choices: [off, on]
+    description: "Search by meaning (ONLINE): fact texts, messages and search queries go to the embeddings endpoint below."
+  embedding_url:
+    type: str
+    default: "https://api.openai.com/v1"
+    description: "OpenAI-compatible embeddings endpoint (HTTPS; plain HTTP only to localhost/private addresses)."
+  embedding_model:
+    type: str
+    default: "text-embedding-3-small"
+    description: "Embeddings model; changing it rebuilds stored vectors."
+  embedding_key_env:
+    type: str
+    default: "OPENAI_API_KEY"
+    description: "Name of the environment variable holding the API key (never the key itself)."
+  embedding_dimensions:
+    type: int
+    description: "Requested vector dimensions (1-65536); leave blank unless the endpoint supports it."
+  embedding_timeout:
+    type: float
+    default: 3.0
+    description: "Seconds per embeddings request (0.5-6)."
+  embedding_min_score:
+    type: float
+    description: "Optional cosine similarity floor (-1 to 1)."
+  embedding_floor_admits:
+    type: str
+    default: "off"
+    choices: [off, on]
+    description: "Let facts at or above embedding_min_score be offered on meaning alone."
+  embedding_prefetch_facts:
+    type: str
+    default: "1"
+    choices: ["0", "1", "2", "3"]
+    description: "Maximum facts recalled before a turn on meaning alone."
+  embedding_weight:
+    type: float
+    default: 0.3
+    description: "Weight of semantic similarity in ranking (0-0.8)."
+  embedding_space:
+    type: str
+    default: ""
+    description: "Vector space label; change it to rebuild vectors if the endpoint changes its model under the same name."
+  embedding_catch_up_seconds:
+    type: float
+    description: "After-turn vector budget in seconds (2-60); blank uses the built-in budget."
+  embedding_fallback_url:
+    type: str
+    default: ""
+    description: "Spare embeddings endpoint serving the same model (asked while the first cannot answer)."
+  embedding_fallback_model:
+    type: str
+    default: ""
+    description: "Spare endpoint's model name; blank uses the first endpoint's."
+  embedding_fallback_key_env:
+    type: str
+    default: ""
+    description: "Spare endpoint's key variable; blank uses the first endpoint's."
+  embedding_reserve_url:
+    type: str
+    default: ""
+    description: "Reserve embeddings model URL with vectors of its own."
+  embedding_reserve_model:
+    type: str
+    default: ""
+    description: "Reserve model name; blank uses text-embedding-3-small."
+  embedding_reserve_key_env:
+    type: str
+    default: ""
+    description: "Reserve model's key variable; blank uses OPENAI_API_KEY."
+  rerank:
+    type: str
+    default: "off"
+    choices: [off, on]
+    description: "Second-stage cross-encoder rescoring (OFFLINE-SAFE/local by default, off): reorders the recall candidate pool."
+  rerank_url:
+    type: str
+    default: "http://127.0.0.1:8080/v1/rerank"
+    description: "Cohere-shaped rerank endpoint, no key sent (HTTPS; plain HTTP only to localhost/private addresses)."
+  rerank_model:
+    type: str
+    default: "local-reranker"
+    description: "Rerank model name (the endpoint's alias)."
+  rerank_top_k:
+    type: int
+    default: 40
+    description: "How deep a candidate pool the cross-encoder sees."
+  rerank_weight:
+    type: float
+    default: 0.0
+    description: "0 = order-only; >0 blends the cross-encoder score with the first-stage score."
+  rerank_window:
+    type: float
+    default: 0.05
+    description: "Cut the tail below this distance of the best score before the top five (only with rerank_weight 0)."
+  rerank_scale:
+    type: str
+    default: "logit"
+    choices: [unit, logit]
+    description: "Score scale of the rerank endpoint: raw logits or [0,1] answers."
+  rerank_timeout:
+    type: float
+    default: 3.0
+    description: "Seconds a rerank call may take."
+  experience:
+    type: str
+    default: "off"
+    choices: [off, on]
+    description: "Record local task outcomes separately from trust (30 days, opt-in)."
+  experience_trace:
+    type: str
+    default: "off"
+    choices: [off, on]
+    description: "Include bounded candidate/stage ids in recorded memory attempts."
+  bridge_received:
+    type: dict
+    default: {}
+    description: "Fact bridge received stores, keyed by pair name; empty disables the bridge."

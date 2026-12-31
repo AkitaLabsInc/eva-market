@@ -1,0 +1,199 @@
+name: mqtt
+label: MQTT
+kind: platform
+version: 0.8.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mqtt
+license: MIT
+description: >
+  MQTT as an Eva platform, adapted from Jason Swindle's MIT community plugin
+  hermes-mqtt (https://github.com/JasonSwindle/hermes-mqtt). Connects to an
+  authenticated broker as its own user with a bundled standard-library MQTT
+  3.1.1/5.0 client (no paho dependency; TCP or TLS with certificate and hostname
+  verification on by default, optional private CA and mutual TLS, QoS 0-1,
+  keepalive, reconnect), subscribes to a topic filter and routes each message by
+  a per-topic policy: deliver renders text (limited to publishing on the reply
+  topic in the Eva SDK), agent starts a turn, job fires an existing cron job via
+  `eva cron run`, drop ignores it. Agent and job policies can opt into burst
+  coalescing (coalesce seconds / coalesce_max). Unmatched topics are dropped
+  rather than escalated, and replies are published as JSON outside the consumed
+  namespace so they can never be re-consumed. Disclosure: one outbound broker
+  connection per gateway (broker url/port/TLS and routing table in plugin
+  settings, password in EVA_MQTT_PASSWORD; CA/cert/key files are read from disk
+  when configured); any publisher the broker ACL admits can start agent turns
+  for topics routed to agent, so set the gateway sender allowlist
+  EVA_MQTT_ALLOWED_USERS=mqtt (the gateway refuses senders while it is empty);
+  job mode spawns `eva cron run <job_id>` as a subprocess with HERMES_HOME set
+  to the profile (the rendered event context is not forwarded);
+  cross-platform deliver to another messaging platform is not available in the
+  plugin SDK.
+requires_hermes: ">=1.1.0"
+provides_tools: []
+provides_hooks: []
+provides_middleware: []
+optional_env:
+  - name: EVA_MQTT_URL
+    description: "Broker URL (e.g. tcp://mqtt.example.com:1883 or mqtts://mqtt.example.com:8883); overrides the plugin setting url"
+    prompt: "MQTT broker URL"
+    password: false
+  - name: EVA_MQTT_PASSWORD
+    description: "Password for the broker user named in EVA_MQTT_USER"
+    prompt: "MQTT password"
+    password: true
+  - name: EVA_MQTT_USER
+    description: "Broker username (default: eva)"
+    prompt: "MQTT user (default eva)"
+    password: false
+  - name: MQTT_SUBSCRIBE
+    description: "Topic filter to subscribe to (default: events/#)"
+    prompt: "MQTT topic filter (default events/#)"
+    password: false
+  - name: EVA_MQTT_PROTOCOL
+    description: "Protocol negotiation: auto (try 5, fall back to 3.1.1), 5, or 3.1.1 (default: auto)"
+    prompt: "MQTT protocol (default auto)"
+    password: false
+  - name: MQTT_PUBLISH_TOPIC
+    description: "Topic replies are published to (default: eva/out)"
+    prompt: "MQTT publish topic (default eva/out)"
+    password: false
+  - name: EVA_MQTT_TLS_CA_FILE
+    description: "CA bundle (PEM) for a private broker CA; omit to use the system trust store"
+    prompt: "MQTT TLS CA file (optional)"
+    password: false
+  - name: EVA_MQTT_TLS_CERT_FILE
+    description: "Client certificate (PEM) for mutual TLS; requires EVA_MQTT_TLS_KEY_FILE"
+    prompt: "MQTT TLS client certificate (optional)"
+    password: false
+  - name: EVA_MQTT_TLS_KEY_FILE
+    description: "Client private key (PEM) for mutual TLS; requires EVA_MQTT_TLS_CERT_FILE"
+    prompt: "MQTT TLS client key (optional)"
+    password: false
+  - name: EVA_MQTT_TLS_KEY_PASSWORD
+    description: "Password for an encrypted MQTT TLS client key"
+    prompt: "MQTT TLS client key password (optional)"
+    password: true
+  - name: EVA_MQTT_TLS_SERVER_NAME
+    description: "Certificate name / SNI override when the URL host is an IP or proxy alias"
+    prompt: "MQTT TLS server name (optional)"
+    password: false
+  - name: EVA_MQTT_TLS_INSECURE
+    description: "UNSAFE: disable TLS certificate verification (last-resort lab option)"
+    prompt: "MQTT TLS insecure (default false)"
+    password: false
+  - name: EVA_MQTT_ALLOWED_USERS
+    description: "Gateway sender allowlist for inbound MQTT events; set it to 'mqtt' so routed events reach the agent"
+    prompt: "MQTT allowed senders (usually mqtt)"
+    password: false
+  - name: EVA_MQTT_HOME_CHANNEL
+    description: "Default chat id for cron deliver=mqtt (carried as the reply envelope's reply_to)"
+    prompt: "MQTT home channel chat id (optional)"
+    password: false
+  - name: MQTT_HERMES_URL
+    description: "Deprecated — use EVA_MQTT_URL"
+    prompt: "MQTT broker URL (deprecated alias)"
+    password: false
+  - name: MQTT_HERMES_PASSWORD
+    description: "Deprecated — use EVA_MQTT_PASSWORD"
+    prompt: "MQTT password (deprecated alias)"
+    password: true
+  - name: MQTT_HERMES_USER
+    description: "Deprecated — use EVA_MQTT_USER"
+    prompt: "MQTT user (deprecated alias)"
+    password: false
+  - name: MQTT_HERMES_PROTOCOL
+    description: "Deprecated — use EVA_MQTT_PROTOCOL"
+    prompt: "MQTT protocol (deprecated alias)"
+    password: false
+  - name: MQTT_HERMES_TLS_CA_FILE
+    description: "Deprecated — use EVA_MQTT_TLS_CA_FILE"
+    prompt: "MQTT TLS CA file (deprecated alias)"
+    password: false
+  - name: MQTT_HERMES_TLS_CERT_FILE
+    description: "Deprecated — use EVA_MQTT_TLS_CERT_FILE"
+    prompt: "MQTT TLS client certificate (deprecated alias)"
+    password: false
+  - name: MQTT_HERMES_TLS_KEY_FILE
+    description: "Deprecated — use EVA_MQTT_TLS_KEY_FILE"
+    prompt: "MQTT TLS client key (deprecated alias)"
+    password: false
+  - name: MQTT_HERMES_TLS_KEY_PASSWORD
+    description: "Deprecated — use EVA_MQTT_TLS_KEY_PASSWORD"
+    prompt: "MQTT TLS client key password (deprecated alias)"
+    password: true
+  - name: MQTT_HERMES_TLS_SERVER_NAME
+    description: "Deprecated — use EVA_MQTT_TLS_SERVER_NAME"
+    prompt: "MQTT TLS server name (deprecated alias)"
+    password: false
+  - name: MQTT_HERMES_TLS_INSECURE
+    description: "Deprecated — use EVA_MQTT_TLS_INSECURE"
+    prompt: "MQTT TLS insecure (deprecated alias)"
+    password: false
+config_schema:
+  url:
+    type: str
+    default: ""
+    description: "MQTT broker URL, e.g. tcp://mqtt.example.com:1883 or mqtts://mqtt.example.com:8883 (env EVA_MQTT_URL overrides)"
+  username:
+    type: str
+    default: ""
+    description: "Broker username (blank = 'eva'; env EVA_MQTT_USER overrides)"
+  client_id:
+    type: str
+    default: ""
+    description: "MQTT client id (blank = eva-<hostname>)"
+  subscribe:
+    type: str
+    default: "events/#"
+    description: "Topic filter to subscribe to (env MQTT_SUBSCRIBE overrides)"
+  protocol:
+    type: str
+    default: "auto"
+    description: "Protocol negotiation: auto (try 5.0 then 3.1.1), 5, or 3.1.1"
+  publish_topic:
+    type: str
+    default: "eva/out"
+    description: "Topic replies and deliver: mqtt messages are published to; keep it outside the subscription (env MQTT_PUBLISH_TOPIC overrides)"
+  accept_retained:
+    type: bool
+    default: false
+    description: "Accept retained messages as new events (default false: retained messages are stale)"
+  topics:
+    type: dict
+    default: {}
+    description: "Per-topic routing table: prefix -> {mode: deliver|agent|job|drop, chat_id, template, job_id, coalesce, coalesce_max}"
+  default:
+    type: dict
+    default: {}
+    description: "Policy for topics with no matching prefix; blank = {mode: drop}"
+  max_concurrent:
+    type: int
+    default: 4
+    description: "Actions in flight before inbound backpressure"
+  max_packet_bytes:
+    type: int
+    default: 16777216
+    description: "Refuse inbound MQTT packets larger than this many bytes (default 16 MiB)"
+  max_render_chars:
+    type: int
+    default: 65536
+    description: "Cap rendered prompt/reply text; longer text is truncated with a marker (default 64 KiB)"
+  tls_ca_file:
+    type: str
+    default: ""
+    description: "CA bundle (PEM) for a private broker CA; blank = system trust store (only used for mqtts://)"
+  tls_cert_file:
+    type: str
+    default: ""
+    description: "Client certificate (PEM) for mutual TLS; requires tls_key_file"
+  tls_key_file:
+    type: str
+    default: ""
+    description: "Client private key (PEM) for mutual TLS; requires tls_cert_file"
+  tls_server_name:
+    type: str
+    default: ""
+    description: "Certificate name / SNI override when the broker URL host is an IP or proxy alias"
+  tls_insecure:
+    type: bool
+    default: false
+    description: "UNSAFE: disable TLS certificate verification (last-resort lab option)"

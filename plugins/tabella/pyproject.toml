@@ -1,0 +1,26 @@
+[project]
+name = "eva-tabella"
+version = "2.1.0"
+description = "Tabella document tools for Eva: read, convert and create documents locally"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = [
+  # Document creation / pure-Python office reading. All of these install from
+  # wheels or pure-Python sdists on NetBSD, FreeBSD, Linux and macOS.
+  "python-docx>=1.0,<2.0",
+  "openpyxl>=3.1,<4.0",
+  "python-pptx>=0.6,<2.0",
+  "odfpy>=1.4,<2.0",
+  "weasyprint>=70.0,<71.0",
+  # Primary read/OCR engines. Their Rust wheels exist for Linux/macOS/Windows
+  # only; the markers skip them on NetBSD/FreeBSD so a plugin install/repair
+  # there never tries to build an impossible wheel. The pure-Python fallbacks
+  # in read.py cover DOCX/XLSX/PPTX/ODT/ODS/ODP/CSV/EPUB/RTF.
+  "firecrawl-anydoc>=0.1.1,<0.3.0; sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32'",
+  "liteparse>=2.0.0,<3.0.0; sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32'",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tabella"

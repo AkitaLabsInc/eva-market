@@ -1,0 +1,47 @@
+name: data-lens
+label: Data Lens
+kind: standalone
+version: 0.2.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/data-lens
+description: >-
+  Structural maps and exact bounded queries for local CSV, JSON-array and JSONL
+  files, converted to the Eva SDK from the MIT community plugin itsolaph/data-lens
+  (credited in the README and LICENSE). When read_file's default page of a large
+  file inside configured roots would flood context, a tool_execution wrapper
+  replaces it with a typed map computed over all records; two read-only tools
+  (data_lens_profile, data_lens_query) then filter, group and aggregate with
+  exact Decimal sums. Standard library only, no network, no model calls, no
+  subprocesses. Disclosure: reads only .csv/.json/.jsonl/.ndjson files under the
+  explicitly configured roots (default none = nothing readable) and only when
+  host_local is opted in and Eva's host read policy allows the path; files that
+  look like credentials, protected names/directories, Eva's profile home and the
+  plugin's own directory are refused. It writes nothing, executes nothing and
+  sends nothing; the replacement map is derived from a second bounded local read
+  of the same file. Field names and values in results are untrusted data.
+requires_hermes: ">=1.1.0"
+tags: [data, csv, json, jsonl, query, files, analytics, local, privacy]
+provides_tools:
+  - data_lens_profile
+  - data_lens_query
+provides_hooks: []
+provides_middleware:
+  - tool_execution
+config_schema:
+  roots:
+    type: list
+    default: []
+    description: "Absolute host directories Data Lens may read. Empty (default) = nothing is readable; '/' is rejected."
+  host_local:
+    type: bool
+    default: false
+    description: "Set true only when the agent's file tools run on this same machine (not Docker/SSH/remote)."
+  intercept_read_file:
+    type: bool
+    default: true
+    description: "Replace default read_file pages of large in-root data files with a structural map."
+  limits:
+    type: dict
+    default: {}
+    description: "Optional bounds (max_rows, max_bytes, time_limit_s, ...). Cannot exceed hard ceilings."

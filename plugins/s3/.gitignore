@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+uv.lock
+.ruff_cache/
+.coverage

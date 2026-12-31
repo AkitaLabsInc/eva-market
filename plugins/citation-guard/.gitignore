@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+uv.lock
+bench/.bench_cache.json
+bench/run.log
+.DS_Store
+bench/*.log

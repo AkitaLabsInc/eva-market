@@ -1,0 +1,80 @@
+name: zotero
+label: Zotero
+version: 1.0.0
+manifest_version: 2
+kind: standalone
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/zotero
+requires_hermes: ">=1.1.0"
+tags: [zotero, research, literature, citations, local-first]
+description: >
+  Zotero for Eva: search and read the papers in your Zotero library before the web, from a
+  local, read-only full-text index built from a copy of zotero.sqlite and Zotero's extracted
+  text cache, so it works with Zotero open or closed. Four tools (zotero_status,
+  zotero_search, zotero_read, zotero_sync) with coverage verdicts, highlights and notes,
+  tables and provenance flags; an `eva zotero doctor|snapshot|sync` CLI; and the bundled
+  `zotero:zotero-library` skill. No API key, no Python dependencies, no subprocesses.
+  Disclosure: reads the Zotero data directory (zotero.sqlite and its WAL, and
+  .zotero-ft-cache files under storage/), Zotero's prefs.js to locate it, and the optional
+  markdown_path folder; writes only its own plugin data directory (the snapshot copy, the
+  FTS5 index and a sync lock); its single network call is an optional loopback request to
+  Zotero 7's local API on 127.0.0.1:23119 for formatted citations (off by default in
+  Zotero), bypassing proxies; no telemetry, credentials, shell commands or background
+  processes. Adapted from gerdosi/hermes-zotero (MIT, © Gábor Erdősi).
+provides_tools:
+  - zotero_read
+  - zotero_search
+  - zotero_status
+  - zotero_sync
+config_schema:
+  zotero_data_dir:
+    type: str
+    default: ""
+    label: "Zotero data directory"
+    description: "Zotero data directory. Empty = find it from Zotero's prefs.js, then ~/Zotero."
+  markdown_path:
+    type: str
+    default: ""
+    label: "Markdown corpus folder"
+    description: "Optional folder of your own converted Markdown papers; preferred over Zotero's text cache."
+  libraries:
+    type: list
+    default: ["user"]
+    label: "Libraries to index"
+    description: "Libraries to index: 'user' and/or numeric group IDs."
+  coverage_strong_min:
+    type: int
+    default: 8
+    label: "Strong coverage minimum"
+    description: "Matching papers needed for a 'strong' coverage verdict."
+  coverage_recent_min:
+    type: int
+    default: 2
+    label: "Recent papers minimum"
+    description: "Recent matching papers needed for 'strong'."
+  coverage_recent_years:
+    type: int
+    default: 5
+    label: "Recent years"
+    description: "How many years count as recent."
+  sync_batch_items:
+    type: int
+    default: 200
+    label: "Sync batch size"
+    description: "Items indexed per transaction during sync."
+  sync_tool_budget_seconds:
+    type: int
+    default: 30
+    label: "Sync tool time budget"
+    description: "Time limit for one zotero_sync tool call (5-60)."
+  read_max_chars_default:
+    type: int
+    default: 4000
+    label: "Default read size"
+    description: "Default characters returned by zotero_read."
+  read_max_chars_cap:
+    type: int
+    default: 12000
+    label: "Maximum read size"
+    description: "Hard cap on characters returned by zotero_read."
