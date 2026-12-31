@@ -1,0 +1,73 @@
+name: caldav
+label: CalDAV Connector
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/caldav
+license: MIT
+description: >
+  CalDAV Connector for Eva: calendars (VEVENT), tasks (VTODO) and CardDAV address
+  books behind one connector. Each module — calendar, tasks, contacts — can be
+  switched on or off in the plugin settings, so you can run calendar only,
+  calendar and tasks, or all three. Auto-discovers the server from DNS SRV
+  records (_caldavs._tcp / _caldav._tcp) or an explicit URL, and speaks plain
+  WebDAV over HTTPS with standard-library Python only, so it runs the same on
+  NetBSD, Linux and FreeBSD: eight tools (caldav_status, caldav_list_events,
+  caldav_add_event, caldav_list_tasks, caldav_add_task, caldav_complete_task,
+  caldav_search_contacts, caldav_sync) and an `eva caldav` CLI.
+  Disclosure: connects to the CalDAV/CardDAV server you configure (the password
+  comes from the CALDAV_PASSWORD secret in the profile .env; the username from
+  plugin settings); reads calendars, tasks and address books, and creates or
+  completes events/tasks when asked; `eva caldav sync` writes a local JSON
+  snapshot of the enabled modules into the plugin data directory; no
+  subprocesses, no telemetry, no background work.
+requires_hermes: ">=1.0.6"
+provides_tools:
+  - caldav_add_event
+  - caldav_add_task
+  - caldav_complete_task
+  - caldav_list_events
+  - caldav_list_tasks
+  - caldav_search_contacts
+  - caldav_status
+  - caldav_sync
+provides_hooks: []
+provides_middleware: []
+optional_env:
+  - name: CALDAV_PASSWORD
+    description: "Password (or app password) for the CalDAV account; the username goes in the plugin settings"
+    prompt: "CalDAV password"
+    password: true
+config_schema:
+  url:
+    type: str
+    default: ""
+    description: "CalDAV server base URL, e.g. https://example.com:2080/ — blank = discover from the username's domain (DNS SRV + well-known)"
+  username:
+    type: str
+    default: ""
+    description: "CalDAV account username (usually your email address)"
+  calendar:
+    type: bool
+    default: true
+    description: "Sync calendars — events (VEVENT)"
+  tasks:
+    type: bool
+    default: true
+    description: "Sync tasks — to-dos (VTODO)"
+  contacts:
+    type: bool
+    default: false
+    description: "Sync address books — CardDAV contacts"
+  timezone:
+    type: str
+    default: ""
+    description: "IANA timezone for reading and writing times (e.g. America/Toronto); blank = system local time"
+  lookahead_days:
+    type: int
+    default: 14
+    description: "Default number of days ahead for event listings and the sync snapshot"
+  default_calendar:
+    type: str
+    default: ""
+    description: "Calendar used when adding events/tasks without an explicit calendar (name substring); blank = first writable calendar"

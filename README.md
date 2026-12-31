@@ -15,6 +15,7 @@ directory (`plugin.yaml` + `__init__.py` + `README.md` + `tests/`), installable 
 | [GitHub Copilot](plugins/github-copilot/README.md) | Model providers `copilot` (Copilot API with a GitHub token) and `copilot-acp` (your installed Copilot CLI over ACP). | `eva plugins install github-copilot` |
 | [MCP Serve](plugins/mcp-serve/README.md) | `eva mcp-serve`: run Eva as a stdio MCP server exposing the profile's conversations, messages and event polling to any MCP client. | `eva plugins install mcp-serve` |
 | [Agent Importers](plugins/agent-importers/README.md) | `eva import-agent`: import OpenClaw, Claude Code, Codex, Cursor, Antigravity, Grok Bot and OpenBot setups into Eva (instructions, memories, skills, MCP servers, hooks, cron); `eva claw migrate|cleanup` kept. | `eva plugins install agent-importers` |
+| [CalDAV Connector](plugins/caldav/README.md) | Calendars (VEVENT), tasks (VTODO) and CardDAV address books behind one connector — each module (calendar / tasks / contacts) switchable, DNS SRV auto-discovery, stdlib-only client for NetBSD/Linux/FreeBSD, `eva caldav` CLI, seven tools, local snapshot sync. | `eva plugins install caldav` |
 
 ## Layout
 
