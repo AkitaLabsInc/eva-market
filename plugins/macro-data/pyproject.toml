@@ -1,0 +1,12 @@
+[project]
+name = "eva-macro-data"
+version = "0.1.0"
+description = "US Treasury yield curve, FRED macro series and a recession-watch dashboard for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/macro-data"

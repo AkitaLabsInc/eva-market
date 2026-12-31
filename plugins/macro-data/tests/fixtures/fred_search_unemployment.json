@@ -1,0 +1,63 @@
+{
+  "realtime_start": "2026-12-31",
+  "realtime_end": "2026-12-31",
+  "count": 3,
+  "offset": 0,
+  "limit": 10,
+  "seriess": [
+    {
+      "id": "UNRATE",
+      "realtime_start": "2026-12-31",
+      "realtime_end": "2026-12-31",
+      "title": "Unemployment Rate",
+      "observation_start": "1948-01-01",
+      "observation_end": "2026-11-01",
+      "frequency": "Monthly",
+      "frequency_short": "M",
+      "units": "Percent",
+      "units_short": "%",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "seasonal_adjustment_short": "SA",
+      "last_updated": "2026-12-04 07:44:03-06",
+      "popularity": 96,
+      "group_popularity": 96,
+      "notes": "The unemployment rate represents the number of unemployed as a percentage of the labor force."
+    },
+    {
+      "id": "UNRATENSA",
+      "realtime_start": "2026-12-31",
+      "realtime_end": "2026-12-31",
+      "title": "Unemployment Rate (Not Seasonally Adjusted)",
+      "observation_start": "1948-01-01",
+      "observation_end": "2026-11-01",
+      "frequency": "Monthly",
+      "frequency_short": "M",
+      "units": "Percent",
+      "units_short": "%",
+      "seasonal_adjustment": "Not Seasonally Adjusted",
+      "seasonal_adjustment_short": "NSA",
+      "last_updated": "2026-12-04 07:44:04-06",
+      "popularity": 76,
+      "group_popularity": 76,
+      "notes": "The unemployment rate represents the number of unemployed as a percentage of the labor force."
+    },
+    {
+      "id": "U6RATE",
+      "realtime_start": "2026-12-31",
+      "realtime_end": "2026-12-31",
+      "title": "Total Unemployed, Plus All Persons Marginally Attached, Plus Total Employed Part Time for Economic Reasons as a Percent of the Civilian Labor Force Plus All Persons Marginally Attached (U-6)",
+      "observation_start": "1994-01-01",
+      "observation_end": "2026-11-01",
+      "frequency": "Monthly",
+      "frequency_short": "M",
+      "units": "Percent",
+      "units_short": "%",
+      "seasonal_adjustment": "Seasonally Adjusted",
+      "seasonal_adjustment_short": "SA",
+      "last_updated": "2026-12-05 08:01:11-06",
+      "popularity": 63,
+      "group_popularity": 63,
+      "notes": "U-6 includes discouraged workers and the underemployed."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+name: macro-data
+label: Macro Data
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/macro-data
+manifest_version: 2
+description: >
+  Macro Data for Eva: keyless US Treasury yield curve and spreads plus optional-key
+  FRED macro series and a recession-watch dashboard. Four tools (toolset macro:
+  macro_yield_curve, macro_series, macro_series_search, macro_dashboard) and the
+  `eva macro yield-curve|dashboard|series` CLI. macro_yield_curve reads the U.S.
+  Department of the Treasury Daily Treasury Par Yield Curve Rates (standard maturities,
+  10y-2y and 10y-3m spreads, inversion flags, honest as-of date). macro_series fetches
+  FRED observations by series ID or friendly name (DFF, DGS10, CPIAUCSL, PCEPILFE,
+  UNRATE, PAYEMS, ICSA, GDPC1) with optional date range, frequency and aggregation;
+  macro_series_search searches FRED series titles. macro_dashboard builds a
+  recession-watch snapshot from real series: yield spreads and inversion flag,
+  unemployment trend with a Sahm-rule-style check when enough history exists, initial
+  claims trend, CPI and core PCE YoY, payrolls change and the effective fed funds rate.
+  Disclosure: this plugin makes HTTPS GET requests only, and only through Eva's
+  services.http.request: home.treasury.gov (keyless yield-curve XML/CSV downloads) and
+  api.stlouisfed.org/fred (series observations and series search). FRED requires the
+  optional free key EVA_FINANCE_FRED_API_KEY, read from the profile's Eva secrets with a
+  process-environment fallback; the key travels only in FRED query strings and is
+  scrubbed from every result and error message. Responses are cached in one SQLite file
+  (macro-cache.sqlite3) under the plugin data directory (services.data_dir); nothing
+  else is written. No subprocesses, no telemetry, no background work, no self-updating.
+  Economic data is as published by the Treasury and FRED (may be delayed or revised);
+  the dashboard's checks are descriptive, not a forecast, and nothing here is
+  investment advice.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_FINANCE_FRED_API_KEY
+    description: "FRED API key (free from fred.stlouisfed.org) for macro_series, macro_series_search and the FRED sections of macro_dashboard"
+    prompt: "FRED API key"
+    password: true
+provides_tools:
+  - macro_dashboard
+  - macro_series
+  - macro_series_search
+  - macro_yield_curve
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 900
+    label: "Cache TTL (seconds)"
+    description: "Seconds a fetched Treasury or FRED response stays cached under the plugin data directory (default 900, max 86400). 0 disables all caching."
+  sahm_threshold:
+    type: float
+    default: 0.5
+    label: "Sahm-rule threshold (percentage points)"
+    description: "Threshold for the dashboard's Sahm-rule-style check: current 3-month average unemployment rate minus the minimum of the prior 12 three-month averages (default 0.5 pp, the published rule's trigger)."
+tags:
+  - finance
+  - macro
+  - treasury
+  - fred
+  - recession
+  - inflation
+  - commands
