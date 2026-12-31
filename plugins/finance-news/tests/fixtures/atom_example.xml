@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Central Bank Newsroom</title>
+  <link href="https://example.org/news" rel="alternate"/>
+  <updated>2026-12-31T12:00:00Z</updated>
+  <id>urn:uuid:example-feed</id>
+  <entry>
+    <title type="html">Central Bank announces an emergency &lt;em&gt;rate cut&lt;/em&gt; of 50 basis points</title>
+    <link rel="alternate" href="https://example.org/news/emergency-rate-cut"/>
+    <id>urn:uuid:example-1</id>
+    <published>2026-12-31T11:30:00Z</published>
+    <updated>2026-12-31T11:45:00Z</updated>
+    <summary type="html">&lt;p&gt;The committee cut the policy rate in an &lt;strong&gt;emergency&lt;/strong&gt; decision, citing labour-market risks.&lt;/p&gt;</summary>
+  </entry>
+  <entry>
+    <title>Quarterly Inflation Report published</title>
+    <link href="https://example.org/news/inflation-report"/>
+    <id>urn:uuid:example-2</id>
+    <updated>2026-12-30T09:00:00+01:00</updated>
+    <content>Inflation fell for a third month; the report discusses guidance and the outlook.</content>
+  </entry>
+</feed>

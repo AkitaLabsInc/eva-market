@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+ <channel>
+    <atom:link href="https://www.sec.gov/rss/litigation/litreleases.xml" rel="self" type="application/rss+xml" />
+    <pubDate>Wed, 26 Jul 2023 00:00:01 GMT</pubDate>
+    <lastBuildDate>Wed, 26 Jul 2023 09:44:12 EDT</lastBuildDate>
+<item>
+    <title>Joseph C. Lewis, et al.</title>
+    <link>https://www.sec.gov/litigation/litreleases/2023/lr25789.htm</link>
+    <description>SEC Charges Investor Joseph C. Lewis and Associates with Insider Trading</description>
+    <guid isPermaLink="false">LR-25789</guid>
+    <pubDate>Wed, 26 Jul 2023 09:44:12 EDT</pubDate>
+</item>
+<item>
+    <title>Brandon Charnas</title>
+    <link>https://www.sec.gov/litigation/litreleases/2023/lr25788.htm</link>
+    <description>SEC Files Subpoena Enforcement Action Against Real Estate Broker</description>
+    <guid isPermaLink="false">LR-25788</guid>
+    <pubDate>Tue, 25 Jul 2023 13:43:35 EDT</pubDate>
+</item>
+</channel>
+</rss>

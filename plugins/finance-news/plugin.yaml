@@ -1,0 +1,68 @@
+name: finance-news
+label: Finance News
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/finance-news
+license: MIT
+requires_hermes: ">=1.1.0"
+description: >
+  Finance breaking-news stream for Eva: reads official/public RSS 2.0, Atom and RDF
+  feeds (curated defaults from the Federal Reserve, SEC, BLS and BEA, plus optional
+  user-added feeds), matches them against a ticker/keyword watchlist, deduplicates by
+  canonical link and normalised title, and scores priority transparently (+2 official
+  source, +2 watchlist hit, +1 breaking keyword in the title; high at 3 or more).
+  Tools (toolset finance_news): news_sources, news_watch, news_latest, news_search,
+  news_symbol, news_poll. CLI: eva finance-news sources|latest|watch|poll|schedule.
+  Disclosure: fetches the configured public feeds directly from their sites:
+  federalreserve.gov, sec.gov, home.treasury.gov, bls.gov, bea.gov and any
+  user-added feed hosts; only public RSS/Atom, no API keys; headlines and summaries
+  are shown as published, not rewritten; polling via Eva cron (schedule creates one
+  job through the SDK cron service); not investment advice. Stores the feed registry,
+  watchlist, cached items, poll cursor and source status in one SQLite file under the
+  plugin data directory; no telemetry, no subprocesses, no writes elsewhere.
+config_schema:
+  poll_interval_minutes:
+    type: int
+    default: 15
+    label: Poll interval (minutes)
+    description: "Default interval used by `eva finance-news schedule` and the cron prompt."
+  max_items_per_source:
+    type: int
+    default: 50
+    label: Max items per source
+    description: "Newest entries kept from each feed on every poll (1-200)."
+  summary_chars:
+    type: int
+    default: 400
+    label: Summary length (characters)
+    description: "Summaries are stripped of HTML and cut to this many characters (20-4000)."
+  watch_only:
+    type: bool
+    default: true
+    label: Alert only high-priority items
+    description: "When true, the news_poll alert text lists only high-priority items."
+  timezone:
+    type: str
+    default: America/New_York
+    label: Display timezone
+    description: "IANA timezone used when rendering times in the CLI and alert text; stored timestamps are UTC."
+  deliver:
+    type: str
+    default: ""
+    label: Cron delivery target
+    description: "Where `eva finance-news schedule` delivers poll output (any Eva cron --deliver target, e.g. telegram, discord, local). Empty uses Eva's default."
+  symbol_aliases:
+    type: str
+    default: ""
+    label: Symbol aliases
+    description: "Optional aliases for news_symbol, e.g. 'NVDA=Nvidia, GPU; AAPL=Apple'. The ticker itself always matches."
+provides_tools:
+  - news_latest
+  - news_poll
+  - news_search
+  - news_sources
+  - news_symbol
+  - news_watch
+provides_hooks: []
+provides_middleware: []

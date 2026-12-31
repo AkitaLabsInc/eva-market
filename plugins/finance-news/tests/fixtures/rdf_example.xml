@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns="http://purl.org/rss/1.0/"
+         xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://example.org/rdf-feed">
+    <title>Example RDF Feed</title>
+    <link>https://example.org/</link>
+    <description>RSS 1.0 sample for parser tests</description>
+    <items>
+      <rdf:Seq>
+        <rdf:li rdf:resource="https://example.org/a"/>
+        <rdf:li rdf:resource="https://example.org/b"/>
+      </rdf:Seq>
+    </items>
+  </channel>
+  <item rdf:about="https://example.org/a">
+    <title>Regulator fines bank over sanctions breaches</title>
+    <link>https://example.org/a</link>
+    <description>&lt;p&gt;The regulator imposed a fine for &lt;b&gt;sanctions&lt;/b&gt; violations.&lt;/p&gt;</description>
+    <dc:date>2026-12-29T15:00:00Z</dc:date>
+  </item>
+  <item rdf:about="https://example.org/b">
+    <title>Merger review extended</title>
+    <link>https://example.org/b</link>
+    <description>The review of the proposed acquisition was extended by 30 days.</description>
+    <dc:date>2026-12-28T08:15:00-05:00</dc:date>
+  </item>
+</rdf:RDF>

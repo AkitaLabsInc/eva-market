@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title>News Releases</title>
+        <link>https://www.census.gov/newsroom/press-releases.html</link>
+        <description>View the most recent news releases published by the Census Bureau.</description>
+        <language>en-us</language>
+        <copyright>Contact the Public Information Office for further information</copyright>
+        <lastBuildDate>Wed, 23 Dec 2026 12:44:16 -0500</lastBuildDate>
+        <pubDate>Wed, 23 Dec 2026 12:44:16 -0500</pubDate>
+        <generator>cq5.5</generator>
+        <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+        <atom:link href="https://www.census.gov/newsroom/press-releases.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>2021-2025 American Community Survey 5-Year Estimates Release Date</title>
+            <description>The U.S. Census Bureau will release the 2021-2025 American Community Survey (ACS) 5-year estimates on Thursday, January 21, 2027.</description>
+            <link />
+            <guid />
+            <pubDate>Wed, 23 Dec 2026 12:44:16 -0500</pubDate>
+        </item>
+        <item>
+            <title>Vintage 2026 Population Estimates Release Data Now Available</title>
+            <description> Historically low net international migration and highest number of states lose population since 1945.</description>
+            <link />
+            <guid />
+            <pubDate>Fri, 18 Dec 2026 16:36:03 -0500</pubDate>
+        </item>
+        </channel>
+</rss>

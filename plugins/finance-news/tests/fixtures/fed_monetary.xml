@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0">
+    <channel>
+        <title>FRB: Press Release - Monetary Policy</title>
+        <link>https://www.federalreserve.gov/feeds/feeds.htm</link>
+        <description>Press releases about monetary policy from the Federal Reserve Board</description>
+        <language>en</language>
+        <item>
+            <title>Minutes of the Federal Open Market Committee, December 8-9, 2026</title>
+            <link>https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm</link>
+            <guid>https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm</guid>
+            <description>Minutes of the Federal Open Market Committee, December 8-9, 2026</description>
+            <category>Monetary Policy</category>
+            <pubDate>Wed, 30 Dec 2026 19:00:00 GMT</pubDate>    
+        </item>
+        <item>
+            <title>Federal Reserve issues FOMC statement</title>
+            <link>https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm</link>
+            <guid>https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm</guid>
+            <description>Federal Reserve issues FOMC statement</description>
+            <category>Monetary Policy</category>
+            <pubDate>Wed, 9 Dec 2026 19:00:00 GMT</pubDate>    
+        </item>
+        </channel>
+</rss>

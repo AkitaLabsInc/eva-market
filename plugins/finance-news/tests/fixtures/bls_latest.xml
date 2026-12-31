@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0" xml:base="https://www.bls.gov/feeds">
+	<channel>
+		<title>Major Economic Indicators Latest Numbers</title>
+		<link>https://www.bls.gov/bls/</link>
+		<description>Latest Numbers for Major Economic Indicators, U.S. Bureau of Labor Statistics</description>
+		<language>en</language>
+		<item>
+			<title>Major Economic Indicators Latest Numbers</title>
+			<link>https://www.bls.gov/bls/</link>
+			<description>													&lt;p&gt;Consumer Price Index (CPI):								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="All items, U.S. city average, all urban consumers, 1982-84=100, 1-month percent change, seasonally adjusted" class="data"&gt;-0.1%  in Nov 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/cpi.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																										&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=CUSR0000SA0&amp;amp;output_view=pct_1mth"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																																			&lt;p&gt;Unemployment Rate:								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="In percent, seasonally adjusted" class="data"&gt;4.0%  in Nov 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/empsit.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																		&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=LNS14000000"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																												&lt;p&gt;Payroll Employment:								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="Number of jobs, 1-month net change, seasonally adjusted" class="data"&gt;-6,000(p)  in Nov 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/empsit.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																										&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=CES0000000001&amp;amp;output_view=net_1mth"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																												&lt;p&gt;Average Hourly Earnings:								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="For all employees, seasonally adjusted" class="data"&gt;+$0.08(p)  in Nov 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/empsit.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																										&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=CES0500000003&amp;amp;output_view=net_1mth"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																																			&lt;p&gt;Producer Price Index - Final Demand:								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="Final Demand, 1-month percent change, seasonally adjusted" class="data"&gt;-0.1%(p)  in Nov 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/ppi.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																										&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=WPSFD4&amp;amp;output_view=pct_1mth"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																																			&lt;p&gt;Employment Cost Index (ECI):								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="Compensation, all civilian workers, quarterly percent change, seasonally adjusted" class="data"&gt;+0.8%  in 3rd Qtr of 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/eci.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																		&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=CIS1010000000000Q"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																																			&lt;p&gt;Productivity:								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="Output per hour, nonfarm business, percent change from previous quarter at annual rate, seasonally adjusted" class="data"&gt;+4.9%(r)  in 3rd Qtr of 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/prod2.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																		&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=PRS85006092"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																																			&lt;p&gt;U.S. Import Price Index:								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="All imports, 1-month percent change, not seasonally adjusted" class="data"&gt;+0.8%  in Nov 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/ximpim.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																										&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=EIUIR&amp;amp;output_view=pct_1mth"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																												&lt;p&gt;U.S. Export Price Index:								&lt;br&gt;
+																					&lt;strong&gt;&lt;span title="All exports, 1-month percent change, not seasonally adjusted" class="data"&gt;-0.7%  in Nov 2026&lt;/span&gt;&lt;/strong&gt;&lt;br&gt;													&lt;a href="https://www.bls.gov/news.release/ximpim.toc.htm"&gt;News Release&lt;/a&gt;&lt;br&gt;		
+																										&lt;a href="https://data.bls.gov/pdq/SurveyOutputServlet?data_tool=latest_numbers&amp;amp;series_id=EIUIQ&amp;amp;output_view=pct_1mth"&gt;Historical Data&lt;/a&gt;
+							&lt;/p&gt;
+																									&lt;p&gt;&lt;strong&gt;p&lt;/strong&gt;- preliminary&lt;/p&gt;				</description>
+			<pubDate>Wed, 30 Dec 2026 10:02:04 -0500</pubDate>
+			<dc:creator>U.S. Bureau of Labor Statistics</dc:creator>
+		</item>
+	</channel>
+</rss>
