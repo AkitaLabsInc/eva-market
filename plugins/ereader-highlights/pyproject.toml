@@ -1,0 +1,13 @@
+[project]
+name = "eva-ereader-highlights"
+version = "0.2.0"
+description = "E-reader highlights for Eva: Kindle My Clippings.txt and KOReader sidecars, offline and read-only"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+# Standard library only: KOReader's Lua data files are read by this plugin's own parser, never run.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/ereader-highlights"

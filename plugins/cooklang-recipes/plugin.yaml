@@ -1,0 +1,41 @@
+name: cooklang-recipes
+label: Cooklang Recipes
+kind: standalone
+version: 0.2.0
+manifest_version: 2
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/cooklang-recipes
+description: >-
+  Cooklang Recipes for Eva: your Cooklang recipes (.cook) and meal plans
+  (.menu), offline and read-only — search, "what can I cook" against your
+  pantry, recipes scaled by the Cooklang rules, and shopping lists by aisle.
+  Three tools (cook_search, cook_recipe, cook_shopping_list; toolset
+  cooklang_recipes) work on the folders configured in
+  plugins.entries.cooklang-recipes.settings.collections and are offered only
+  while at least one is configured. Pure standard-library Python, so it runs
+  the same on NetBSD, Linux and FreeBSD. Disclosure: reads only the configured
+  recipe folders and the .cook, .menu, aisle.conf and pantry.conf files inside
+  them, after Eva's read policy check allows each configured path; never
+  writes, never modifies recipes, no network, no subprocesses, no credentials,
+  no environment variables, no telemetry and no background work; each call
+  reads the configured folders afresh and keeps nothing between calls. Recipe
+  text is returned to the model as content, and recipe folders are personal
+  data that goes to the model provider you use like anything else in a
+  conversation.
+requires_hermes: ">=1.1.0"
+tags: [cooklang, recipes, cooking, meal-planning, shopping-list, offline, read-only]
+provides_tools:
+  - cook_recipe
+  - cook_search
+  - cook_shopping_list
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  collections:
+    type: list
+    default: []
+    description: >-
+      Folders of Cooklang recipes (.cook files and .menu meal plans; subfolders are read too). Each
+      folder is a collection named after it; its config/aisle.conf and config/pantry.conf (or
+      .cooklang/, or the folder itself) are used for shopping lists and pantry matching.

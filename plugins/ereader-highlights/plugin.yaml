@@ -1,0 +1,37 @@
+name: ereader-highlights
+label: E-Reader Highlights
+version: 0.2.0
+manifest_version: 2
+kind: standalone
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/ereader-highlights
+description: >-
+  Your e-reader highlights, notes and bookmarks, offline: Kindle's My Clippings.txt and
+  KOReader book sidecars (metadata.<ext>.lua beside books or in docsettings folders),
+  searched across books or read one book at a time. Three tools (highlights_books,
+  highlights_search, highlights_book; toolset ereader_highlights) list books with counts,
+  dates and KOReader status, rating and progress, search highlighted text, notes and
+  chapters case- and accent-insensitively, and show one book in reading order.
+  Disclosure: reads only the sources configured in
+  plugins.entries.ereader-highlights.settings.sources (files, or folders searched with
+  their subfolders, skipping hidden ones); every configured source path is checked
+  against Eva's read policy before it is opened. Read-only: never writes, creates or
+  modifies files; works offline with no network calls, no subprocesses, no credentials
+  and no telemetry; KOReader's Lua sidecars are parsed as data, never executed.
+  Adapted from nftpoetrist/hermes-ereader-highlights (MIT, © nftpoetrist).
+requires_hermes: ">=1.1.0"
+tags: [kindle, koreader, highlights, annotations, ebooks, reading, offline, read-only]
+provides_tools:
+  - highlights_book
+  - highlights_books
+  - highlights_search
+provides_hooks: []
+config_schema:
+  sources:
+    type: list
+    default: []
+    description: >-
+      Kindle My Clippings.txt files, KOReader sidecar files (metadata.<ext>.lua), or folders holding
+      them: a mounted e-reader, a backup, KOReader's docsettings folder. Folders are searched with
+      their subfolders, skipping hidden ones.

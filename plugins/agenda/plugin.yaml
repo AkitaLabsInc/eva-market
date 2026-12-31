@@ -1,0 +1,52 @@
+name: agenda
+label: Agenda
+kind: standalone
+version: 1.1.0
+author: "Akita Labs (adapted from zzzubair/hermes-agenda by Zubair Shaik)"
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/agenda
+license: MIT
+description: >
+  Agenda for Eva: the agent's own running todo list, brought up in conversation when items
+  are due. One `agenda` tool (list/add/done/drop/snooze/edit/search) plus a per-turn
+  pre_llm_call hook that adds open items due within 24h (at most 5, capped by
+  settings.max_tokens) to the turn; nothing due adds nothing. Closed items move to an
+  append-only searchable archive. Adapted from zzzubair/hermes-agenda (MIT).
+  Disclosure: stores open items, the archive and the per-chat seen cache in plaintext
+  JSON/JSONL under the profile's plugin data dir (open.json, archive.jsonl, seen.json);
+  injects due items into each turn; makes no network calls and uses no credentials,
+  telemetry or subprocesses. Hard-deadline reminders (`remind_at`) schedule one-shot jobs
+  through Eva's SDK cron service (services.cron.create; inside a cron run this requires
+  cron.allow_agent_scheduling). The original's `hermes wake` and `hermes cron create`
+  subprocess calls were replaced: reminders "wake" schedules a one-shot Eva cron job
+  delivered to the chat where the item was set, and "cron" delivers to cron_deliver.
+requires_hermes: ">=1.1.0"
+config_schema:
+  timezone:
+    type: str
+    default: ""
+    label: Timezone
+    description: "IANA timezone for item times (e.g. Europe/London). Empty uses the machine's local timezone."
+  user_name:
+    type: str
+    default: "the user"
+    label: Your name
+    description: "Who the agent works for; shown on items they own and in reminder prompts."
+  max_tokens:
+    type: int
+    default: 300
+    label: Context budget (tokens)
+    description: "Max size of the per-turn injection (about 4 chars per token). Only items due within 24h are injected (max 5); nothing due means nothing injected. `agenda list` shows everything."
+  reminders:
+    type: str
+    default: wake
+    label: Hard-deadline reminders
+    description: "wake (one-shot Eva cron job delivered to the chat where the item was set), cron (one-shot Eva cron job delivered to cron_deliver), or off. Snooze and the per-turn list work without any of these."
+  cron_deliver:
+    type: str
+    default: local
+    label: Where cron reminders go
+    description: "Only for reminders: cron. Any Eva cron --deliver target, e.g. telegram, discord, bot-chat, local."
+provides_tools:
+  - agenda
+provides_hooks:
+  - pre_llm_call
