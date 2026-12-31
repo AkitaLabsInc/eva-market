@@ -1,0 +1,84 @@
+name: portfolio
+label: Portfolio
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/portfolio
+description: >
+  Portfolio for Eva: a local-first investment portfolio ledger. Accounts
+  (brokerage, retirement, crypto, cash, other), transactions (buy, sell,
+  dividend, interest, deposit, withdrawal, fee, transfer_in, transfer_out,
+  split), FIFO or ACB (average-cost) cost-basis lots, valuation, unrealized and
+  realized P&L, allocation, income, CSV import/export, manual price overrides and
+  daily net-worth snapshots. Six tools (portfolio_accounts,
+  portfolio_transactions, portfolio_holdings, portfolio_summary,
+  portfolio_history, portfolio_price) and `eva portfolio summary|holdings|
+  accounts|snapshot|export`. All arithmetic uses Decimal and all data lives in
+  one SQLite database under the profile's plugin data directory
+  (plugin-data/portfolio/portfolio.db), including the quote cache, FX cache,
+  manual prices and snapshots; nothing is sent anywhere except optional quote
+  and FX lookups made only while valuing positions. Those lookups go to
+  api.exchange.coinbase.com (keyless crypto ticker), api.frankfurter.dev
+  (keyless ECB FX), and — only when the matching optional key is set —
+  finnhub.io, api.twelvedata.com, financialmodelingprep.com and
+  www.alphavantage.co. Keys are read from the profile .env as
+  EVA_FINANCE_FINNHUB_API_KEY, EVA_FINANCE_TWELVE_DATA_API_KEY,
+  EVA_FINANCE_FMP_API_KEY and EVA_FINANCE_ALPHA_VANTAGE_API_KEY; free provider
+  tiers have their own personal-use terms and rate limits, which the operator
+  is responsible for. A manual price or the cost basis is used, with
+  priced_by/stale flags, when no provider covers an asset. CSV import reads the
+  named file only after services.policy.check_read allows it; CSV export writes
+  the named file only after services.policy.check_write allows it. No
+  subprocesses, no telemetry, no background work. This plugin records what you
+  enter and is not investment, tax or accounting advice.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - portfolio_accounts
+  - portfolio_history
+  - portfolio_holdings
+  - portfolio_price
+  - portfolio_summary
+  - portfolio_transactions
+provides_hooks: []
+provides_middleware: []
+optional_env:
+  - name: EVA_FINANCE_FINNHUB_API_KEY
+    description: "Finnhub API key (optional; quotes for stocks/ETFs)"
+    prompt: "Finnhub API key"
+    password: true
+  - name: EVA_FINANCE_TWELVE_DATA_API_KEY
+    description: "Twelve Data API key (optional; quotes)"
+    prompt: "Twelve Data API key"
+    password: true
+  - name: EVA_FINANCE_FMP_API_KEY
+    description: "Financial Modeling Prep API key (optional; quotes)"
+    prompt: "Financial Modeling Prep API key"
+    password: true
+  - name: EVA_FINANCE_ALPHA_VANTAGE_API_KEY
+    description: "Alpha Vantage API key (optional; global quotes)"
+    prompt: "Alpha Vantage API key"
+    password: true
+config_schema:
+  base_currency:
+    type: str
+    default: USD
+    label: Base currency
+    description: "Reporting currency for valuation, P&L, allocation and snapshots (3-letter ISO code)."
+  cost_basis_method:
+    type: str
+    default: fifo
+    choices: [fifo, acb]
+    label: Cost basis method
+    description: "fifo = US-style first-in first-out lots; acb = Canadian adjusted cost base (pooled average cost)."
+  quote_cache_ttl_seconds:
+    type: int
+    default: 900
+    label: Quote cache TTL (seconds)
+    description: "How long a fetched quote is considered fresh; 0 always refetches and uses the cache only as a stale fallback."
+  auto_snapshot:
+    type: bool
+    default: true
+    label: Auto-snapshot on holdings
+    description: "Record today's net-worth snapshot once per day after a full-portfolio holdings call."
+tags: [finance, portfolio, investing, ledger, local]
