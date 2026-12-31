@@ -40,7 +40,7 @@ System Settings → Sound → Input and pick **BlackHole 2ch** yourself.
 | Windows | Playwright (downloaded Chromium) | `eva meet install` | not supported (transcribe mode works) |
 | NetBSD | Selenium + system Chromium/ChromeDriver | `pkgin install chromium` (ships `chromedriver`), then `eva meet install` | PulseAudio (`pkgin install pulseaudio`), untested on a live call |
 | FreeBSD | Selenium + system Chromium/ChromeDriver | `pkg install chromium chromedriver`, then `eva meet install` | PulseAudio (`pkg install pulseaudio`), untested on a live call |
-| Adamantium | Selenium + system Chromium/ChromeDriver (FreeBSD ABI) | `sudo adam apps install chromium` (app catalog; the FreeBSD package repositories are off by default — enable them and `pkg install chromium chromedriver` also works), then `eva meet install` | PulseAudio (`sudo adam apps install pulseaudio`), untested on a live call |
+| Adamantium | Selenium + system Chromium/ChromeDriver (FreeBSD ABI) | `sudo adam apps install chromium` (app catalog; its package names match FreeBSD 15.x ports, so `chromium`/`chromedriver` and `pulseaudio` are the same names — enable the FreeBSD package repositories and `pkg install chromium chromedriver` also works), then `eva meet install` | PulseAudio (`sudo adam apps install pulseaudio`), untested on a live call |
 
 The backend is chosen automatically: Playwright on Linux/macOS/Windows when it is importable,
 otherwise Selenium with the system Chromium and ChromeDriver (NetBSD/FreeBSD). `EVA_MEET_BROWSER_BACKEND`
@@ -205,7 +205,8 @@ or approve a node again, which writes to the new location.
   detected via the FreeBSD ABI plus its `adam`/`adamantium` CLI: the plugin uses the same Selenium
   backend, and `eva meet install` points at the signed app catalog (`sudo adam apps install
   chromium`) instead of running `pkg` (the general FreeBSD package repositories are disabled by
-  default on Adamantium; enabling them restores the `pkg install` path). Windows has no realtime
+  default on Adamantium; enabling them restores the `pkg install` path). Adamantium package names
+  match FreeBSD 15.x ports — `chromium`, `chromedriver`, `pulseaudio`. Windows has no realtime
   audio bridge (transcribe mode works). On NetBSD/FreeBSD/Adamantium, realtime mode needs a running
   PulseAudio server and has not been exercised on a live call.
 - **The Selenium backend has no live Meet call behind it yet.** Its role/text locators are

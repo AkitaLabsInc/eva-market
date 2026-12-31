@@ -106,7 +106,11 @@ the plugin loads without them. On NetBSD install pikepdf from pkgsrc —
 3.x; this host runs 3.14) — and on FreeBSD `pkg install py311-pikepdf`. On
 **Adamantium** (Akita Labs' FreeBSD-based OS) install it from the signed app
 catalog (`sudo adam apps install py3XX-pikepdf`; its general FreeBSD package
-repositories are disabled by default, so enable them first if you prefer `pkg`). The
+repositories are disabled by default, so enable them first if you prefer `pkg`).
+Adamantium's package names match FreeBSD 15.x ports, whose default Python is
+3.11 — so the FreeBSD 15 package is `py311-pikepdf` (the hint picks `py3XX-`
+from the running interpreter's version, the same way the FreeBSD ports tree names
+its per-Python flavours). The
 engine appends the system site-packages directory (`/usr/pkg/lib/pythonX.Y/site-packages`,
 `/usr/local/lib/pythonX.Y/site-packages`) at the end of `sys.path` on first use,
 so Eva's isolated plugin environment picks up the pkgsrc/ports package; `pdf_shrink`
