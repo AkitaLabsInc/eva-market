@@ -33,6 +33,10 @@ _CHILD_ENV_KEEP = frozenset({
     "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "DBUS_SESSION_BUS_ADDRESS",
     "XDG_RUNTIME_DIR", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME",
     "SSL_CERT_FILE", "SSL_CERT_DIR", "PYTHONPATH", "VIRTUAL_ENV",
+    # browser backend selection for the child: NetBSD/FreeBSD use Selenium + system ChromeDriver,
+    # and an operator may point at a non-default Chromium/ChromeDriver binary.
+    "EVA_MEET_BROWSER_BACKEND", "EVA_MEET_CHROME", "EVA_MEET_CHROMEDRIVER",
+    "EVA_MEET_CHROME_NO_SANDBOX",
 })
 
 
@@ -361,7 +365,7 @@ def stop(services, *, reason: str = "requested") -> dict[str, Any]:
             time.sleep(0.5)
         else:
             if _pid_is_recorded_bot(pid, active):
-                _kill(pid, signal.SIGKILL)  # POSIX-only plugin (linux/macos)
+                _kill(pid, signal.SIGKILL)  # POSIX-only plugin (linux/macos/netbsd/freebsd)
                 for _ in range(10):
                     if not _pid_is_recorded_bot(pid, active):
                         break

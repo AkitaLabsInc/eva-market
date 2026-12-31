@@ -12,24 +12,53 @@ toolset, the `HERMES_MEET_*` environment names and `eva meet ...` stay the same.
 
 ```bash
 eva plugins install google-meet
-eva meet install                                      # Playwright Chromium (transcribe-only)
+eva meet install                                      # browser + Python deps (transcribe-only)
 eva meet setup                                        # preflight
 eva meet auth                                         # optional Google sign-in
 eva meet join https://meet.google.com/abc-defg-hij    # join
 ```
 
-`eva meet install` checks the Python dependencies, then downloads Chromium with
-`python -m playwright install chromium`. `eva meet install --realtime` also asks before running
-`apt-get install pulseaudio-utils` (Linux) or `brew install blackhole-2ch ffmpeg` (macOS); `--yes`
-skips the prompt. It never changes your macOS default audio input — open System Settings → Sound →
-Input and pick **BlackHole 2ch** yourself.
+- **Linux / macOS / Windows** — `eva meet install` checks the Python dependencies, then downloads
+  Chromium with `python -m playwright install chromium`.
+- **NetBSD / FreeBSD** — Playwright publishes no wheels there, so the plugin drives the system
+  Chromium through **Selenium + ChromeDriver** instead. `eva meet install` checks `selenium` and
+  `websockets`, then installs `chromium` (and `chromedriver` on FreeBSD) with `pkgin` / `pkg` after
+  a prompt (`--yes` skips it). You can also install them yourself: `pkgin install chromium` (pkgsrc
+  ships `chromedriver` with the browser) or `pkg install chromium chromedriver`.
+
+`eva meet install --realtime` also asks before running `apt-get install pulseaudio-utils` (Linux),
+`brew install blackhole-2ch ffmpeg` (macOS), or `pkgin install pulseaudio` / `pkg install pulseaudio`
+(NetBSD/FreeBSD); `--yes` skips the prompt. It never changes your macOS default audio input — open
+System Settings → Sound → Input and pick **BlackHole 2ch** yourself.
+
+## Platforms
+
+| Platform | Browser driver | Install | Realtime audio |
+|---|---|---|---|
+| Linux | Playwright (downloaded Chromium) | `eva meet install` → `python -m playwright install chromium` | PulseAudio (`pulseaudio-utils`) |
+| macOS | Playwright (downloaded Chromium) | `eva meet install` | BlackHole 2ch + ffmpeg |
+| Windows | Playwright (downloaded Chromium) | `eva meet install` | not supported (transcribe mode works) |
+| NetBSD | Selenium + system Chromium/ChromeDriver | `pkgin install chromium` (ships `chromedriver`), then `eva meet install` | PulseAudio (`pkgin install pulseaudio`), untested on a live call |
+| FreeBSD | Selenium + system Chromium/ChromeDriver | `pkg install chromium chromedriver`, then `eva meet install` | PulseAudio (`pkg install pulseaudio`), untested on a live call |
+
+The backend is chosen automatically: Playwright on Linux/macOS/Windows when it is importable,
+otherwise Selenium with the system Chromium and ChromeDriver (NetBSD/FreeBSD). `EVA_MEET_BROWSER_BACKEND`
+(`playwright` or `selenium`) forces a backend; `EVA_MEET_CHROME` and `EVA_MEET_CHROMEDRIVER` override
+the binary paths. On NetBSD/FreeBSD the bot needs the `selenium` package (declared in `pyproject.toml`
+for `netbsd*`/`freebsd*`), a Chromium binary (`/usr/pkg/bin/chromium`, `/usr/local/bin/chromium`,
+`$EVA_MEET_CHROME` or PATH) and a matching `chromedriver` (`/usr/pkg/bin/chromedriver`,
+`/usr/local/bin/chromedriver`, `$EVA_MEET_CHROMEDRIVER` or PATH). The Selenium backend runs headless
+Chromium with `--no-sandbox` when started as root, passes the same fake media-stream flags as the
+Playwright path, and implements the small locator surface the bot uses (`get_by_role` with accessible
+names and implicit roles, `get_by_text`, CSS/XPath `locator`, click/fill/press/hover,
+`evaluate`, keyboard, mouse) in page JavaScript.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `eva meet setup` | Preflight: platform, playwright, Chromium, saved Google auth |
-| `eva meet install [--realtime] [--yes]` | Install Playwright Chromium and optional audio tools |
+| `eva meet setup` | Preflight: platform, browser backend (Playwright or Selenium), Chromium, saved Google auth |
+| `eva meet install [--realtime] [--yes]` | Install the browser prerequisites (Playwright Chromium, or pkgin/pkg chromium + chromedriver on NetBSD/FreeBSD) and optional audio tools |
 | `eva meet auth` | Open a plain Chrome/Chromium window, sign in to Google, save the session (0600) |
 | `eva meet join <url> [--guest-name N] [--duration 30m] [--headed] [--mode transcribe\|realtime] [--node NAME]` | Join a Meet URL |
 | `eva meet status` | Print the active meeting's state JSON |
@@ -39,8 +68,9 @@ Input and pick **BlackHole 2ch** yourself.
 | `eva meet node run\|list\|approve\|remove\|status\|ping ...` | Remote node host management |
 
 The five tools (`meet_join`, `meet_status`, `meet_transcript`, `meet_leave`, `meet_say`) give the
-agent the same functions. They are offered only where the local prerequisites exist (Linux/macOS +
-importable `playwright`); a call with `node=` still works on a machine without them.
+agent the same functions. They are offered only where the local prerequisites exist (a supported
+platform with a usable browser backend: Playwright on Linux/macOS/Windows, or selenium + Chromium +
+ChromeDriver on NetBSD/FreeBSD); a call with `node=` still works on a machine without them.
 
 ## Realtime mode
 
@@ -57,6 +87,11 @@ eva meet say "Good morning everyone, I'm the note-taking bot."
 
 macOS: install BlackHole + ffmpeg, select BlackHole 2ch as the **input** in System Settings
 manually, then join with `--mode realtime`.
+
+NetBSD/FreeBSD: the audio bridge uses PulseAudio (`pactl` to create the null-sink and virtual
+source, `paplay` to play the returned audio) exactly like Linux — install it with
+`pkgin install pulseaudio` / `pkg install pulseaudio` and keep a PulseAudio server running.
+Without `pactl` the bot falls back to transcribe mode and reports it in `meet_status().error`.
 
 Realtime mode is **speak-only**: `speaker.pcm` is streamed into the virtual microphone by a
 stdin-fed `paplay` / `ffmpeg` pump that follows the file as Realtime appends audio. Listening stays
@@ -114,12 +149,13 @@ For a remote node, set these in the node's own profile.
 |---|---|
 | `plugin.yaml` | manifest (tools, hook, optional env, settings) |
 | `__init__.py` | SDK declarations: 5 tools, `session.close` hook, `eva meet` CLI, bundled skill |
-| `meet_bot.py` | Playwright bot subprocess (caption scraper, join flow, realtime wiring) |
+| `browser_driver.py` | Playwright-compatible adapter: Playwright backend (Linux/macOS/Windows), Selenium + system ChromeDriver backend (NetBSD/FreeBSD) |
+| `meet_bot.py` | bot subprocess (browser driver, caption scraper, join flow, realtime wiring) |
 | `process_manager.py` | local bot lifecycle, active-meeting record, `enqueue_say`, child env |
 | `tools.py` | agent-facing tool handlers + node routing |
 | `cli.py` | `eva meet setup / install / auth / join / status / transcript / say / stop` |
 | `_jsonfile.py` | atomic JSON writes (0600 for credentials) + cross-process say-queue lock |
-| `audio_bridge.py` | realtime: PulseAudio null-sink (Linux) + BlackHole probe (macOS) |
+| `audio_bridge.py` | realtime: PulseAudio null-sink (Linux/NetBSD/FreeBSD) + BlackHole probe (macOS) |
 | `realtime/openai_client.py` | realtime: OpenAI Realtime WS client + say-queue speaker |
 | `node/protocol.py` | remote node: message envelope + validation |
 | `node/registry.py` | remote node: approved nodes (`meetings/nodes.json`) |
@@ -144,13 +180,13 @@ or approve a node again, which writes to the new location.
 
 | What | Goes to | Where in the code |
 |---|---|---|
-| The Meet URL, guest name, join notice, and the bot's camera and microphone | Google Meet (meet.google.com) through Playwright's Chromium. Fake camera off before joining and again once admitted; transcribe mode turns the fake microphone off too; realtime feeds the virtual device carrying the agent's speech | `meet_bot.py` `run_bot`, `_join`, `_mute_local_av`, `_ensure_mic_on` |
+| The Meet URL, guest name, join notice, and the bot's camera and microphone | Google Meet (meet.google.com) through Playwright's Chromium on Linux/macOS/Windows, or the system Chromium driven by Selenium + ChromeDriver on NetBSD/FreeBSD. Fake camera off before joining and again once admitted; transcribe mode turns the fake microphone off too; realtime feeds the virtual device carrying the agent's speech | `meet_bot.py` `run_bot`, `_join`, `_mute_local_av`, `_ensure_mic_on`; `browser_driver.py` |
 | Your Google session cookies, if you ran `eva meet auth` | Google, as the browser's signed-in session. `eva meet join` uses them automatically; the `meet_join` tool joins as a guest by default and passes the auth file path only with `use_saved_auth=true` (rejected for remote nodes; file contents never reach the model) | `cli.py` `cmd_auth`, `cmd_join`; `tools.py` `handle_meet_join` |
 | Captions | Nowhere by themselves. The bot appends them to `transcript.txt` in the plugin data directory. They leave only when the agent reads them with `meet_transcript`, whose result goes to your configured model provider like any tool output | `meet_bot.py` `_CAPTION_OBSERVER_JS`, `_BotState.record_caption`; `process_manager.py` `transcript` |
 | Realtime: session instructions, voice name and each `meet_say` text | OpenAI over `wss://api.openai.com/v1/realtime` with `HERMES_MEET_REALTIME_KEY` (or `OPENAI_API_KEY`); synthesized PCM returns to `speaker.pcm` and into the meeting via the virtual microphone | `realtime/openai_client.py` `RealtimeSession.connect`, `speak`; `meet_bot.py` `_start_pcm_pump` |
 | Meeting audio | Never sent to OpenAI or anywhere else: no audio is read from the call. Barge-in sends only `response.cancel`, triggered by a caption | `realtime/openai_client.py` `cancel_response` |
 | Remote node mode: requests (URL, guest name, duration, `meet_say` text) and replies (status, transcript) | The node you approved, over a plain WebSocket (`ws://`, no TLS built in) with the shared token in every request | `node/client.py`, `node/protocol.py`, `node/server.py` |
-| Installation | `eva meet install` runs `python -m playwright install chromium` (downloads Chromium); with `--realtime` it asks before `apt-get` or `brew` | `cli.py` `cmd_install` |
+| Installation | `eva meet install` runs `python -m playwright install chromium` on Linux/macOS/Windows, or after a prompt (or `--yes`) runs `pkgin install -y chromium` (NetBSD) / `pkg install -y chromium chromedriver` (FreeBSD); with `--realtime` it asks before `apt-get`, `brew`, `pkgin install -y pulseaudio` or `pkg install -y pulseaudio` | `cli.py` `cmd_install` |
 
 ## Known limitations
 
@@ -161,9 +197,16 @@ or approve a node again, which writes to the new location.
   `mode='realtime'` with `node=` starts a listen-only bot and `meet_say` text is queued but never
   spoken.
 - **No live Meet call has been run in CI;** the tests use mocked Playwright pages, a fake Realtime
-  socket and in-process node servers.
-- **Linux and macOS only.** The plugin declares `platforms: [linux, macos]`; the tools are not
-  offered elsewhere.
+  socket and in-process node servers, plus a local headless Chromium page for the Selenium backend.
+- **Platforms.** The plugin declares `platforms: [linux, macos, windows, netbsd, freebsd]`.
+  Linux/macOS/Windows use Playwright; NetBSD/FreeBSD use Selenium + the system Chromium/ChromeDriver
+  because Playwright publishes no wheels there. Windows has no realtime audio bridge (transcribe
+  mode works). On NetBSD/FreeBSD, realtime mode needs a running PulseAudio server and has not been
+  exercised on a live call.
+- **The Selenium backend has no live Meet call behind it yet.** Its role/text locators are
+  implemented in page JavaScript and are tested against a local `file://` page and a loopback HTTP
+  cookie page on a real headless Chromium (`tests/test_google_meet_browser_driver.py`), not against
+  meet.google.com; selectors that Meet changes may need a tweak there.
 
 ## Safety
 

@@ -1,9 +1,11 @@
 """Google Meet for Eva — join a Meet call, transcribe it, optionally speak, follow up.
 
-Headless Chromium (Playwright) joins the URL, enables live captions and scrapes them into a
-transcript. Realtime mode adds agent speech (OpenAI Realtime + virtual audio device); remote
-nodes run the bot on another machine. Explicit-by-design: only joins ``https://meet.google.com/``
-URLs passed in — no calendar scanning, auto-dial or consent announcement.
+A headless Chromium joins the URL, enables live captions and scrapes them into a transcript.
+The browser is driven through Playwright on Linux/macOS/Windows and through Selenium + the system
+ChromeDriver on NetBSD/FreeBSD (where Playwright has no wheels). Realtime mode adds agent speech
+(OpenAI Realtime + virtual audio device); remote nodes run the bot on another machine.
+Explicit-by-design: only joins ``https://meet.google.com/`` URLs passed in — no calendar
+scanning, auto-dial or consent announcement.
 """
 
 from __future__ import annotations
@@ -122,8 +124,8 @@ def meet_say(ctx: ToolCall, args: SayParams) -> object:
     """Speak text into the active Meet call. Requires the active meeting to have been joined
     with mode='realtime'. The text is queued to the bot's OpenAI Realtime session; the
     generated audio is streamed into Chrome's fake microphone via a virtual audio device
-    (PulseAudio null-sink on Linux, BlackHole on macOS). Returns immediately — the actual
-    speech lags by a couple of seconds."""
+    (PulseAudio null-sink on Linux/NetBSD/FreeBSD, BlackHole on macOS). Returns immediately —
+    the actual speech lags by a couple of seconds."""
     return _t.handle_meet_say(ctx.services, args.model_dump(exclude_none=True))
 
 
@@ -162,18 +164,19 @@ def meet_cli(ctx: CliContext, args) -> CliResult:
     return _cli.meet_group(ctx, args)
 
 
-@plugin.cli_command("meet setup", "Preflight: playwright, chromium, auth")
+@plugin.cli_command("meet setup", "Preflight: platform, browser backend, chromium, auth")
 def meet_setup(ctx: CliContext, args) -> CliResult:
     return _cli.cmd_setup(ctx, args)
 
 
 @plugin.cli_command(
     "meet install",
-    "Install prerequisites (Playwright Chromium, optional platform audio tools)",
+    "Install prerequisites (Chromium, optional platform audio tools)",
     arguments=(
         CliArgument("--realtime", flag=True,
-                    help="Also install realtime audio tools (pulseaudio-utils on Linux, BlackHole+ffmpeg on macOS). "
-                         "Installs system packages (apt-get as root, or brew) after a prompt."),
+                    help="Also install realtime audio tools (pulseaudio-utils on Linux, BlackHole+ffmpeg on macOS, "
+                         "PulseAudio on NetBSD/FreeBSD). Installs system packages (apt-get, brew, pkgin or pkg) "
+                         "after a prompt."),
         CliArgument("--yes", flag=True, aliases=("-y",),
                     help="Answer yes to all prompts (use with care: system packages get installed without asking)."),
     ),

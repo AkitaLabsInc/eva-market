@@ -1,15 +1,17 @@
 [project]
 name = "eva-google-meet"
-version = "0.7.0"
+version = "0.8.0"
 description = "Google Meet bot for Eva: join, transcribe, speak, follow up"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Akita Labs" }]
 requires-python = ">=3.11"
 dependencies = [
-  # Chromium control is Linux/macOS only: Playwright publishes wheels for those platforms and the
-  # plugin declares platforms: [linux, macos] (its tools are not offered elsewhere).
-  "playwright==1.64.0; sys_platform == 'linux' or sys_platform == 'darwin'",
+  # Playwright publishes wheels for Linux, macOS and Windows only. On NetBSD/FreeBSD (sys.platform
+  # is "netbsd11", "freebsd14", ...) the bot drives the system Chromium through the pure-Python
+  # selenium package plus the system ChromeDriver instead; no Playwright is pulled in there.
+  "playwright==1.64.0; sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32'",
+  "selenium>=4.25; 'netbsd' in sys_platform or 'freebsd' in sys_platform",
   "websockets==15.0.1; sys_platform != 'android'",
 ]
 

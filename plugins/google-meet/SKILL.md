@@ -1,10 +1,13 @@
 ---
 name: google_meet
 description: Join a Google Meet call, transcribe live captions, optionally speak in realtime, and do the followup work afterwards. Use when the user asks the agent to sit in on a meeting, take notes, summarize, respond in-call, or action items from it.
-version: 0.3.0
+version: 0.4.0
 platforms:
   - linux
   - macos
+  - windows
+  - netbsd
+  - freebsd
 metadata:
   hermes:
     tags: [meetings, google-meet, transcription, realtime-voice]
@@ -35,7 +38,7 @@ Pick `realtime` only when the user actually wants the agent to speak. It costs r
 
 | Location | When |
 |---|---|
-| Local (default) | Gateway machine runs the Playwright bot directly. |
+| Local (default) | Gateway machine runs the bot directly (Playwright on Linux/macOS/Windows, Selenium + system Chromium/ChromeDriver on NetBSD/FreeBSD). |
 | Remote node (`node="<name>"`) | Bot runs on a different machine, transcribe mode only (the node does not pass `mode` on, so `meet_say` is not spoken there). Useful when the gateway runs on a headless box. |
 
 ## Prerequisites the user must handle once
@@ -44,20 +47,28 @@ Easiest path — run the built-in installer:
 
 ```bash
 eva plugins install google-meet
-eva meet install                 # Python deps + Playwright Chromium (transcribe only)
-eva meet install --realtime      # + pulseaudio-utils / brew blackhole+ffmpeg
+eva meet install                 # Python deps + browser (Playwright Chromium, or pkgin/pkg chromium on NetBSD/FreeBSD)
+eva meet install --realtime      # + pulseaudio-utils / brew blackhole+ffmpeg / pkgin|pkg pulseaudio
 eva meet auth                    # optional; used by `eva meet join`, and by meet_join only with use_saved_auth=true
 eva meet setup                   # preflight checks
 ```
 
+On **NetBSD/FreeBSD** Playwright has no wheels, so the plugin uses Selenium with the system
+Chromium and ChromeDriver: install them first with `pkgin install chromium` (ships
+`chromedriver`) or `pkg install chromium chromedriver`, then `eva meet install` (which verifies
+`selenium` + `websockets` and offers the package install after a prompt).
+
 `eva meet install --realtime` prompts before installing system packages
-(`apt-get` as root on Linux, `brew install` on macOS). Pass `--yes` to skip the prompt. It will NOT touch
-your macOS default-input setting — you have to select BlackHole 2ch in
-System Settings yourself before starting a realtime meeting.
+(`apt-get` as root on Linux, `brew install` on macOS, `pkgin install` / `pkg install` on
+NetBSD/FreeBSD). Pass `--yes` to skip the prompt. It will NOT touch your macOS default-input
+setting — you have to select BlackHole 2ch in System Settings yourself before starting a realtime
+meeting.
 
 For manual realtime audio setup:
 ```bash
 #   Linux:  apt install pulseaudio-utils   (as root)
+#   NetBSD: pkgin install pulseaudio       (pactl/paplay)
+#   FreeBSD: pkg install pulseaudio        (pactl/paplay)
 #   macOS:  brew install blackhole-2ch ffmpeg
 #           → System Settings → Sound → Input → BlackHole 2ch
 #   Then set OPENAI_API_KEY or HERMES_MEET_REALTIME_KEY in the profile's .env
@@ -106,7 +117,8 @@ Run `eva meet setup` to preflight local prereqs.
 - Guest mode sits in the lobby until a host admits. Warn the user. `meet_join` joins as a guest by default; pass `use_saved_auth=true` (local only, rejected when `node` is set or no auth file exists) to use the `eva meet auth` session — when opted in, the bot appears as the user's Google account rather than `guest_name`.
 - **Lobby timeout**: if the host doesn't admit the bot within 5 minutes (configurable via `HERMES_MEET_LOBBY_TIMEOUT` env), the bot leaves and `meet_status` reports `leaveReason: "lobby_timeout"`.
 - **One active meeting per install per location.** A second `meet_join` leaves the first.
-- **Windows not supported.**
+- **Windows:** Playwright backend only; transcribe mode works, realtime audio is not supported.
+  NetBSD/FreeBSD use Selenium + the system Chromium/ChromeDriver; realtime there needs PulseAudio.
 - Realtime mode needs a virtual audio device. If the audio bridge setup fails, the bot falls back to transcribe mode and flags it in `meet_status().error`.
 - `meet_say` requires `mode='realtime'` on the originating `meet_join`. Calling it against a transcribe-mode meeting returns a clear error.
 - **Barge-in is best-effort.** When a caption arrives attributed to a real participant while the bot is generating audio, the bot sends `response.cancel` to OpenAI Realtime. Captions take ~500ms to show up, so the bot will talk over the first second or so of a human interruption.

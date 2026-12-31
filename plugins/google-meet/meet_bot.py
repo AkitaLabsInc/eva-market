@@ -1,4 +1,7 @@
-"""Headless Google Meet bot — Playwright + live-caption scraping.
+"""Headless Google Meet bot — browser driver + live-caption scraping.
+
+Drives a headless Chromium through ``browser_driver`` (Playwright on Linux/macOS/Windows;
+Selenium + the system ChromeDriver on NetBSD/FreeBSD) and scrapes Meet's live captions.
 
 Standalone subprocess spawned by ``process_manager.py``; configured via ``HERMES_MEET_*`` env,
 status + transcript written under ``$HERMES_MEET_OUT_DIR`` (filesystem is the only IPC).
@@ -38,13 +41,22 @@ _CHROMIUM_CANDIDATES = ("chromium", "chromium-browser", "google-chrome", "google
 def chromium_executable() -> Optional[str]:
     """A local Chromium/Chrome binary when one is installed, else None.
 
-    Playwright falls back to its own downloaded Chromium (the ``chromium`` channel) when this
-    returns None; ``eva meet install`` downloads that one with ``python -m playwright install chromium``.
+    ``EVA_MEET_CHROME`` wins, then PATH, then the pkgsrc/ports locations (NetBSD
+    ``/usr/pkg/bin/chromium``, FreeBSD ``/usr/local/bin/chromium``) and macOS Chrome.  Playwright
+    falls back to its own downloaded Chromium (the ``chromium`` channel) when this returns None;
+    ``eva meet install`` downloads that one with ``python -m playwright install chromium``.  The
+    Selenium backend (NetBSD/FreeBSD) needs a system binary and never downloads one.
     """
+    override = (os.environ.get("EVA_MEET_CHROME") or "").strip()
+    if override and Path(override).is_file():
+        return override
     for name in _CHROMIUM_CANDIDATES:
         path = shutil.which(name)
         if path:
             return path
+    for candidate in ("/usr/pkg/bin/chromium", "/usr/local/bin/chromium"):
+        if Path(candidate).is_file():
+            return candidate
     mac_chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     return str(mac_chrome) if mac_chrome.is_file() else None
 
@@ -287,10 +299,15 @@ def _start_pcm_pump(rt: dict, bridge_info: dict, pcm_path: Path, state: _BotStat
     bridge_info = bridge_info or {}
     platform_tag = bridge_info.get("platform")
     target = bridge_info.get("write_target")
-    if platform_tag == "linux":
+    if platform_tag in ("linux", "netbsd", "freebsd"):
         cmd = ["paplay", "--raw", "--rate=24000", "--format=s16le", "--channels=1",
                f"--device={target or 'hermes_meet_sink'}", "-"]
-        missing = "paplay not found — install pulseaudio-utils for realtime on Linux"
+        if platform_tag == "linux":
+            missing = "paplay not found — install pulseaudio-utils for realtime on Linux"
+        elif platform_tag == "netbsd":
+            missing = "paplay not found — install PulseAudio (pkgin install pulseaudio) for realtime on NetBSD"
+        else:
+            missing = "paplay not found — install PulseAudio (pkg install pulseaudio) for realtime on FreeBSD"
     elif platform_tag == "darwin":
         # User must have BlackHole as default input; ffmpeg targets it by audiotoolbox index.
         if not shutil.which("ffmpeg"):
@@ -775,31 +792,30 @@ def run_bot() -> int:
     rt = dict(enabled=cfg.realtime, bridge=None, bridge_info=None, session=None, speaker_thread=None)
     if rt["enabled"]:
         _setup_realtime(rt, cfg.realtime_api_key, state)
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError as e:
-        state.set(error=f"playwright not installed: {e}", exited=True)
-        sys.stderr.write("google_meet bot: playwright is not installed. Run "
-                         "`eva meet install`\n")
-        if rt["bridge"]:
-            rt["bridge"].teardown()
-        return 3
+    from . import browser_driver
     chrome_args = ["--use-fake-ui-for-media-stream", "--disable-blink-features=AutomationControlled"]
     if not rt["enabled"]:
         chrome_args.insert(1, "--use-fake-device-for-media-stream")  # silent fake mic
-    elif rt["bridge_info"] and rt["bridge_info"].get("platform") == "linux":
-        # Playwright's launch() takes no env: set PULSE_SOURCE on ourselves so Chrome inherits it.
+    elif rt["bridge_info"] and rt["bridge_info"].get("platform") in ("linux", "netbsd", "freebsd"):
+        # Browser launch takes no env: set PULSE_SOURCE on ourselves so Chrome inherits it.
         os.environ["PULSE_SOURCE"] = rt["bridge_info"].get("device_name", "")
     context_args = dict(_CONTEXT_ARGS)
     if cfg.auth_state and Path(cfg.auth_state).is_file():
         context_args["storage_state"] = cfg.auth_state
     exit_details = {}
     try:
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(
-                channel="chromium", executable_path=chromium_executable(),
-                headless=not cfg.headed, args=chrome_args,
-            )
+        browser = browser_driver.launch(
+            channel="chromium", executable_path=chromium_executable(),
+            headless=not cfg.headed, args=chrome_args,
+        )
+    except Exception as e:
+        state.set(error=f"browser backend not available: {e}", exited=True)
+        sys.stderr.write(f"google_meet bot: browser backend not available: {e}\n")
+        if rt["bridge"]:
+            rt["bridge"].teardown()
+        return 3
+    try:
+        with browser:
             context = browser.new_context(**context_args)
             page = context.new_page()
             try:

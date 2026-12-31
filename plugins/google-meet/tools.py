@@ -12,21 +12,23 @@ dict on success or ``ToolError`` for an expected failure.
 
 from __future__ import annotations
 
-import importlib.util
 import math
-import platform as _p
 from typing import Any, Mapping, Optional
 
 from hermes_sdk import ToolError
 
+from . import browser_driver
 from . import process_manager as pm
 
 
 def check_meet_requirements() -> bool:
-    """True when the plugin can run LOCALLY: Linux/macOS + importable ``playwright``.
-    Remote-node operation only needs ``websockets``; handlers relax this gate when a node is addressed."""
-    return (_p.system().lower() in {"linux", "darwin"}
-            and importlib.util.find_spec("playwright") is not None)
+    """True when the plugin can run LOCALLY: a supported OS with a usable browser backend.
+
+    Linux/macOS/Windows use Playwright when importable; NetBSD/FreeBSD use Selenium + the system
+    Chromium/ChromeDriver. Remote-node operation only needs ``websockets``; handlers relax this
+    gate when a node is addressed.
+    """
+    return browser_driver.platform_supported() and browser_driver.backend_available()
 
 
 def resolve_node(services, node: str):
@@ -111,8 +113,8 @@ def handle_meet_join(services, args: Mapping[str, Any], *, session_id: Optional[
             auth_state = str(auth_path)
         if not check_meet_requirements():
             return {"ok": False, "error": (
-                "google_meet plugin prerequisites missing — install with "
-                "`eva meet install`. Plugin is supported on Linux and macOS only.")}
+                "google_meet plugin prerequisites missing — install with `eva meet install` "
+                f"({browser_driver.unavailable_reason()}).")}
         return pm.start(services, **common, auth_state=auth_state, session_id=session_id or None)
 
     return _dispatch(services, node, "start_bot", lambda c: c.start_bot(**common), _local)

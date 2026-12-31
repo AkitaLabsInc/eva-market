@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -23,6 +24,7 @@ from typing import Optional
 
 from hermes_sdk import CliContext, CliResult
 
+from . import browser_driver
 from . import process_manager as pm
 from ._jsonfile import atomic_json_write
 from .meet_bot import _is_safe_meet_url, chromium_executable
@@ -61,12 +63,21 @@ def cmd_setup(ctx: CliContext, args) -> CliResult:
     services = ctx.services
     lines = ["google_meet preflight", "---------------------"]
     system = platform.system()
-    system_ok = system in {"Linux", "Darwin"}
+    system_l = system.lower()
+    system_ok = browser_driver.platform_supported()
     lines.append(f"  platform       : {system}  [{'ok' if system_ok else 'unsupported'}]")
-    pw_ok = importlib.util.find_spec("playwright") is not None
-    lines.append("  playwright     : " + ("installed" if pw_ok else "NOT installed — run: eva meet install"))
+    pw_ok = browser_driver.playwright_available()
+    if system_l in {"netbsd", "freebsd"}:
+        lines.append("  playwright     : not available on this OS (selenium backend is used)")
+    else:
+        lines.append("  playwright     : " + ("installed" if pw_ok else "NOT installed — run: eva meet install"))
+    backend = browser_driver.backend_name()
+    if system_l in {"netbsd", "freebsd"}:
+        se_ok = browser_driver.selenium_available()
+        lines.append("  selenium       : " + ("installed" if se_ok else "NOT installed — run: eva meet install"))
+    lines.append(f"  browser backend: {backend or 'none available'}")
     chromium_ok, chromium_msg = False, "unknown"
-    if pw_ok:
+    if backend == "playwright":
         try:
             from playwright.sync_api import sync_playwright
             with sync_playwright() as p:
@@ -75,10 +86,19 @@ def cmd_setup(ctx: CliContext, args) -> CliResult:
             chromium_msg = f"ok ({exe})" if chromium_ok else "not installed — run: eva meet install"
         except Exception as e:
             chromium_msg = f"probe failed: {e}"
+    elif backend == "selenium":
+        chrome, driver_path = browser_driver.find_chromium(), browser_driver.find_chromedriver()
+        chromium_ok = bool(chrome and driver_path)
+        chromium_msg = (f"ok ({chrome}; chromedriver {driver_path})" if chromium_ok else
+                        f"chromium: {chrome or 'missing'}, chromedriver: {driver_path or 'missing'}")
+    else:
+        chrome = browser_driver.find_chromium()
+        chromium_msg = (f"found ({chrome}) but no browser backend — run: eva meet install"
+                        if chrome else "not found — run: eva meet install")
     lines.append(f"  chromium       : {chromium_msg}")
     auth_path = _auth_state_path(services)
     lines.append("  google auth    : " + _describe_saved_auth(auth_path))
-    all_ok = system_ok and pw_ok and chromium_ok
+    all_ok = system_ok and backend is not None and chromium_ok
     lines.append("")
     lines.append("ready. Join a meeting:  eva meet join https://meet.google.com/abc-defg-hij" if all_ok
                  else "not ready yet — fix the items above.")
@@ -103,14 +123,32 @@ def _run_pkgs(ctx: CliContext, prompt: str, cmd: list[str], fail_msg: str, *, as
         lines.append(fail_msg)
 
 
+def _root_prefix() -> list[str]:
+    """``sudo`` when we are not root and sudo exists (NetBSD pkgin / FreeBSD pkg need root)."""
+    try:
+        if os.geteuid() == 0:
+            return []
+    except AttributeError:  # pragma: no cover - non-POSIX
+        pass
+    return ["sudo"] if shutil.which("sudo") else []
+
+
 def cmd_install(ctx: CliContext, args) -> CliResult:
-    """Python dependencies + Playwright Chromium; ``--realtime`` adds platform audio tools.
-    Prompts before system package-manager invocations unless ``--yes``."""
+    """Python dependencies + browser; ``--realtime`` adds platform audio tools.
+    Prompts before system package-manager invocations unless ``--yes``.
+
+    Linux/macOS/Windows: Playwright Chromium (``python -m playwright install chromium``).
+    NetBSD/FreeBSD: Selenium + the system Chromium/ChromeDriver packages (pkgin/pkg).
+    """
     realtime = bool(args.get("realtime"))
     assume_yes = bool(args.get("yes"))
     system = platform.system()
-    if system not in {"Linux", "Darwin"}:
-        return CliResult(f"google_meet install: {system} is not supported (linux/macos only)", 1)
+    system_l = system.lower()
+    if system_l in {"netbsd", "freebsd"}:
+        return _install_selenium(ctx, system, realtime=realtime, assume_yes=assume_yes)
+    if system_l not in {"linux", "darwin", "windows"}:
+        return CliResult(f"google_meet install: {system} is not supported "
+                         "(linux, macos, windows, netbsd or freebsd)", 1)
 
     lines = ["google_meet install", "-------------------"]
     lines.append("\n[1/3] Python dependencies (installed with the plugin)")
@@ -161,6 +199,62 @@ def cmd_install(ctx: CliContext, args) -> CliResult:
             lines.append("\n  NOTE: macOS does not auto-route audio. Open\n    System Settings → Sound → "
                          "Input\n  and select 'BlackHole 2ch' before starting a realtime meeting.\n  "
                          "Eva will not switch your default input for you.")
+        else:
+            lines.append("  skipped (realtime audio bridge is not supported on Windows)")
+    lines.append("\ndone. verify with: eva meet setup")
+    return CliResult("\n".join(lines), 0)
+
+
+def _install_selenium(ctx: CliContext, system: str, *, realtime: bool, assume_yes: bool) -> CliResult:
+    """NetBSD/FreeBSD install: selenium Python package + system Chromium/ChromeDriver packages."""
+    lines = ["google_meet install", "-------------------"]
+    lines.append("\n[1/3] Python dependencies (installed with the plugin)")
+    missing = [name for name in ("selenium", "websockets") if importlib.util.find_spec(name) is None]
+    if missing:
+        lines.append(f"  missing: {', '.join(missing)} — run: eva pm repair, then restart Eva")
+        return CliResult("\n".join(lines), 1)
+    lines.append("  ok")
+    lines.append("\n[2/3] Chromium + ChromeDriver (system packages)")
+    chrome, driver_path = browser_driver.find_chromium(), browser_driver.find_chromedriver()
+    if chrome and driver_path:
+        lines.append(f"  already installed (chromium: {chrome}; chromedriver: {driver_path})")
+    else:
+        if system == "NetBSD":
+            # pkgsrc's chromium package ships chromedriver alongside the browser.
+            cmd = [*_root_prefix(), "pkgin", "install", "-y", "chromium"]
+            hint = "pkgin install chromium  (the package ships chromedriver)"
+        else:
+            cmd = [*_root_prefix(), "pkg", "install", "-y", "chromium", "chromedriver"]
+            hint = "pkg install chromium chromedriver"
+        lines.append(f"  missing — install with: {hint}")
+        _run_pkgs(ctx, f"  install now with: {' '.join(cmd)}?", cmd,
+                  "  package install failed — install Chromium and ChromeDriver manually",
+                  assume_yes=assume_yes, lines=lines)
+        chrome, driver_path = browser_driver.find_chromium(), browser_driver.find_chromedriver()
+        if chrome and driver_path:
+            lines.append(f"  ok (chromium: {chrome}; chromedriver: {driver_path})")
+        else:
+            lines.append("  still missing — install Chromium and ChromeDriver before joining")
+            lines.append("\ndone (browser still missing). verify with: eva meet setup")
+            return CliResult("\n".join(lines), 1)
+    if not realtime:
+        lines.append("\n[3/3] skipped (pass --realtime to install audio tooling too)")
+    else:
+        lines.append("\n[3/3] realtime audio deps (PulseAudio: pactl + paplay)")
+        if shutil.which("pactl") and shutil.which("paplay"):
+            lines.append("  PulseAudio tools already installed.")
+        else:
+            if system == "NetBSD":
+                cmd = [*_root_prefix(), "pkgin", "install", "-y", "pulseaudio"]
+                hint = "pkgin install pulseaudio"
+            else:
+                cmd = [*_root_prefix(), "pkg", "install", "-y", "pulseaudio"]
+                hint = "pkg install pulseaudio"
+            lines.append(f"  missing — install with: {hint}")
+            _run_pkgs(ctx, f"  install PulseAudio ({hint})?", cmd,
+                      "  package install failed — install PulseAudio manually",
+                      assume_yes=assume_yes, lines=lines)
+        lines.append("\n  NOTE: realtime needs a running PulseAudio server (pactl/paplay) on this host.")
     lines.append("\ndone. verify with: eva meet setup")
     return CliResult("\n".join(lines), 0)
 
@@ -171,36 +265,50 @@ _SIGN_IN_URL = "https://accounts.google.com/"
 _COOKIE_FLUSH_S = 32  # Chromium writes new cookies to disk every 30 s, and not when it is told to quit
 
 
-def _sign_in_browser(pw) -> str:
+def _sign_in_browser(backend: str) -> Optional[str]:
     """The browser to sign in with: Google Chrome when installed, else Chromium."""
     mac_chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-    return (shutil.which("google-chrome") or shutil.which("google-chrome-stable")
-            or (str(mac_chrome) if mac_chrome.is_file() else None)
-            or chromium_executable() or pw.chromium.executable_path)
+    browser = (shutil.which("google-chrome") or shutil.which("google-chrome-stable")
+               or (str(mac_chrome) if mac_chrome.is_file() else None)
+               or chromium_executable())
+    if browser:
+        return browser
+    if backend == "playwright":
+        try:
+            from playwright.sync_api import sync_playwright
+            with sync_playwright() as pw:
+                return pw.chromium.executable_path
+        except Exception:
+            return None
+    return browser_driver.find_chromium()
 
 
 def cmd_auth(ctx: CliContext, args) -> CliResult:
     """Let the user sign in to Google in an ordinary browser window, then save its storage_state.
 
-    Google refuses a sign-in inside a browser that Playwright drives ("This browser or app may not be
-    secure", #703). So the window is started like any other, on an empty profile of its own, and
-    Playwright only opens that profile afterwards, to read the session out of it."""
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        return CliResult("playwright is not installed. Run: eva meet install", 1)
+    Google refuses a sign-in inside a browser that an automation driver controls ("This browser or
+    app may not be secure", #703). So the window is started like any other, on an empty profile of
+    its own, and the browser backend (Playwright on Linux/macOS/Windows, Selenium on NetBSD/FreeBSD)
+    only opens that profile afterwards, to read the session out of it.
+    """
+    backend = browser_driver.backend_name()
+    if backend is None:
+        return CliResult(f"no browser backend available: {browser_driver.unavailable_reason()}", 1)
     path = _auth_state_path(ctx.services)
     path.parent.mkdir(parents=True, exist_ok=True)
+    browser_bin = _sign_in_browser(backend)
+    if not browser_bin:
+        return CliResult("no Chromium/Chrome browser found to sign in with — run: eva meet install", 1)
     try:
         # mkdtemp makes the profile 0700; it holds the signed-in session until it is deleted here.
-        with tempfile.TemporaryDirectory(prefix=".sign-in-", dir=path.parent, ignore_cleanup_errors=True) as profile, \
-                sync_playwright() as pw:
-            browser = _sign_in_browser(pw)
-            # Playwright always uses these two; the window needs them too, or its cookies cannot be read back.
-            args = [browser, f"--user-data-dir={profile}", "--password-store=basic", "--use-mock-keychain",
+        with tempfile.TemporaryDirectory(prefix=".sign-in-", dir=path.parent, ignore_cleanup_errors=True) as profile:
+            # The driver opens this profile afterwards; the window needs these too or its cookies cannot be read back.
+            args = [browser_bin, f"--user-data-dir={profile}", "--password-store=basic", "--use-mock-keychain",
                     "--no-first-run", "--no-default-browser-check"]
-            if sys.platform == "linux" and "chrom" in Path(browser).name and "google-chrome" not in browser:
-                args.append("--no-sandbox")  # a downloaded Chromium has no setuid sandbox; the bot runs it this way too
+            if browser_driver.needs_no_sandbox() or (
+                    sys.platform == "linux" and "chrom" in Path(browser_bin).name
+                    and "google-chrome" not in browser_bin):
+                args.append("--no-sandbox")  # sandboxless build / root: the bot runs it this way too
             ctx.echo("opening a browser window with an empty profile. Sign in to Google there, then return here.")
             window = subprocess.Popen([*args, _SIGN_IN_URL], stdin=subprocess.DEVNULL,
                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -219,9 +327,9 @@ def cmd_auth(ctx: CliContext, args) -> CliResult:
                 except subprocess.TimeoutExpired:
                     window.kill()
                     window.wait()
-            context = pw.chromium.launch_persistent_context(profile, executable_path=browser, headless=True)
-            state = context.storage_state()
-            context.close()
+            with browser_driver.launch(headless=True, executable_path=browser_bin, user_data_dir=profile) as browser:
+                context = browser.new_context()
+                state = context.storage_state()
     except Exception as e:
         return CliResult(f"auth failed: {e}", 1)
     if not any(c.get("name") == "SID" and str(c.get("domain", "")).endswith("google.com") for c in state["cookies"]):

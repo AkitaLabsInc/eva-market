@@ -1,8 +1,8 @@
 """Virtual audio bridge for feeding generated speech into Chrome's mic.
 
-Linux: pactl creates a null-sink plus a virtual source on the sink's monitor; callers set
-``PULSE_SOURCE=<source_name>`` in Chrome's env. macOS: only verifies BlackHole 2ch is installed
-(the default-input switch is left to the user). Windows: unsupported.
+Linux, NetBSD and FreeBSD: pactl creates a null-sink plus a virtual source on the sink's monitor;
+callers set ``PULSE_SOURCE=<source_name>`` in Chrome's env. macOS: only verifies BlackHole 2ch is
+installed (the default-input switch is left to the user). Windows: unsupported.
 """
 
 from __future__ import annotations
@@ -43,11 +43,13 @@ class AudioBridge:
     def setup(self) -> dict:
         """Provision the device; raises RuntimeError on unsupported platforms or missing tools."""
         system = platform.system()
-        impl = {"Linux": self._setup_linux, "Darwin": self._setup_darwin}.get(system)
-        if impl is None:
-            raise RuntimeError("windows not supported in v2" if system == "Windows"
-                               else f"unsupported platform: {system}")
-        return impl()
+        if system in {"Linux", "NetBSD", "FreeBSD"}:
+            # PulseAudio (pactl) exists on all three; the tag tells the bot which pump to run.
+            return self._setup_linux(system.lower())
+        if system == "Darwin":
+            return self._setup_darwin()
+        raise RuntimeError("windows not supported in v2" if system == "Windows"
+                           else f"unsupported platform: {system}")
 
     def teardown(self) -> None:
         """Release the virtual audio device. Idempotent; never raises."""
@@ -64,7 +66,7 @@ class AudioBridge:
         return {"platform": tag, "device_name": device, "sample_rate": 48000, "channels": 2,
                 "module_ids": list(module_ids), "write_target": write_target}
 
-    def _setup_linux(self) -> dict:
+    def _setup_linux(self, tag: str = "linux") -> dict:
         sink_name = f"{self._name_prefix}_sink"
         src_name = f"{self._name_prefix}_src"
         try:
@@ -72,7 +74,9 @@ class AudioBridge:
                 "load-module", "module-null-sink", f"sink_name={sink_name}",
                 "sink_properties=device.description=EvaMeetSink", check=True)
         except FileNotFoundError as exc:
-            raise RuntimeError("pactl not found — install PulseAudio/pipewire-pulse") from exc
+            raise RuntimeError(
+                "pactl not found — install PulseAudio (pulseaudio-utils on Linux; "
+                "`pkgin install pulseaudio` on NetBSD; `pkg install pulseaudio` on FreeBSD)") from exc
         except subprocess.TimeoutExpired as exc:
             raise RuntimeError("pactl load-module null-sink timed out") from exc
         except subprocess.CalledProcessError as exc:
@@ -88,7 +92,7 @@ class AudioBridge:
                 _pactl("unload-module", str(sink_mod_id), check=False)
             detail = "timed out" if isinstance(exc, subprocess.TimeoutExpired) else f"failed: {exc.stderr or exc}"
             raise RuntimeError(f"pactl load-module virtual-source {detail}") from exc
-        return self._finish("linux", src_name, sink_name, [sink_mod_id, self._parse_module_id(src_out.stdout)])
+        return self._finish(tag, src_name, sink_name, [sink_mod_id, self._parse_module_id(src_out.stdout)])
 
     def _setup_darwin(self) -> dict:
         try:
