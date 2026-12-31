@@ -251,8 +251,8 @@ def _privileges(element: ET.Element | None) -> set[str]:
     return out
 
 
-def list_collections(client: DavClient, home: str, kind: str) -> list[Collection]:
-    """List calendars (kind="calendar") or address books (kind="addressbook") under ``home``."""
+def home_collections(client: DavClient, home: str) -> list[Collection]:
+    """List calendars and address books directly under a DAV home."""
     if not home:
         return []
     props = "<d:displayname/><d:resourcetype/><cs:calendar-color/><d:current-user-privilege-set/><d:owner/>"
@@ -272,8 +272,11 @@ def list_collections(client: DavClient, home: str, kind: str) -> list[Collection
         kinds: set[str] = set()
         if resourcetype is not None:
             kinds = {_local(child.tag) for child in resourcetype}
-        want = "calendar" if kind == "calendar" else "addressbook"
-        if want not in kinds:
+        if "calendar" in kinds:
+            kind = "calendar"
+        elif "addressbook" in kinds:
+            kind = "addressbook"
+        else:
             continue
         name = entry.text("displayname")
         if not name:
@@ -302,13 +305,30 @@ def list_collections(client: DavClient, home: str, kind: str) -> list[Collection
     return out
 
 
+def list_collections(client: DavClient, home: str, kind: str) -> list[Collection]:
+    """List calendars (kind="calendar") or address books (kind="addressbook") under ``home``."""
+    return [c for c in home_collections(client, home) if c.kind == kind]
+
+
 def discover(base_url: str, username: str, password: str, *, timeout: float = 30.0) -> Connection:
     """Connect and discover the principal, homes and collections."""
     client = DavClient(base_url, username, password, timeout=timeout)
     principal = _current_user_principal(client)
     calendar_home, addressbook_home = _home_sets(client, principal)
-    calendars = list_collections(client, calendar_home, "calendar") if calendar_home else []
-    addressbooks = list_collections(client, addressbook_home, "addressbook") if addressbook_home else []
+    # Some servers (Radicale, for one) do not advertise an address-book-home-set and keep
+    # address books under the same home as calendars — so enumerate every distinct home.
+    calendars: list[Collection] = []
+    addressbooks: list[Collection] = []
+    seen_homes: list[str] = []
+    for home in (calendar_home, addressbook_home):
+        if home and home not in seen_homes:
+            seen_homes.append(home)
+    for home in seen_homes:
+        for col in home_collections(client, home):
+            if col.kind == "calendar":
+                calendars.append(col)
+            else:
+                addressbooks.append(col)
     return Connection(
         client=client,
         principal=client.absolute(principal),

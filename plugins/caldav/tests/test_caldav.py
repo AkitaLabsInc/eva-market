@@ -58,7 +58,7 @@ class _Store:
                 "items": {},
             },
         }
-        self.books = {"Contacts": {"path": "/books/test/book/", "items": {}}}
+        self.books = {"Contacts": {"path": "/cals/test/book/", "items": {}}}
 
 
 def _etag(text: str) -> str:
@@ -131,17 +131,10 @@ class _Handler(BaseHTTPRequestHandler):
                 {"Content-Type": "application/xml"},
             )
         if path == "/principals/test/":
+            # Radicale-style: no address-book-home-set; address books live under the calendar home.
             return self._reply(
                 207,
-                _ms(
-                    [
-                        _response(
-                            path,
-                            "<C:calendar-home-set><D:href>/cals/test/</D:href></C:calendar-home-set>"
-                            "<A:address-book-home-set><D:href>/books/test/</D:href></A:address-book-home-set>",
-                        )
-                    ]
-                ),
+                _ms([_response(path, "<C:calendar-home-set><D:href>/cals/test/</D:href></C:calendar-home-set>")]),
                 {"Content-Type": "application/xml"},
             )
         if path == "/cals/test/" and depth == "1":
@@ -160,9 +153,6 @@ class _Handler(BaseHTTPRequestHandler):
                     "<D:owner><D:href>/principals/test/</D:href></D:owner>"
                 )
                 items.append(_response(cal["path"], props))
-            return self._reply(207, _ms(items), {"Content-Type": "application/xml"})
-        if path == "/books/test/" and depth == "1":
-            items = []
             for name, book in self.store.books.items():
                 props = (
                     f"<D:displayname>{escape(name)}</D:displayname>"
