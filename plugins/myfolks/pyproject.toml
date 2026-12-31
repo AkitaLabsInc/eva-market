@@ -1,0 +1,18 @@
+[project]
+name = "eva-myfolks"
+version = "1.1.0"
+description = "MyFolks for Eva: exact, private recall of the people in your life"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = [
+  # AES-256-GCM and scrypt for the encrypted store/backups. Wheels exist for Linux, macOS
+  # and Windows; on NetBSD and FreeBSD the markers skip the PyPI build (its Rust backend
+  # fails there) and the plugin imports the pkgsrc/ports py*-cryptography package from the
+  # system site-packages via crypto.py's _bsd_site_dirs() fallback.
+  "cryptography>=3.4.8,<51; sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32'",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/myfolks"

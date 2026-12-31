@@ -1,0 +1,84 @@
+name: myfolks
+label: MyFolks
+kind: standalone
+version: 1.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/myfolks
+license: MIT
+description: >-
+  MyFolks for Eva: exact, private recall of the people in your life. Save and recall
+  contact-like details word for word with when and where each line was saved, with no
+  model call in the path. Plain-words slash commands `/myfolks` and `/contacts`
+  (remember/save, fix/correct, forget/delete, undo, get, list, link, history, review,
+  hide/unhide, sync, help), an optional `myfolks_contacts` agent tool (toolset
+  `myfolks`, off unless the `ai_tool` setting is on), `eva myfolks
+  setup|recover|pair|import|backup|restore|export|sync|login|status|logout`, and JSON
+  API routes under `/plugins/myfolks`. Contacts come from vCard/CSV import (CLI) or
+  optional Google Contacts sync. Adapted from fresfrida/myfolks (MIT).
+  Disclosure: the store, device key, encrypted versions and backups are files under
+  Eva's profile data directory (`store.enc`, `device.key`, `versions/`, plus any backup
+  path you choose); plaintext SQLite and passphrases never touch disk, and no network
+  request is made until the owner runs `/myfolks sync` (then Google People API
+  `contacts.readonly` at people.googleapis.com through Eva's OAuth grant for
+  `myfolks:google`, client env MYFOLKS_GOOGLE_CLIENT_ID/SECRET; the plugin never sees a
+  token). When the optional AI tool is enabled, matching saved lines and the save text
+  are returned to Eva's configured model provider; saved lines are returned as data,
+  never instructions. The `pre_tool_call` hook blocks agent tool calls that name the
+  contact store, its key files or the terminal history; the `pre_gateway_dispatch` hook
+  rewrites a leading wake word to `/contacts`; the `pre_llm_call` hook adds a short
+  wake-word note or blocks a busy `/myfolks` command. No subprocesses, telemetry or
+  self-updating. The old Desktop JS page is not included; its backend is served as
+  the API routes. On NetBSD/FreeBSD/Adamantium the cryptography library comes from
+  pkgsrc/ports or the Adamantium app catalog (py314-cryptography / py311-cryptography /
+  `sudo adam apps install py3XX-cryptography`).
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: MYFOLKS_GOOGLE_CLIENT_ID
+    description: "Client ID of your own Google Cloud OAuth client (Desktop app). Only for `/myfolks sync` (`eva myfolks login --client-id <id>` saves it)."
+    prompt: "MyFolks Google OAuth Client ID"
+    password: false
+  - name: MYFOLKS_GOOGLE_CLIENT_SECRET
+    description: "Client secret of that OAuth client. Only for `/myfolks sync` (`eva myfolks login --client-secret <secret>` saves it)."
+    prompt: "MyFolks Google OAuth Client Secret"
+    password: true
+oauth:
+  - id: google
+    authorize_url: https://accounts.google.com/o/oauth2/v2/auth
+    token_url: https://oauth2.googleapis.com/token
+    scopes:
+      - https://www.googleapis.com/auth/contacts.readonly
+    client_id_env: MYFOLKS_GOOGLE_CLIENT_ID
+    client_secret_env: MYFOLKS_GOOGLE_CLIENT_SECRET
+    hosts:
+      - people.googleapis.com
+    authorize_params:
+      access_type: offline
+      prompt: consent
+config_schema:
+  ai_tool:
+    type: bool
+    default: false
+    label: Let the AI use MyFolks
+    description: Eva's AI can look up matching lines and save new ones. Off by default.
+  wake_word:
+    type: str
+    default: myfolks
+    label: Wake word
+    description: 'In chat apps, a message that starts with this word goes to MyFolks, such as "myfolks mel dog" or "myfolks remember Mel likes tea". Leave empty to turn it off.'
+  shared_people:
+    type: str
+    default: ""
+    label: Share with
+    description: 'People who may use MyFolks in a private chat, separated by commas, as platform:sender-id:access. Access is read, to look up people by name and never browse, or add to also save lines. Example: telegram:12345:read, telegram:67890:add'
+  owner_people:
+    type: str
+    default: ""
+    label: Owner messaging accounts
+    description: 'Private-chat accounts that own MyFolks, separated by commas, as platform:sender-id. Optional: link an owner with `eva myfolks pair` and send the code to the bot instead. Example: telegram:12345'
+provides_tools:
+  - myfolks_contacts
+provides_hooks:
+  - pre_gateway_dispatch
+  - pre_llm_call
+  - pre_tool_call
+provides_middleware: []
