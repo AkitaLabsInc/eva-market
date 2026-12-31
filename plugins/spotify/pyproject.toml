@@ -1,0 +1,15 @@
+[project]
+name = "eva-spotify"
+version = "2.3.0"
+description = "Spotify playback, search, playlists and library tools for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = [
+  # Playlist cover uploads are re-encoded as JPEG.
+  "Pillow>=10,<14",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/spotify"
