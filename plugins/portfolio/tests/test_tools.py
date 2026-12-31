@@ -544,3 +544,50 @@ def test_history_limit_and_base_currency_isolation(make_host):
         bad = host.call_tool("portfolio_history", {"limit": 0})
         assert bad["count"] >= 1  # clamped to 1
         assert host.call_tool("portfolio_history", {"limit": 1})["count"] == 1
+
+
+def test_transfer_fee_and_withdrawal_paths(make_host):
+    host = make_host(http=FakeHttp([]), settings={"base_currency": "USD", "auto_snapshot": False})
+    with host:
+        add_account(host, "A", "brokerage", "USD")
+        add_tx(host, account="A", date=f"{Y}-01-02", type="deposit", amount="1000")
+        # transfer out before anything is held fails
+        bad = add_tx(host, account="A", date=f"{Y}-01-03", type="transfer_out", symbol="VTI", quantity="2", price="50")
+        assert is_error(bad) and "no position" in bad.message
+        tin = add_tx(host, account="A", date=f"{Y}-01-03", type="transfer_in", symbol="VTI", quantity="4", price="50")
+        assert tin["transaction"]["amount"] == "200.00"
+        add_tx(host, account="A", date=f"{Y}-01-04", type="transfer_out", symbol="VTI", quantity="1")
+        # cash transfers
+        add_tx(host, account="A", date=f"{Y}-01-05", type="transfer_in", amount="100")
+        add_tx(host, account="A", date=f"{Y}-01-06", type="transfer_out", amount="50")
+        add_tx(host, account="A", date=f"{Y}-01-07", type="fee", amount="2.5")
+        add_tx(host, account="A", date=f"{Y}-01-08", type="withdrawal", amount="100")
+        # transfer without symbol requires amount
+        bad_cash = add_tx(host, account="A", date=f"{Y}-01-09", type="transfer_in", quantity="1")
+        assert is_error(bad_cash) and "cash amount" in bad_cash.message
+
+        data = host.call_tool("portfolio_holdings", {})
+        pos = data["positions"][0]
+        assert pos["symbol"] == "VTI"
+        assert pos["quantity"] == "3"
+        assert pos["cost_basis"] == "150.00"
+        assert pos["realized_pnl"] == "0.00"  # transfers never realise a gain
+        # cash: 1000 + 100 - 50 - 2.5 - 100
+        assert data["cash"][0]["amount"] == "947.50"
+        summary = host.call_tool("portfolio_summary", {})
+        assert summary["fees_total"] == "2.50"
+        assert summary["realized_pnl"] == "0.00"
+
+
+def test_manual_zero_price_is_an_override(make_host):
+    host = make_host(http=FakeHttp([]), settings={"base_currency": "USD", "auto_snapshot": False})
+    with host:
+        add_account(host)
+        add_tx(host, account="Brokerage", date=f"{Y}-01-02", type="buy", symbol="OLD", quantity="2", price="10")
+        host.call_tool("portfolio_price", {"symbol": "OLD", "price": "0"})
+        data = host.call_tool("portfolio_holdings", {})
+        pos = data["positions"][0]
+        assert pos["priced_by"] == "manual"
+        assert pos["market_price"] == "0"
+        assert pos["market_value"] == "0.00"
+        assert pos["unrealized_pnl"] == "-20.00"

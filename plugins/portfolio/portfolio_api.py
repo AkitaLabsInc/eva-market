@@ -833,7 +833,7 @@ def _import_csv(services: Any, db: PortfolioDB, args: Mapping[str, Any], cfg: Co
             "header_row": parsed.header_row,
             "columns": parsed.columns,
             "total_rows": parsed.total_rows,
-            "valid_rows": len(records) if ok else max(0, len(records) - len(validation_errors)),
+            "valid_rows": max(0, len(records) - len(validation_errors)),
             "errors": errors,
             "would_create_accounts": [info["name"] for info in pending_accounts.values()],
             "rows": preview,

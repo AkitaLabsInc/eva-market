@@ -342,3 +342,31 @@ def test_export_roundtrip_and_write_policy(make_host, tmp_path):
         assert pos["symbol"] == "AAPL" and pos["quantity"] == "2"
         assert pos["cost_basis"] == "302.00"  # 2*150.25 + 1.5
         assert holdings["cash"][0]["amount"] == "710.34"  # 1000 - 302.00 + 12.34
+
+
+def test_import_with_mapping_override_through_tool(make_host, tmp_path):
+    csv_path = _write(
+        tmp_path / "custom.csv",
+        "When,What,Who,Ticker,Units,Cost,Memo\n"
+        f"{Y}-01-05,buy,Brokerage,AAPL,2,12.5,hello\n",
+    )
+    host = make_host(settings={"base_currency": "USD", "auto_snapshot": False})
+    with host:
+        add_account(host)
+        mapping = {"date": "When", "type": "What", "account": "Who", "symbol": "Ticker", "quantity": "Units", "price": "Cost", "note": "Memo"}
+        preview = host.call_tool(
+            "portfolio_transactions",
+            {"action": "import_csv", "path": str(csv_path), "mapping": mapping},
+        )
+        assert preview["ok"] is True
+        assert preview["columns"]["date"] == "When"
+        assert preview["rows"][0]["quantity"] == "2"
+        assert preview["rows"][0]["price"] == "12.5"
+        assert preview["rows"][0]["note"] == "hello"
+        committed = host.call_tool(
+            "portfolio_transactions",
+            {"action": "import_csv", "path": str(csv_path), "mapping": mapping, "dry_run": False},
+        )
+        assert committed["imported"] == 1
+        tx = host.call_tool("portfolio_transactions", {"action": "list"})["transactions"][0]
+        assert tx["symbol"] == "AAPL" and tx["amount"] == "25.00" and tx["note"] == "hello"

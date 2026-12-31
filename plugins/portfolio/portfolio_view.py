@@ -125,7 +125,9 @@ def build_valuation(
 ) -> Valuation:
     base = base_currency.upper()
     acct_map = {account.id: account for account in accounts}
-    fx_rates: dict[str, dict[str, Any]] = {}
+    fx_rates: dict[str, dict[str, Any]] = {
+        base: {"rate": "1", "source": "same", "as_of": None, "fallback": False}
+    }
     fx_fallbacks: list[dict[str, Any]] = list(ledger.fx_fallbacks)
     warnings: list[str] = []
     seen_warnings: set[str] = set()

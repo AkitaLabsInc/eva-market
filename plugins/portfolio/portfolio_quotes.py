@@ -309,9 +309,16 @@ class QuoteResolver:
 
         manual = self.db.get_manual_price(symbol, currency)
         if manual is not None:
-            price = _to_price(manual["price"])
-            if price is not None:
-                return PriceQuote(price, "manual", str(manual["as_of"]), False, "")
+            try:
+                manual_price = Decimal(str(manual["price"]))
+            except (InvalidOperation, ValueError):
+                manual_price = None
+            if (
+                manual_price is not None
+                and manual_price.is_finite()
+                and manual_price >= 0
+            ):
+                return PriceQuote(manual_price, "manual", str(manual["as_of"]), False, "")
 
         cached = self.db.get_quote_cache(symbol, currency)
         if cached is not None and self._is_fresh(cached["fetched_at"], now):
