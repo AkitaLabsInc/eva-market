@@ -50,8 +50,9 @@ a shared public client).
 eva spotify login --client-id <your-client-id>
 ```
 
-   The Client ID is saved as `HERMES_SPOTIFY_CLIENT_ID` in the profile's `.env`; later logins skip
-   this step.
+   The Client ID is saved as `EVA_SPOTIFY_CLIENT_ID` in the profile's `.env`; later logins skip
+   this step. A value saved under the old `HERMES_SPOTIFY_CLIENT_ID` / `HERMES_SPOTIFY_REDIRECT_URI`
+   names is copied to the `EVA_*` name automatically on the next `eva spotify login`.
 
 3. Approve access in the browser. Eva stores the grant in the profile (`store: provider` keeps the
    `providers.spotify` record a pre-SDK install used) and refreshes it automatically before each
@@ -70,8 +71,8 @@ Over SSH, forward the callback port first (`ssh -N -L 43827:127.0.0.1:43827 user
 
 | Variable | Purpose |
 |---|---|
-| `HERMES_SPOTIFY_CLIENT_ID` | Your Spotify app's Client ID (`eva spotify login --client-id` saves it) |
-| `HERMES_SPOTIFY_REDIRECT_URI` | Redirect URI, if you registered something other than the default |
+| `EVA_SPOTIFY_CLIENT_ID` | Your Spotify app's Client ID (`eva spotify login --client-id` saves it) |
+| `EVA_SPOTIFY_REDIRECT_URI` | Redirect URI, if you registered something other than the default |
 
 Eva's sign-in also works from the CLI as `eva auth add spotify:spotify` (`eva auth status spotify:spotify`,
 `eva auth refresh spotify:spotify`, `eva auth logout spotify:spotify`).
@@ -141,7 +142,7 @@ the devices that are available, rather than silently falling back to Spotify's c
 
 - Reads and writes your Spotify account over `api.spotify.com` only; every request is sent by Eva's
   OAuth service with the stored grant's bearer token.
-- Stores: the Client ID in the profile's `.env` (declared as `HERMES_SPOTIFY_CLIENT_ID`), the
+- Stores: the Client ID in the profile's `.env` (declared as `EVA_SPOTIFY_CLIENT_ID`), the
   OAuth grant in the profile's `auth.json` (Eva's own store), and `default_device_name` in the
   plugin's settings.
 - Runs no subprocesses and writes no files of its own. `image_url` uploads go through Eva's image

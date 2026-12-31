@@ -1,6 +1,6 @@
 [project]
 name = "eva-spotify"
-version = "2.3.0"
+version = "2.3.1"
 description = "Spotify playback, search, playlists and library tools for Eva"
 readme = "README.md"
 license = { text = "MIT" }

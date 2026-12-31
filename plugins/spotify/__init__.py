@@ -180,7 +180,7 @@ def spotify_library(ctx: ToolCall, args: LibraryParams) -> object:
     arguments=(
         CliArgument("action", help="login (default), status or logout", choices=("login", "status", "logout"),
                     default="login", optional=True),
-        CliArgument("--client-id", help="Spotify developer app Client ID (saved as HERMES_SPOTIFY_CLIENT_ID)"),
+        CliArgument("--client-id", help="Spotify developer app Client ID (saved as EVA_SPOTIFY_CLIENT_ID)"),
         CliArgument("--redirect-uri", help="Redirect URI registered in your Spotify app "
                                            "(default http://127.0.0.1:43827/spotify/callback)"),
         CliArgument("--scope", help="Space-separated Spotify scopes (a subset of the declared scopes)"),

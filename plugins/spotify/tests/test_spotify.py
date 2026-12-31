@@ -341,8 +341,19 @@ def test_cli_login_saves_client_id_and_signs_in(tmp_path):
     with host:
         result = host.run_command("spotify", ["login", "--client-id", "my-client"])
         assert result.status == 0 and "signed in" in result.text
-        assert services.secrets.get("HERMES_SPOTIFY_CLIENT_ID") == "my-client"
+        assert services.secrets.get("EVA_SPOTIFY_CLIENT_ID") == "my-client"
         assert services.oauth.status("spotify").signed_in is True
+
+
+def test_cli_login_adopts_legacy_hermes_client_id(tmp_path):
+    _module, services, host = _host(
+        tmp_path, signed_in=False, secrets={"HERMES_SPOTIFY_CLIENT_ID": "legacy-client"},
+    )
+    with host:
+        result = host.run_command("spotify", ["login"])
+        assert result.status == 0 and "signed in" in result.text
+        assert services.secrets.get("EVA_SPOTIFY_CLIENT_ID") == "legacy-client"
+        assert any("HERMES_SPOTIFY_CLIENT_ID" in line for line in host.echoed)
 
 
 def test_cli_status_and_logout(tmp_path):

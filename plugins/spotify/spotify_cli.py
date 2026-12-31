@@ -11,16 +11,39 @@ from __future__ import annotations
 from hermes_sdk import CliContext, CliResult, OAuthError
 
 CLIENT = "spotify"
-CLIENT_ID_ENV = "HERMES_SPOTIFY_CLIENT_ID"
-REDIRECT_URI_ENV = "HERMES_SPOTIFY_REDIRECT_URI"
+CLIENT_ID_ENV = "EVA_SPOTIFY_CLIENT_ID"
+REDIRECT_URI_ENV = "EVA_SPOTIFY_REDIRECT_URI"
+# Deprecated Hermes-era spellings, adopted into the EVA_ names on the next login.
+LEGACY_CLIENT_ID_ENV = "HERMES_SPOTIFY_CLIENT_ID"
+LEGACY_REDIRECT_URI_ENV = "HERMES_SPOTIFY_REDIRECT_URI"
 
 _CLIENT_ID_HELP = (
     "Spotify needs your own developer-app Client ID first.\n"
     "  1. Create an app at https://developer.spotify.com/dashboard\n"
     "     with redirect URI http://127.0.0.1:43827/spotify/callback\n"
     "  2. Run: eva spotify login --client-id <your-client-id>\n"
-    "The Client ID is saved as HERMES_SPOTIFY_CLIENT_ID in your profile's .env."
+    "The Client ID is saved as EVA_SPOTIFY_CLIENT_ID in your profile's .env."
 )
+
+
+def _secret(services, name: str) -> str:
+    try:
+        return str(services.secrets.get(name) or "").strip()
+    except Exception:
+        return ""
+
+
+def _adopt_legacy(ctx: CliContext, new: str, old: str) -> None:
+    """Copy a deprecated HERMES_* value to its EVA_* name when the new one is unset."""
+    services = ctx.services
+    if _secret(services, new) or not _secret(services, old):
+        return
+    try:
+        services.secrets.set(new, _secret(services, old))
+    except Exception as exc:
+        ctx.echo(f"Could not copy {old} to {new}: {exc}", style="warning")
+        return
+    ctx.echo(f"Copied {old} to {new}.")
 
 
 def _login(ctx: CliContext, args: dict) -> CliResult:
@@ -32,9 +55,11 @@ def _login(ctx: CliContext, args: dict) -> CliResult:
         except Exception as exc:  # admin pin, or a name Eva owns: say what happened, do not continue silently
             ctx.echo(f"Could not save {CLIENT_ID_ENV}: {exc}", style="warning")
         ctx.echo(f"Saved {CLIENT_ID_ENV} to {services.secrets.location()}.")
-    if not services.secrets.get(CLIENT_ID_ENV):
+    _adopt_legacy(ctx, CLIENT_ID_ENV, LEGACY_CLIENT_ID_ENV)
+    _adopt_legacy(ctx, REDIRECT_URI_ENV, LEGACY_REDIRECT_URI_ENV)
+    if not _secret(services, CLIENT_ID_ENV):
         return CliResult(_CLIENT_ID_HELP, 1)
-    redirect_uri = str(args.get("redirect_uri") or "").strip() or None
+    redirect_uri = str(args.get("redirect_uri") or "").strip() or _secret(services, REDIRECT_URI_ENV) or None
     scope = str(args.get("scope") or "").strip()
     scopes = tuple(scope.split()) if scope else None
     timeout = args.get("timeout")
