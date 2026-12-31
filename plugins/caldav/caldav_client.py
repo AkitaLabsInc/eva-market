@@ -342,7 +342,8 @@ def _list_resources(client: DavClient, collection_href: str) -> list[tuple[str, 
 
 def _query(client: DavClient, href: str, body: str) -> list[tuple[str, str, str]]:
     response = client.request("REPORT", href, body=body, headers={"Content-Type": XML_TYPE}, depth=1)
-    if response.status in (400, 403, 405, 501):
+    if response.status in (405, 501):
+        # Server does not implement REPORT: fall back to listing + GET, bounded.
         return _list_resources(client, href)
     _expect(response, f"REPORT {href}")
     out: list[tuple[str, str, str]] = []

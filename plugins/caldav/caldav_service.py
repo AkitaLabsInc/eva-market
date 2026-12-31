@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, time as dtime, timedelta, timezone
@@ -18,6 +19,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from .caldav_client import (
     Collection,
     Connection,
+    DavClient,
     DavError,
     addressbook_query,
     calendar_query,
@@ -187,6 +189,10 @@ class CalDav:
                 "CalDAV password is not set — add CALDAV_PASSWORD to the profile .env "
                 "(an app password for the CalDAV account works best)"
             )
+        cached = self._cached_discovery()
+        if cached is not None:
+            self._connection = cached
+            return cached
         urls = [cfg.url] if cfg.url else discover_candidates(cfg.username)
         if not urls:
             raise CalDavError(
@@ -197,12 +203,77 @@ class CalDav:
         for base in urls:
             try:
                 self._connection = discover(base, cfg.username, cfg.password)
+                self._remember_discovery(self._connection)
                 return self._connection
             except DavError as exc:
                 failures.append(f"{base} ({exc})")
                 if exc.status == 401:
                     break
         raise DavError("could not connect to CalDAV: " + "; ".join(failures[:3]))
+
+    # ── discovery cache (keeps repeat commands to one REPORT/PROPFIND instead of four) ──
+
+    _DISCOVERY_TTL = 3600
+
+    def _cached_discovery(self) -> Connection | None:
+        """Reuse the last successful discovery for an hour to go easy on the server."""
+        try:
+            data = self.services.state.get("discovery")
+        except Exception:
+            return None
+        if not isinstance(data, dict) or data.get("username") != self.config.username:
+            return None
+        try:
+            at = float(data.get("at", 0))
+        except (TypeError, ValueError):
+            return None
+        if time.time() - at > self._DISCOVERY_TTL:
+            return None
+        if self.config.url and data.get("url") and self.config.url.rstrip("/") != str(data["url"]).rstrip("/"):
+            return None
+        try:
+            client = DavClient(str(data["url"]), self.config.username, self.config.password)
+            calendars = [Collection(**row) for row in data.get("calendars", [])]
+            addressbooks = [Collection(**row) for row in data.get("addressbooks", [])]
+            return Connection(
+                client=client,
+                principal=str(data.get("principal", "")),
+                calendar_home=str(data.get("calendar_home", "")),
+                addressbook_home=str(data.get("addressbook_home", "")),
+                calendars=calendars,
+                addressbooks=addressbooks,
+            )
+        except Exception:
+            return None
+
+    def _remember_discovery(self, conn: Connection) -> None:
+        def row(c: Collection) -> dict:
+            return {
+                "href": c.href,
+                "name": c.name,
+                "kind": c.kind,
+                "color": c.color,
+                "writable": c.writable,
+                "owner": c.owner,
+                "shared": c.shared,
+            }
+
+        try:
+            self.services.state.set(
+                "discovery",
+                {
+                    "at": time.time(),
+                    "username": self.config.username,
+                    "url": conn.client.base_url,
+                    "principal": conn.principal,
+                    "calendar_home": conn.calendar_home,
+                    "addressbook_home": conn.addressbook_home,
+                    "calendars": [row(c) for c in conn.calendars],
+                    "addressbooks": [row(c) for c in conn.addressbooks],
+                },
+            )
+        except Exception:
+            pass
 
     # ── discovery / status ──────────────────────────────────────────────
 
