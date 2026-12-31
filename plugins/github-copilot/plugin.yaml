@@ -1,0 +1,50 @@
+name: github-copilot
+label: GitHub Copilot
+kind: model-provider
+version: 1.1.0
+description: >
+  GitHub Copilot model providers for Eva. `copilot` talks to the Copilot API
+  (api.githubcopilot.com, plan hosts and GitHub Models) with a GitHub token from
+  COPILOT_GITHUB_TOKEN, GH_TOKEN or GITHUB_TOKEN, exchanged for a short-lived Copilot API
+  token; `copilot-acp` drives your installed GitHub Copilot CLI (`copilot --acp --stdio`)
+  over ACP. Declares both ProviderProfiles through the Eva Python plugin SDK.
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/github-copilot
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: COPILOT_GITHUB_TOKEN
+    description: "GitHub token for the Copilot API (OAuth gho_/ghu_ or a fine-grained github_pat_ with the Copilot Requests permission). Also passed to the copilot-acp CLI."
+    prompt: "GitHub Copilot token"
+    password: true
+  - name: GH_TOKEN
+    description: "GitHub token for the Copilot API, read when COPILOT_GITHUB_TOKEN is unset. Also passed to the copilot-acp CLI."
+    prompt: "GH_TOKEN"
+    password: true
+  - name: GITHUB_TOKEN
+    description: "GitHub token for the Copilot API, read when COPILOT_GITHUB_TOKEN and GH_TOKEN are unset. Also passed to the copilot-acp CLI."
+    prompt: "GITHUB_TOKEN"
+    password: true
+  - name: COPILOT_API_BASE_URL
+    description: "Override the Copilot API base URL (default https://api.githubcopilot.com)"
+    prompt: "Copilot API base URL"
+    password: false
+  - name: COPILOT_GH_HOST
+    description: "GitHub Enterprise host (<enterprise>.ghe.com) whose Copilot token exchange and API host should be used"
+    prompt: "GitHub Enterprise host"
+    password: false
+  - name: COPILOT_ACP_BASE_URL
+    description: "Override the copilot-acp backend marker (default acp://copilot)"
+    prompt: "Copilot ACP base URL"
+    password: false
+  - name: HERMES_COPILOT_ACP_COMMAND
+    description: "Path to the GitHub Copilot CLI binary for copilot-acp (default: copilot on PATH)"
+    prompt: "Copilot CLI path"
+    password: false
+  - name: COPILOT_CLI_PATH
+    description: "Alternative path to the GitHub Copilot CLI binary for copilot-acp"
+    prompt: "Copilot CLI path"
+    password: false
+  - name: HERMES_COPILOT_ACP_ARGS
+    description: "Override the copilot-acp argv (default: --acp --stdio)"
+    prompt: "Copilot CLI arguments"
+    password: false

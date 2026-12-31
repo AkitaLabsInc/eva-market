@@ -7,6 +7,14 @@ directory (`plugin.yaml` + `__init__.py` + `README.md` + `tests/`), installable 
 | Plugin | What it does | Install |
 |---|---|---|
 | [Soul Courier](plugins/soul-courier/README.md) | Export Eva's sealed soul archive (`eva-<host>-<date>-soul.tar.gz`) and courier it to other devices over rsync, scp, Taildrop, rclone or a local folder; pull the newest archive back for `eva setup --import`. | `eva plugins install soul-courier` |
+| [Spotify](plugins/spotify/README.md) | Seven tools over the Spotify Web API (playback, devices, queue, search, playlists, albums, library), `eva spotify login|status|logout` over Eva's OAuth client, and a `/spotify play|pause|skip|np|queue` slash command. | `eva plugins install spotify` |
+| [Google Meet](plugins/google-meet/README.md) | Join a `meet.google.com` call in headless Chromium, scrape live captions into a transcript, optionally speak in the call (OpenAI Realtime + virtual audio), remote node hosts, `eva meet` CLI. | `eva plugins install google-meet` |
+| [Home Assistant](plugins/homeassistant/README.md) | Gateway platform (WebSocket event subscription → agent; replies as HA notifications) plus the `ha_*` tools over the REST API. | `eva plugins install homeassistant` |
+| [Teams Meeting Pipeline](plugins/teams-pipeline/README.md) | Microsoft Teams meetings via Graph: transcript (or recording transcription), model summary, delivery to Teams / Notion / Linear, durable job store and `eva teams-pipeline` CLI. | `eva plugins install teams-pipeline` |
+| [Google Gemini](plugins/google/README.md) | Model provider `gemini`: native Gemini client (Interactions API / generateContent) with `GOOGLE_API_KEY` or `GEMINI_API_KEY`. | `eva plugins install google` |
+| [GitHub Copilot](plugins/github-copilot/README.md) | Model providers `copilot` (Copilot API with a GitHub token) and `copilot-acp` (your installed Copilot CLI over ACP). | `eva plugins install github-copilot` |
+| [MCP Serve](plugins/mcp-serve/README.md) | `eva mcp-serve`: run Eva as a stdio MCP server exposing the profile's conversations, messages and event polling to any MCP client. | `eva plugins install mcp-serve` |
+| [Agent Importers](plugins/agent-importers/README.md) | `eva import-agent`: import OpenClaw, Claude Code, Codex, Cursor, Antigravity, Grok Bot and OpenBot setups into Eva (instructions, memories, skills, MCP servers, hooks, cron); `eva claw migrate|cleanup` kept. | `eva plugins install agent-importers` |
 
 ## Layout
 

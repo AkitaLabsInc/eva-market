@@ -1,0 +1,12 @@
+[project]
+name = "eva-teams-pipeline"
+version = "0.3.0"
+description = "Microsoft Teams meeting transcript and summary pipeline for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/teams-pipeline"

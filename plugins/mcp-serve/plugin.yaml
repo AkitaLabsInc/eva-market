@@ -1,0 +1,17 @@
+name: mcp-serve
+label: MCP Serve
+kind: standalone
+version: 1.2.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mcp-serve
+description: >
+  Run Eva as a stdio MCP server: `eva mcp-serve` lets any MCP client (Claude Code,
+  Claude Desktop, Cursor, Codex) list this profile's conversations, read their
+  messages and poll new message events over stdio. Reads go through the plugin
+  SDK's `services.sessions` reader; the plugin reads no files, runs no
+  subprocesses and makes no network requests. Sending messages, the channel
+  directory and the optional `--tools` / `--tools-only` tool face are not served
+  in this build (see README). Formerly built into Hermes core as `hermes mcp serve`.
+requires_hermes: ">=1.1.0"
+provides_tools: []
+provides_hooks: []

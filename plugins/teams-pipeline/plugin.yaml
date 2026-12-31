@@ -1,0 +1,136 @@
+name: teams-pipeline
+label: Teams Meeting Pipeline
+version: 0.3.0
+manifest_version: 2
+author: Akita Labs
+kind: standalone
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/teams-pipeline
+description: >
+  Microsoft Teams meeting pipeline for Eva: a durable job store and operator CLI
+  (`eva teams-pipeline`) that resolves Graph online meetings, fetches the meeting transcript (or
+  transcribes the recording through Eva's transcription service), summarizes it with the profile's
+  model and delivers the summary to Teams (incoming webhook or Graph), plus Notion and Linear when
+  those sinks are enabled. Graph notifications are not bound to the core msgraph_webhook platform
+  adapter automatically: the SDK has no seam for a plugin to attach to an existing platform adapter,
+  so notifications are acknowledged and dropped until a host wires the adapter to
+  runtime.bind_adapter; the CLI operates jobs and subscriptions. Tested with stand-ins only, not
+  against a real tenant. Formerly built into Eva core as teams_pipeline.
+requires_hermes: ">=1.1.0"
+platforms:
+  - linux
+  - macos
+  - windows
+requires_env:
+  - name: MSGRAPH_TENANT_ID
+    description: "Microsoft Entra tenant ID of the app registration that reads meeting artifacts"
+    prompt: "Microsoft Graph tenant ID"
+    password: false
+  - name: MSGRAPH_CLIENT_ID
+    description: "Application (client) ID of the Microsoft Graph app registration"
+    prompt: "Microsoft Graph client ID"
+    password: false
+  - name: MSGRAPH_CLIENT_SECRET
+    description: "Client secret of the Microsoft Graph app registration"
+    prompt: "Microsoft Graph client secret"
+    password: true
+optional_env:
+  - name: MSGRAPH_SCOPE
+    description: "Graph scope requested for the client-credentials grant (default https://graph.microsoft.com/.default)"
+    prompt: "Microsoft Graph scope"
+    password: false
+  - name: MSGRAPH_AUTHORITY_URL
+    description: "Microsoft identity authority URL (default https://login.microsoftonline.com)"
+    prompt: "Microsoft Graph authority URL"
+    password: false
+  - name: MSGRAPH_WEBHOOK_STORE_PATH
+    description: "Path of the Teams pipeline job store (default: <profile home>/teams_pipeline_store.json)"
+    prompt: "Teams pipeline store path"
+    password: false
+  - name: MSGRAPH_WEBHOOK_CLIENT_STATE
+    description: "Shared secret (clientState) that marks the Graph subscriptions this pipeline maintains"
+    prompt: "Microsoft Graph subscription clientState"
+    password: true
+  - name: NOTION_API_KEY
+    description: "Notion integration token used by the Notion summary sink"
+    prompt: "Notion API key"
+    password: true
+  - name: LINEAR_API_KEY
+    description: "Linear API key used by the Linear summary sink"
+    prompt: "Linear API key"
+    password: true
+  - name: TEAMS_DELIVERY_MODE
+    description: "Teams delivery mode fallback: incoming_webhook or graph"
+    prompt: "Teams delivery mode"
+    password: false
+  - name: TEAMS_INCOMING_WEBHOOK_URL
+    description: "Teams incoming webhook URL fallback for incoming_webhook delivery"
+    prompt: "Teams incoming webhook URL"
+    password: true
+  - name: TEAMS_GRAPH_ACCESS_TOKEN
+    description: "Static Graph access token fallback for teams Graph delivery (otherwise the MSGRAPH_* app credentials are used)"
+    prompt: "Teams Graph access token"
+    password: true
+  - name: TEAMS_TEAM_ID
+    description: "Teams team ID fallback for graph delivery"
+    prompt: "Teams team ID"
+    password: false
+  - name: TEAMS_CHANNEL_ID
+    description: "Teams channel ID fallback for graph delivery"
+    prompt: "Teams channel ID"
+    password: false
+  - name: TEAMS_CHAT_ID
+    description: "Teams chat ID fallback for graph delivery"
+    prompt: "Teams chat ID"
+    password: false
+config_schema:
+  transcript_preferred:
+    type: bool
+    default: true
+    label: "Transcript first"
+    description: "Fetch the Teams transcript before falling back to the recording"
+  transcript_required:
+    type: bool
+    default: false
+    label: "Transcript required"
+    description: "Retry the job instead of falling back to recording transcription when no transcript is available"
+  transcription_fallback:
+    type: bool
+    default: true
+    label: "Recording transcription fallback"
+    description: "Transcribe the meeting recording when no transcript is available"
+  stt_model:
+    type: str
+    default: ""
+    label: "Transcription model"
+    description: "Optional model override for Eva's transcription service"
+  ffmpeg_extract_audio:
+    type: bool
+    default: true
+    label: "Extract audio with ffmpeg"
+    description: "Extract a WAV track with ffmpeg before transcribing a video recording"
+  transcript_min_chars:
+    type: int
+    default: 80
+    label: "Minimum transcript characters"
+    description: "A transcript shorter than this is treated as brief and a recording of the same call may replace it"
+  tmp_dir:
+    type: str
+    default: ""
+    label: "Temporary directory"
+    description: "Directory for downloaded recordings (default: the plugin data directory)"
+  notion:
+    type: dict
+    default: {}
+    label: "Notion sink"
+    description: "Notion sink: {enabled, database_id, title_property, summary_property, meeting_id_property}"
+  linear:
+    type: dict
+    default: {}
+    label: "Linear sink"
+    description: "Linear sink: {enabled, team_id}"
+  teams_delivery:
+    type: dict
+    default: {}
+    label: "Teams delivery"
+    description: "Teams delivery: {enabled, mode, incoming_webhook_url, incoming_webhook_urls, chat_id, team_id, channel_id, access_token, force_resend}"

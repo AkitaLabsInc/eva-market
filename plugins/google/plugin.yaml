@@ -1,0 +1,21 @@
+name: google
+kind: model-provider
+version: 1.4.0
+requires_hermes: ">=1.1.0"
+description: Google Gemini via a Gemini API key (GOOGLE_API_KEY or GEMINI_API_KEY)
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/google
+license: MIT
+optional_env:
+  - name: GOOGLE_API_KEY
+    description: "Google AI Studio API key (also recognized as GEMINI_API_KEY)"
+    prompt: "Google AI Studio API key"
+    password: true
+  - name: GEMINI_API_KEY
+    description: "Google AI Studio API key (alias for GOOGLE_API_KEY)"
+    prompt: "Gemini API key"
+    password: true
+  - name: GEMINI_BASE_URL
+    description: "Optional native Gemini API base URL override (default: https://generativelanguage.googleapis.com/v1beta)"
+    prompt: "Gemini base URL"
+    password: false

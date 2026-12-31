@@ -1,0 +1,56 @@
+name: google-meet
+label: Google Meet
+version: 0.7.0
+manifest_version: 2
+author: Akita Labs
+kind: standalone
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/google-meet
+description: >
+  Join a Google Meet call, transcribe live captions, optionally speak in it, and follow up afterwards.
+  Transcribe-only is the default; mode='realtime' adds speech out (text to OpenAI Realtime, the returned
+  audio played into the call through BlackHole/PulseAudio; meeting audio is never sent anywhere); a
+  remote node host runs a transcribe-only bot on a different machine than the gateway. Explicit by
+  design: only joins meet.google.com URLs passed in, with no calendar scanning and no auto-dial.
+  Formerly built into Eva core as google_meet.
+  Disclosure: spawns a detached headless Chromium (Playwright) child process per meeting; runs
+  `python -m playwright install chromium` from `eva meet install` and, with --realtime after a prompt
+  (or --yes), apt-get/brew for audio packages; reads meet.google.com with Playwright, wss://api.openai.com
+  for realtime speech, and ws:// to operator-approved remote nodes; writes a Google session cookie file
+  (auth.json, mode 0600), node tokens (mode 0600), transcripts and status JSON under the plugin data dir.
+requires_hermes: ">=1.1.0"
+platforms:
+  - linux
+  - macos
+optional_env:
+  - name: HERMES_MEET_REALTIME_KEY
+    description: "OpenAI API key used by realtime mode (falls back to OPENAI_API_KEY). Saved per profile."
+    prompt: "OpenAI Realtime API key"
+    password: true
+  - name: OPENAI_API_KEY
+    description: "OpenAI API key realtime mode falls back to when HERMES_MEET_REALTIME_KEY is unset."
+    prompt: "OpenAI API key"
+    password: true
+config_schema:
+  caption_language:
+    type: str
+    default: ""
+    label: Caption language
+    description: Exact language name in Meet's English caption settings. Blank uses Meet's default.
+  guest_name:
+    type: str
+    default: ""
+    label: Guest name
+    description: Display name when joining as a guest. Blank uses Eva Agent.
+  join_notice:
+    type: str
+    default: ""
+    label: Join notice
+    description: Message the bot posts once in the meeting chat after it is let in. Blank posts nothing.
+provides_tools:
+  - meet_join
+  - meet_leave
+  - meet_say
+  - meet_status
+  - meet_transcript
+provides_hooks:
+  - on_session_finalize

@@ -1,0 +1,15 @@
+[project]
+name = "eva-agent-importers"
+version = "1.5.0"
+description = "eva import-agent: import OpenClaw, Claude Code, Codex CLI, Cursor, Antigravity, Grok Bot and OpenBot setups into Eva (keeps the eva claw spelling)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = [
+  # config.yaml is read and rewritten comment-preserving.
+  "ruamel.yaml>=0.18,<0.19",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/agent-importers"

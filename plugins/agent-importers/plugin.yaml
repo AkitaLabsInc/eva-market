@@ -1,0 +1,24 @@
+name: agent-importers
+label: Agent Importers
+kind: standalone
+version: 1.5.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/agent-importers
+description: >
+  `eva import-agent`: import an OpenClaw (~/.openclaw), Claude Code (~/.claude), Codex CLI
+  (~/.codex), Cursor (~/.cursor), Antigravity (~/.gemini plus project folders, one profile
+  per project) or Grok Bot setup into Eva in one command. Grok Bot routines become cron jobs
+  (created paused) through Eva's cron service, its skills and memories come along, from an export
+  the Bot writes itself. OpenBot (desktop) agents come over from its local database the same way.
+  Instructions, Cursor rules and memories become memory entries, Bash permission rules become
+  command allow/deny lists, MCP servers land in config.yaml, hooks become shell hooks, and skills
+  are copied. Always previews first; API keys and credentials are never imported, except OpenClaw's
+  allowlisted secrets when you pass --migrate-secrets. `eva import-agent openclaw` takes a backup
+  zip of the profile first; the old `eva claw migrate` / `eva claw cleanup` spelling keeps working,
+  and the openclaw-migration skill ships along. `--sync` re-imports sources that changed.
+  Writes config.yaml, SOUL.md, memories/, skills/, .env and import-sync.json inside the profile;
+  runs `eva profile create/show` as a subprocess for per-project profiles; reads each source
+  directory read-only; the OpenClaw migration script does not use the network.
+requires_hermes: ">=1.1.0"
+provides_tools: []
+provides_hooks: []
