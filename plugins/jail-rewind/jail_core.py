@@ -16,6 +16,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 
 DEFAULT_JAIL_CONF = "/etc/jail.conf"
@@ -51,8 +52,30 @@ def require_freebsd() -> None:
         raise JailError(f"this needs FreeBSD (jail(8) + ZFS); this host is {platform_name()}")
 
 
+# Standard FreeBSD locations probed when PATH is bare (services often run with a
+# minimal PATH that omits /usr/sbin or /usr/local/sbin, e.g. Adamantium's desktopctl).
+_FALLBACK_BIN_DIRS = ("/usr/sbin", "/sbin", "/usr/local/sbin", "/usr/bin", "/bin", "/usr/local/bin")
+
+
+def which(binary: str) -> str | None:
+    """Locate a command on PATH or in the standard system directories."""
+    found = shutil.which(binary)
+    if found:
+        return found
+    for directory in _FALLBACK_BIN_DIRS:
+        candidate = os.path.join(directory, binary)
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
 def have(binary: str) -> bool:
-    return shutil.which(binary) is not None
+    return which(binary) is not None
+
+
+def desktopctl_path() -> str | None:
+    """Adamantium's privileged host control tool (desktopctl), when installed."""
+    return which("desktopctl")
 
 
 def run(argv, *, timeout: float = 60.0, input_text: str | None = None, cwd: str | None = None):
@@ -60,6 +83,9 @@ def run(argv, *, timeout: float = 60.0, input_text: str | None = None, cwd: str 
     if isinstance(argv, str):
         argv = shlex.split(argv)
     argv = [str(part) for part in argv]
+    resolved = which(argv[0])
+    if resolved:
+        argv = [resolved, *argv[1:]]
     try:
         return subprocess.run(
             argv,
@@ -489,3 +515,95 @@ def dataset_for_path(path: str) -> str | None:
         return None
     value = out_text(proc)
     return value or None
+
+
+# ── starting and stopping configured jails ──────────────────────────────────
+
+
+def conf_d_entry(name: str, conf_d: str = DEFAULT_JAIL_CONF_D) -> str | None:
+    """Path of /etc/jail.conf.d/NAME.conf when present (Adamantium standalone jail style)."""
+    if not conf_d:
+        return None
+    path = os.path.join(conf_d, f"{name}.conf")
+    return path if os.path.isfile(path) else None
+
+
+def wait_for_jail(name: str, present: bool, timeout: float = 8.0, interval: float = 0.2) -> bool:
+    """Poll jls until jail *name* is present (or absent); False on timeout."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            found = find_jail(name) is not None
+        except JailError:
+            found = False
+        if found == present:
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(interval)
+
+
+def start_jail(name: str, *, conf_d: str = DEFAULT_JAIL_CONF_D, timeout: float = 180.0) -> dict:
+    """Start a configured jail by name; returns {"name", "method"}.
+
+    Tries, in order: Adamantium's ``desktopctl jail start NAME`` (when desktopctl
+    exists and the jail has a jail.conf.d entry — it applies the host workload and
+    CPU-binding policy), then ``service jail start NAME``, then
+    ``service jail onestart NAME`` (works when jail_enable is NO — Adamantium's
+    desktop starts jails this way), then ``jail -c NAME``.  Every attempt is
+    verified against jls; the rc.d script exits 0 even when a jail fails to start.
+    """
+    jail_name = valid_jail_name(name)
+    if find_jail(jail_name) is not None:
+        return {"name": jail_name, "method": "already-running"}
+    attempts: list[tuple[str, list[str]]] = []
+    desktopctl = desktopctl_path()
+    if desktopctl and conf_d_entry(jail_name, conf_d):
+        attempts.append(("desktopctl", [desktopctl, "jail", "start", jail_name]))
+    attempts.extend(
+        [
+            ("service", ["service", "jail", "start", jail_name]),
+            ("onestart", ["service", "jail", "onestart", jail_name]),
+            ("jail", ["jail", "-c", jail_name]),
+        ]
+    )
+    failures: list[str] = []
+    for method, argv in attempts:
+        proc = run(argv, timeout=timeout)
+        if proc.returncode == 0 and wait_for_jail(jail_name, True):
+            return {"name": jail_name, "method": method}
+        detail = fail_text(proc) if proc.returncode != 0 else "jail did not appear in jls"
+        failures.append(f"{method}: {detail}")
+    raise JailError(f"could not start {jail_name} — " + "; ".join(failures))
+
+
+def stop_jail(name: str, *, conf_d: str = DEFAULT_JAIL_CONF_D, timeout: float = 180.0) -> dict:
+    """Stop a running jail by name; returns {"name", "method"}.
+
+    Tries Adamantium's ``desktopctl jail stop NAME JID`` (when desktopctl exists,
+    the jail has a jail.conf.d entry and jls reports its jid), then
+    ``service jail stop NAME``, ``service jail onestop NAME`` and ``jail -r NAME``.
+    """
+    jail_name = valid_jail_name(name)
+    jail = find_jail(jail_name)
+    if jail is None:
+        return {"name": jail_name, "method": "not-running"}
+    attempts: list[tuple[str, list[str]]] = []
+    desktopctl = desktopctl_path()
+    if desktopctl and conf_d_entry(jail_name, conf_d) and jail.jid:
+        attempts.append(("desktopctl", [desktopctl, "jail", "stop", jail_name, jail.jid]))
+    attempts.extend(
+        [
+            ("service", ["service", "jail", "stop", jail_name]),
+            ("onestop", ["service", "jail", "onestop", jail_name]),
+            ("jail", ["jail", "-r", jail_name]),
+        ]
+    )
+    failures: list[str] = []
+    for method, argv in attempts:
+        proc = run(argv, timeout=timeout)
+        if wait_for_jail(jail_name, False):
+            return {"name": jail_name, "method": method}
+        detail = fail_text(proc) if proc.returncode != 0 else "jail still listed by jls"
+        failures.append(f"{method}: {detail}")
+    raise JailError(f"could not stop {jail_name} — " + "; ".join(failures))

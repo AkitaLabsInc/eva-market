@@ -20,6 +20,19 @@ FreeBSD + ZFS, including **Akita Labs Adamantium**
 ZFS boot environments/snapshots work the same. Standard library only: no
 packages to install.
 
+### On Adamantium
+
+- Rollback stops the jail before `zfs rollback` and starts it afterwards using
+  the same sequence as Jail Warden: `desktopctl jail stop NAME JID` /
+  `desktopctl jail start NAME` when `desktopctl` exists and
+  `/etc/jail.conf.d/NAME.conf` is present, then `service jail stop|start`,
+  `service jail onestop|onestart` (Adamantium keeps `jail_enable` off, so
+  `onestart` is the rc path that works), then `jail -r` / `jail -c NAME`.
+- Snapshots are taken with `zfs(8)` directly; Adamantium's storage page
+  (`adam zfs …` / `adamantiumctl zfs …`) wraps the same operations.
+- Adamantium's app manager is `sudo adam apps install NAME`; nothing to install
+  for this plugin.
+
 ## CLI
 
 ```bash

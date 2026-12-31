@@ -10,12 +10,15 @@ description: >
   Lists running jails from jls(8) and configured-but-stopped jails parsed from
   jail.conf + jail.conf.d, shows each jail's state, jid, hostname, path,
   addresses and ZFS usage, and starts, stops, restarts or execs into jails
-  through the system's `service jail` script (falling back to jail -c / jail -r).
-  Tools: jail_list, jail_status, jail_start, jail_stop, jail_restart, jail_exec.
+  through the system's `service jail` script, Adamantium's `desktopctl jail
+  start|stop` (when a jail.conf.d entry exists) or jail -c / jail -r. On
+  Adamantium, where jail_enable is off by default, it also uses
+  `service jail onestart|onestop`. Tools: jail_list, jail_status, jail_start,
+  jail_stop, jail_restart, jail_exec.
   CLI: eva jail-warden list|status|start|stop|restart|exec|doctor. FreeBSD only,
   including Akita Labs Adamantium (FreeBSD ABI, jails and ZFS) — the tools stay
   hidden on other systems. Disclosure: runs jls(8), jail(8),
-  jexec(8), service(1) and (optionally) zfs(8) as root; a jail can be stopped,
+  jexec(8), service(1), Adamantium's desktopctl and (optionally) zfs(8) as root; a jail can be stopped,
   started or restarted only when a command or tool asks; when
   snapshot_before_stop is on, stopping takes a ZFS snapshot named
   rewind-<timestamp> of the jail's dataset; no subprocesses, no telemetry, no

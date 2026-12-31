@@ -233,3 +233,45 @@ def test_cli_and_tools(monkeypatch, tmp_path):
         assert any(r["name"] == "web" for r in tool_list["jails"])
         out = host.call_tool("jail_exec", {"jail": "web", "command": "uname"})
         assert out["exit_code"] == 0 and out["stdout"] == "webjail\n"
+
+
+# ── Adamantium: desktopctl + onestart / onestop ─────────────────────────────
+
+
+def test_start_prefers_desktopctl_when_jail_conf_d_entry_exists(monkeypatch, tmp_path):
+    fake, services, svc_mod, _jc = _setup(monkeypatch, tmp_path)
+    conf_d = tmp_path / "jail.conf.d"
+    conf_d.mkdir()
+    (conf_d / "web.conf").write_text('web {\n  path = "/jails/web";\n}\n')
+    services.settings.set("jail_conf_d", str(conf_d))
+    row = svc_mod.start(services, "web")
+    assert row["started"] is True and row["method"] == "desktopctl"
+    assert "web" in fake.jails
+    assert ["desktopctl", "jail", "start", "web"] in fake.calls
+    # stop goes through desktopctl with the jail's jid
+    jid = fake.jails["web"]["jid"]
+    stopped = svc_mod.stop(services, "web")
+    assert stopped["method"] == "desktopctl" and "web" not in fake.jails
+    assert ["desktopctl", "jail", "stop", "web", jid] in fake.calls
+
+
+def test_start_uses_onestart_when_service_start_is_disabled(monkeypatch, tmp_path):
+    """Adamantium's rc.conf leaves jail_enable NO; `service jail start` refuses, onestart works."""
+    fake, services, svc_mod, _jc = _setup(monkeypatch, tmp_path)
+    original = fake._cmd_service
+
+    def refusing_start(argv):
+        if len(argv) >= 3 and argv[2] == "start":
+            return subprocess.CompletedProcess(
+                argv, 1, "",
+                "Cannot 'start' jail. Set jail_enable to YES in /etc/rc.conf or use 'onestart' instead of 'start'.\n",
+            )
+        return original(argv)
+
+    fake._cmd_service = refusing_start
+    try:
+        row = svc_mod.start(services, "web")
+    finally:
+        fake._cmd_service = original
+    assert row["method"] == "onestart" and "web" in fake.jails
+    assert ["service", "jail", "onestart", "web"] in fake.calls

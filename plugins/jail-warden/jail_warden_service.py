@@ -122,15 +122,6 @@ def status(services, name: str) -> dict[str, Any]:
     return out
 
 
-def _wait_present(name: str, present: bool, timeout: float = 8.0) -> bool:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if (jc.find_jail(name) is not None) == present:
-            return True
-        time.sleep(0.2)
-    return (jc.find_jail(name) is not None) == present
-
-
 def _snapshot_before_stop(path: str) -> str | None:
     """ZFS snapshot of the jail's dataset (used when snapshot_before_stop is on)."""
     if not path or not jc.have("zfs"):
@@ -150,17 +141,14 @@ def start(services, name: str) -> dict[str, Any]:
     jail_name = jc.valid_jail_name(name)
     if jc.find_jail(jail_name) is not None:
         return {"name": jail_name, "running": True, "started": False, "already_running": True}
-    proc = jc.run(["service", "jail", "start", jail_name], timeout=180)
-    if proc.returncode != 0:
-        fallback = jc.run(["jail", "-c", jail_name], timeout=180)
-        if fallback.returncode != 0:
-            raise JailError(
-                f"starting {jail_name} failed — service jail start: {jc.fail_text(proc)}; "
-                f"jail -c: {jc.fail_text(fallback)}"
-            )
-    if not _wait_present(jail_name, True):
-        raise JailError(f"{jail_name} did not appear in jls after starting")
-    return {"name": jail_name, "running": True, "started": True, "configured": bool(_conf(cfg).jails.get(jail_name))}
+    result = jc.start_jail(jail_name, conf_d=cfg.jail_conf_d)
+    return {
+        "name": jail_name,
+        "running": True,
+        "started": True,
+        "method": result["method"],
+        "configured": bool(_conf(cfg).jails.get(jail_name)),
+    }
 
 
 def stop(services, name: str) -> dict[str, Any]:
@@ -170,17 +158,13 @@ def stop(services, name: str) -> dict[str, Any]:
     if jail is None:
         return {"name": jail_name, "running": False, "stopped": False, "was_running": False}
     snapshot = _snapshot_before_stop(jail.path) if cfg.snapshot_before_stop else None
-    proc = jc.run(["service", "jail", "stop", jail_name], timeout=180)
-    if proc.returncode != 0:
-        fallback = jc.run(["jail", "-r", jail_name], timeout=120)
-        if fallback.returncode != 0 and jc.find_jail(jail_name) is not None:
-            raise JailError(
-                f"stopping {jail_name} failed — service jail stop: {jc.fail_text(proc)}; "
-                f"jail -r: {jc.fail_text(fallback)}"
-            )
-    if not _wait_present(jail_name, False):
-        raise JailError(f"{jail_name} is still listed by jls after stopping")
-    result: dict[str, Any] = {"name": jail_name, "running": False, "stopped": True, "was_running": True}
+    result: dict[str, Any] = {
+        "name": jail_name,
+        "running": False,
+        "stopped": True,
+        "was_running": True,
+        "method": jc.stop_jail(jail_name, conf_d=cfg.jail_conf_d)["method"],
+    }
     if snapshot:
         result["snapshot"] = snapshot
     return result
@@ -221,6 +205,14 @@ def doctor(services) -> dict[str, Any]:
     for binary in ("jail", "jls", "jexec", "service"):
         add(f"{binary} available", jc.have(binary), "" if jc.have(binary) else "not on PATH")
     add("zfs available", jc.have("zfs"), "snapshots and dataset lookup are skipped without it", optional=True)
+    desktopctl = jc.desktopctl_path()
+    if desktopctl:
+        add(
+            "Adamantium desktopctl",
+            True,
+            f"{desktopctl} — start/stop prefer `desktopctl jail …` for jails with a {cfg.jail_conf_d}/NAME.conf entry",
+            optional=True,
+        )
     conf = _conf(cfg)
     names = conf.names()
     add(f"jail config parsed ({cfg.jail_conf} + {cfg.jail_conf_d})", True, ", ".join(names) if names else "no jails configured")

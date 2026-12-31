@@ -18,13 +18,19 @@ host is.
   or `X.Y-CURRENT`, trying the plain and the `amd64/amd64/` paths.
 - **Akita Labs Adamantium** (https://github.com/AkitaLabsInc/Adamantium) — the
   FreeBSD-based Workstation/Core OS keeps the FreeBSD ABI, `jail(8)` and ZFS,
-  so Jailbox works as-is. Adamantium builds track FreeBSD-CURRENT, and
-  CURRENT snapshots are not published as `base.txz` on download.freebsd.org:
-  call `eva jailbox init --release 15.2-RELEASE` (any release at or below your
-  host's version works as a jail userland) or point `--base-txz` at a local
-  archive.
-- Standard library only — no packages to install (Adamantium ships without the
-  general FreeBSD package repositories by default).
+  so Jailbox works as-is:
+  - Adamantium tracks FreeBSD 16.0-CURRENT and does not publish a `base.txz`
+    for it, so run `eva jailbox init --release 15.2-RELEASE` (any release at or
+    below your host's version works as a jail userland) or point `--base-txz`
+    at a local archive.
+  - Sandboxes are created directly with `jail -c name=jb-… path=…` — they do
+    not need `/etc/jail.conf.d` entries and do not go through Adamantium's
+    `desktopctl`/`hostbroker` policy. A running sandbox is visible in VM
+    Center's jail list (no Start/Stop control) and disappears on teardown.
+  - Adamantium's app manager is `sudo adam apps install NAME` (signed catalog;
+    the general FreeBSD `pkg` repositories are disabled). Nothing to install
+    for Jailbox — standard library only.
+- Standard library only on every platform — no packages to install.
 
 ## Setup
 

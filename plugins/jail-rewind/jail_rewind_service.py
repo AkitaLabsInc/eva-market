@@ -153,28 +153,6 @@ def _resolve_snapshot(dataset: str, snapshot_ref: str) -> str:
     raise JailError(f"no snapshot {ref!r} on {dataset} — see: eva jail-rewind snapshots <jail>")
 
 
-def _wait_gone(name: str, seconds: float = 8.0) -> bool:
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
-        if jc.find_jail(name) is None:
-            return True
-        time.sleep(0.2)
-    return jc.find_jail(name) is None
-
-
-def _start_jail(name: str) -> bool:
-    proc = jc.run(["service", "jail", "start", name], timeout=180)
-    if proc.returncode != 0:
-        fallback = jc.run(["jail", "-c", name], timeout=180)
-        if fallback.returncode != 0:
-            return False
-    for _ in range(40):
-        if jc.find_jail(name) is not None:
-            return True
-        time.sleep(0.2)
-    return jc.find_jail(name) is not None
-
-
 def restore(services, name: str, snapshot_ref: str) -> dict[str, Any]:
     """Roll the jail's dataset back to a snapshot (destroys newer snapshots)."""
     jc.require_freebsd()
@@ -182,29 +160,30 @@ def restore(services, name: str, snapshot_ref: str) -> dict[str, Any]:
     dataset = jail_dataset(services, jail_name)
     target = _resolve_snapshot(dataset, snapshot_ref)
 
+    cfg = read_config(services)
     was_running = bool(_running_path(jail_name))
     stopped = False
     if was_running:
-        proc = jc.run(["service", "jail", "stop", jail_name], timeout=180)
-        if proc.returncode != 0:
-            fallback = jc.run(["jail", "-r", jail_name], timeout=120)
-            if fallback.returncode != 0 and jc.find_jail(jail_name) is not None:
-                raise JailError(
-                    f"could not stop {jail_name} before rollback — service jail stop: {jc.fail_text(proc)}; "
-                    f"jail -r: {jc.fail_text(fallback)}"
-                )
-        if not _wait_gone(jail_name):
-            raise JailError(f"{jail_name} did not stop; not rolling back")
+        jc.stop_jail(jail_name, conf_d=cfg.jail_conf_d)
         stopped = True
 
     proc = jc.run(["zfs", "rollback", "-r", f"{dataset}@{target}"], timeout=180)
     if proc.returncode != 0:
         message = jc.fail_text(proc)
         if stopped:
-            _start_jail(jail_name)
+            try:
+                jc.start_jail(jail_name, conf_d=cfg.jail_conf_d)
+            except JailError:
+                pass
         raise JailError(f"zfs rollback failed: {message}")
 
-    restarted = _start_jail(jail_name) if stopped else False
+    restarted = False
+    if stopped:
+        try:
+            jc.start_jail(jail_name, conf_d=cfg.jail_conf_d)
+            restarted = True
+        except JailError:
+            restarted = False
     result: dict[str, Any] = {
         "jail": jail_name,
         "dataset": dataset,

@@ -41,6 +41,7 @@ class FakeFreeBSD:
         monkeypatch.setattr(jc, "is_freebsd", lambda: True)
         monkeypatch.setattr(jc, "platform_name", lambda: "FreeBSD")
         monkeypatch.setattr(jc, "have", lambda binary: True)
+        monkeypatch.setattr(jc, "which", lambda binary: binary)
         monkeypatch.setattr(os, "geteuid", lambda: 0)
         return self
 
@@ -336,7 +337,7 @@ class FakeFreeBSD:
         # service jail start|stop|restart NAME
         if len(argv) >= 4 and argv[1] == "jail":
             action, name = argv[2], argv[3]
-            if action in ("start", "restart"):
+            if action in ("start", "onestart", "restart"):
                 if action == "restart" and name in self.jails:
                     del self.jails[name]
                 spec = self.conf_jails.get(name)
@@ -350,9 +351,35 @@ class FakeFreeBSD:
                 }
                 self._next_jid += 1
                 return _proc(argv, 0, f"Starting jails: {name}.\n")
-            if action == "stop":
+            if action in ("stop", "onestop"):
                 if name in self.jails:
                     del self.jails[name]
                     return _proc(argv, 0, f"Stopping jails: {name}.\n")
                 return _proc(argv, 1, "", f"jail: {name}: not running\n")
         return _proc(argv, 1, "", "service: unsupported in simulator\n")
+
+    def _cmd_desktopctl(self, argv):
+        # Adamantium: desktopctl jail start NAME | desktopctl jail stop NAME JID
+        args = argv[1:]
+        if len(args) == 3 and args[0] == "jail" and args[1] == "start":
+            name = args[2]
+            if name in self.jails:
+                return _proc(argv, 0, self.jails[name]["jid"] + "\n")
+            spec = self.conf_jails.get(name)
+            if spec is None:
+                return _proc(argv, 1, "", "desktopctl: expected a standalone jail configuration\n")
+            self.jails[name] = {
+                "name": name,
+                "jid": str(self._next_jid),
+                "hostname": spec.get("hostname", name),
+                "path": spec.get("path", ""),
+            }
+            self._next_jid += 1
+            return _proc(argv, 0, self.jails[name]["jid"] + "\n")
+        if len(args) == 4 and args[0] == "jail" and args[1] == "stop":
+            name, jid = args[2], args[3]
+            if name in self.jails and self.jails[name]["jid"] == jid:
+                del self.jails[name]
+                return _proc(argv, 0)
+            return _proc(argv, 1, "", "desktopctl: the selected jail changed\n")
+        return _proc(argv, 1, "", "desktopctl: unsupported in simulator\n")

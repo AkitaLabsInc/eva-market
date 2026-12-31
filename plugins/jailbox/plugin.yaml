@@ -15,7 +15,9 @@ description: >
   jailbox_run, jailbox_templates, jailbox_status, jailbox_gc. FreeBSD only,
   including Akita Labs Adamantium (FreeBSD ABI, jails and ZFS) — hidden on
   other systems; on Adamantium pass --release 15.2-RELEASE or --base-txz
-  because FreeBSD-CURRENT snapshots are not published as base.txz.
+  because its 16.0-CURRENT base has no published base.txz, and no packages are
+  needed (Adamantium's app manager is `adam apps install`; pkg repos are off).
+  Sandboxes use direct `jail -c name=… path=…`, not jail.conf.d or desktopctl.
   Disclosure: runs jail(8), jexec(8), zfs(8), tar(1),
   mount(8)/umount(8) as root; init downloads base.txz from
   download.freebsd.org (or takes --base-txz) and writes a resolv.conf copy

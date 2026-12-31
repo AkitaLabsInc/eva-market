@@ -15,7 +15,10 @@ description: >
   eva jail-rewind snapshots|snapshot|timeline|restore|prune. Pairs with Jail
   Warden's snapshot_before_stop. FreeBSD + ZFS only, including Akita Labs
   Adamantium (FreeBSD ABI, jails and ZFS) — the tools stay hidden on other
-  systems. Disclosure: runs zfs(8), jls(8), service(1) and jail(8) as root; a
+  systems. On Adamantium the stop/restart around a rollback uses desktopctl
+  jail stop|start (jail.conf.d entries) or service jail onestop|onestart, since
+  jail_enable is off by default. Disclosure: runs zfs(8), jls(8), service(1),
+  jail(8) and Adamantium's desktopctl as root; a
   restore destroys newer snapshots and stops/restarts the jail, and is only
   performed when a command or tool asks; notes are stored in plugin state; no
   subprocesses, no telemetry, no background work.
