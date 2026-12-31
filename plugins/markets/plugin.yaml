@@ -1,0 +1,74 @@
+name: markets
+label: Markets
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/markets
+manifest_version: 2
+description: >
+  Markets for Eva: the unified market-data layer for the finance suite. Five tools
+  (toolset markets: market_quote, market_history, market_search, market_convert,
+  market_providers) and the `eva markets providers|quote|convert` CLI cover quotes, OHLCV
+  history, symbol search and daily FX conversion for US equities/ETFs, crypto and FX, with
+  provider fallback and honest source/delay labels (realtime/delayed/eod). Crypto is keyless
+  through Coinbase Exchange (api.exchange.coinbase.com) with Kraken public (api.kraken.com)
+  fallback; FX is keyless through Frankfurter (api.frankfurter.dev, fallback
+  api.frankfurter.app), the ECB daily reference XML (www.ecb.europa.eu) and Bank of Canada
+  Valet (www.bankofcanada.ca). Equity data is BYO free key via optional_env secrets:
+  Finnhub (finnhub.io), Twelve Data (api.twelvedata.com), FMP
+  (financialmodelingprep.com) and Alpha Vantage (www.alphavantage.co). Requests send only
+  the symbols/queries/currency pairs you ask for to those hosts; responses are cached in a
+  local SQLite file under the plugin data directory (quotes ~20 s, history/FX 6 h, search
+  24 h). Keys live in the profile's .env through Eva secrets and are never logged or
+  echoed. Free tiers are personal-use; data may be delayed, end-of-day, unadjusted or
+  limited in range, and nothing here is investment advice. No telemetry, no subprocesses,
+  no self-updating, no background work; nothing is stored beyond the local cache.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_FINANCE_FINNHUB_API_KEY
+    description: "Finnhub API key (free tier 60 calls/min) for US realtime equity quotes and symbol search"
+    prompt: "Finnhub API key"
+    password: true
+  - name: EVA_FINANCE_TWELVE_DATA_API_KEY
+    description: "Twelve Data API key (free tier 8 credits/min) for equity quotes, daily/weekly/monthly and intraday history, and symbol search"
+    prompt: "Twelve Data API key"
+    password: true
+  - name: EVA_FINANCE_FMP_API_KEY
+    description: "Financial Modeling Prep API key (free tier 250 requests/day) for EOD equity quotes, daily history and symbol search"
+    prompt: "Financial Modeling Prep API key"
+    password: true
+  - name: EVA_FINANCE_ALPHA_VANTAGE_API_KEY
+    description: "Alpha Vantage API key (free tier 25 requests/day) for EOD equity quotes and compact daily history"
+    prompt: "Alpha Vantage API key"
+    password: true
+provides_tools:
+  - market_convert
+  - market_history
+  - market_providers
+  - market_quote
+  - market_search
+provides_hooks: []
+config_schema:
+  default_asset_class:
+    type: str
+    default: auto
+    label: "Default asset class"
+    description: "Asset class applied to plain tickers when a request says 'auto': auto, equity, crypto, fx, etf or index. Obvious crypto and FX pairs are still detected."
+  cache_ttl_seconds:
+    type: int
+    default: 20
+    label: "Quote cache TTL (seconds)"
+    description: "Seconds a quote stays cached (default 20). 0 disables all caching. History and FX use 6 h, search 24 h."
+  fiat_base:
+    type: str
+    default: USD
+    label: "Fiat base currency"
+    description: "Default source currency for market_convert / `eva markets convert` when FROM is omitted, and the assumed quote currency for a bare crypto symbol."
+tags:
+  - finance
+  - markets
+  - quotes
+  - crypto
+  - fx
+  - commands

@@ -1,0 +1,17 @@
+{
+  "count": 2,
+  "result": [
+    {
+      "description": "APPLE INC",
+      "displaySymbol": "AAPL",
+      "symbol": "AAPL",
+      "type": "Common Stock"
+    },
+    {
+      "description": "APPLE INC 2X LONG",
+      "displaySymbol": "AAPLX",
+      "symbol": "AAPLX",
+      "type": "ETP"
+    }
+  ]
+}
