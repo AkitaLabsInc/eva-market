@@ -1,0 +1,7 @@
+{
+  "name": "rss-reader",
+  "label": "RSS Reader",
+  "description": "RSS Reader backend API for feed fetching, Reddit sign-in reads, preference files and the desktop command bridge.",
+  "version": "1.4.0",
+  "api": "plugin_api.py"
+}

@@ -1,0 +1,55 @@
+name: rss-reader
+label: RSS Reader
+kind: standalone
+version: 1.4.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/rss-reader
+description: >
+  RSS Reader for Eva: a three-column Desktop reader (folders, mute rules, saved
+  searches, reader-mode capture, summaries and AI grading, OPML export, optional
+  headline ticker) plus the rss_reader tool, the /rss slash command and a
+  daily-digest automation blueprint. Feeds are fetched from public RSS/Atom URLs
+  over urllib with private-address, credential and port checks; Reddit
+  communities use RSS Reader's own OAuth sign-in (set
+  RSS_READER_REDDIT_CLIENT_ID and RSS_READER_REDDIT_CLIENT_SECRET, then run
+  `eva auth add rss-reader:reddit`). Writes tools-enabled.json, command results,
+  saved.json and preference-report.md under the plugin data directory, and
+  maintains the profile skill named by the reader's grading setting (default
+  rss-reader-plugin). Network targets: public feed/article URLs, feedsearch.dev
+  discovery and oauth.reddit.com. Converted from the community plugin
+  apoapostolov/hermes-agent-awesome-plugins public/rss-reader (MIT).
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - rss_reader
+optional_env:
+  - name: RSS_READER_REDDIT_CLIENT_ID
+    description: "Reddit app client ID for RSS Reader's Reddit sign-in (`eva auth add rss-reader:reddit`)."
+    prompt: "Reddit client ID"
+    password: false
+  - name: RSS_READER_REDDIT_CLIENT_SECRET
+    description: "Reddit app client secret for RSS Reader's Reddit sign-in (`eva auth add rss-reader:reddit`)."
+    prompt: "Reddit client secret"
+    password: true
+  - name: RSS_READER_FAKEIP_COMPAT
+    description: "Set to 1 to allow feed hosts that resolve only to 198.18.0.0/15 fake-IP addresses (fake-IP proxies such as Clash)."
+    prompt: "Allow fake-IP feed hosts (0/1)"
+    password: false
+oauth:
+  - id: reddit
+    authorize_url: https://www.reddit.com/api/v1/authorize
+    token_url: https://www.reddit.com/api/v1/access_token
+    scopes:
+      - identity
+      - read
+    client_id_env: RSS_READER_REDDIT_CLIENT_ID
+    client_secret_env: RSS_READER_REDDIT_CLIENT_SECRET
+    hosts:
+      - oauth.reddit.com
+    authorize_params:
+      duration: permanent
+tags:
+  - desktop
+  - rss
+  - reader
+  - commands

@@ -1,15 +1,12 @@
 [project]
 name = "eva-mcp-serve"
-version = "1.2.0"
+version = "1.3.0"
 description = "Run Eva as a stdio MCP server: conversation reads and message events over MCP"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Akita Labs" }]
 requires-python = ">=3.11"
-dependencies = [
-  # mcp 2.x provides mcp.server.MCPServer, which the stdio server is built on.
-  "mcp>=2.0,<3",
-]
+dependencies = []  # stdlib only: the stdio MCP server is a small JSON-RPC 2.0 loop
 
 [project.urls]
 Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mcp-serve"

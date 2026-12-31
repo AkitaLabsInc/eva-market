@@ -1,0 +1,44 @@
+name: git-review
+label: Git review
+version: 0.4.0
+description: >-
+  Git review pane for Eva Desktop: every changed file in one scroll, with stage,
+  discard, commit, push and pull requests, plus the `git_review_select` tool
+  (toolset `git`) so the agent can point the pane at a repository and scope.
+  Adapted from mister-ideas/git-review (MIT). Disclosure: runs the local `git`
+  CLI (and `gh`/`glab` for pull-request lookup/create) as subprocesses on
+  repositories from the focused workspace, configured repos/roots or the latest
+  agent selection; writes to a repository only when a pane action is pressed
+  (stage, discard, commit, push, create PR); stores selection requests in SQLite
+  and turn snapshots as git objects under the plugin's profile data directory;
+  reads the serving profile's session working directories. No credentials are
+  stored; pressing Generate commit message sends the pending diff and recent
+  commit subjects to the focused chat's model through Eva.
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/git-review
+license: MIT
+manifest_version: 1
+requires_hermes: ">=1.1.0"
+kind: standalone
+provides_tools:
+  - git_review_select
+provides_hooks: []
+provides_middleware: []
+requires_env: []
+config_schema:
+  repos:
+    type: string
+    default: ""
+    description: Newline-separated absolute repository paths to offer.
+  roots:
+    type: string
+    default: ""
+    description: Newline-separated absolute directories to scan for worktrees (bounded two levels, at most 256 directories).
+  read_only:
+    type: boolean
+    default: false
+    description: Hide stage, discard, commit, push and PR actions and refuse them in the backend.
+  run_repo_programs:
+    type: boolean
+    default: false
+    description: Let writes run programs a repository's own config names (hooks, filter drivers, signing and SSH commands). Off by default; with it off, hooks are skipped and such writes are refused.

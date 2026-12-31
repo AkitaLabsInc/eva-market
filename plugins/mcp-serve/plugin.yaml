@@ -1,7 +1,7 @@
 name: mcp-serve
 label: MCP Serve
 kind: standalone
-version: 1.2.0
+version: 1.3.0
 author: Akita Labs
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mcp-serve
 description: >
@@ -11,7 +11,9 @@ description: >
   SDK's `services.sessions` reader; the plugin reads no files, runs no
   subprocesses and makes no network requests. Sending messages, the channel
   directory and the optional `--tools` / `--tools-only` tool face are not served
-  in this build (see README). Formerly built into Hermes core as `hermes mcp serve`.
+  in this build (see README). The stdio server is JSON-RPC 2.0 on the standard library
+  (no `mcp` package), so it runs on NetBSD, FreeBSD, Linux, macOS and Windows alike.
+  Formerly built into Hermes core as `hermes mcp serve`.
 requires_hermes: ">=1.1.0"
 provides_tools: []
 provides_hooks: []

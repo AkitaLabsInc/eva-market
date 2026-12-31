@@ -1,12 +1,11 @@
 """Offline tests for the MCP Serve plugin (hermes_sdk TestHost and FakeServices; no network).
 
-The MCP server is exercised in memory with ``mcp.client.Client``; the conversation reader is a
+The MCP server is exercised in memory over the stdio JSON-RPC loop; the conversation reader is a
 small in-memory ``SessionReader``, so no profile, gateway or database is touched.
 """
 
 from __future__ import annotations
 
-import asyncio
 import importlib
 import importlib.util
 import json
@@ -362,61 +361,105 @@ def test_event_poller_thread_starts_on_the_first_events_call():
         assert bridge._thread is not None and not bridge._thread.is_alive()
 
 
-# ── MCP wire ──────────────────────────────────────────────────────────────────
+# ── MCP wire (stdio JSON-RPC 2.0, stdlib only) ─────────────────────────────────
 
 
-def _client():
-    pytest.importorskip("mcp")
-    from mcp.client import Client
+def _server(services=None):
+    bridge_mod = _bridge()
+    services = services or FakeServices(sessions=_chat()).to_services()
+    return bridge_mod.EvaMcpServer(services)
 
-    return Client
+
+def _rpc(server, method, params=None, msg_id=1):
+    msg = {"jsonrpc": "2.0", "id": msg_id, "method": method}
+    if params is not None:
+        msg["params"] = params
+    return server.handle_message(msg)
 
 
-def _roundtrip(server, call):
-    Client = _client()
-
-    async def run():
-        async with Client(server) as client:
-            return await call(client)
-
-    return asyncio.run(run())
+def _tool(server, name, arguments=None, msg_id=1):
+    return _rpc(server, "tools/call", {"name": name, "arguments": arguments or {}}, msg_id)
 
 
 def test_mcp_server_serves_the_read_bridge_and_not_send_or_channels():
-    _client()  # skip when the mcp package is not installed
-    bridge_mod = _bridge()
-    services = FakeServices(sessions=_chat()).to_services()
-    server = bridge_mod.create_mcp_server(services)
-    tools = _roundtrip(server, lambda client: client.list_tools())
-    assert [tool.name for tool in tools.tools] == [
+    server = _server()
+    init = _rpc(server, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                       "clientInfo": {"name": "test", "version": "1"}})
+    assert init["result"]["protocolVersion"] == "2025-06-18"
+    assert init["result"]["serverInfo"]["name"] == "eva"
+    assert init["result"]["capabilities"]["tools"] == {"listChanged": False}
+    assert "conversations" in init["result"]["instructions"]
+    assert server.handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"}) is None
+    tools = _rpc(server, "tools/list")["result"]["tools"]
+    assert [tool["name"] for tool in tools] == [
         "conversations_list", "conversation_get", "messages_read", "attachments_fetch",
         "events_poll", "events_wait",
     ]
+    assert all(tool["inputSchema"]["type"] == "object" for tool in tools)
+    assert "session_id" in tools[1]["inputSchema"]["required"]
+    assert "limit" not in tools[1]["inputSchema"]["required"]
+    assert "messages_send" not in [tool["name"] for tool in tools]
+    assert "channels_list" not in [tool["name"] for tool in tools]
+
+
+def test_initialize_negotiates_a_known_protocol_version():
+    server = _server()
+    older = _rpc(server, "initialize", {"protocolVersion": "2024-11-05"})
+    assert older["result"]["protocolVersion"] == "2024-11-05"
+    unknown = _rpc(server, "initialize", {"protocolVersion": "1999-01-01"})
+    assert unknown["result"]["protocolVersion"] == "2025-06-18"
 
 
 def test_mcp_tool_call_returns_json_and_errors_set_is_error():
-    _client()
-    bridge_mod = _bridge()
-    services = FakeServices(sessions=_chat()).to_services()
-    server = bridge_mod.create_mcp_server(services)
-
-    async def calls(client):
-        listing = await client.call_tool("conversations_list", {})
-        missing = await client.call_tool("conversation_get", {"session_id": "nope"})
-        return listing, missing
-
-    listing, missing = _roundtrip(server, calls)
-    assert listing.is_error is False
-    assert json.loads(listing.content[0].text)["count"] == 2
-    assert missing.is_error is True
-    assert "Conversation not found" in json.loads(missing.content[0].text)["error"]
+    server = _server()
+    listing = _tool(server, "conversations_list")["result"]
+    assert listing["isError"] is False
+    assert json.loads(listing["content"][0]["text"])["count"] == 2
+    missing = _tool(server, "conversation_get", {"session_id": "nope"})["result"]
+    assert missing["isError"] is True
+    assert "Conversation not found" in json.loads(missing["content"][0]["text"])["error"]
 
 
 def test_mcp_tool_call_reports_a_store_failure_as_an_error_payload():
-    _client()
+    server = _server(FakeServices(sessions=FakeSessions(fail_list=True)).to_services())
+    result = _tool(server, "conversations_list")["result"]
+    assert result["isError"] is True
+    assert "session store is unavailable" in json.loads(result["content"][0]["text"])["error"]
+
+
+def test_unknown_tool_method_and_bad_params_are_jsonrpc_errors():
+    server = _server()
+    unknown_tool = _tool(server, "messages_send", {"platform": "x"})
+    assert unknown_tool["error"]["code"] == -32602
+    unknown_method = _rpc(server, "resources/list")
+    assert unknown_method["error"]["code"] == -32601
+    bad_args = _tool(server, "conversations_list", {"nosuch": 1})
+    assert bad_args["error"]["code"] == -32602
+    bad_args_type = _rpc(server, "tools/call", {"name": "conversations_list", "arguments": [1, 2]})
+    assert bad_args_type["error"]["code"] == -32602
+    assert _rpc(server, "ping")["result"] == {}
+
+
+def test_stdio_loop_roundtrip_with_json_lines():
+    import io
+
     bridge_mod = _bridge()
-    services = FakeServices(sessions=FakeSessions(fail_list=True)).to_services()
-    server = bridge_mod.create_mcp_server(services)
-    result = _roundtrip(server, lambda client: client.call_tool("conversations_list", {}))
-    assert result.is_error is True
-    assert "session store is unavailable" in json.loads(result.content[0].text)["error"]
+    services = FakeServices(sessions=_chat()).to_services()
+    requests = [
+        {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+         "params": {"name": "conversations_list", "arguments": {}}},
+    ]
+    in_stream = io.StringIO("\n".join(json.dumps(r) for r in requests) + "\nnot json\n")
+    out_stream = io.StringIO()
+    code = bridge_mod.serve_stdio(services, stream_in=in_stream, stream_out=out_stream)
+    assert code == 0
+    lines = [json.loads(line) for line in out_stream.getvalue().splitlines() if line.strip()]
+    assert [line["id"] for line in lines] == [1, 2, 3, None]
+    assert lines[0]["result"]["protocolVersion"] == "2024-11-05"
+    assert [tool["name"] for tool in lines[1]["result"]["tools"]][:2] == [
+        "conversations_list", "conversation_get"]
+    assert json.loads(lines[2]["result"]["content"][0]["text"])["count"] == 2
+    assert lines[3]["error"]["code"] == -32700

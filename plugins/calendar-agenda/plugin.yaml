@@ -1,0 +1,46 @@
+name: calendar-agenda
+label: Google Calendar Agenda
+kind: standalone
+version: 0.2.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/calendar-agenda
+license: MIT
+description: >
+  Google Calendar Agenda for Eva: today's primary-calendar agenda as two tools
+  (calendar_agenda_list_today, calendar_agenda_set_state; toolset calendar_agenda)
+  and two API routes under /plugins/calendar-agenda (GET /today, PATCH
+  /events/{event_id}/state). State (done/interrupted/cancelled/skipped and
+  keep-slot) lives in each event's private extended properties; personal events
+  with no guests may have their end time shortened or restored. Reads and writes
+  only Google Calendar v3 at www.googleapis.com through Eva's OAuth grant for
+  calendar-agenda:google (scope calendar.events; client id and secret live in
+  CALENDAR_AGENDA_GOOGLE_CLIENT_ID / CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET; the
+  plugin never sees a token). No telemetry, subprocesses, self-updating or
+  background work.
+requires_hermes: ">=1.1.0"
+oauth:
+  - id: google
+    authorize_url: https://accounts.google.com/o/oauth2/v2/auth
+    token_url: https://oauth2.googleapis.com/token
+    scopes:
+      - https://www.googleapis.com/auth/calendar.events
+    client_id_env: CALENDAR_AGENDA_GOOGLE_CLIENT_ID
+    client_secret_env: CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET
+    authorize_params:
+      access_type: offline
+      prompt: consent
+    hosts:
+      - www.googleapis.com
+optional_env:
+  - name: CALENDAR_AGENDA_GOOGLE_CLIENT_ID
+    description: "Google Cloud OAuth client ID (Desktop app) for Calendar Agenda (`eva calendar-agenda login --client-id <id>`)"
+    prompt: "Calendar Agenda Google OAuth Client ID"
+    password: false
+  - name: CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET
+    description: "Google Cloud OAuth client secret for that client (`eva calendar-agenda login --client-secret <secret>`)"
+    prompt: "Calendar Agenda Google OAuth Client Secret"
+    password: true
+provides_tools:
+  - calendar_agenda_list_today
+  - calendar_agenda_set_state
+provides_hooks: []

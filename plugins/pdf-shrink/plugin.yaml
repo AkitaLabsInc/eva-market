@@ -1,0 +1,39 @@
+name: pdf-shrink
+label: PDF Shrink
+version: 1.1.0
+manifest_version: 2
+kind: standalone
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/pdf-shrink
+description: >-
+  Shrink a PDF to a size limit (2 MB, 500 KB, whatever the upload form says)
+  entirely on your own machine — no upload, no API key, no third-party service.
+  Writes a new file, never the original, and refuses to overwrite an existing
+  one. Images it can re-encode safely are downsampled to the resolution they are
+  actually displayed at, then a measured quality ladder runs until the file
+  fits. When the limit cannot be reached without making the document unreadable
+  it says so, reports the smallest safe size, and saves the best safe copy when
+  it is meaningfully smaller instead of degrading the document. Includes a
+  before/after preview image when PDFium is available, and a size breakdown of
+  what makes a PDF heavy. Works with read-only source folders: full-size ladder
+  rungs are built in the system temp directory, never beside the PDF, and the
+  default output falls back to the current directory when the source folder
+  cannot be written. Disclosure: reads the named PDF and writes one new .pdf
+  (beside the original when that folder is writable, otherwise the current
+  working directory, or output_path) only after Eva's read and write policy
+  checks; never writes the input, refuses to replace an existing file, and
+  re-hashes the input to prove it. Temporary ladder rungs go to the system temp
+  directory and are deleted; preview images go to Eva's generated-media folder
+  and are returned as MEDIA:<path>. No network, no subprocesses, no credentials
+  and no telemetry. The only destructive option is drop_attachments=true
+  (off by default). On NetBSD/FreeBSD pikepdf comes from pkgsrc/ports
+  (pkgin install py314-pikepdf / pkg install py311-pikepdf) and is picked up
+  from the system site-packages; the PDFium preview image is unavailable
+  there.
+requires_hermes: ">=1.1.0"
+tags: [pdf, documents, compression, files, privacy, local]
+provides_tools:
+  - pdf_inspect
+  - pdf_shrink
+provides_hooks: []

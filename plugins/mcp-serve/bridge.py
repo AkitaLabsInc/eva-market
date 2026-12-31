@@ -28,8 +28,8 @@ Event cursors keep the old ``message_id * 1024`` encoding, so a cursor a client 
 old server still names the same message id.
 """
 
-import asyncio
 import functools
+import inspect
 import json
 import logging
 import re
@@ -40,18 +40,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 logger = logging.getLogger("eva.mcp_serve")
-
-# mcp 2.x ships `mcp.server.MCPServer` with the `@server.tool()` / `run_stdio_async()`
-# surface the server is built on (docstring -> description, signature -> input schema).
-_MCP_SERVER_AVAILABLE = False
-try:
-    from mcp.server import MCPServer
-    from mcp.types import CallToolResult, TextContent
-
-    _MCP_SERVER_AVAILABLE = True
-except ImportError:  # pragma: no cover - exercised only without the mcp dependency
-    MCPServer = None  # type: ignore[assignment,misc]
-
 
 # --- Helpers -----------------------------------------------------------------
 
@@ -494,34 +482,44 @@ _TOOL_NAMES = (
     "events_poll", "events_wait",
 )
 
-# The plugin's pyproject declares mcp; a reinstall prepares its dependencies again.
-_MCP_INSTALL_HINT = "Reinstall the plugin: eva plugins install mcp-serve --force"
 _INSTRUCTIONS = (
     "Eva Agent conversation bridge. Use these tools to read this profile's "
     "conversations: list sessions, read their messages and poll new message events."
 )
 
+# MCP protocol revisions this stdio server speaks; the newest is offered by default.
+PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+_SERVER_NAME = "eva"
+_SERVER_VERSION = "1.3.0"
 
-def _wrap_mcp_error_result(fn):
-    """Wrap a tool handler so a JSON ``{"error": ...}`` payload comes back with ``isError: true``.
+_SCHEMA_TYPES = {str: "string", int: "integer", float: "number", bool: "boolean"}
 
-    The payload text stays exactly what the handler returned; only the error flag changes. (Raising
-    instead would let mcp 2.x treat it as a crash and withhold the message from the client.)
-    """
 
-    @functools.wraps(fn)
-    def _wrapped(*args, **kwargs):
-        result = fn(*args, **kwargs)
-        if isinstance(result, str):
-            try:
-                parsed = json.loads(result)
-            except ValueError:
-                parsed = None
-            if isinstance(parsed, dict) and parsed.get("error"):
-                return CallToolResult(content=[TextContent(type="text", text=result)], is_error=True)
-        return result
-
-    return _wrapped
+def tool_input_schema(fn) -> dict:
+    """JSON Schema object for a handler's keyword arguments (docstring stays the description)."""
+    sig = inspect.signature(fn)
+    properties: dict = {}
+    required: list[str] = []
+    for name, param in sig.parameters.items():
+        if name == "self":
+            continue
+        annotation = param.annotation if param.annotation is not inspect.Parameter.empty else str
+        nullable = False
+        if type(None) in getattr(annotation, "__args__", ()):
+            inner = [arg for arg in annotation.__args__ if arg is not type(None)]
+            if len(inner) == 1:
+                annotation = inner[0]
+                nullable = True
+        prop: dict = {"type": _SCHEMA_TYPES.get(annotation, "string")}
+        if nullable:
+            prop["type"] = [prop["type"], "null"]
+        properties[name] = prop
+        if param.default is inspect.Parameter.empty:
+            required.append(name)
+    schema: dict = {"type": "object", "properties": properties, "additionalProperties": False}
+    if required:
+        schema["required"] = required
+    return schema
 
 
 def _guarded(fn):
@@ -538,38 +536,127 @@ def _guarded(fn):
     return _wrapped
 
 
-def create_mcp_server(services, event_bridge: EventBridge | None = None):
-    """Create and return the Eva MCP server for *services* (the serving profile)."""
-    if not _MCP_SERVER_AVAILABLE:
-        raise ImportError(f"MCP server requires the 'mcp' package. {_MCP_INSTALL_HINT}")
-    mcp = MCPServer("eva", instructions=_INSTRUCTIONS)
-    handlers = _ToolHandlers(services, event_bridge or EventBridge(services))
-    for name in _TOOL_NAMES:
-        mcp.tool()(_wrap_mcp_error_result(_guarded(getattr(handlers, name))))
-    return mcp
+def _error_response(msg_id, code: int, message: str) -> dict:
+    return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": message}}
+
+
+class EvaMcpServer:
+    """Minimal MCP server over stdio: newline-delimited JSON-RPC 2.0, tools only.
+
+    Written on the standard library only (no ``mcp`` package), so the server installs and runs
+    the same on NetBSD, FreeBSD, Linux, macOS and Windows.
+    """
+
+    def __init__(self, services, event_bridge: EventBridge | None = None):
+        self.handlers = _ToolHandlers(services, event_bridge or EventBridge(services))
+        self._tools = []
+        for name in _TOOL_NAMES:
+            fn = getattr(self.handlers, name)
+            self._tools.append({
+                "name": name,
+                "description": (fn.__doc__ or name).strip(),
+                "inputSchema": tool_input_schema(fn),
+            })
+
+    def _call_tool(self, name: str, arguments: dict) -> dict:
+        if name not in _TOOL_NAMES:
+            raise LookupError(f"Unknown tool: {name}")
+        fn = getattr(self.handlers, name)
+        try:
+            inspect.signature(fn).bind(**arguments)
+        except TypeError as exc:
+            raise ValueError(f"Invalid arguments for {name}: {exc}") from None
+        result = _guarded(fn)(**arguments)
+        text = result if isinstance(result, str) else json.dumps(result)
+        is_error = False
+        try:
+            parsed = json.loads(text)
+        except ValueError:
+            parsed = None
+        if isinstance(parsed, dict) and parsed.get("error"):
+            is_error = True
+        return {"content": [{"type": "text", "text": text}], "isError": is_error}
+
+    def handle_message(self, message) -> dict | None:
+        """Process one decoded JSON-RPC message; return the response, or None for notifications."""
+        if not isinstance(message, dict):
+            return _error_response(None, -32600, "Invalid Request")
+        method = message.get("method")
+        msg_id = message.get("id")
+        is_notification = "id" not in message
+        params = message.get("params")
+        if not isinstance(params, dict):
+            params = {}
+        if method == "initialize":
+            requested = params.get("protocolVersion")
+            version = requested if requested in PROTOCOL_VERSIONS else PROTOCOL_VERSIONS[0]
+            result = {
+                "protocolVersion": version,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": {"name": _SERVER_NAME, "version": _SERVER_VERSION},
+                "instructions": _INSTRUCTIONS,
+            }
+        elif method == "ping":
+            result = {}
+        elif method == "tools/list":
+            result = {"tools": self._tools}
+        elif method == "tools/call":
+            name = str(params.get("name") or "")
+            arguments = params.get("arguments")
+            if arguments is None:
+                arguments = {}
+            if not isinstance(arguments, dict):
+                return _error_response(msg_id, -32602, "Invalid params: arguments must be an object")
+            try:
+                result = self._call_tool(name, arguments)
+            except (LookupError, ValueError) as exc:
+                return _error_response(msg_id, -32602, str(exc))
+        elif method in ("notifications/initialized", "notifications/cancelled"):
+            return None
+        else:
+            if is_notification:
+                return None
+            return _error_response(msg_id, -32601, f"Method not found: {method}")
+        if is_notification:
+            return None
+        return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+
+
+def serve_stdio(services, *, verbose: bool = False, stream_in=None, stream_out=None) -> int:
+    """Serve MCP on newline-delimited JSON-RPC 2.0 (stdio) until the client closes stdin."""
+    logging.basicConfig(level=logging.DEBUG if verbose else logging.WARNING, stream=sys.stderr)
+    logger.setLevel(logging.DEBUG if verbose else logging.INFO)
+    stream_in = stream_in if stream_in is not None else sys.stdin
+    stream_out = stream_out if stream_out is not None else sys.stdout
+    bridge = EventBridge(services)
+    bridge.prime()  # baseline now; the first events_poll / events_wait starts the poll thread
+    bridge._auto_start = True
+    server = EvaMcpServer(services, event_bridge=bridge)
+    try:
+        for raw in stream_in:
+            line = raw.strip()
+            if not line:
+                continue
+            try:
+                message = json.loads(line)
+            except ValueError:
+                response = _error_response(None, -32700, "Parse error")
+            else:
+                response = server.handle_message(message)
+            if response is not None:
+                stream_out.write(json.dumps(response, ensure_ascii=False) + "\n")
+                stream_out.flush()
+    finally:
+        bridge.stop()
+    return 0
 
 
 def run_mcp_server(services, verbose: bool = False):
     """Start the Eva MCP server on stdio and block until the client closes the connection."""
     from hermes_sdk import CliResult
 
-    if not _MCP_SERVER_AVAILABLE:
-        return CliResult(f"Error: MCP server requires the 'mcp' package.\n{_MCP_INSTALL_HINT}", 1)
-    logging.basicConfig(level=logging.DEBUG if verbose else logging.WARNING, stream=sys.stderr)
-    logger.setLevel(logging.DEBUG if verbose else logging.INFO)
-    bridge = EventBridge(services)
-    bridge.prime()  # baseline now; the first events_poll / events_wait starts the poll thread
-    bridge._auto_start = True
-    server = create_mcp_server(services, event_bridge=bridge)
-
-    async def _run():
-        try:
-            await server.run_stdio_async()
-        finally:
-            bridge.stop()
-
     try:
-        asyncio.run(_run())
+        serve_stdio(services, verbose=verbose)
     except KeyboardInterrupt:
-        bridge.stop()
+        pass
     return CliResult("", 0)

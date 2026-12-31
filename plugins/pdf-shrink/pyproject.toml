@@ -1,0 +1,20 @@
+[project]
+name = "eva-pdf-shrink"
+version = "1.1.0"
+description = "PDF Shrink tools for Eva: fit a PDF under a size limit locally, and report honestly when impossible"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = [
+  # PDF parsing and rewriting. pikepdf and pypdfium2 publish wheels for Linux, macOS and
+  # Windows; on NetBSD and FreeBSD the markers skip them so the plugin still loads and the
+  # tools report the missing library instead of failing installation/validation there.
+  "pikepdf>=10.0,<11; sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32'",
+  "pypdfium2>=5.0,<6; sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32'",
+  # Image decode/re-encode and the before/after comparison sheet.
+  "pillow>=11,<15",
+]
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/pdf-shrink"

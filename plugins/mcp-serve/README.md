@@ -23,8 +23,10 @@ eva plugins install mcp-serve --enable
 ```
 
 Plugins are installed per profile: use `eva -p <profile> plugins install mcp-serve --enable` for
-another profile (the server then serves that profile's conversations). The plugin declares one
-Python dependency, `mcp>=2.0,<3`, which Eva's own environment already carries.
+another profile (the server then serves that profile's conversations). The plugin has no
+Python dependencies: the stdio MCP server is a small JSON-RPC 2.0 implementation on the
+standard library (MCP revisions 2025-06-18, 2025-03-26 and 2024-11-05), so it installs and
+runs the same on NetBSD, FreeBSD, Linux, macOS and Windows.
 
 `eva mcp-serve` needs the default `plugins.isolation: in_process`: a profile set to
 `plugins.isolation: host` runs plugin commands in a child process whose stdin is `/dev/null` and
@@ -128,8 +130,8 @@ eva mcp-serve --tools-only    # refused: see "What is not served"
 ## Development
 
 Offline tests use the SDK `TestHost` with an in-memory `SessionReader`, and drive the MCP server
-in memory with `mcp.client.Client` — no profile, gateway or database is touched. Run them from an
-Eva checkout so `hermes_sdk` imports:
+in memory over its stdio JSON-RPC loop — no `mcp` package, profile, gateway or database is
+touched. Run them from an Eva checkout so `hermes_sdk` imports:
 
 ```bash
 uv run --with pytest --no-project python -m pytest plugins/mcp-serve/tests -q
@@ -137,7 +139,6 @@ eva plugins manifest plugins/mcp-serve --check
 eva plugins validate plugins/mcp-serve --require-sdk
 ```
 
-The three `mcp` wire tests skip when the `mcp` package is not importable in the test interpreter.
 Where `uv --with mcp` cannot build `cryptography` (NetBSD), point `PYTHONPATH` at Eva's own
 environment site-packages instead.
 
