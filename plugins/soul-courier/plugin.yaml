@@ -1,6 +1,6 @@
 name: soul-courier
 version: 0.1.1
 description: "Courier Eva's sealed soul archives to other devices: export one now, send it over rsync, scp, Taildrop, rclone or a local folder, and pull the newest archive back for a new box."
-author: "sh4un (@sh4un-dot-com) + Eva"
+author: "Akita Labs + Eva"
 license: MIT
 requires_hermes: ">=1.0.6"
