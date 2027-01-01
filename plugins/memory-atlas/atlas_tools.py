@@ -61,3 +61,22 @@ def map_points(services: Services, args: dict) -> Any:
 
 def precache(services: Services) -> Any:
     return _guard(lambda: svc.precache(services))
+
+
+class PathParams(ToolParams, extra="ignore"):
+    start: str = Field(description="Start node id, title or alias")
+    end: str = Field(description="End node id, title or alias")
+    depth: int | None = Field(default=6, description="Maximum hops to search")
+
+
+class ExportParams(ToolParams, extra="ignore"):
+    out: str | None = Field(default=None, description="Output directory (default <profile>/atlas-vault)")
+
+
+def path(services: Services, args: dict) -> Any:
+    return _guard(lambda: svc.path(services, str(args.get("start") or ""), str(args.get("end") or ""),
+                                   max_depth=int(args.get("depth") or 6)))
+
+
+def export_obsidian(services: Services, args: dict) -> Any:
+    return _guard(lambda: svc.export_obsidian(services, str(args.get("out") or "")))

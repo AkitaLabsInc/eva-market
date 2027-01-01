@@ -163,3 +163,41 @@ def register(plugin) -> None:
         if args.get("json"):
             return CliResult(_json(full))
         return CliResult(f"✓ Precached context packs for {row['packed']} nodes")
+
+    @plugin.cli_command(
+        "atlas path",
+        "Shortest path between two nodes (how are they connected?)",
+        arguments=(
+            CliArgument("start", "Start node id, title or alias"),
+            CliArgument("end", "End node id, title or alias"),
+            CliArgument("--depth", "Maximum hops", kind=int),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def atlas_path(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.path(ctx.services, str(args.get("start") or ""), str(args.get("end") or ""),
+                           max_depth=int(args.get("depth") or 6))
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        titles = [n["title"] for n in row["path"]]
+        return CliResult(" → ".join(titles) + f"  ({row['length']} hops)")
+
+    @plugin.cli_command(
+        "atlas export",
+        "Write the atlas as a folder of markdown notes with wikilinks (Obsidian-style vault)",
+        arguments=(
+            CliArgument("--out", "Output directory (default <profile>/atlas-vault)"),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def atlas_export(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.export_obsidian(ctx.services, str(args.get("out") or ""))
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        return CliResult(f"✓ Exported {row['exported']} notes to {row['dir']}")

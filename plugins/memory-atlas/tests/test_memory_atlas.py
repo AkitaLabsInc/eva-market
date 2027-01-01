@@ -128,9 +128,9 @@ def test_ingest_tree_graph_dedupe_and_layout(monkeypatch, tmp_path):
     assert row["needs_ocr"] and row["needs_ocr"][0].endswith("photo.png")
     stats = store.stats()
     assert stats["files"] == 6 and stats["entities"] >= 3 and stats["edges"] > 0
-    # exact dedupe: re-ingesting the same library reuses file nodes
+    # incremental + exact dedupe: unchanged files are skipped, node count stays the same
     again = core.ingest_tree(store, [lib])
-    assert again["ingested"] == 6
+    assert again["ingested"] == 0 and again["unchanged"] == 6
     assert store.stats()["files"] == 6
     # entity alias resolves
     echo = store.resolve("eva echo")
@@ -203,3 +203,106 @@ def test_service_cli_and_tools(monkeypatch, tmp_path):
         assert tool["stats"]["clusters"] >= 1
         precached = host.call_tool("atlas_precache", {})
         assert precached["packed"] >= 6
+
+
+def test_incremental_ingest_and_purge(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    first = core.ingest_tree(store, [lib])
+    assert first["ingested"] == 6 and first["unchanged"] == 0
+    second = core.ingest_tree(store, [lib])
+    assert second["ingested"] == 0 and second["unchanged"] == 6
+    # touch one file -> only that file is re-ingested
+    target = lib / "echo-notes.txt"
+    target.write_text(target.read_text() + "\nExtra line about atlas curation.\n")
+    import os
+    os.utime(target, (target.stat().st_atime, target.stat().st_mtime + 5))
+    third = core.ingest_tree(store, [lib])
+    assert third["ingested"] == 1 and third["unchanged"] == 5
+    # remove a file -> purged
+    (lib / "handbook.html").unlink()
+    fourth = core.ingest_tree(store, [lib])
+    assert fourth["purged"] >= 1
+    assert store.resolve("handbook") is None
+    store.close()
+
+
+def test_chunk_spans_provenance(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    core.ingest_tree(store, [lib])
+    row = store.conn.execute(
+        "SELECT id,span_start,span_end,body FROM nodes WHERE kind='chunk' LIMIT 1").fetchone()
+    assert row and row["span_end"] > row["span_start"]
+    hit = core.search(store, "fractal graph traversal atlas renderer")
+    spans = [r.get("span") for r in hit["results"] if r.get("span")]
+    assert spans and spans[0][1] > spans[0][0]
+    store.close()
+
+
+def test_entity_hygiene_and_pagerank_and_path(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    # inject junk entity nodes
+    junk_id = store.upsert_node(kind="entity", title="The This", source_id="entity:junk")
+    store.commit()
+    assert "The" not in core.extract_entities("The atlas Plan This Here")
+    core.ingest_tree(store, [lib])
+    cleaned = core.cleanup_entities(store)
+    assert cleaned["removed"] >= 1
+    assert store.node(junk_id) is None
+    pr = core.compute_pagerank(store)
+    assert pr["nodes"] > 0 and pr["top"]
+    top = store.node(pr["top"][0]["id"])
+    assert top["pagerank"] > 0
+    path = core.find_path(store, "atlas-plan", "echo-notes")
+    assert path["length"] >= 1 and path["path"][0]["title"] == "atlas-plan"
+    store.close()
+
+
+def test_vector_channel_and_obsidian_export(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    core.ingest_tree(store, [lib])
+    built = core.ensure_vectors(store)
+    assert built > 0
+    hit = core.search(store, "precache warmed graph neighbours")
+    assert hit["channels"].get("vector", 0) >= 1
+    assert any("vector" in r["channels"] for r in hit["results"])
+    out = tmp_path / "vault"
+    exported = core.export_obsidian(store, out)
+    assert exported["exported"] >= 4
+    files = list(out.glob("*.md"))
+    assert files and (out / "index.md").exists()
+    assert any("[[Eva Echo]]" in f.read_text() for f in files)
+    store.close()
+
+
+def test_ingest_archive_facts(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    db = tmp_path / "memories" / "archive.db"
+    db.parent.mkdir(parents=True)
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE entries(title TEXT, body TEXT, tags TEXT, sha TEXT, created_at REAL, last_used REAL, uses INT)")
+    conn.execute("CREATE TABLE keywords(note TEXT, keyword TEXT, term TEXT)")
+    conn.execute("CREATE TABLE facts(slot TEXT, version INT, note INT, title TEXT, body TEXT, tags TEXT, sha TEXT, trust REAL, origin TEXT, valid_from REAL, valid_to REAL, created_at REAL)")
+    conn.execute("INSERT INTO facts VALUES ('deploy_channel', 1, 1, 'Deploy channel', 'We ship from staging.', 'ops', 'a', 0.6, 'user', 1700000000, 1701000000, 1700000000)")
+    conn.execute("INSERT INTO facts VALUES ('deploy_channel', 2, 2, 'Deploy channel', 'We ship from main.', 'ops', 'b', 0.7, 'user', 1701000000, NULL, 1701000000)")
+    conn.commit(); conn.close()
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    row = core.ingest_archive_facts(store, db)
+    assert row["facts"] == 2
+    first = store.resolve("Deploy channel (v1)")
+    second = store.resolve("Deploy channel (v2)")
+    assert first and second
+    edges = [e for e in store.neighbours(first["id"]) if e["id"] == second["id"]]
+    assert edges and any(edge["kind"] == "supersedes" for edge in edges[0]["edges"])
+    store.close()

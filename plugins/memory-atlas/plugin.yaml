@@ -28,9 +28,11 @@ description: >
   needs_ocr; no network, no telemetry, no changes to source files.
 requires_hermes: ">=1.0.6"
 provides_tools:
+  - atlas_export
   - atlas_ingest
   - atlas_map
   - atlas_node
+  - atlas_path
   - atlas_precache
   - atlas_search
   - atlas_stats

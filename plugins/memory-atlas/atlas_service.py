@@ -73,9 +73,14 @@ def ingest(services, *, roots: list[str] | None = None, include_archive: bool | 
         if do_archive:
             result["archive"] = core.ingest_archive_db(
                 store, profile_home(services) / "memories" / "archive.db")
+            result["facts"] = core.ingest_archive_facts(
+                store, profile_home(services) / "memories" / "archive.db")
         result.update(core.ingest_tree(
             store, root_paths, chunk_size=chunk_chars, max_bytes=max_mb * 1024 * 1024))
+        result["hygiene"] = core.cleanup_entities(store)
         result["layout"] = core.layout(store)
+        result["vectors"] = core.ensure_vectors(store)
+        result["pagerank"] = core.compute_pagerank(store)
         if precache_after:
             result["precache"] = core.precache(store)
         result["stats"] = store.stats()
@@ -132,5 +137,22 @@ def precache(services) -> dict[str, Any]:
     store = open_store(services)
     try:
         return core.precache(store)
+    finally:
+        store.close()
+
+
+def path(services, start: str, end: str, *, max_depth: int = 6) -> dict[str, Any]:
+    store = open_store(services)
+    try:
+        return core.find_path(store, start, end, max_depth=max(1, min(12, max_depth)))
+    finally:
+        store.close()
+
+
+def export_obsidian(services, out_dir: str) -> dict[str, Any]:
+    store = open_store(services)
+    try:
+        target = Path(out_dir).expanduser() if out_dir else profile_home(services) / "atlas-vault"
+        return core.export_obsidian(store, target)
     finally:
         store.close()

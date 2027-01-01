@@ -68,3 +68,15 @@ def atlas_map(ctx: ToolCall, args: _t.MapParams) -> object:
 def atlas_precache(ctx: ToolCall) -> object:
     """Precompute per-node context packs (self + neighbour titles) for fast recall."""
     return _t.precache(ctx.services)
+
+
+@plugin.tool(toolset=TOOLSET, available=_available, emoji="🗺️", summary="Atlas path")
+def atlas_path(ctx: ToolCall, args: _t.PathParams) -> object:
+    """Shortest path between two atlas nodes — how two things are connected, with edge kinds."""
+    return _t.path(ctx.services, args.model_dump(exclude_none=True))
+
+
+@plugin.tool(toolset=TOOLSET, available=_available, emoji="🗺️", summary="Export atlas as vault")
+def atlas_export(ctx: ToolCall, args: _t.ExportParams) -> object:
+    """Export the atlas as a folder of markdown notes with wikilinks and frontmatter (Obsidian-style)."""
+    return _t.export_obsidian(ctx.services, args.model_dump(exclude_none=True))
