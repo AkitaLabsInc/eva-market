@@ -186,6 +186,19 @@ def test_minutes_markdown_shape(plugin_module):
 # ── whatsapp-tools / irc / notes / generic ──────────────────────────────────
 
 
+def test_whatsapp_tools_export_preserves_speakers_and_counts_each_event_once(plugin_module):
+    # whatsapp-tools emits both a flat list and a day-grouped view of the same messages.
+    events = [
+        {"ts": 1798751100, "iso": "2026-12-31T21:05:00Z", "sender": "Pat", "text": "Ready?"},
+        {"ts": 1798751280, "iso": "2026-12-31T21:08:00Z", "sender": "Maya", "text": "Yes"},
+    ]
+    data = {"schema": "eva.whatsapp-export/1", "events": events,
+            "days": [{"date": "2026-12-31", "messages": events}]}
+    parsed = _parsers().parse_text(json.dumps(data))
+    assert (parsed["source"], parsed["parser"]) == ("whatsapp", "whatsapp-export-json")
+    assert [event["author"] for event in parsed["events"]] == ["Pat", "Maya"]
+
+
 def test_whatsapp_export_json_shape(plugin_module):
     parsers = _parsers()
     parsed = parsers.parse_file(inbox_file("whatsapp-launch-export.json"))

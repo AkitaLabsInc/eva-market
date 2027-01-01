@@ -1,7 +1,7 @@
 name: comms-digest
 label: Comms Digest
 kind: standalone
-version: 0.1.0
+version: 0.1.1
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/comms-digest

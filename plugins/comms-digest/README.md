@@ -101,7 +101,7 @@ only a fallback title). Each source entry in `sources[]` / `digest_sources` reco
 | Telegram export Markdown | `telegram` | `telegram-export-markdown` | `# Telegram export (N messages)`, `## YYYY-MM-DD`, `- HH:MM Name: text` |
 | Minutes JSON (`minutes_build` result, canonical `eva.minutes/1`, or a raw spec) | `minutes` | `minutes-json` | `minutes` wrapper, or `title` + `actions`/`decisions`/`attendees`/`event`/`chat_log`; reads `timeline[]` or `chat_log` turns (`[HH:MM] Name: ...`) |
 | Minutes Markdown (`minutes_export`) | `minutes` | `minutes-markdown` | `## Action items` table `\| ID \| Action \| Owner \| Due \| Status \|`, `## Decisions`, `## Attendees`, `**Date:**`, `## Timeline` (`- \`HH:MM\` **Name:**`) |
-| WhatsApp-style chat JSON | `whatsapp` | `whatsapp-export-json` | `schema` containing `whatsapp`, or `chat` + `messages[]`/`events[]` with `ts`/`from`/`text` (`is_system`) |
+| WhatsApp Tools JSON | `whatsapp` | `whatsapp-export-json` | `eva.whatsapp-export/1` uses flat `events[]` with `sender` and `text`. The duplicate `days[].messages[]` view is skipped. Older files with `chat` and `messages[]` or `events[]` also work. |
 | IRC export JSON | `irc` | `irc-export-json` | `messages[]` with `ts`/`channel`/`nick`/`kind`/`text` (an export of the irc plugin's store rows) |
 | Generic events JSON | `events` | `events-json` | a JSON list, or `events[]` with timestamp/sender/text aliases |
 | Plain Markdown notes | `notes` | `markdown-notes` | anything `.md`/`.txt` not matched above; `Date:`/`## YYYY-MM-DD`/filename date optional; `- HH:MM Name: text` lines become events, other bullets become notes |

@@ -425,6 +425,14 @@ def _parse_json_root(data: object, parsed: dict[str, Any], *, filename: str = "i
     messages = data.get("messages")
     events = data.get("events")
 
+    # WhatsApp Tools writes the same messages twice, as flat events and as
+    # days[].messages[]. The grouped view alone looks like a Slack export.
+    if schema.startswith("eva.whatsapp"):
+        rows = events if isinstance(events, list) else messages
+        if isinstance(rows, list):
+            _parse_whatsapp(rows, data, parsed)
+            return
+
     if schema == "eva.slack-export/1" or _looks_like_slack_export(data):
         _parse_slack_export(data, parsed)
         return
@@ -439,7 +447,7 @@ def _parse_json_root(data: object, parsed: dict[str, Any], *, filename: str = "i
         if "nick" in keys:
             _parse_irc(list(messages), data, parsed)
             return
-        if schema.startswith("eva.whatsapp") or _looks_like_whatsapp(data):
+        if _looks_like_whatsapp(data):
             _parse_whatsapp(list(messages), data, parsed)
             return
         if "from" in keys or "sender" in keys or "author" in keys or "body" in keys:
@@ -609,8 +617,6 @@ def _classify_events(data: Mapping[str, Any], events: list[Any]) -> tuple[str, s
         return "irc", "irc-events-json"
     if "iso" in keys and "ts" in keys and ("chat" in keys or "chat" in container):
         return "telegram", "telegram-events-json"
-    if schema.startswith("eva.whatsapp"):
-        return "whatsapp", "whatsapp-export-json"
     if "team" in container or "channel" in container and isinstance(data.get("channel"), Mapping):
         return "teams", "teams-events-json"
     if "chat" in keys or "chat_id" in keys or "chat" in container:

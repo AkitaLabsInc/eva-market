@@ -1,6 +1,6 @@
 [project]
 name = "eva-comms-digest"
-version = "0.1.0"
+version = "0.1.1"
 description = "Cross-service comms digest for Eva: one daily or weekly briefing from Slack, Teams, Telegram, minutes, WhatsApp/IRC exports and plain notes"
 readme = "README.md"
 license = { text = "MIT" }

@@ -16,7 +16,7 @@ def test_manifest_identity_and_disclosure():
     manifest = _manifest()
     assert manifest["name"] == "comms-digest"
     assert manifest["label"] == "Comms Digest"
-    assert manifest["version"] == "0.1.0"
+    assert manifest["version"] == "0.1.1"
     assert manifest["author"] == "Akita Labs"
     assert manifest["license"] == "MIT"
     assert manifest["kind"] == "standalone"
