@@ -1,0 +1,83 @@
+name: defi-yields
+label: DeFi Yields
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/defi-yields
+requires_hermes: ">=1.1.0"
+description: >
+  DeFi Yields for Eva: keyless DeFiLlama data for DeFi research and monitoring.
+  Yield pools (chain, project, symbol, min TVL, min/max APY, stablecoin-only,
+  outlier toggle, sort, limit), protocol TVL listing and per-protocol TVL
+  history with chain breakdown, and stablecoin listings with peg deviation
+  (USD-pegged assets only) and 1d/7d/30d circulating-supply flows. A persistent
+  watch list stored in SQLite supports APY threshold bands and stablecoin peg
+  deviation thresholds; a deduped poll reports only changed alerts
+  (triggered/resolved) with an optional cooldown-gated reminder. Tools (toolset
+  defi): defi_yields, defi_protocols, defi_stablecoins, defi_watch, defi_poll.
+  CLI: eva defi yields|tvl|stablecoins|watch|poll|schedule.
+  Disclosure: network requests are sent only through Eva's HostPolicy-checked
+  HTTP service (services.http.request) to yields.llama.fi, api.llama.fi and
+  stablecoins.llama.fi (https, GET/HEAD, public endpoints, no API key). The
+  yields /pools payload is larger than Eva's 10 MiB plugin response cap, so it
+  is downloaded from yields.llama.fi in HTTP byte-range chunks (Range header,
+  identity encoding) and reassembled; other endpoints use one GET. No wallet
+  keys, private keys, credentials or signing are involved, and nothing is sent
+  to any other host. Responses are cached in one SQLite file,
+  defi-yields.sqlite3, under the plugin data directory (services.data_dir);
+  that file also holds the watch list and alert state. No subprocesses, no
+  telemetry, no background work beyond the poll the user schedules. Data is
+  provided by DeFiLlama's free endpoints and may be delayed, incomplete,
+  rate-limited or changed without notice (the free yields /pools endpoint is
+  marked deprecated by DeFiLlama). Not financial advice.
+config_schema:
+  pools_cache_minutes:
+    type: int
+    default: 10
+    label: Yield pools cache (minutes)
+    description: "How long a fetched yields.llama.fi/pools response is reused before refetching (0-1440; 0 always refetches)."
+  protocols_cache_minutes:
+    type: int
+    default: 60
+    label: Protocols cache (minutes)
+    description: "How long the api.llama.fi/protocols listing and per-protocol TVL history are cached (0-1440; 0 always refetches)."
+  stablecoins_cache_minutes:
+    type: int
+    default: 10
+    label: Stablecoins cache (minutes)
+    description: "How long the stablecoins.llama.fi listing (prices, supply, flows) is cached (0-1440; 0 always refetches)."
+  alert_cooldown_minutes:
+    type: int
+    default: 360
+    label: Alert cooldown (minutes)
+    description: "Default minimum gap between repeat alerts for a watch that stays triggered (0-10080). Only used when repeat_alerts is true; changes are always reported."
+  repeat_alerts:
+    type: bool
+    default: false
+    label: Repeat still-triggered alerts
+    description: "When true, a watch that remains triggered is reported again after its cooldown. When false (default), only changed states (triggered/resolved) are reported."
+  default_peg_threshold_pct:
+    type: float
+    default: 1.0
+    label: Default peg deviation threshold (%)
+    description: "Default |price deviation from $1.00| that triggers a stablecoin watch when max_deviation_pct is not given (0.01-100)."
+  request_timeout_seconds:
+    type: int
+    default: 30
+    label: HTTP timeout (seconds)
+    description: "Timeout for each DeFiLlama request (5-120)."
+  deliver:
+    type: str
+    default: ""
+    label: Cron delivery target
+    description: "Where `eva defi schedule` delivers poll output (any Eva cron --deliver target, e.g. telegram, discord, local). Empty uses Eva's default."
+provides_tools:
+  - defi_poll
+  - defi_protocols
+  - defi_stablecoins
+  - defi_watch
+  - defi_yields
+provides_hooks: []
+provides_middleware: []
+tags: [finance, defi, yields, stablecoins, tvl, alerts]
