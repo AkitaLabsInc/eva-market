@@ -1,0 +1,14 @@
+{
+  "config": {
+    "is_enabled": true,
+    "google_api_key": "REDACTED",
+    "google_region": "CA",
+    "city_name": "Town of Niagara-on-the-Lake",
+    "google_lat_lng_zoom": "43.1991007,-79.1079818,12",
+    "news_display_mode": "popover",
+    "cie_no": 2235,
+    "portal_id": 135,
+    "is_mobile_forced": false
+  },
+  "mStatus": "ok"
+}

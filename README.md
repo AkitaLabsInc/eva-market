@@ -76,6 +76,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Seaway Bridges](plugins/seaway-bridges/README.md) | St. Lawrence Seaway lift-bridge status scraped from the official SLSMC pages (St Catharines/Thorold, Port Colborne, Salaberry/Beauharnois/Suroît, Montreal South Shore, Kahnawake): status, closures, lookup; 3 tools (toolset `bridges`) + `eva seaway-bridges` CLI. | `eva plugins install seaway-bridges` |
 | [Highway Cameras](plugins/highway-cameras/README.md) | Ontario 511 highway cameras: search, near (place or lat/lon), info, snapshot JPEG download; 4 tools (toolset `cameras`) + `eva highway-cameras` CLI; Ontario 511 attribution. | `eva plugins install highway-cameras` |
 | [Traffic](plugins/traffic/README.md) | Ontario 511 traffic: incidents and closures, roadwork and construction projects, road conditions, alerts; 4 tools (toolset `traffic`) + `eva traffic` CLI; keyless public feeds with optional `ONTARIO_511_API_KEY`. | `eva plugins install traffic` |
+| [Plow Tracker](plugins/plow-tracker/README.md) | Town of Niagara-on-the-Lake snow plow tracker (Telus FOCUS): plow positions, street/sidewalk service records with derived state categories, portal summary; 3 tools (toolset `plows`); keyless. | `eva plugins install plow-tracker` |
 
 ## Layout
 

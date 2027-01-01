@@ -1,0 +1,60 @@
+name: plow-tracker
+label: Plow Tracker
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/plow-tracker
+manifest_version: 2
+description: >
+  Plow Tracker for Eva: the Town of Niagara-on-the-Lake (Ontario) Snow Plow Tracker, a
+  public Telus FOCUS citizen portal at notl.focus511.com. Three tools on toolset plows
+  (plows_status, plows_roads, plows_summary): current plow positions and the portal's
+  own generation time, street/sidewalk service records translated from the portal's
+  layer / operation / level_of_service / state codes via its config text_hash (with a
+  street-name filter and derived status categories), and an overview summary. Each
+  refresh does a POST to https://notl.focus511.com/ajax/pfp_handler to discover
+  cie_no=2235 and portal_id=135, then GETs /2235/portal-config-135.json,
+  /2235/portal-geojson-135.json and /2235/portal-equipment-135.json through Eva's HTTP
+  service (or a public-address-guarded urllib fallback) with a User-Agent naming this
+  plugin. No API key, account, cookie or credential is used or stored, no personal
+  data is sent, and no other hosts are contacted. The parsed snapshot (no geometry) is
+  cached in profile plugin state for cache_ttl_seconds (default 120 s, 0 disables), so
+  repeat calls within two minutes do not re-fetch; a failed refresh serves the last
+  cached snapshot labelled stale=true with the error attached, and no cache is a clear
+  fetch_failed error. The Town calls this a pilot service: its disclaimer says the
+  data is provided "as is" and "as available" with a delayed display of serviced
+  sections, and the Town's snow-procedures page says the tracker updates roughly every
+  15 minutes and covers servicing within the past 48 hours (the feed advertises its
+  own generation interval). The plow positions feed is empty when no plows are
+  reporting; states such as "No Recent Servicing" and "Not Town Maintained" are the
+  Town's own labels (state_category is derived by this plugin); data may be empty,
+  delayed or incomplete. Informational only — not official advice and not a
+  confirmation that a road is cleared or safe. No subprocesses, no telemetry, no
+  background jobs, no self-updating, and nothing is written outside plugin state.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - plows_roads
+  - plows_status
+  - plows_summary
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 120
+    label: "Snapshot cache TTL (seconds)"
+    description: "Seconds the parsed portal snapshot stays cached in profile state before it is fetched again. 0 disables caching; default 120."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for each portal request, 1-120, default 20."
+tags:
+  - snow
+  - plow
+  - roads
+  - niagara-on-the-lake
+  - ontario
+  - canada
+  - travel
