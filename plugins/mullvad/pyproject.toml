@@ -1,0 +1,12 @@
+[project]
+name = "eva-mullvad"
+version = "0.1.0"
+description = "Mullvad VPN via the official CLI or a generated WireGuard config for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mullvad"

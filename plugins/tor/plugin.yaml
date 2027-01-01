@@ -1,0 +1,51 @@
+name: tor
+label: Tor
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tor
+license: MIT
+description: >
+  Tor for Eva: status, configuration and service control for the system Tor client.
+  Renders settings (SOCKS/control ports, exit country, bridges) into a managed
+  torrc fragment that the main torrc %includes, verified with tor --verify-config,
+  and starts/stops the installed service (rc.d onestart/onestop, service(8), or
+  systemd) only when asked, reporting bootstrap progress over the cookie authenticated
+  control port. Tools: tor_status, tor_start, tor_stop, tor_apply, tor_bootstrap.
+  CLI: eva tor status|start|stop|apply|bootstrap. Works on Linux, FreeBSD and
+  NetBSD including Akita Labs Adamantium (its transparent Tor setup is left
+  untouched; this plugin manages the standard tor service fragment only).
+  Disclosure: runs tor(1), the tor rc service and socket checks as root; apply
+  writes eva-tor.conf beside torrc and adds one %include line to torrc; no
+  bootstrapping or service changes happen until start/stop/apply --restart is
+  asked; no telemetry.
+requires_hermes: ">=1.0.6"
+provides_tools:
+  - tor_apply
+  - tor_bootstrap
+  - tor_start
+  - tor_status
+  - tor_stop
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  socks_port:
+    type: int
+    default: 9050
+    description: "Loopback SOCKS port (0 disables the SOCKS listener)"
+  control_port:
+    type: int
+    default: 9051
+    description: "Loopback control port with cookie authentication (0 disables it)"
+  exit_country:
+    type: str
+    default: ""
+    description: "Two-letter exit country code, e.g. CA or NL (empty = fastest exit)"
+  bridges:
+    type: list
+    default: []
+    description: "Bridge lines to use, e.g. obfs4 1.2.3.4:443 FINGERPRINT cert=... iat-mode=0"
+  config_dir:
+    type: str
+    default: ""
+    description: "Directory holding torrc (auto-detected: /usr/pkg/etc/tor, /usr/local/etc/tor, /etc/tor)"

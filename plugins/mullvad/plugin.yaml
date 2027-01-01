@@ -1,0 +1,61 @@
+name: mullvad
+label: Mullvad
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mullvad
+license: MIT
+description: >
+  Mullvad for Eva: Mullvad VPN through the official mullvad CLI when it is
+  installed (status, account, relay selection, connect/disconnect), or a
+  generated WireGuard config otherwise — token exchange with the account
+  number, device registration with this host's wg public key, relay picked
+  from Mullvad's public relays list, wg-quick up/down. Tools: mullvad_status,
+  mullvad_servers, mullvad_setup, mullvad_up, mullvad_down. CLI: eva mullvad
+  status|servers|setup|up|down. Works on Linux, FreeBSD and NetBSD including
+  Akita Labs Adamantium (install the mullvad app from its signed catalog for
+  the CLI backend, or wireguard-tools for the WireGuard backend). Disclosure:
+  reads the account_number setting (Mullvad's only credential, stored in Eva
+  config), calls api.mullvad.net (token, device registration, relays list)
+  only during setup/servers refresh, stores the WireGuard private key in a
+  0600 file under the profile and the rendered config at config_path (0600);
+  access tokens are used in memory for one setup call and never stored or
+  printed; up/down run wg-quick or the mullvad CLI as root; no telemetry.
+requires_hermes: ">=1.0.6"
+provides_tools:
+  - mullvad_down
+  - mullvad_servers
+  - mullvad_setup
+  - mullvad_status
+  - mullvad_up
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  account_number:
+    type: str
+    default: ""
+    description: "16-digit Mullvad account number (Mullvad's only credential; stored in Eva config)"
+  country:
+    type: str
+    default: ""
+    description: "Preferred relay country code, e.g. ca (empty = fastest/first active)"
+  city:
+    type: str
+    default: ""
+    description: "Preferred city code within the country, e.g. yto"
+  hostname:
+    type: str
+    default: ""
+    description: "Exact relay hostname, e.g. ca-tor-wg-101 (wins over country/city)"
+  config_path:
+    type: str
+    default: "/etc/wireguard/mullvad.conf"
+    description: "WireGuard config path for the WireGuard backend (interface name = file basename)"
+  relay_port:
+    type: int
+    default: 51820
+    description: "Relay endpoint port in the generated config"
+  hijack_dns:
+    type: bool
+    default: false
+    description: "Register the device with Mullvad DNS hijacking and set DNS 10.64.0.1 in the config"
