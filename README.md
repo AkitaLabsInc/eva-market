@@ -52,6 +52,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [DeFi Yields](plugins/defi-yields/README.md) | Keyless DeFiLlama research: yield pools with filters, protocol TVL and history, stablecoin pegs and flows, plus a SQLite watch list and deduped alert polling (`defi_yields`, `defi_protocols`, `defi_stablecoins`, `defi_watch`, `defi_poll` + `eva defi` CLI). | `eva plugins install defi-yields` |
 | [Options Lab](plugins/options-lab/README.md) | Option chains and a local Black-Scholes engine: `options_chain`, `options_summary` (put/call, max pain, ATM IV, IV rank), `options_greeks`, `options_screener` (covered calls / cash-secured puts) and `options_unusual`; keyless CBOE delayed chains + Deribit crypto options, optional marketdata.app key, `eva options` CLI. | `eva plugins install options-lab` |
 | [Market Calendar](plugins/market-calendar/README.md) | Combined financial calendar: FOMC meetings, FRED release dates, Nasdaq earnings and dividends, a merged day-grouped agenda, and one-shot cron reminders; 6 `calendar_*` tools + `eva mkt-calendar` CLI. | `eva plugins install market-calendar` |
+| [Strategy Lab](plugins/strategy-lab/README.md) | YAML-rule strategy backtester: templates (buy & hold, MA cross/trend, RSI mean reversion, dual momentum), strict no-look-ahead execution, full metrics, walk-forward optimisation, saved strategies; keyless crypto or BYO-key equities or CSV; 6 `strategy_*` tools + `eva strategy` CLI. | `eva plugins install strategy-lab` |
 
 ## Layout
 
