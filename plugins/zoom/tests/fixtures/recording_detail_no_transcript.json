@@ -1,0 +1,28 @@
+{
+  "uuid": "noTranscr1ptRecord1ngUuid==",
+  "id": 97763643887,
+  "account_id": "placeholder-account-id",
+  "host_id": "30R7kT7bTIKSNUFEuH_Qlg",
+  "topic": "No transcript here",
+  "type": 2,
+  "start_time": "2026-12-16T15:00:00Z",
+  "duration": 30,
+  "total_size": 1048576,
+  "recording_count": 1,
+  "share_url": "https://us02web.zoom.us/rec/share/placeholder-no-transcript",
+  "recording_files": [
+    {
+      "id": "rec-file-mp4-no-transcript",
+      "meeting_id": "noTranscr1ptRecord1ngUuid==",
+      "recording_start": "2026-12-16T15:00:02Z",
+      "recording_end": "2026-12-16T15:29:58Z",
+      "file_type": "MP4",
+      "file_extension": "MP4",
+      "file_size": 1048576,
+      "play_url": "https://us02web.zoom.us/rec/play/placeholder-no-transcript-mp4",
+      "download_url": "https://us02web.zoom.us/rec/download/placeholder-no-transcript-mp4",
+      "status": "completed",
+      "recording_type": "active_speaker"
+    }
+  ]
+}

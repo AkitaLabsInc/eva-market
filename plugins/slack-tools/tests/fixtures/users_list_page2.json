@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "members": [
+    {
+      "id": "U0BOB00001",
+      "team_id": "T012AB3C4",
+      "name": "bob",
+      "deleted": false,
+      "color": "4d9f6a",
+      "real_name": "Bob Smith",
+      "tz": "Europe/London",
+      "tz_label": "Greenwich Mean Time",
+      "tz_offset": 0,
+      "profile": {
+        "real_name": "Bob Smith",
+        "display_name": "Bob Smith",
+        "real_name_normalized": "Bob Smith",
+        "display_name_normalized": "Bob Smith",
+        "title": "Launch Lead"
+      },
+      "is_admin": false,
+      "is_owner": false,
+      "is_restricted": false,
+      "is_ultra_restricted": false,
+      "is_bot": false,
+      "updated": 1764547200,
+      "is_app_user": false
+    },
+    {
+      "id": "U0BOT00001",
+      "team_id": "T012AB3C4",
+      "name": "slackbot",
+      "deleted": false,
+      "color": "e0a23b",
+      "real_name": "Slackbot",
+      "tz": "America/Los_Angeles",
+      "tz_label": "Pacific Standard Time",
+      "tz_offset": -28800,
+      "profile": {
+        "real_name": "Slackbot",
+        "display_name": "Slackbot",
+        "email": null
+      },
+      "is_admin": false,
+      "is_owner": false,
+      "is_restricted": false,
+      "is_ultra_restricted": false,
+      "is_bot": true,
+      "updated": 1764547200,
+      "is_app_user": false
+    },
+    {
+      "id": "U0DEL00001",
+      "team_id": "T012AB3C4",
+      "name": "former",
+      "deleted": true,
+      "color": "888888",
+      "real_name": "Former Member",
+      "profile": {
+        "real_name": "Former Member"
+      },
+      "is_admin": false,
+      "is_owner": false,
+      "is_restricted": false,
+      "is_ultra_restricted": false,
+      "is_bot": false,
+      "updated": 1700000000,
+      "is_app_user": false
+    }
+  ],
+  "cache_ts": 1798750800,
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}

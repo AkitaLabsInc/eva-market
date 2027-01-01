@@ -1,0 +1,22 @@
+{
+  "next_page_token": "",
+  "page_count": 2,
+  "page_number": 2,
+  "page_size": 2,
+  "total_records": 3,
+  "meetings": [
+    {
+      "uuid": "q1w2e3r4t5y6u7i8o9p0aa==",
+      "id": 91234567890,
+      "host_id": "30R7kT7bTIKSNUFEuH_Qlg",
+      "topic": "Vendor sync",
+      "type": 2,
+      "start_time": "2027-01-07T23:00:00Z",
+      "duration": 30,
+      "timezone": "Asia/Tokyo",
+      "agenda": "Quarterly check-in",
+      "created_at": "2026-12-30T08:00:00Z",
+      "join_url": "https://us02web.zoom.us/j/91234567890?pwd=placeholder"
+    }
+  ]
+}

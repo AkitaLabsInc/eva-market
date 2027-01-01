@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "user": "U061F7AUR",
+      "text": "Morning team! Quick sync on the *launch* checklist. Full doc: <https://example.com/launch|Launch doc> &amp; notes below.",
+      "ts": "1796115600.000100",
+      "thread_ts": "1796115600.000100",
+      "reply_count": 2,
+      "reply_users_count": 2,
+      "latest_reply": "1796115780.000300",
+      "reply_users": ["U061F7AUR", "U0BOB00001"],
+      "subscribed": true,
+      "last_read": "1796115780.000300",
+      "unread_count": 0
+    },
+    {
+      "type": "message",
+      "user": "U0BOB00001",
+      "text": "Checklist is in the shared drive; I added owners.",
+      "ts": "1796115720.000200",
+      "thread_ts": "1796115600.000100",
+      "parent_user_id": "U061F7AUR"
+    },
+    {
+      "type": "message",
+      "user": "U061F7AUR",
+      "text": "Thanks! I'll review the *owners* column this afternoon.",
+      "ts": "1796115780.000300",
+      "thread_ts": "1796115600.000100",
+      "parent_user_id": "U061F7AUR"
+    }
+  ],
+  "has_more": false,
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}

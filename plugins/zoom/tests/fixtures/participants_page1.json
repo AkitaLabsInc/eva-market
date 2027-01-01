@@ -1,0 +1,27 @@
+{
+  "next_page_token": "participants-page-2",
+  "page_count": 2,
+  "page_number": 1,
+  "page_size": 2,
+  "total_records": 3,
+  "participants": [
+    {
+      "user_id": "27423744",
+      "name": "John Doe",
+      "user_email": "john@example.com",
+      "join_time": "2026-12-15T15:00:02Z",
+      "leave_time": "2026-12-15T15:44:50Z",
+      "duration": 2688,
+      "status": "in_meeting"
+    },
+    {
+      "user_id": "27423745",
+      "name": "Jane Smith",
+      "user_email": "jane@example.com",
+      "join_time": "2026-12-15T15:01:00Z",
+      "leave_time": "2026-12-15T15:44:40Z",
+      "duration": 2620,
+      "status": "in_meeting"
+    }
+  ]
+}

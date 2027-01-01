@@ -1,0 +1,26 @@
+{
+  "uuid": "missingUrlRecord1ngUuid==",
+  "id": 97763643888,
+  "account_id": "placeholder-account-id",
+  "host_id": "30R7kT7bTIKSNUFEuH_Qlg",
+  "topic": "On-premise style recording",
+  "type": 2,
+  "start_time": "2026-12-17T15:00:00Z",
+  "duration": 30,
+  "total_size": 0,
+  "recording_count": 1,
+  "recording_files": [
+    {
+      "id": "rec-file-vtt-no-url",
+      "meeting_id": "missingUrlRecord1ngUuid==",
+      "recording_start": "2026-12-17T15:00:02Z",
+      "recording_end": "2026-12-17T15:29:58Z",
+      "file_type": "TRANSCRIPT",
+      "file_extension": "VTT",
+      "file_size": 1288,
+      "file_path": "/zoom/recordings/onpremise/transcript.vtt",
+      "status": "completed",
+      "recording_type": "audio_transcript"
+    }
+  ]
+}

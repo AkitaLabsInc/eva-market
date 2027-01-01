@@ -1,0 +1,24 @@
+{
+  "id": 93123456789,
+  "uuid": "xyzAbC1234==",
+  "host_id": "30R7kT7bTIKSNUFEuH_Qlg",
+  "topic": "Q1 Planning Meeting",
+  "type": 2,
+  "start_time": "2027-01-05T15:00:00Z",
+  "duration": 60,
+  "timezone": "America/New_York",
+  "created_at": "2027-01-01T12:00:00Z",
+  "agenda": "Discuss Q1 goals and milestones",
+  "join_url": "https://zoom.us/j/93123456789?pwd=placeholder",
+  "start_url": "https://zoom.us/s/93123456789?zak=placeholder-host-token",
+  "password": "***",
+  "host_email": "host@example.com",
+  "settings": {
+    "host_video": true,
+    "participant_video": false,
+    "waiting_room": true,
+    "join_before_host": false,
+    "mute_upon_entry": true,
+    "auto_recording": "cloud"
+  }
+}

@@ -1,0 +1,106 @@
+name: zoom
+label: Zoom
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/zoom
+manifest_version: 2
+description: >
+  Zoom for Eva: schedule and manage Zoom meetings and work with cloud recordings,
+  transcripts and past-meeting participant reports. Seven tools (toolset zoom:
+  zoom_meetings, zoom_meeting_create, zoom_meeting_update, zoom_meeting_delete,
+  zoom_recordings, zoom_transcript, zoom_participants) and the
+  `eva zoom meetings|recordings|transcript|status` CLI. zoom_meetings lists upcoming,
+  scheduled, live or previous meetings with timezone-aware start times;
+  zoom_meeting_create, zoom_meeting_update and zoom_meeting_delete manage scheduled
+  meetings by meeting ID (topic, ISO-8601 start time, duration, IANA timezone, agenda,
+  waiting_room, join_before_host and related settings); zoom_recordings lists cloud
+  recordings for a date range with topic, start, duration, files (type, size, download
+  URL) and transcript status; zoom_transcript downloads a recording's WebVTT
+  transcript, parses it into speaker turns and plain text, and can optionally save the
+  cleaned text to a path allowed by services.policy.check_write; zoom_participants
+  fetches the past-meeting participants report where Zoom makes it available.
+  Authentication uses a Zoom Server-to-Server OAuth app (optional_env
+  EVA_ZOOM_ACCOUNT_ID, EVA_ZOOM_CLIENT_ID, EVA_ZOOM_CLIENT_SECRET): the plugin
+  exchanges them at https://zoom.us/oauth/token for a short-lived access token, caches
+  it in memory until shortly before expiry, refreshes it on expiry or a 401, and never
+  logs, returns or persists tokens. Disclosure: this plugin makes HTTPS requests only,
+  through Eva's services.http.request (redirect hops re-checked against policy):
+  zoom.us (OAuth token), api.zoom.us (meetings, cloud recordings, participant reports)
+  and Zoom recording download hosts under *.zoom.us. Responses (meeting pages,
+  recording lists/details, participant reports, transcript text) are cached as JSON in
+  cache.json under the plugin data directory (services.data_dir); the only other file
+  it writes is a transcript you explicitly ask it to save, after
+  services.policy.check_write allows the path. Secrets are read from the profile's
+  declared secrets (services.secrets) and sent only to Zoom's OAuth token endpoint; no
+  telemetry, no subprocesses, no background work, no self-updating. Meetings are
+  created, updated or deleted only on explicit tool or CLI calls; cloud recordings are
+  never downloaded except transcript text, and host start_url values are deliberately
+  not returned because they embed a host launch token. Meeting, recording and
+  participant data comes from Zoom and may be incomplete, delayed or subject to your
+  account's retention settings and external-guest privacy rules; this plugin is not a
+  backup service and gives no investment, legal, privacy or compliance advice — check
+  consent and recording/transcription laws before recording.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_ZOOM_ACCOUNT_ID
+    description: "Zoom Server-to-Server OAuth app Account ID (app build page in the Zoom App Marketplace)."
+    prompt: "Zoom Account ID"
+    password: false
+  - name: EVA_ZOOM_CLIENT_ID
+    description: "Zoom Server-to-Server OAuth app Client ID."
+    prompt: "Zoom Client ID"
+    password: false
+  - name: EVA_ZOOM_CLIENT_SECRET
+    description: "Zoom Server-to-Server OAuth app Client Secret (kept in the profile's .env; never logged)."
+    prompt: "Zoom Client Secret"
+    password: true
+provides_tools:
+  - zoom_meeting_create
+  - zoom_meeting_delete
+  - zoom_meeting_update
+  - zoom_meetings
+  - zoom_participants
+  - zoom_recordings
+  - zoom_transcript
+provides_hooks: []
+config_schema:
+  default_timezone:
+    type: str
+    default: "UTC"
+    label: "Default timezone"
+    description: "IANA timezone name (for example 'America/New_York', 'Europe/London' or 'UTC') used to display meeting start times and to interpret naive start_time values when no timezone is supplied."
+  meetings_cache_ttl_seconds:
+    type: int
+    default: 60
+    label: "Meetings cache TTL (seconds)"
+    description: "How long a zoom_meetings page stays cached in cache.json under the plugin data directory (default 60; 0 disables caching for meeting lists)."
+  recordings_cache_ttl_seconds:
+    type: int
+    default: 900
+    label: "Recordings and reports cache TTL (seconds)"
+    description: "How long recording lists, recording details and participant reports stay cached in cache.json (default 900; 0 disables caching for them)."
+  transcript_cache_ttl_seconds:
+    type: int
+    default: 86400
+    label: "Transcript cache TTL (seconds)"
+    description: "How long downloaded WebVTT transcript text stays cached in cache.json (default 86400 = 24 hours; 0 disables transcript caching)."
+  recording_lookback_days:
+    type: int
+    default: 30
+    label: "Recording lookback (days)"
+    description: "Default number of days zoom_recordings looks back when from_date is omitted, ending today (UTC); clamped to 1-31 because Zoom's cloud recording list covers at most a one-month window (default 30)."
+  max_retries:
+    type: int
+    default: 2
+    label: "Retry attempts"
+    description: "Retries for HTTP 429, 5xx and transport failures on Zoom requests and downloads, honouring Retry-After up to 8 seconds per wait (default 2; 0 disables retries)."
+tags:
+  - zoom
+  - meetings
+  - recordings
+  - transcripts
+  - video
+  - reports
+  - commands

@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "subtype": "channel_join",
+      "ts": "1796208000.000800",
+      "user": "U0NEW00001",
+      "text": "<@U0NEW00001> has joined the channel"
+    },
+    {
+      "type": "message",
+      "user": "U061F7AUR",
+      "ts": "1796207400.000700",
+      "text": "Day two update: three items open, one blocker (vendor contract)."
+    },
+    {
+      "type": "message",
+      "user": "U012A3CDE",
+      "ts": "1796116200.000500",
+      "text": "Snippet:\n```\nprint(\"ready\")\n```\n> Reminder: review _before_ Friday &amp; flag risks."
+    }
+  ],
+  "has_more": true,
+  "pin_count": 0,
+  "response_metadata": {
+    "next_cursor": "hist-page-2"
+  }
+}

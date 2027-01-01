@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "members": [
+    {
+      "id": "U012A3CDE",
+      "team_id": "T012AB3C4",
+      "name": "espengler",
+      "deleted": false,
+      "color": "9f69e7",
+      "real_name": "Egon Spengler",
+      "tz": "America/New_York",
+      "tz_label": "Eastern Standard Time",
+      "tz_offset": -18000,
+      "profile": {
+        "real_name": "Egon Spengler",
+        "display_name": "Egon Spengler",
+        "real_name_normalized": "Egon Spengler",
+        "display_name_normalized": "Egon Spengler",
+        "title": "Parapsychologist",
+        "email": "egon@ghostbusters.example.com",
+        "team": "T012AB3C4"
+      },
+      "is_admin": false,
+      "is_owner": false,
+      "is_primary_owner": false,
+      "is_restricted": false,
+      "is_ultra_restricted": false,
+      "is_bot": false,
+      "updated": 1764547200,
+      "is_app_user": false,
+      "has_2fa": false
+    },
+    {
+      "id": "U061F7AUR",
+      "team_id": "T012AB3C4",
+      "name": "alice",
+      "deleted": false,
+      "color": "e96669",
+      "real_name": "Alice Chen",
+      "tz": "America/New_York",
+      "tz_label": "Eastern Standard Time",
+      "tz_offset": -18000,
+      "profile": {
+        "real_name": "Alice Chen",
+        "display_name": "Alice Chen",
+        "real_name_normalized": "Alice Chen",
+        "display_name_normalized": "Alice Chen",
+        "title": "Head of Operations",
+        "email": "alice@acme.example.com",
+        "team": "T012AB3C4"
+      },
+      "is_admin": true,
+      "is_owner": false,
+      "is_primary_owner": false,
+      "is_restricted": false,
+      "is_ultra_restricted": false,
+      "is_bot": false,
+      "updated": 1764547200,
+      "is_app_user": false,
+      "has_2fa": true
+    }
+  ],
+  "cache_ts": 1798750800,
+  "response_metadata": {
+    "next_cursor": "users-page-2"
+  }
+}

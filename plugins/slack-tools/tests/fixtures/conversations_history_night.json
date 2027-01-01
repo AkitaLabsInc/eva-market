@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "user": "U061F7AUR",
+      "ts": "1796175000.000600",
+      "text": "Late-night deploy check-in: all quiet."
+    }
+  ],
+  "has_more": false,
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}

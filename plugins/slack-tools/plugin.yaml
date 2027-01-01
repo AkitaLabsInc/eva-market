@@ -1,0 +1,94 @@
+name: slack-tools
+label: Slack Tools
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/slack-tools
+license: MIT
+requires_hermes: ">=1.1.0"
+description: >
+  Slack Tools for Eva: a Slack workspace app for meetings and comms. Seven tools
+  (toolset slack): slack_channels lists conversations the token can see (id, name,
+  is_private, topic, purpose, member_count; cursor pagination), slack_users lists the
+  member directory (id, name, real_name, email where visible), slack_history reads a
+  channel's messages by channel name or id over an oldest/latest window (ts, user
+  name, text, thread info; cursor pagination), slack_thread reads a thread's parent
+  and replies, slack_search calls search.messages through the optional user token,
+  slack_post posts a message with chat.postMessage (channel + text, optional
+  thread_ts; returns ts/channel), and slack_export exports a channel's messages over a
+  window as clean day-grouped Markdown + JSON with user names and converted mrkdwn,
+  ready to hand to the minutes plugin for summaries and action items (inline or
+  written to a path checked with services.policy.check_write). CLI: eva slack
+  channels|users|history|thread|search|post|export. Channel names resolve to ids
+  through a cached conversations.list directory and user ids resolve through a cached
+  users.list directory. Disclosure: this plugin talks only to Slack's Web API at
+  https://slack.com/api/<method> through Eva's services.http.request, with the token in
+  the Authorization request header (tokens are never placed in URLs or results). Bot
+  token EVA_SLACK_BOT_TOKEN (xoxb-...) with scopes channels:read and groups:read (list
+  and resolve channels), channels:history and groups:history (read messages),
+  chat:write (post), users:read plus users:read.email (names and email where visible);
+  optional user token EVA_SLACK_USER_TOKEN (xoxp-...) with search:read for
+  slack_search. Both tokens live in the profile's .env through Eva secrets. Caches the
+  channel and user directories in one SQLite file (slack-cache.sqlite3) under
+  services.data_dir; slack_export with a path and CLI --out write the Markdown and JSON
+  files you name only after services.policy.check_write allows them. No subprocesses,
+  no telemetry, no background work, no self-updating. Slack messages are shown as
+  posted (mrkdwn converted for readability in exports); reviewing the source thread
+  remains the user's responsibility.
+optional_env:
+  - name: EVA_SLACK_BOT_TOKEN
+    description: "Slack bot token (xoxb-...) used by slack_channels, slack_users, slack_history, slack_thread, slack_post, slack_export and the CLI"
+    prompt: "Slack bot token (xoxb-...)"
+    password: true
+  - name: EVA_SLACK_USER_TOKEN
+    description: "Optional Slack user token (xoxp-...) with search:read, needed for slack_search and `eva slack search`"
+    prompt: "Slack user token (xoxp-..., optional)"
+    password: true
+config_schema:
+  channels_cache_ttl_seconds:
+    type: int
+    default: 900
+    label: "Channel directory cache TTL (seconds)"
+    description: "Seconds the fully paginated conversations.list directory stays cached for channel-name resolution (default 900, max 86400). 0 disables the channel cache."
+  users_cache_ttl_seconds:
+    type: int
+    default: 900
+    label: "User directory cache TTL (seconds)"
+    description: "Seconds the fully paginated users.list directory stays cached for user-id→name resolution (default 900, max 86400). 0 disables the user cache."
+  default_limit:
+    type: int
+    default: 50
+    label: "Default page size"
+    description: "Default limit for slack_channels, slack_users, slack_history, slack_thread and slack_search when the call omits limit (1-200; search is capped at 100)."
+  max_export_messages:
+    type: int
+    default: 2000
+    label: "Max export messages"
+    description: "Upper bound for slack_export's message budget (default 2000, max 20000), including fetched thread replies."
+  timezone:
+    type: str
+    default: UTC
+    label: "Display/export timezone"
+    description: "IANA timezone used for slack_export day grouping and times, and for date-only oldest/latest values (default UTC)."
+  rate_limit_max_wait_seconds:
+    type: int
+    default: 15
+    label: "Max rate-limit wait (seconds)"
+    description: "When Slack returns HTTP 429 with Retry-After, wait and retry once if the advertised wait is at most this many seconds (0 disables waiting); otherwise report the rate limit and retry-after honestly."
+provides_tools:
+  - slack_channels
+  - slack_export
+  - slack_history
+  - slack_post
+  - slack_search
+  - slack_thread
+  - slack_users
+provides_hooks: []
+provides_middleware: []
+tags:
+  - slack
+  - messaging
+  - comms
+  - meetings
+  - export
+  - commands

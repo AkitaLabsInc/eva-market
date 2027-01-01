@@ -1,0 +1,55 @@
+{
+  "uuid": "aDYlohsHRtCd4ii1uC2+hA==",
+  "id": 97763643886,
+  "account_id": "placeholder-account-id",
+  "host_id": "30R7kT7bTIKSNUFEuH_Qlg",
+  "topic": "Weekly planning",
+  "type": 2,
+  "start_time": "2026-12-15T15:00:00Z",
+  "duration": 45,
+  "total_size": 58981218,
+  "recording_count": 4,
+  "share_url": "https://us02web.zoom.us/rec/share/placeholder",
+  "recording_play_passcode": "placeholder",
+  "recording_files": [
+    {
+      "id": "rec-file-vtt-1",
+      "meeting_id": "aDYlohsHRtCd4ii1uC2+hA==",
+      "recording_start": "2026-12-15T15:00:05Z",
+      "recording_end": "2026-12-15T15:44:50Z",
+      "file_type": "TRANSCRIPT",
+      "file_extension": "VTT",
+      "file_size": 1288,
+      "play_url": "https://us02web.zoom.us/rec/play/placeholder-vtt",
+      "download_url": "https://us02web.zoom.us/rec/download/placeholder-vtt",
+      "status": "completed",
+      "recording_type": "audio_transcript"
+    },
+    {
+      "id": "rec-file-mp4-1",
+      "meeting_id": "aDYlohsHRtCd4ii1uC2+hA==",
+      "recording_start": "2026-12-15T15:00:05Z",
+      "recording_end": "2026-12-15T15:44:50Z",
+      "file_type": "MP4",
+      "file_extension": "MP4",
+      "file_size": 57936118,
+      "play_url": "https://us02web.zoom.us/rec/play/placeholder-mp4",
+      "download_url": "https://us02web.zoom.us/rec/download/placeholder-mp4",
+      "status": "completed",
+      "recording_type": "shared_screen_with_speaker_view"
+    },
+    {
+      "id": "rec-file-m4a-1",
+      "meeting_id": "aDYlohsHRtCd4ii1uC2+hA==",
+      "recording_start": "2026-12-15T15:00:05Z",
+      "recording_end": "2026-12-15T15:44:50Z",
+      "file_type": "M4A",
+      "file_extension": "M4A",
+      "file_size": 1048576,
+      "play_url": "https://us02web.zoom.us/rec/play/placeholder-m4a",
+      "download_url": "https://us02web.zoom.us/rec/download/placeholder-m4a",
+      "status": "completed",
+      "recording_type": "audio_only"
+    }
+  ]
+}

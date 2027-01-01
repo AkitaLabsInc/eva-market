@@ -1,0 +1,52 @@
+{
+  "from": "2026-12-02",
+  "to": "2027-01-01",
+  "page_count": 1,
+  "page_number": 1,
+  "page_size": 25,
+  "total_records": 1,
+  "next_page_token": "",
+  "meetings": [
+    {
+      "uuid": "proc3ss1ngRecorDingUuid==",
+      "id": 90000000001,
+      "account_id": "placeholder-account-id",
+      "host_id": "30R7kT7bTIKSNUFEuH_Qlg",
+      "topic": "Still transcribing",
+      "type": 2,
+      "start_time": "2026-12-31T10:00:00Z",
+      "duration": 20,
+      "total_size": 2097152,
+      "recording_count": 2,
+      "share_url": "https://us02web.zoom.us/rec/share/placeholder-processing",
+      "recording_files": [
+        {
+          "id": "rec-file-mp4-processing",
+          "meeting_id": "proc3ss1ngRecorDingUuid==",
+          "recording_start": "2026-12-31T10:00:04Z",
+          "recording_end": "2026-12-31T10:19:58Z",
+          "file_type": "MP4",
+          "file_extension": "MP4",
+          "file_size": 1048576,
+          "play_url": "https://us02web.zoom.us/rec/play/placeholder-processing-mp4",
+          "download_url": "https://us02web.zoom.us/rec/download/placeholder-processing-mp4",
+          "status": "completed",
+          "recording_type": "active_speaker"
+        },
+        {
+          "id": "rec-file-vtt-processing",
+          "meeting_id": "proc3ss1ngRecorDingUuid==",
+          "recording_start": "2026-12-31T10:00:04Z",
+          "recording_end": "2026-12-31T10:19:58Z",
+          "file_type": "TRANSCRIPT",
+          "file_extension": "VTT",
+          "file_size": 0,
+          "play_url": "https://us02web.zoom.us/rec/play/placeholder-processing-vtt",
+          "download_url": "https://us02web.zoom.us/rec/download/placeholder-processing-vtt",
+          "status": "processing",
+          "recording_type": "audio_transcript"
+        }
+      ]
+    }
+  ]
+}

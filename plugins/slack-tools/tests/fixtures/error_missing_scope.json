@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "error": "missing_scope",
+  "needed": "groups:read",
+  "provided": "channels:read,chat:write,users:read"
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+.ruff_cache/
+.uv.lock
+uv.lock
+.coverage
+cache.json
+cache.json.tmp
+*.part
+*.core

@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "channels": [
+    {
+      "id": "C0FALCON99",
+      "name": "project-falcon",
+      "is_channel": true,
+      "is_group": false,
+      "is_im": false,
+      "created": 1750000000,
+      "creator": "U061F7AUR",
+      "is_archived": false,
+      "is_general": false,
+      "unlinked": 0,
+      "name_normalized": "project-falcon",
+      "is_shared": false,
+      "is_ext_shared": false,
+      "is_org_shared": false,
+      "pending_shared": [],
+      "is_pending_ext_shared": false,
+      "is_member": true,
+      "is_private": false,
+      "is_mpim": false,
+      "updated": 1764547200000,
+      "topic": {
+        "value": "Project Falcon launch",
+        "creator": "U061F7AUR",
+        "last_set": 1750000000
+      },
+      "purpose": {
+        "value": "Launch coordination",
+        "creator": "U061F7AUR",
+        "last_set": 1750000000
+      },
+      "previous_names": [],
+      "num_members": 6
+    }
+  ],
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}

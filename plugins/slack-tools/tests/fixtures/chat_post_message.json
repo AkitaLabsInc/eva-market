@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "channel": "C0FALCON99",
+  "ts": "1796208600.000900",
+  "message": {
+    "type": "message",
+    "text": "Launch checklist is green.",
+    "user": "U0BOT00001",
+    "bot_id": "B0BOT00001",
+    "ts": "1796208600.000900",
+    "team": "T012AB3C4",
+    "app_id": "A0APP00001",
+    "bot_profile": {
+      "id": "B0BOT00001",
+      "app_id": "A0APP00001",
+      "name": "Eva Slack Tools",
+      "team_id": "T012AB3C4"
+    }
+  }
+}

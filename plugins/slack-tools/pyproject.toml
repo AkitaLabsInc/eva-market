@@ -1,0 +1,12 @@
+[project]
+name = "eva-slack-tools"
+version = "0.1.0"
+description = "Slack workspace tools for Eva: channels, users, history, threads, search, posting and minutes-ready Markdown/JSON export"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/slack-tools"

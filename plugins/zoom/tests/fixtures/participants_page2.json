@@ -1,0 +1,17 @@
+{
+  "next_page_token": "",
+  "page_count": 2,
+  "page_number": 2,
+  "page_size": 2,
+  "total_records": 3,
+  "participants": [
+    {
+      "name": "Guest Viewer",
+      "user_email": "",
+      "join_time": "2026-12-15T15:03:10Z",
+      "leave_time": "2026-12-15T15:30:00Z",
+      "duration": 1610,
+      "status": "in_meeting"
+    }
+  ]
+}

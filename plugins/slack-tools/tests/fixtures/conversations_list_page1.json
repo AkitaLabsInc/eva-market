@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "channels": [
+    {
+      "id": "C012AB3CD",
+      "name": "general",
+      "is_channel": true,
+      "is_group": false,
+      "is_im": false,
+      "created": 1449252889,
+      "creator": "U012A3CDE",
+      "is_archived": false,
+      "is_general": true,
+      "unlinked": 0,
+      "name_normalized": "general",
+      "is_shared": false,
+      "is_ext_shared": false,
+      "is_org_shared": false,
+      "pending_shared": [],
+      "is_pending_ext_shared": false,
+      "is_member": true,
+      "is_private": false,
+      "is_mpim": false,
+      "updated": 1678229664302,
+      "topic": {
+        "value": "Company-wide announcements and work-based matters",
+        "creator": "",
+        "last_set": 0
+      },
+      "purpose": {
+        "value": "This channel is for team-wide communication and announcements.",
+        "creator": "",
+        "last_set": 0
+      },
+      "previous_names": [],
+      "num_members": 12
+    },
+    {
+      "id": "C061EG9T2",
+      "name": "random",
+      "is_channel": true,
+      "is_group": false,
+      "is_im": false,
+      "created": 1449252889,
+      "creator": "U061F7AUR",
+      "is_archived": false,
+      "is_general": false,
+      "unlinked": 0,
+      "name_normalized": "random",
+      "is_shared": false,
+      "is_ext_shared": false,
+      "is_org_shared": false,
+      "pending_shared": [],
+      "is_pending_ext_shared": false,
+      "is_member": true,
+      "is_private": false,
+      "is_mpim": false,
+      "updated": 1678229664302,
+      "topic": {
+        "value": "Non-work banter and water cooler conversation",
+        "creator": "",
+        "last_set": 0
+      },
+      "purpose": {
+        "value": "A place for non-work-related banter.",
+        "creator": "",
+        "last_set": 0
+      },
+      "previous_names": [],
+      "num_members": 8
+    },
+    {
+      "id": "G0PRIV001",
+      "name": "leadership",
+      "is_channel": false,
+      "is_group": true,
+      "is_im": false,
+      "created": 1493657761,
+      "creator": "U061F7AUR",
+      "is_archived": false,
+      "is_general": false,
+      "unlinked": 0,
+      "name_normalized": "leadership",
+      "is_shared": false,
+      "is_ext_shared": false,
+      "is_org_shared": false,
+      "pending_shared": [],
+      "is_pending_ext_shared": false,
+      "is_member": true,
+      "is_private": true,
+      "is_mpim": false,
+      "topic": {
+        "value": "Board and exec planning",
+        "creator": "U061F7AUR",
+        "last_set": 1493657761
+      },
+      "purpose": {
+        "value": "Private leadership discussions",
+        "creator": "U061F7AUR",
+        "last_set": 1493657761
+      },
+      "previous_names": [],
+      "num_members": 4
+    }
+  ],
+  "response_metadata": {
+    "next_cursor": "channels-page-2"
+  }
+}

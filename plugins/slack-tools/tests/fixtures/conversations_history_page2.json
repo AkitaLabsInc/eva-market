@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "user": "U0BOB00001",
+      "ts": "1796115900.000400",
+      "text": "I'll own the <#C0FALCON99|project-falcon> checklist. cc <@U012A3CDE>"
+    },
+    {
+      "type": "message",
+      "user": "U061F7AUR",
+      "ts": "1796115600.000100",
+      "thread_ts": "1796115600.000100",
+      "reply_count": 2,
+      "reply_users_count": 2,
+      "latest_reply": "1796115780.000300",
+      "reply_users": ["U061F7AUR", "U0BOB00001"],
+      "text": "Morning team! Quick sync on the *launch* checklist. Full doc: <https://example.com/launch|Launch doc> &amp; notes below."
+    }
+  ],
+  "has_more": false,
+  "pin_count": 0,
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}
