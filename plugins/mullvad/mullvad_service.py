@@ -31,7 +31,9 @@ from pathlib import Path
 from typing import Any
 
 API_BASE = "https://api.mullvad.net"
-RELAYS_URL = f"{API_BASE}/www/relays/wireguard/v1/"
+RELAYS_V2_URL = f"{API_BASE}/public/relays/wireguard/v2"
+RELAYS_V1_URL = f"{API_BASE}/public/relays/wireguard/v1"
+RELAYS_URL = RELAYS_V2_URL
 TOKEN_URL = f"{API_BASE}/auth/v1/token"
 DEVICES_URL = f"{API_BASE}/accounts/v1/devices"
 _ACCOUNT_RE = re.compile(r"^[0-9]{16}$")
@@ -215,58 +217,115 @@ def _request(services, cfg: MullvadConfig, method: str, url: str, *, payload=Non
     return response.status, data
 
 
+def _normalize_relays(data: Any) -> list[dict[str, Any]]:
+    """Normalize the v2 (flat list) and v1 (nested countries) relay payloads into one shape."""
+    out: list[dict[str, Any]] = []
+    if not isinstance(data, dict):
+        return out
+    wireguard = data.get("wireguard")
+    if isinstance(wireguard, dict) and isinstance(wireguard.get("relays"), list):
+        locations = data.get("locations") or {}
+        for relay in wireguard["relays"]:
+            if not isinstance(relay, dict) or not relay.get("public_key"):
+                continue
+            location = str(relay.get("location") or "")
+            country_code, _, city_code = location.partition("-")
+            place = locations.get(location) or {}
+            out.append({
+                "hostname": relay.get("hostname", ""),
+                "country_code": country_code.lower(),
+                "city_code": city_code.lower(),
+                "country_name": place.get("country", ""),
+                "city_name": place.get("city", ""),
+                "ipv4_addr_in": relay.get("ipv4_addr_in", ""),
+                "ipv6_addr_in": relay.get("ipv6_addr_in", ""),
+                "public_key": relay.get("public_key", ""),
+                "active": bool(relay.get("active", True)),
+                "include_in_country": bool(relay.get("include_in_country", True)),
+            })
+        return out
+    for country in data.get("countries", []) or []:
+        if not isinstance(country, dict):
+            continue
+        for city in country.get("cities", []) or []:
+            if not isinstance(city, dict):
+                continue
+            for relay in city.get("relays", []) or []:
+                if not isinstance(relay, dict) or not relay.get("public_key"):
+                    continue
+                out.append({
+                    "hostname": relay.get("hostname", ""),
+                    "country_code": str(country.get("code", "")).lower(),
+                    "city_code": str(city.get("code", "")).lower(),
+                    "country_name": country.get("name", ""),
+                    "city_name": city.get("name", ""),
+                    "ipv4_addr_in": relay.get("ipv4_addr_in", ""),
+                    "ipv6_addr_in": relay.get("ipv6_addr_in", ""),
+                    "public_key": relay.get("public_key", ""),
+                    "active": bool(relay.get("active", True)),
+                    "include_in_country": True,
+                })
+    return out
+
+
 def fetch_relays(services, *, refresh: bool = False) -> dict[str, Any]:
-    """Mullvad's public WireGuard relay list, cached in plugin state."""
+    """Mullvad's public WireGuard relay list (v2, falling back to v1), cached normalized."""
     cfg = read_config(services)
     if not refresh:
         cached = _state_get(services, "relays")
-        if isinstance(cached, dict) and isinstance(cached.get("data"), dict):
+        if isinstance(cached, dict) and isinstance(cached.get("data"), dict) and cached["data"].get("relays") is not None:
             return cached["data"]
-    status, data = _request(services, cfg, "GET", RELAYS_URL)
-    if status != 200 or not isinstance(data, dict) or "countries" not in data:
-        raise MullvadError(f"fetching the Mullvad relay list failed (HTTP {status})")
-    _state_set(services, "relays", {"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "data": data})
-    return data
+    errors: list[str] = []
+    for url, api in ((RELAYS_V2_URL, "v2"), (RELAYS_V1_URL, "v1")):
+        status, data = _request(services, cfg, "GET", url)
+        relays = _normalize_relays(data)
+        if status == 200 and relays:
+            normalized = {"relays": relays, "api": api}
+            _state_set(services, "relays", {
+                "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "data": normalized})
+            return normalized
+        errors.append(f"{api} HTTP {status}")
+    raise MullvadError(f"fetching the Mullvad relay list failed ({', '.join(errors)})")
 
 
 def server_summary(services, *, refresh: bool = False) -> list[dict[str, Any]]:
     data = fetch_relays(services, refresh=refresh)
-    out: list[dict[str, Any]] = []
-    for country in data.get("countries", []):
-        cities = []
-        for city in country.get("cities", []):
-            relays = [r for r in city.get("relays", []) if r.get("active", True)]
-            cities.append({"code": city.get("code", ""), "name": city.get("name", ""), "relays": len(relays)})
-        out.append({"code": country.get("code", ""), "name": country.get("name", ""), "cities": cities})
-    out.sort(key=lambda c: c["code"])
+    countries: dict[str, dict[str, Any]] = {}
+    for relay in data.get("relays", []):
+        if not relay.get("active"):
+            continue
+        country = countries.setdefault(relay["country_code"], {
+            "code": relay["country_code"], "name": relay["country_name"], "cities": {}})
+        city = country["cities"].setdefault(relay["city_code"], {
+            "code": relay["city_code"], "name": relay["city_name"], "relays": 0})
+        city["relays"] += 1
+    out = [
+        {"code": c["code"], "name": c["name"],
+         "cities": [c["cities"][k] for k in sorted(c["cities"])]}
+        for c in (countries[k] for k in sorted(countries))
+    ]
     return out
 
 
 def pick_relay(data: dict[str, Any], cfg: MullvadConfig) -> dict[str, Any]:
     """Choose a relay by hostname, else city, else country, else the first active one."""
-    def active(relays):
-        return [r for r in relays if r.get("active", True) and r.get("public_key")]
+    relays = [r for r in data.get("relays", []) if r.get("active") and r.get("public_key")]
 
-    if cfg.hostname:
-        for country in data.get("countries", []):
-            for city in country.get("cities", []):
-                for relay in active(city.get("relays", [])):
-                    if str(relay.get("hostname", "")).lower() == cfg.hostname:
-                        return {"relay": relay, "country": country, "city": city}
-        raise MullvadError(f"relay {cfg.hostname!r} not found among active relays")
-    country_pool: list[tuple[dict, dict, dict]] = []
-    for country in data.get("countries", []):
-        if cfg.country and str(country.get("code", "")).lower() != cfg.country:
-            continue
-        for city in country.get("cities", []):
-            if cfg.city and str(city.get("code", "")).lower() != cfg.city:
-                continue
-            for relay in active(city.get("relays", [])):
-                country_pool.append((country, city, relay))
-    if not country_pool:
-        raise MullvadError("no active relay matches the configured country/city/hostname")
-    country, city, relay = country_pool[0]
-    return {"relay": relay, "country": country, "city": city}
+    def matches(relay, *, honor_country_flag: bool) -> bool:
+        if cfg.hostname:
+            return relay["hostname"].lower() == cfg.hostname
+        if cfg.city:
+            return (not cfg.country or relay["country_code"] == cfg.country) and relay["city_code"] == cfg.city
+        if cfg.country:
+            if relay["country_code"] != cfg.country:
+                return False
+            return relay.get("include_in_country", True) or not honor_country_flag
+        return True
+
+    for relay in relays:
+        if matches(relay, honor_country_flag=True):
+            return {"relay": relay, "country_code": relay["country_code"], "city_code": relay["city_code"]}
+    raise MullvadError("no active relay matches the configured country/city/hostname")
 
 
 # ── WireGuard backend ───────────────────────────────────────────────────────
@@ -379,8 +438,8 @@ def _setup_wireguard(services, cfg: MullvadConfig, overrides: dict[str, Any]) ->
         "interface": cfg.interface,
         "device_name": device.get("name", ""),
         "relay": relay.get("hostname", ""),
-        "country": picked["country"].get("code", ""),
-        "city": picked["city"].get("code", ""),
+        "country": picked["country_code"],
+        "city": picked["city_code"],
         "endpoint": f"{relay.get('ipv4_addr_in')}:{cfg.relay_port}",
         "overrides": overrides,
     }

@@ -22,35 +22,29 @@ sys.path.insert(0, str(ROOT / "tests"))
 ACCOUNT = "1234567890123456"
 TOKEN = "test-access-token-do-not-print"
 
-RELAYS = {
-    "countries": [
-        {
-            "code": "ca", "name": "Canada",
-            "cities": [
-                {
-                    "code": "yto", "name": "Toronto",
-                    "relays": [
-                        {"hostname": "ca-tor-wg-101", "active": True,
-                         "ipv4_addr_in": "192.0.2.10", "ipv6_addr_in": "2001:db8::10",
-                         "public_key": "RELAYPUBKEY00000000000000000000000000000="},
-                        {"hostname": "ca-tor-wg-102", "active": False,
-                         "ipv4_addr_in": "192.0.2.11", "ipv6_addr_in": "2001:db8::11",
-                         "public_key": "RELAYPUBKEY11111111111111111111111111111="},
-                    ],
-                }
-            ],
-        },
-        {
-            "code": "nl", "name": "Netherlands",
-            "cities": [
-                {"code": "ams", "name": "Amsterdam", "relays": [
-                    {"hostname": "nl-ams-wg-201", "active": True,
-                     "ipv4_addr_in": "192.0.2.20", "ipv6_addr_in": "2001:db8::20",
-                     "public_key": "RELAYPUBKEY22222222222222222222222222222="}]},
-            ],
-        },
-    ]
+RELAYS_V2 = {
+    "locations": {
+        "ca-tor": {"country": "Canada", "city": "Toronto"},
+        "nl-ams": {"country": "Netherlands", "city": "Amsterdam"},
+    },
+    "wireguard": {
+        "ipv4_gateway": "10.64.0.1",
+        "port_ranges": [{"first": 51820, "last": 51820}],
+        "relays": [
+            {"hostname": "ca-tor-wg-101", "location": "ca-tor", "active": True,
+             "ipv4_addr_in": "192.0.2.10", "ipv6_addr_in": "2001:db8::10",
+             "public_key": "RELAYPUBKEY00000000000000000000000000000=", "include_in_country": True},
+            {"hostname": "ca-tor-wg-102", "location": "ca-tor", "active": False,
+             "ipv4_addr_in": "192.0.2.11", "ipv6_addr_in": "2001:db8::11",
+             "public_key": "RELAYPUBKEY11111111111111111111111111111=", "include_in_country": True},
+            {"hostname": "nl-ams-wg-201", "location": "nl-ams", "active": True,
+             "ipv4_addr_in": "192.0.2.20", "ipv6_addr_in": "2001:db8::20",
+             "public_key": "RELAYPUBKEY22222222222222222222222222222=", "include_in_country": True},
+        ],
+    },
 }
+
+RELAYS = RELAYS_V2
 
 
 def _plugin():
@@ -100,8 +94,16 @@ class FakeHttp:
                 "ipv4_address": "10.64.0.2/32", "ipv6_address": "fc00:bbbb:bbbb:bb01::2/128",
                 "hijack_dns": bool(json.get("hijack_dns")),
             })
-        if "/relays/wireguard/v1/" in url:
-            return _Resp(200, RELAYS)
+        if "/relays/wireguard/v2" in url:
+            if getattr(self, "v2_down", False):
+                return _Resp(404, {})
+            return _Resp(200, RELAYS_V2)
+        if "/relays/wireguard/v1" in url:
+            return _Resp(200, {"countries": [{"code": "ca", "name": "Canada", "cities": [
+                {"code": "tor", "name": "Toronto", "relays": [
+                    {"hostname": "ca-tor-wg-101", "active": True, "ipv4_addr_in": "192.0.2.10",
+                     "ipv6_addr_in": "2001:db8::10",
+                     "public_key": "RELAYPUBKEY00000000000000000000000000000="}]}]}]})
         return _Resp(404, {})
 
 
@@ -175,7 +177,7 @@ def test_wireguard_setup_registers_and_writes_config(monkeypatch, tmp_path):
     svc, runner, http, services = _setup(monkeypatch, tmp_path)
     row = svc.setup(services)
     assert row["backend"] == "wireguard"
-    assert row["relay"] == "ca-tor-wg-101" and row["country"] == "ca" and row["city"] == "yto"
+    assert row["relay"] == "ca-tor-wg-101" and row["country"] == "ca" and row["city"] == "tor"
     config = Path(row["config"]).read_text()
     assert "PrivateKey = FAKEPRIVATEKEY=" in config
     assert "Address = 10.64.0.2/32, fc00:bbbb:bbbb:bb01::2/128" in config
@@ -219,9 +221,9 @@ def test_servers_summary_and_pick(monkeypatch, tmp_path):
     svc, runner, http, services = _setup(monkeypatch, tmp_path)
     rows = svc.servers(services)
     ca = next(r for r in rows if r["code"] == "ca")
-    assert ca["cities"][0]["code"] == "yto" and ca["cities"][0]["relays"] == 1  # inactive excluded
+    assert ca["cities"][0]["code"] == "tor" and ca["cities"][0]["relays"] == 1  # inactive excluded
     cfg = svc.read_config(services)
-    picked = svc.pick_relay(RELAYS, cfg)
+    picked = svc.pick_relay({"relays": svc._normalize_relays(RELAYS_V2)}, cfg)
     assert picked["relay"]["hostname"] == "ca-tor-wg-101"
 
 
@@ -258,7 +260,7 @@ def test_cli_and_tools(monkeypatch, tmp_path):
     host = TestHost(pkg.plugin, services=services, plugin_id=PLUGIN_ID)
     with host:
         listed = host.run_command("mullvad servers", {"country": "ca"})
-        assert listed.status == 0 and "yto" in listed.text
+        assert listed.status == 0 and "tor" in listed.text
         setup_row = host.run_command("mullvad setup", {"json": True})
         payload = json.loads(setup_row.text)
         assert payload["relay"] == "ca-tor-wg-101"
@@ -266,3 +268,12 @@ def test_cli_and_tools(monkeypatch, tmp_path):
         assert tool["backend"] == "wireguard" and tool["configured"] is True
         up_row = host.run_command("mullvad up", {"json": True})
         assert json.loads(up_row.text)["up"] is True
+
+
+def test_relays_v1_fallback_when_v2_down(monkeypatch, tmp_path):
+    svc, runner, http, services = _setup(monkeypatch, tmp_path)
+    http.v2_down = True
+    rows = svc.servers(services)
+    ca = next(r for r in rows if r["code"] == "ca")
+    assert ca["cities"][0]["code"] == "tor" and ca["cities"][0]["relays"] == 1
+    assert services.state.get("relays")["data"]["api"] == "v1"
