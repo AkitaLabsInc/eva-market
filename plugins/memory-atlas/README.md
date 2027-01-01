@@ -25,6 +25,16 @@ that turns a shoebox of notes into an explorable memory palace.
 Storage: one stdlib sqlite file at `<profile>/memories/atlas.db`. No network, no telemetry,
 source files never modified.
 
+## Upgrade features
+
+- **Incremental ingest** — unchanged files (mtime + size + sha) are skipped; files that vanish are purged with their chunks.
+- **Provenance** — every chunk stores its character span in the source file; search results carry `span` + `source_path`.
+- **Entity hygiene** — stopword/head-stripping at extraction plus `cleanup_entities` (drops zero-edge leftovers).
+- **Vector channel** — local hashed feature embeddings (no model, no network) join the fusion; weighted RRF (FTS dominant, chunks fold into parents by their best score, title-overlap boost).
+- **Graph algorithms** — PageRank centrality stored per node; `eva atlas path A B` for shortest connections.
+- **Temporal facts** — Eva Echo's versioned slot facts are imported as notes with `supersedes` edges.
+- **Obsidian export** — `eva atlas export` writes the atlas as a markdown vault with wikilinks + index.
+
 ## Setup
 
 ```bash
@@ -34,6 +44,8 @@ eva atlas search "precache graph neighbours"
 eva atlas node "Atlas Plan"
 eva atlas map
 eva atlas stats
+eva atlas path "Atlas Plan" "Eva Echo"    # how are they connected?
+eva atlas export --out ~/atlas-vault       # markdown vault with wikilinks
 ```
 
 Settings (`plugins.entries.memory-atlas.settings`): `roots`, `chunk_chars`, `max_file_mb`,
@@ -49,6 +61,8 @@ Settings (`plugins.entries.memory-atlas.settings`): `roots`, `chunk_chars`, `max
 | `atlas_stats` | Nodes by kind, edges, clusters, cache size |
 | `atlas_map` | Holographic points (x/y/z, cluster) for visualization |
 | `atlas_precache` | Rebuild per-node context packs |
+| `atlas_path` | Shortest path between two nodes with edge kinds |
+| `atlas_export` | Markdown vault export (Obsidian-style wikilinks) |
 
 Eva Echo `archive_*` tools remain the store for notes/facts — Atlas maps the library and
 files *around* them and recalls across both.
