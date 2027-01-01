@@ -58,6 +58,8 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [IRC](plugins/irc/README.md) | Working IRC platform adapter (any ircd: ngircd, ircd-hybrid, unrealircd; TLS + SASL): allowlisted chats, channels, SQLite history, `irc_status`/`irc_channels`/`irc_send`/`irc_history`/`irc_join`/`irc_part` + `eva irc` CLI. | `eva plugins install irc` |
 | [Zoom](plugins/zoom/README.md) | Zoom meetings manager + cloud recordings: list/create/update/delete meetings, recordings and VTT transcripts (→ minutes), participant reports; S2S OAuth (`EVA_ZOOM_*`), `eva zoom` CLI. | `eva plugins install zoom` |
 | [Slack Tools](plugins/slack-tools/README.md) | Slack workspace app: channels, users, history, threads, search, post, and channel export (Markdown+JSON for minutes); bot token (`EVA_SLACK_BOT_TOKEN`) + optional user token, `eva slack` CLI. | `eva plugins install slack-tools` |
+| [Teams Tools](plugins/teams-tools/README.md) | Microsoft Teams workspace app: teams, channels, messages (plain-text bodies), send / thread reply, and day-grouped export for minutes; app-only Graph (`MSGRAPH_*`), `eva teams` CLI. | `eva plugins install teams-tools` |
+| [Telegram Tools](plugins/telegram-tools/README.md) | Telegram Bot API app: chat info, members, send (4096-char splitting), polls, admin actions (invite links/pin/title/ban), getUpdates digest → SQLite and Markdown export for minutes; `EVA_TELEGRAM_BOT_TOKEN`, `eva telegram` CLI. | `eva plugins install telegram-tools` |
 
 ## Layout
 
