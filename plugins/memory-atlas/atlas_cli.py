@@ -1,0 +1,165 @@
+"""``eva atlas ...`` — command-line interface for the holographic memory map."""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Mapping
+
+from hermes_sdk import CliArgument, CliContext, CliResult
+
+from . import atlas_service as svc
+from .atlas_core import AtlasError
+
+
+def _json(payload: Any) -> str:
+    return json.dumps(payload, indent=1, ensure_ascii=False, default=str)
+
+
+def _fail(exc: Exception) -> CliResult:
+    return CliResult(f"✗ {exc}", status=1)
+
+
+def register(plugin) -> None:
+    @plugin.cli_command("atlas", "Memory Atlas — holographic mind-map over your library and Eva Echo archive")
+    def atlas_root(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        return CliResult(
+            "Use: eva atlas ingest [--root PATH ...] | search <query> | node <ref> | map | stats | precache\n"
+            "Settings: plugins.entries.memory-atlas.settings (roots, chunk_chars, max_file_mb, include_archive)"
+        )
+
+    @plugin.cli_command(
+        "atlas ingest",
+        "Extract text from library files, link entities/tokens, lay out clusters, precache",
+        arguments=(
+            CliArgument("--root", "Extra file or directory root (comma-separated for several)"),
+            CliArgument("--no-archive", "Skip importing Eva Echo archive notes", flag=True),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def atlas_ingest(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        roots: list[str] = []
+        for item in args.get("root") or []:
+            roots.extend(p.strip() for p in str(item).split(",") if p.strip())
+        try:
+            row = svc.ingest(ctx.services, roots=roots or None,
+                             include_archive=False if args.get("no_archive") else None)
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        st = row.get("stats") or {}
+        lines = [
+            f"✓ Atlas built: {st.get('nodes', 0)} nodes ({st.get('files', 0)} files, {st.get('notes', 0)} notes, "
+            f"{st.get('entities', 0)} entities), {st.get('edges', 0)} edges, {st.get('clusters', 0)} clusters",
+        ]
+        if row.get("needs_ocr"):
+            lines.append(f"  needs OCR (no tesseract): {len(row['needs_ocr'])} file(s)")
+        if row.get("errors"):
+            lines.append(f"  errors: {len(row['errors'])} (see --json)")
+        return CliResult("\n".join(lines))
+
+    @plugin.cli_command(
+        "atlas search",
+        "Multichannel recall: FTS + entity + graph-walk + recency, fused",
+        arguments=(
+            CliArgument("query", "What to recall"),
+            CliArgument("--limit", "Maximum results", kind=int),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def atlas_search(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.search(ctx.services, str(args.get("query") or ""), limit=int(args.get("limit") or 10))
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        if not row["results"]:
+            return CliResult("Nothing in the atlas matches — try `eva atlas ingest` first, or different words.")
+        lines = [f"Atlas recall for {row['query']!r} ({', '.join(f'{k}: {v}' for k, v in row['channels'].items())})"]
+        for hit in row["results"]:
+            lines.append(f"  [{hit['kind']}] {hit['title']} — via {', '.join(hit['channels'])}")
+            if hit["snippet"]:
+                lines.append(f"      {hit['snippet'][:160]}")
+        return CliResult("\n".join(lines))
+
+    @plugin.cli_command(
+        "atlas node",
+        "Show one node, its position and its neighbours",
+        arguments=(
+            CliArgument("ref", "Node id, exact title, alias, or unique title prefix"),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def atlas_node(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.node(ctx.services, str(args.get("ref") or ""))
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        lines = [
+            f"[{row['kind']}] {row['title']}",
+            f"  cluster {row['cluster']} @ ({row['position'][0]}, {row['position'][1]}, {row['position'][2]})",
+        ]
+        if row["body_excerpt"]:
+            lines.append(f"  {row['body_excerpt'][:240]}")
+        if row["neighbours"]:
+            lines.append("  neighbours:")
+            for edge in row["neighbours"][:12]:
+                lines.append(f"    - {edge.get('title', edge['id'])} ({edge['weight']:.2f})")
+        return CliResult("\n".join(lines))
+
+    @plugin.cli_command(
+        "atlas map",
+        "Export holographic map points (id, kind, title, x/y/z, cluster)",
+        arguments=(
+            CliArgument("--limit", "Maximum points", kind=int),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def atlas_map(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.map_points(ctx.services, limit=int(args.get("limit") or 2000))
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        lines = [f"Atlas map: {len(row['points'])} points, {len(row['clusters'])} clusters"]
+        for cluster in row["clusters"][:10]:
+            lines.append(f"  cluster {cluster['cluster']} ({cluster['size']}): {'; '.join(cluster['sample'][:3])}")
+        return CliResult("\n".join(lines))
+
+    @plugin.cli_command(
+        "atlas stats",
+        "Atlas size, clusters and cache state",
+        arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
+    )
+    def atlas_stats(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.stats(ctx.services)
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        st = row["stats"]
+        return CliResult(
+            f"Atlas: {st['nodes']} nodes ({st['files']} files, {st['chunks']} chunks, {st['notes']} notes, "
+            f"{st['entities']} entities), {st['edges']} edges, {st['clusters']} clusters, {st['cache_entries']} cache entries\n"
+            f"  db: {row['db']}"
+        )
+
+    @plugin.cli_command(
+        "atlas precache",
+        "Precompute per-node context packs for fast recall",
+        arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
+    )
+    def atlas_precache(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.precache(ctx.services)
+        except AtlasError as exc:
+            return _fail(exc)
+        full = {"precached": row["packed"]}
+        if args.get("json"):
+            return CliResult(_json(full))
+        return CliResult(f"✓ Precached context packs for {row['packed']} nodes")

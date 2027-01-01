@@ -1,0 +1,205 @@
+"""Offline tests for the Memory Atlas plugin (tmp library + fake archive.db)."""
+
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import json
+import sqlite3
+import sys
+import zipfile
+from pathlib import Path
+
+from hermes_sdk.testing import FakeServices, TestHost
+
+ROOT = Path(__file__).resolve().parents[1]
+PLUGIN_ID = "memory-atlas"
+
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+
+def _plugin():
+    name = "eva_memory_atlas_plugin"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(
+        name, ROOT / "__init__.py", submodule_search_locations=[str(ROOT)]
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _sub(name: str):
+    _plugin()
+    return importlib.import_module(f"eva_memory_atlas_plugin.{name}")
+
+
+def _docx_bytes(text: str) -> bytes:
+    import io
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr(
+            "word/document.xml",
+            '<?xml version="1.0"?><w:document xmlns:w="http://x"><w:body>'
+            f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body></w:document>",
+        )
+    return buffer.getvalue()
+
+
+def _pdf_bytes(text: str) -> bytes:
+    stream = f"BT /F1 24 Tf ({text}) Tj ET".encode()
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 100] /Contents 4 0 R >>",
+        b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for index, obj in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{index} 0 obj\n".encode() + obj + b"\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
+    for offset in offsets:
+        out += f"{offset:010d} 00000 n \n".encode()
+    out += f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return bytes(out)
+
+
+def _library(tmp_path: Path) -> Path:
+    lib = tmp_path / "library"
+    lib.mkdir()
+    (lib / "atlas-plan.md").write_text(
+        "---\ntags: memory, atlas\n---\n"
+        "# Atlas Plan\nThe holographic memory atlas links [[Eva Echo]] notes for Akita Labs.\n"
+        "Deduplication and precaching make recall fast for the operations handbook.\n"
+        + ("Fractal graph traversal details for the atlas renderer. " * 40)
+    )
+    (lib / "echo-notes.txt").write_text(
+        "Eva Echo stores versioned facts. The atlas precache warms graph neighbours.\n"
+        "Operations handbook travellers read the atlas plan weekly.\n"
+    )
+    (lib / "handbook.html").write_text(
+        "<html><body><h1>Operations Handbook</h1><p>Recall channels fuse keyword "
+        "and graph neighbours for Akita Labs operators.</p></body></html>"
+    )
+    (lib / "field.docx").write_bytes(_docx_bytes("Field report: precache warmed the atlas graph for operators."))
+    (lib / "scan.pdf").write_bytes(_pdf_bytes("Atlas pdf evidence"))
+    (lib / "photo.png").write_bytes(b"\x89PNG\r\n\x1a\nnot-a-real-png")
+    return lib
+
+
+def _services(tmp_path, **overrides):
+    settings = {"roots": [], "chunk_chars": 1200, "max_file_mb": 20, "include_archive": False}
+    settings.update(overrides)
+    return FakeServices(settings=settings, profile_home=tmp_path)
+
+
+def test_extraction_formats(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)  # no tesseract
+    lib = _library(tmp_path)
+    text, status = core.extract_text(lib / "atlas-plan.md")
+    assert status == "ok" and "holographic memory atlas" in text
+    assert core.frontmatter_tags(text) == ["memory", "atlas"]
+    text, _ = core.extract_text(lib / "handbook.html")
+    assert "Operations Handbook" in text and "<html>" not in text
+    text, _ = core.extract_text(lib / "field.docx")
+    assert "precache warmed" in text
+    text, _ = core.extract_text(lib / "scan.pdf")
+    assert "Atlas pdf evidence" in text
+    text, status = core.extract_text(lib / "photo.png")
+    assert status == "needs_ocr" and text == ""
+
+
+def test_ingest_tree_graph_dedupe_and_layout(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    row = core.ingest_tree(store, [lib])
+    assert row["files_seen"] == 6 and row["ingested"] == 6
+    assert row["needs_ocr"] and row["needs_ocr"][0].endswith("photo.png")
+    stats = store.stats()
+    assert stats["files"] == 6 and stats["entities"] >= 3 and stats["edges"] > 0
+    # exact dedupe: re-ingesting the same library reuses file nodes
+    again = core.ingest_tree(store, [lib])
+    assert again["ingested"] == 6
+    assert store.stats()["files"] == 6
+    # entity alias resolves
+    echo = store.resolve("eva echo")
+    assert echo and echo["kind"] == "entity"
+    # clusters + coordinates exist
+    node = store.resolve("atlas-plan")
+    assert node and node["cluster"] >= 0
+    assert (node["x"], node["y"], node["z"]) != (0, 0, 0)
+    store.close()
+
+
+def test_multichannel_search_and_cache(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    core.ingest_tree(store, [lib])
+    hit = core.search(store, "precache graph neighbours")
+    titles = " ".join(r["title"] for r in hit["results"])
+    assert "echo" in titles.lower() or "atlas" in titles.lower()
+    assert hit["channels"].get("fts", 0) >= 1
+    # graph channel: atlas-plan shares entity Eva Echo with echo-notes
+    node = store.resolve("atlas-plan")
+    neighbour_titles = [n.get("title", "") for n in store.neighbours(node["id"])]
+    assert any("Echo" in t or "echo" in t for t in neighbour_titles)
+    # precache packs + query cache
+    packed = core.precache(store)
+    assert packed["packed"] >= 6
+    cached = core.search(store, "precache graph neighbours")
+    assert cached == hit
+    store.close()
+
+
+def test_archive_db_ingest(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    db = tmp_path / "memories" / "archive.db"
+    db.parent.mkdir(parents=True)
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE entries(title TEXT, body TEXT, tags TEXT, sha TEXT, created_at REAL, last_used REAL, uses INT)")
+    conn.execute("CREATE TABLE keywords(note TEXT, keyword TEXT, term TEXT)")
+    conn.execute("INSERT INTO entries VALUES (?,?,?,?,?,?,?)",
+                 ("Deploy note", "Deployed the atlas precache for Akita Labs operators.", "ops", "sha1", 1, 1, 0))
+    conn.execute("INSERT INTO keywords VALUES (?,?,?)", ("Deploy note", "precache", "precache"))
+    conn.commit(); conn.close()
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    row = core.ingest_archive_db(store, db)
+    assert row["notes"] == 1
+    node = store.resolve("deploy note")
+    assert node and node["kind"] == "note"
+    assert store.resolve("precache") is not None  # keyword became an alias via entity linking/tags
+    store.close()
+
+
+def test_service_cli_and_tools(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    services = _services(tmp_path, roots=[str(lib)])
+    pkg = _plugin()
+    host = TestHost(pkg.plugin, services=services, plugin_id=PLUGIN_ID)
+    with host:
+        ing = host.run_command("atlas ingest", {"json": True})
+        payload = json.loads(ing.text)
+        assert payload["stats"]["files"] == 6 and payload["stats"]["nodes"] >= 10
+        found = host.run_command("atlas search", {"query": "precache graph", "json": True})
+        assert json.loads(found.text)["results"]
+        node_row = host.run_command("atlas node", {"ref": "atlas-plan", "json": True})
+        assert json.loads(node_row.text)["kind"] == "file"
+        tool = host.call_tool("atlas_stats", {})
+        assert tool["stats"]["clusters"] >= 1
+        precached = host.call_tool("atlas_precache", {})
+        assert precached["packed"] >= 6

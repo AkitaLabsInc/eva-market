@@ -1,0 +1,55 @@
+name: memory-atlas
+label: Memory Atlas
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/memory-atlas
+license: MIT
+description: >
+  Memory Atlas for Eva: a holographic mind-map over your library and Eva
+  Echo archive. Files (markdown, text, HTML, docx/odt/xlsx/pptx/epub, PDF,
+  images via OCR when tesseract is present) are extracted to editable,
+  copyable text, chunked with overlap, and linked into a graph: entity
+  nodes from capitalized phrases, [[wikilinks]], frontmatter tags and
+  archive keywords; exact-sha dedupe; near-duplicate flagging by token
+  Jaccard; rare-token co-occurrence edges. Union-find clusters are placed
+  deterministically on a sphere so every node has stable x/y/z coordinates.
+  Recall is multichannel — FTS5 keyword, entity/alias, graph-walk neighbours
+  of the best seeds, recency — fused with reciprocal-rank fusion, behind a
+  precache layer (query cache + per-node context packs) that ingest
+  invalidates. Tools: atlas_search, atlas_node, atlas_ingest, atlas_stats,
+  atlas_map, atlas_precache. CLI: eva atlas ingest|search|node|map|stats|
+  precache. Complements Eva Echo (archive_* tools store notes/facts; Atlas
+  maps the library/files around them and recalls across both). Disclosure:
+  reads configured roots (default: profile memories/, profile library/ and
+  /root/Documents when present) plus the local Eva Echo archive.db
+  read-only; writes one sqlite file (memories/atlas.db) under the profile;
+  OCR runs tesseract only when installed, otherwise images are recorded as
+  needs_ocr; no network, no telemetry, no changes to source files.
+requires_hermes: ">=1.0.6"
+provides_tools:
+  - atlas_ingest
+  - atlas_map
+  - atlas_node
+  - atlas_precache
+  - atlas_search
+  - atlas_stats
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  roots:
+    type: list
+    default: []
+    description: "Library roots to ingest (empty = profile memories/, library/, /root/Documents when present)"
+  chunk_chars:
+    type: int
+    default: 1200
+    description: "Chunk size in characters for long texts (overlap 200)"
+  max_file_mb:
+    type: int
+    default: 20
+    description: "Skip files larger than this many megabytes during ingest"
+  include_archive:
+    type: bool
+    default: true
+    description: "Import Eva Echo archive.db notes as atlas note nodes on ingest"
