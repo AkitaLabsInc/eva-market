@@ -1,0 +1,124 @@
+name: strategy-lab
+label: Strategy Lab
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/strategy-lab
+manifest_version: 2
+description: >
+  Strategy Lab for Eva: a YAML rule strategy backtester for the finance suite. Six tools
+  (toolset strategy: strategy_list, strategy_backtest, strategy_walk_forward, strategy_save,
+  strategy_get, strategy_delete) and the `eva strategy list|backtest|walk-forward|save|show|
+  delete` CLI cover built-in templates (buy_hold baseline, ma_cross and ma_trend moving
+  averages, rsi_mean_reversion with a stop-loss, dual_momentum against a risk-off asset) and
+  the full YAML rule schema (streaming sma/ema/rsi/roc/atr indicators, all/any/not/cross and
+  comparison rules, close-based stop-loss/take-profit/trailing-stop overlay, optional risk-off
+  asset). strategy_backtest runs a template, saved strategy or inline YAML over one symbol's
+  OHLCV history and returns fills, closed trades, an equity summary and metrics (total return,
+  CAGR, annualised volatility, Sharpe, Sortino, max drawdown with peak/trough/recovery dates,
+  Calmar, hit rate, profit factor, exposure, turnover, trade count, fees and slippage).
+  strategy_walk_forward splits history into rolling train/test windows, optimises a numeric
+  parameter grid on each train window (best Sharpe, total return, CAGR or Calmar) and
+  evaluates the chosen parameters out of sample, reporting per-window and aggregate OOS
+  metrics. strategy_save/get/delete store user YAML strategies in SQLite under
+  services.data_dir. Signals use closed bars only: indicators are streaming state machines
+  and a rule that fires at bar t's close fills at bar t+1's open; long/flat, all-in,
+  fractional units. Data: keyless crypto via Coinbase Exchange public candles
+  (api.exchange.coinbase.com, 300 candles per request, paginated) with Kraken public OHLC
+  (api.kraken.com, 720 bars per request) as fallback; equities/ETFs only when the profile
+  has an optional free key for Twelve Data (api.twelvedata.com), FMP
+  (financialmodelingprep.com) or Alpha Vantage (www.alphavantage.co); or a user CSV read
+  only after services.policy.check_read allows it. Disclosure: this plugin makes HTTPS GET
+  requests only, through Eva's services.http.request, to those five hosts; keys come from
+  Eva secrets (optional_env) and travel only in query strings, are never logged or echoed
+  and are scrubbed from errors. Responses and saved strategies are cached in one SQLite
+  database (strategy-lab.sqlite3) under the plugin data directory (services.data_dir);
+  nothing else is written. Backtests are hypothetical simulations of one historical path:
+  they start flat, ignore taxes, dividends (price return only), borrow, market impact and
+  liquidity, do not correct for survivorship or corporate actions, and close-based stops can
+  fill far beyond their level after a gap. No orders are placed, no broker is contacted and
+  nothing here is investment advice. Pure-stdlib Python (no pandas/numpy). No telemetry, no
+  subprocesses, no background work, no self-updating.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_FINANCE_TWELVE_DATA_API_KEY
+    description: "Twelve Data API key (free tier 8 credits/min) for equity/ETF daily history in strategy_backtest and strategy_walk_forward"
+    prompt: "Twelve Data API key"
+    password: true
+  - name: EVA_FINANCE_FMP_API_KEY
+    description: "Financial Modeling Prep API key (free tier 250 requests/day) for equity/ETF daily history when Twelve Data is unavailable"
+    prompt: "Financial Modeling Prep API key"
+    password: true
+  - name: EVA_FINANCE_ALPHA_VANTAGE_API_KEY
+    description: "Alpha Vantage API key (free tier 25 requests/day) for compact (100-bar) equity/ETF daily history as a last fallback"
+    prompt: "Alpha Vantage API key"
+    password: true
+provides_tools:
+  - strategy_backtest
+  - strategy_delete
+  - strategy_get
+  - strategy_list
+  - strategy_save
+  - strategy_walk_forward
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  fees_bps:
+    type: float
+    default: 10.0
+    label: "Fees (basis points per side)"
+    description: "Commission charged on executed notional at every fill, per side, in basis points (10 = 0.10%). Default 10."
+  slippage_bps:
+    type: float
+    default: 5.0
+    label: "Slippage (basis points per side)"
+    description: "Adverse price movement applied to every fill, per side, in basis points (5 = 0.05%): buys fill at open x (1 + slip), sells at open x (1 - slip). Default 5."
+  risk_free_rate:
+    type: float
+    default: 0.04
+    label: "Risk-free rate"
+    description: "Annual risk-free rate as a decimal (0.04 = 4%) used by Sharpe and Sortino; converted to a per-period rate as risk_free_rate / periods_per_year."
+  initial_cash:
+    type: float
+    default: 10000.0
+    label: "Initial cash"
+    description: "Starting capital for a backtest when the call does not override initial_cash."
+  history_cache_ttl_seconds:
+    type: int
+    default: 21600
+    label: "History cache TTL (seconds)"
+    description: "How long a fetched OHLCV response stays fresh in SQLite under the plugin data directory (default 21600 = 6 hours). 0 disables caching and stale fallback."
+  stale_cache_ttl_seconds:
+    type: int
+    default: 604800
+    label: "Stale cache fallback window (seconds)"
+    description: "How long an expired OHLCV cache entry may still be served, labelled stale, when every provider fails (default 604800 = 7 days)."
+  default_max_bars:
+    type: int
+    default: 1000
+    label: "Default bars loaded"
+    description: "Most recent N bars loaded when max_bars is omitted (default 1000, about 2.7 years of daily bars; 50-5000)."
+  request_interval_ms:
+    type: int
+    default: 300
+    label: "Provider request interval (ms)"
+    description: "Pause between paginated provider requests (default 300 ms; Kraken's public API allows about one request per second). 0 disables pacing."
+  max_walk_forward_windows:
+    type: int
+    default: 24
+    label: "Walk-forward window cap"
+    description: "Maximum rolling windows a strategy_walk_forward run may create (default 24); larger requests are refused with a hint to raise step_bars or shorten the windows."
+  max_grid_combinations:
+    type: int
+    default: 64
+    label: "Walk-forward grid cap"
+    description: "Maximum parameter combinations in one walk-forward grid (default 64); larger grids are refused before any window is evaluated."
+tags:
+  - finance
+  - backtest
+  - strategies
+  - walk-forward
+  - crypto
+  - equities
+  - commands

@@ -1,0 +1,12 @@
+[project]
+name = "eva-strategy-lab"
+version = "0.1.0"
+description = "YAML rule strategy backtester with walk-forward analysis for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/strategy-lab"
