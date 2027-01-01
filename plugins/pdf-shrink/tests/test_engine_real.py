@@ -53,27 +53,33 @@ def _noise_pdf(path: Path, size: int = 1000) -> Path:
     return path
 
 
-def test_bsd_site_packages_fallback_finds_pikepdf(monkeypatch, tmp_path):
+@pytest.mark.parametrize("installed", [False, True], ids=["fallback", "venv-first"])
+def test_bsd_pikepdf_import_precedence(monkeypatch, tmp_path, installed):
     engine = _engine()
+    venv = tmp_path / "venv" / "site-packages"
+    venv.mkdir(parents=True)
+    if installed:
+        (venv / "pikepdf.py").write_text("__version__ = 'fake-venv'\n")
     site = tmp_path / "pkgsrc" / "site-packages"
     site.mkdir(parents=True)
     (site / "pikepdf.py").write_text("__version__ = 'fake-pkgsrc'\n")
-    monkeypatch.setattr(sys, "platform", "netbsd11")
-    monkeypatch.setattr(engine, "_BSD_SITE_DIRS", (str(site),))
+    # The test runner may itself have pikepdf. Only expose the two fixture locations.
+    monkeypatch.setattr(engine, "_bsd_site_dirs", lambda: (str(site),))
     monkeypatch.delitem(sys.modules, "pikepdf", raising=False)
-    monkeypatch.setattr(sys, "path", [p for p in sys.path if p != str(site)])
+    monkeypatch.setattr(sys, "path", [str(venv)])
     try:
         pk = engine._pikepdf()
-        assert pk.__version__ == "fake-pkgsrc"
-        assert str(site) in sys.path
+        assert pk.__version__ == ("fake-venv" if installed else "fake-pkgsrc")
+        assert (str(site) in sys.path) is not installed
     finally:
         sys.modules.pop("pikepdf", None)  # do not leak the fake module into later tests
 
 
-def test_bsd_site_dirs_empty_off_bsd(monkeypatch):
+def test_bsd_site_dirs_match_the_running_platform(monkeypatch, tmp_path):
     engine = _engine()
-    monkeypatch.setattr(sys, "platform", "linux")
-    assert engine._bsd_site_dirs() == ()
+    monkeypatch.setattr(engine, "_BSD_SITE_DIRS", (str(tmp_path),))
+    expected = (str(tmp_path),) if sys.platform.startswith(("netbsd", "freebsd")) else ()
+    assert engine._bsd_site_dirs() == expected
 
 
 def test_real_engine_inspects_and_shrinks_a_pdf(tmp_path):
