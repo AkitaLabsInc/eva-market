@@ -19,13 +19,13 @@ description: >
   precache layer (query cache + per-node context packs) that ingest
   invalidates. Tools: atlas_search, atlas_node, atlas_ingest, atlas_stats,
   atlas_map, atlas_precache, atlas_path, atlas_export. CLI: eva atlas
-  ingest|search|node|map|stats|precache|path|export. Incremental ingest
+  ingest|search|node|map|stats|precache|path|export|viz. Incremental ingest
   skips unchanged files and purges vanished ones; chunk character spans
   give provenance; entity hygiene strips stopword junk; a local
   hashed-embedding vector channel joins FTS/entity/graph/recency under
   weighted RRF; PageRank centrality; shortest-path queries; Echo
   versioned-fact import with supersedes edges; Obsidian-style vault
-  export. Complements Eva Echo (archive_* tools store notes/facts; Atlas
+  export; self-contained interactive HTML map (drag to rotate). Complements Eva Echo (archive_* tools store notes/facts; Atlas
   maps the library/files around them and recalls across both). Disclosure:
   reads configured roots (default: profile memories/, profile library/ and
   /root/Documents when present) plus the local Eva Echo archive.db

@@ -34,6 +34,7 @@ source files never modified.
 - **Graph algorithms** — PageRank centrality stored per node; `eva atlas path A B` for shortest connections.
 - **Temporal facts** — Eva Echo's versioned slot facts are imported as notes with `supersedes` edges.
 - **Obsidian export** — `eva atlas export` writes the atlas as a markdown vault with wikilinks + index.
+- **Interactive map** — `eva atlas viz` writes a self-contained HTML page (canvas, drag to rotate, wheel zoom, search box) with no external dependencies.
 
 ## Setup
 
@@ -46,6 +47,7 @@ eva atlas map
 eva atlas stats
 eva atlas path "Atlas Plan" "Eva Echo"    # how are they connected?
 eva atlas export --out ~/atlas-vault       # markdown vault with wikilinks
+eva atlas viz                              # interactive HTML map → <profile>/atlas-map.html
 ```
 
 Settings (`plugins.entries.memory-atlas.settings`): `roots`, `chunk_chars`, `max_file_mb`,
@@ -73,6 +75,8 @@ files *around* them and recalls across both.
 uv run --python "$(command -v python3.14)" --with pytest pytest -q tests
 ```
 
-Five offline tests ( tmp library + fake archive.db): extraction across md/html/docx/pdf/png,
+Twelve offline tests (tmp library + fake archive.db): extraction across md/html/docx/pdf/png,
 tree ingest with dedupe + entity aliases + layout coordinates, multichannel search firing
-the FTS channel, precache + query cache, archive.db import, and the CLI + tools.
+the FTS channel, precache + query cache, archive.db import, incremental ingest + purge,
+span provenance, entity hygiene, pagerank/path, vector channel, Obsidian export, fact
+history, map HTML export, and the CLI + tools.

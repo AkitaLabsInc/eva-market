@@ -201,3 +201,21 @@ def register(plugin) -> None:
         if args.get("json"):
             return CliResult(_json(row))
         return CliResult(f"✓ Exported {row['exported']} notes to {row['dir']}")
+
+    @plugin.cli_command(
+        "atlas viz",
+        "Write a self-contained interactive HTML map of the atlas (drag to rotate, wheel to zoom)",
+        arguments=(
+            CliArgument("--out", "Output HTML path (default <profile>/atlas-map.html)"),
+            CliArgument("--limit", "Maximum nodes to draw", kind=int),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def atlas_viz(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.viz(ctx.services, str(args.get("out") or ""), int(args.get("limit") or 2000))
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        return CliResult(f"✓ Wrote {row['path']} ({row['points']} nodes, {row['clusters']} clusters)")

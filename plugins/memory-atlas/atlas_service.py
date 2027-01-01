@@ -156,3 +156,12 @@ def export_obsidian(services, out_dir: str) -> dict[str, Any]:
         return core.export_obsidian(store, target)
     finally:
         store.close()
+
+
+def viz(services, out: str = "", limit: int = 2000) -> dict[str, Any]:
+    store = open_store(services)
+    try:
+        target = Path(out).expanduser() if out else profile_home(services) / "atlas-map.html"
+        return core.render_map_html(store, target, limit=max(10, min(5000, limit)))
+    finally:
+        store.close()

@@ -1253,3 +1253,133 @@ def ingest_archive_facts(store: AtlasStore, db_path: Path) -> dict[str, Any]:
         imported += 1
     store.commit()
     return {"facts": imported}
+
+
+# ── interactive map export (self-contained HTML) ────────────────────────────
+
+_VIZ_CLUSTER_COLOURS = [
+    "#60a5fa", "#f472b6", "#34d399", "#fbbf24", "#a78bfa", "#f87171",
+    "#2dd4bf", "#fb923c", "#93c5fd", "#c084fc", "#4ade80", "#facc15",
+]
+
+
+def render_map_html(store: AtlasStore, out_path: Path, *, limit: int = 2000) -> dict[str, Any]:
+    """Write a standalone HTML page that draws the atlas on a canvas (drag to rotate)."""
+    points = store.map_points(limit=limit)
+    if not points:
+        raise AtlasError("atlas is empty — run `eva atlas ingest` first")
+    clusters = store.clusters()
+    size = {c["cluster"]: c["size"] for c in clusters}
+    payload = []
+    for point in points:
+        if point["kind"] == "entity" and size.get(point["cluster"], 0) < 2:
+            continue  # keep the map readable: drop singleton entity noise
+        payload.append({
+            "id": point["id"], "title": point["title"], "kind": point["kind"],
+            "x": point["x"], "y": point["y"], "z": point["z"], "c": point["cluster"],
+        })
+    colours = {str(c["cluster"]): _VIZ_CLUSTER_COLOURS[i % len(_VIZ_CLUSTER_COLOURS)]
+               for i, c in enumerate(clusters)}
+    data = json.dumps({"points": payload, "colours": colours},
+                      ensure_ascii=False, separators=(",", ":"))
+    html = _VIZ_TEMPLATE.replace("__DATA__", data).replace("__TITLE__", "Memory Atlas")
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(html, encoding="utf-8")
+    return {"path": str(out_path), "points": len(payload), "clusters": len(clusters)}
+
+
+_VIZ_TEMPLATE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>__TITLE__</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1020;color:#e6e9f2;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;cursor:grab}
+#hud{position:fixed;left:14px;top:12px;font-size:13px;line-height:1.4;pointer-events:none;opacity:.9}
+#hud b{font-size:15px}
+#tip{position:fixed;pointer-events:none;background:#111827;border:1px solid #374151;border-radius:6px;
+     padding:5px 8px;font-size:12px;display:none;max-width:340px;z-index:5}
+#search{position:fixed;right:14px;top:12px;background:#111827;border:1px solid #374151;color:#e6e9f2;
+     border-radius:6px;padding:6px 9px;font-size:13px;width:220px}
+#legend{position:fixed;left:14px;bottom:12px;font-size:11px;opacity:.75}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><b>Memory Atlas</b><br><span id="count"></span><br>drag to rotate · wheel to zoom · hover a point</div>
+<input id="search" placeholder="search nodes…" autocomplete="off">
+<div id="tip"></div><div id="legend"></div>
+<script>
+const DATA = __DATA__;
+const pts = DATA.points;
+const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+const tip = document.getElementById('tip'), search = document.getElementById('search');
+const KIND_R = {file: 3.2, note: 3.2, chunk: 1.9, entity: 2.4};
+let yaw = 0.6, pitch = -0.25, zoom = 1, dragging = false, lastX = 0, lastY = 0, cx = 0, cy = 0, hover = null;
+let filter = '';
+function resize(){ canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+addEventListener('resize', resize); resize();
+const R = () => Math.min(innerWidth, innerHeight) * 0.42 * zoom;
+function rotate(p){
+  const x1 = p.x * Math.cos(yaw) - p.z * Math.sin(yaw);
+  const z1 = p.x * Math.sin(yaw) + p.z * Math.cos(yaw);
+  const y1 = p.y * Math.cos(pitch) - z1 * Math.sin(pitch);
+  const z2 = p.y * Math.sin(pitch) + z1 * Math.cos(pitch);
+  return [x1, y1, z2];
+}
+function project(p){
+  const [x, y, z] = rotate(p);
+  const d = 30 / (30 + z);
+  return {sx: innerWidth/2 + x * R() * d / 6, sy: innerHeight/2 - y * R() * d / 6 + cy, d, z};
+}
+function draw(){
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  const q = filter.toLowerCase();
+  const drawn = pts.map(p => ({p, ...project(p)}));
+  drawn.sort((a, b) => b.z - a.z);
+  for (const item of drawn){
+    const p = item.p;
+    const match = !q || p.title.toLowerCase().includes(q);
+    const colour = DATA.colours[p.c] || '#94a3b8';
+    const r = (KIND_R[p.kind] || 2.2) * item.d * 1.1 * (match ? 1 : 0.25);
+    ctx.beginPath();
+    ctx.arc(item.sx, item.sy, Math.max(0.7, r), 0, 6.2832);
+    ctx.fillStyle = match ? colour : '#334155';
+    ctx.globalAlpha = match ? 0.9 : 0.25;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (p.kind === 'file' || p.kind === 'note'){
+      if (!q || match){ 
+        ctx.fillStyle = match && q ? '#f8fafc' : '#9ca3af';
+        ctx.font = (q && match ? 'bold 12px ' : '11px ') + 'system-ui,sans-serif';
+        ctx.fillText(p.title.slice(0, 42), item.sx + 6, item.sy + 3);
+      }
+    }
+  }
+  document.getElementById('count').textContent =
+    pts.length + ' nodes · ' + Object.keys(DATA.colours).length + ' clusters';
+  requestAnimationFrame(draw);
+}
+canvas.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.style.cursor = 'grabbing'; });
+addEventListener('mouseup', () => { dragging = false; canvas.style.cursor = 'grab'; });
+addEventListener('mousemove', e => {
+  if (dragging){
+    yaw += (e.clientX - lastX) * 0.008; pitch += (e.clientY - lastY) * 0.008;
+    pitch = Math.max(-1.5, Math.min(1.5, pitch));
+    lastX = e.clientX; lastY = e.clientY;
+  } else {
+    // hover hit-test
+    let best = null, bestD = 14;
+    for (const p of pts){
+      const pr = project(p);
+      const dx = e.clientX - pr.sx, dy = e.clientY - pr.sy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < bestD){ bestD = dist; best = p; }
+    }
+    if (best){ tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+      tip.textContent = best.kind + ' · ' + best.title; } else tip.style.display = 'none';
+  }
+});
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.1 : 0.9; zoom = Math.max(0.3, Math.min(6, zoom)); }, {passive: false});
+search.addEventListener('input', e => { filter = e.target.value.trim(); });
+draw();
+</script></body></html>
+"""

@@ -306,3 +306,34 @@ def test_ingest_archive_facts(monkeypatch, tmp_path):
     edges = [e for e in store.neighbours(first["id"]) if e["id"] == second["id"]]
     assert edges and any(edge["kind"] == "supersedes" for edge in edges[0]["edges"])
     store.close()
+
+
+def test_map_html_export(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    core.ingest_tree(store, [lib])
+    core.layout(store)
+    out = tmp_path / "map.html"
+    row = core.render_map_html(store, out)
+    assert row["points"] >= 4 and row["clusters"] >= 1
+    html = out.read_text()
+    assert "Memory Atlas" in html and '"points"' in html and "canvas" in html
+    assert "drag to rotate" in html
+    store.close()
+
+
+def test_viz_cli_and_service(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    monkeypatch.setattr(core.shutil, "which", lambda _b: None)
+    lib = _library(tmp_path)
+    services = _services(tmp_path, roots=[str(lib)])
+    pkg = _plugin()
+    host = TestHost(pkg.plugin, services=services, plugin_id=PLUGIN_ID)
+    with host:
+        host.run_command("atlas ingest", {"json": True})
+        out = tmp_path / "vue.html"
+        row = host.run_command("atlas viz", {"out": str(out), "json": True})
+        payload = json.loads(row.text)
+        assert payload["points"] >= 4 and out.is_file()
