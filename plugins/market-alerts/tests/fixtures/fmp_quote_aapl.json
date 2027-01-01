@@ -1,0 +1,21 @@
+[
+  {
+    "symbol": "AAPL",
+    "name": "Apple Inc.",
+    "price": 268.47,
+    "changePercentage": -0.48189,
+    "change": -1.3,
+    "volume": 45140079,
+    "dayLow": 266.82,
+    "dayHigh": 272.29,
+    "yearHigh": 277.32,
+    "yearLow": 169.21,
+    "marketCap": 3967020108000,
+    "priceAvg50": 252.2522,
+    "priceAvg200": 224.3975,
+    "exchange": "NASDAQ",
+    "open": 269.795,
+    "previousClose": 269.77,
+    "timestamp": 1762549202
+  }
+]

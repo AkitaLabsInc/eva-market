@@ -1,0 +1,112 @@
+name: market-alerts
+label: Market Alerts
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/market-alerts
+manifest_version: 2
+description: >
+  Market Alerts for Eva: watchlists plus a persistent rule engine over quotes and
+  indicators, with dedupe/cooldown, optional quiet hours and cron-ready alert text.
+  Four tools (toolset alerts: alerts_watch, alerts_rule, alerts_check, alerts_history)
+  and the `eva alerts watch|rule|check|history|schedule` CLI. Watches cover crypto pairs
+  (keyless Coinbase Exchange, Kraken fallback), FX pairs (keyless Frankfurter, ECB
+  fallback) and US equities/ETFs with the user's optional EVA_FINANCE_* keys (Finnhub,
+  Twelve Data, FMP, Alpha Vantage). Rules: price_above, price_below,
+  pct_change_above/below (day change), rsi_above/below (Wilder RSI, period and
+  interval), sma_cross (fast/slow golden or death cross), volume_spike (multiplier vs
+  average daily volume), high_52w/low_52w and spread_above (crypto bid/ask). Each rule
+  binds to one watch symbol with its own cooldown and quiet-hours setting; alerts_check
+  evaluates enabled rules against fresh or freshly cached data, records state in SQLite
+  and returns triggered rules, dedupe state, per-symbol errors and ready-to-send text
+  (empty when nothing is due). Nothing is pushed by the plugin: the text is delivered
+  only where the caller routes it (for example the Eva cron job `eva alerts schedule`
+  prints, whose prompt tells the agent to reply [SILENT] when the text is empty).
+  Disclosure: network requests are sent only through Eva's HostPolicy-checked
+  services.http.request over HTTPS GET to api.exchange.coinbase.com, api.kraken.com,
+  api.frankfurter.dev, api.frankfurter.app, www.ecb.europa.eu and — only when a
+  corresponding EVA_FINANCE_* key is configured — finnhub.io, api.twelvedata.com,
+  financialmodelingprep.com and www.alphavantage.co. Requests carry only the requested
+  symbols, intervals, dates and (where a key is configured) that key as a query
+  parameter; keys are read from Eva secrets and never logged or returned. One SQLite
+  file, market-alerts.sqlite3, is created and read under the plugin data directory
+  (services.data_dir) holding the quote/history cache, watches, rules and alert log; no
+  other files, no subprocesses, no telemetry, no self-updating. Crypto and FX data are
+  keyless and may be delayed, rate-limited or unavailable; equity free tiers may be
+  delayed or end-of-day; FX quotes are daily reference rates (no day change, volume,
+  bid/ask or history), and indicator rules need enough history bars (insufficient
+  history or missing provider fields are reported as skipped, never fabricated). Alert
+  text is not a trade order and nothing here is investment advice.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_FINANCE_FINNHUB_API_KEY
+    description: "Finnhub API key (free tier 60 calls/min) for US realtime equity quotes"
+    prompt: "Finnhub API key"
+    password: true
+  - name: EVA_FINANCE_TWELVE_DATA_API_KEY
+    description: "Twelve Data API key (free tier 8 credits/min) for equity quotes, intraday/daily history and 52-week ranges"
+    prompt: "Twelve Data API key"
+    password: true
+  - name: EVA_FINANCE_FMP_API_KEY
+    description: "Financial Modeling Prep API key (free tier 250 requests/day) for EOD equity quotes and daily history"
+    prompt: "Financial Modeling Prep API key"
+    password: true
+  - name: EVA_FINANCE_ALPHA_VANTAGE_API_KEY
+    description: "Alpha Vantage API key (free tier 25 requests/day) for EOD equity quotes and compact daily history"
+    prompt: "Alpha Vantage API key"
+    password: true
+provides_tools:
+  - alerts_check
+  - alerts_history
+  - alerts_rule
+  - alerts_watch
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  default_cooldown_minutes:
+    type: int
+    default: 60
+    label: Default alert cooldown (minutes)
+    description: "Minimum gap before a still-triggered rule alerts again when the rule has no cooldown of its own (0-10080; 0 means a rule alerts only when it triggers or resolves)."
+  quiet_hours_start:
+    type: str
+    default: ""
+    label: Quiet hours start (HH:MM)
+    description: "Local start of quiet hours in the timezone setting (e.g. 22:00). Leave empty (or set both ends equal) to disable quiet hours."
+  quiet_hours_end:
+    type: str
+    default: ""
+    label: Quiet hours end (HH:MM)
+    description: "Local end of quiet hours in the timezone setting (e.g. 07:00). Windows that cross midnight are supported."
+  timezone:
+    type: str
+    default: "UTC"
+    label: Timezone for quiet hours
+    description: "IANA timezone (e.g. Europe/London), UTC, or local for the host's local time. Used only for quiet hours."
+  quote_cache_minutes:
+    type: int
+    default: 1
+    label: Quote cache TTL (minutes)
+    description: "Minutes a crypto/equity quote stays usable before refetching (0-1440; 0 always refetches). Expired entries are never used for evaluation when a refresh fails."
+  fx_cache_minutes:
+    type: int
+    default: 360
+    label: FX quote cache TTL (minutes)
+    description: "Minutes an FX daily reference rate stays cached (0-10080; FX rates are end-of-day)."
+  history_cache_minutes:
+    type: int
+    default: 360
+    label: History cache TTL (minutes)
+    description: "Minutes OHLCV history stays cached for indicator rules (0-10080; 0 always refetches)."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: HTTP timeout (seconds)
+    description: "Timeout for each provider request (5-120)."
+  deliver:
+    type: str
+    default: ""
+    label: Default cron delivery target
+    description: "Delivery target shown in the recommended `eva alerts schedule` cron command (any Eva cron --deliver target, e.g. telegram, discord, local). Empty uses Eva's default."
+tags: [finance, markets, alerts, watchlist, indicators, cron, commands]
