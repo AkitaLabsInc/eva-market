@@ -66,6 +66,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Comms Digest](plugins/comms-digest/README.md) | Cross-service briefing: merges Slack/Teams/Telegram/WhatsApp/minutes/IRC exports into one UTC-day timeline with counts, highlights and carry-over actions; Markdown/HTML/text output; `eva digest` CLI. | `eva plugins install comms-digest` |
 | [Home Security](plugins/home-security/README.md) | Home alarm & safety control plane: sensors, arm/disarm with delays, life-safety zones, rules, sirens/lights/locks via drivers, escalation plan + human-confirmed authority dial, incidents + reports, hashed user codes; `eva homesec` CLI. | `eva plugins install home-security` |
 | [Office Security](plugins/office-security/README.md) | Office access control: badge swipe decisions (schedules, clearance, anti-passback), door forced/held alarms, presence, visitors, muster, lockdown modes, closing checklist, chain-of-custody incident reports; `eva officesec` CLI. | `eva plugins install office-security` |
+| [Swarm Ops](plugins/swarm-ops/README.md) | Swarm/task-graph orchestration: blueprints with roles + DAG tasks, leases, acceptance checks (+ optional LLM verdict), blackboard, budget-capped autopilot via Eva cron, report + HTML dashboard, factory; `eva swarm` CLI. | `eva plugins install swarm-ops` |
 
 ## Layout
 
