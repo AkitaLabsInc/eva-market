@@ -1313,10 +1313,11 @@ const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const tip = document.getElementById('tip'), search = document.getElementById('search');
 const KIND_R = {file: 3.2, note: 3.2, chunk: 1.9, entity: 2.4};
 let yaw = 0.6, pitch = -0.25, zoom = 1, dragging = false, lastX = 0, lastY = 0, cx = 0, cy = 0, hover = null;
+/* redraw on interaction only; press R to reset the view */
 let filter = '';
 function resize(){ canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio;
   ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); draw(); }); resize();
 const R = () => Math.min(innerWidth, innerHeight) * 0.42 * zoom;
 function rotate(p){
   const x1 = p.x * Math.cos(yaw) - p.z * Math.sin(yaw);
@@ -1356,15 +1357,16 @@ function draw(){
   }
   document.getElementById('count').textContent =
     pts.length + ' nodes · ' + Object.keys(DATA.colours).length + ' clusters';
-  requestAnimationFrame(draw);
 }
 canvas.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.style.cursor = 'grabbing'; });
+window.addEventListener('keydown', e => { if (e.key === 'r' || e.key === 'R'){ yaw = 0.6; pitch = -0.25; zoom = 1; draw(); } });
 addEventListener('mouseup', () => { dragging = false; canvas.style.cursor = 'grab'; });
 addEventListener('mousemove', e => {
   if (dragging){
     yaw += (e.clientX - lastX) * 0.008; pitch += (e.clientY - lastY) * 0.008;
     pitch = Math.max(-1.5, Math.min(1.5, pitch));
     lastX = e.clientX; lastY = e.clientY;
+    draw();
   } else {
     // hover hit-test
     let best = null, bestD = 14;
@@ -1376,10 +1378,11 @@ addEventListener('mousemove', e => {
     }
     if (best){ tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
       tip.textContent = best.kind + ' · ' + best.title; } else tip.style.display = 'none';
+    if ((best && best.id) !== (hover && hover.id)){ hover = best; draw(); }
   }
 });
-canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.1 : 0.9; zoom = Math.max(0.3, Math.min(6, zoom)); }, {passive: false});
-search.addEventListener('input', e => { filter = e.target.value.trim(); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom *= e.deltaY < 0 ? 1.1 : 0.9; zoom = Math.max(0.3, Math.min(6, zoom)); draw(); }, {passive: false});
+search.addEventListener('input', e => { filter = e.target.value.trim(); draw(); });
 draw();
 </script></body></html>
 """
