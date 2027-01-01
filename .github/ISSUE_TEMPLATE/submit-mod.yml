@@ -1,0 +1,113 @@
+name: Submit a Mod
+description: Propose a plugin, connector, tool, skill, or other mod for Eva Market.
+title: "[Mod]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for building for Eva! Use this form to propose a mod for Eva Market.
+
+        Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally, with our tightest integration for autonomy on NetBSD/EvaOS. We care about deep host integration, stability, and speed, and Eva's focus differs from Hermes. Hermes-compatible mods are welcome when they meet those priorities.
+
+        Eva Market lists reviewed pins from the Eva plugin catalog. A maintainer will review your submission and guide it through the catalog PR process. Read [Submitting to the plugin catalog](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md#platform-focus) before you start.
+
+        Please do not include secrets, tokens, or private credentials in this issue.
+  - type: input
+    id: mod-name
+    attributes:
+      label: Mod name
+      description: The name it should appear under in Eva Market.
+      placeholder: my-mod
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Public repository URL
+      description: A public https:// repository containing the mod.
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: subdirectory
+    attributes:
+      label: Subdirectory
+      description: Leave blank if the mod lives at the repository root.
+      placeholder: plugins/my-mod
+    validations:
+      required: false
+  - type: input
+    id: sha
+    attributes:
+      label: Pinned commit SHA
+      description: The full 40-character commit SHA you want Eva Market to review and install.
+      placeholder: 0123456789abcdef0123456789abcdef01234567
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What does this mod do?
+      description: A short description of what it adds to Eva and who it is for.
+    validations:
+      required: true
+  - type: dropdown
+    id: surfaces
+    attributes:
+      label: Eva surfaces
+      description: Which parts of Eva does this mod extend?
+      multiple: true
+      options:
+        - CLI
+        - Desktop
+        - TUI
+        - Gateway / messaging
+        - Skills
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Supported platforms
+      description: Select every platform the mod supports. Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally; NetBSD/EvaOS offers our tightest integration for autonomy.
+      multiple: true
+      options:
+        - NetBSD (EvaOS)
+        - FreeBSD
+        - Linux
+        - macOS
+        - Windows
+        - Any platform
+    validations:
+      required: true
+  - type: textarea
+    id: disclosures
+    attributes:
+      label: Permissions, network access, and disclosures
+      description: List credentials, environment variables, network destinations, subprocesses, and anything else required by rule 13 of the catalog admission rules. Write "None" if there are none.
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation
+      description: Paste the command you ran and its result, for example `eva plugins validate /path/to/mod --install-deps`.
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: The repository is public and the mod can be installed from the pinned commit SHA.
+          required: true
+        - label: The mod does not update itself or patch Eva core or Desktop files at runtime.
+          required: true
+        - label: I have read the catalog admission rules and the submission guide.
+          required: true
+        - label: I have listed the platforms this mod supports and tested it on them where possible.
+          required: true
+        - label: The mod is my own work or I have permission to submit it, and I have disclosed all permissions and network access.
+          required: true
