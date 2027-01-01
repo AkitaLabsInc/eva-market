@@ -1,0 +1,73 @@
+name: traffic
+label: Traffic
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/traffic
+manifest_version: 2
+description: >
+  Traffic for Eva: Ontario 511 incidents, closures, roadwork, construction projects,
+  road conditions and site-wide alerts. Four tools (toolset traffic: traffic_events,
+  traffic_construction, traffic_conditions, traffic_alerts) and the
+  `eva traffic events|construction|conditions|alerts` CLI cover active incidents and
+  incident closures, current/future roadwork notices and construction projects, winter
+  road and visibility conditions by highway, and Ontario 511's ticker alerts plus
+  emergency banner. Data comes from Ontario 511 (https://511on.ca): the keyless paged
+  public list layers (POST https://511on.ca/List/GetData/traffic|Roadwork|
+  ConstructionProjects|RoadConditions with {"draw":1,"start":N,"length":100}, 100 rows
+  per response) and the keyless alert endpoints
+  (GET https://511on.ca/Alert/GetUpdatedAlerts?lang=en and
+  GET https://511on.ca/Alert/GetEmergencyAlert?lang=en); when the optional
+  ONTARIO_511_API_KEY secret is set the documented developer API is used first
+  (GET https://511on.ca/api/v2/get/event, /api/v2/get/constructionprojects,
+  /api/v3/get/roadconditions, /api/v2/get/alerts with key, format and lang; a failed
+  keyed request falls back to the public feeds and records a notice). Disclosure:
+  read-only HTTPS requests to 511on.ca only, through Eva's HTTP service (or a
+  public-address-guarded urllib fallback when no services object is present); no other
+  hosts are contacted and no personal data is sent. The ONTARIO_511_API_KEY secret lives
+  in the profile .env through Eva secrets and is never logged or echoed. Each dataset
+  (events, construction, conditions, alerts) is cached in profile plugin state for
+  cache_ttl_seconds (default 120 s); a failed refresh serves the last cached reading
+  labelled stale=true with cache_error. No files are written, no subprocesses, no
+  telemetry, no background jobs, no self-updating. Timestamps published in Ontario
+  local time by the public feed are converted to UTC. Ontario 511 data is published
+  under the Open Government Licence - Ontario; attribution is "Ontario 511
+  (https://511on.ca) — Open Government Licence - Ontario" and no Ontario 511 logo is
+  used or bundled. Feeds may lag, omit updates or be unavailable (and the feed's own
+  is_full_closure flag can contradict its description), so results are informational
+  and not for safety-critical, operational or legal use.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: ONTARIO_511_API_KEY
+    description: "Optional Ontario 511 developer API key for https://511on.ca/api/v2|v3/get/... (free registration at https://511on.ca/developers); when unset the keyless public list and alert feeds are used"
+    prompt: "Ontario 511 API key"
+    password: true
+provides_tools:
+  - traffic_alerts
+  - traffic_conditions
+  - traffic_construction
+  - traffic_events
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 120
+    label: "Feed cache TTL (seconds)"
+    description: "Seconds each Ontario 511 dataset (events, construction, conditions, alerts) stays cached in profile state before refetching. 0 disables caching; 0-86400, default 120."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Ontario 511 requests, 1-120, default 15."
+tags:
+  - ontario
+  - canada
+  - highways
+  - traffic
+  - incidents
+  - construction
+  - road-conditions
+  - 511
+  - commands

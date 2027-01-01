@@ -1,0 +1,30 @@
+{
+ "alerts": [
+  {
+   "id": 2001,
+   "messages": {
+    "messageLang1": {
+     "message": "HWY 6 Northbound - Argyle Street between 6th Line and Braemar Avenue remains closed. ONLY Southbound traffic turning ONTO Argyle Street from Highway 6 will be permitted."
+    }
+   },
+   "highImportance": true,
+   "regions": [
+    "Central",
+    "Eastern"
+   ],
+   "filterRegions": true
+  },
+  {
+   "id": 2143,
+   "messages": {
+    "messageLang1": {
+     "message": "Clairville: The right lane is closed in both directions on 427 at South of Clairville due to flooding. Use caution in the area."
+    }
+   },
+   "highImportance": false,
+   "regions": [],
+   "filterRegions": false
+  }
+ ],
+ "emergencyAlertHash": 0
+}
