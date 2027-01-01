@@ -1,0 +1,76 @@
+{
+  "url": "/track/shipments?trackingNumber=7777777770&limit=10",
+  "shipments": [
+    {
+      "id": "7777777770",
+      "service": "express",
+      "origin": {
+        "address": {
+          "countryCode": "NL",
+          "postalCode": "1043 AG",
+          "addressLocality": "AMSTERDAM"
+        }
+      },
+      "destination": {
+        "address": {
+          "countryCode": "DE",
+          "postalCode": "10115",
+          "addressLocality": "BERLIN"
+        }
+      },
+      "status": {
+        "timestamp": "2023-03-02T07:53:47Z",
+        "location": {
+          "address": {
+            "countryCode": "DE",
+            "postalCode": "10115",
+            "addressLocality": "BERLIN, DE"
+          }
+        },
+        "statusCode": "transit",
+        "status": "in customs",
+        "description": "The shipment is pending completion of customs inspection.",
+        "remark": "The shipment is pending completion of customs inspection.",
+        "nextSteps": "The status will be updated following customs inspection."
+      },
+      "details": {
+        "product": {
+          "productName": "EXPRESS WORLDWIDE"
+        },
+        "weight": {
+          "value": 0.831,
+          "unitText": "KGM"
+        }
+      },
+      "estimatedTimeOfDelivery": "2023-03-03T18:00:00Z",
+      "events": [
+        {
+          "timestamp": "2023-03-02T07:53:47Z",
+          "location": {
+            "address": {
+              "countryCode": "DE",
+              "postalCode": "10115",
+              "addressLocality": "BERLIN, DE"
+            }
+          },
+          "statusCode": "transit",
+          "status": "in customs",
+          "description": "The shipment is pending completion of customs inspection."
+        },
+        {
+          "timestamp": "2023-03-01T12:00:00Z",
+          "location": {
+            "address": {
+              "countryCode": "NL",
+              "postalCode": "1043 AG",
+              "addressLocality": "AMSTERDAM, NL"
+            }
+          },
+          "statusCode": "pre-transit",
+          "status": "shipment information received",
+          "description": "Shipment information received."
+        }
+      ]
+    }
+  ]
+}

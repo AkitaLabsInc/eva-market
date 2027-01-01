@@ -77,6 +77,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Highway Cameras](plugins/highway-cameras/README.md) | Ontario 511 highway cameras: search, near (place or lat/lon), info, snapshot JPEG download; 4 tools (toolset `cameras`) + `eva highway-cameras` CLI; Ontario 511 attribution. | `eva plugins install highway-cameras` |
 | [Traffic](plugins/traffic/README.md) | Ontario 511 traffic: incidents and closures, roadwork and construction projects, road conditions, alerts; 4 tools (toolset `traffic`) + `eva traffic` CLI; keyless public feeds with optional `ONTARIO_511_API_KEY`. | `eva plugins install traffic` |
 | [Plow Tracker](plugins/plow-tracker/README.md) | Town of Niagara-on-the-Lake snow plow tracker (Telus FOCUS): plow positions, street/sidewalk service records with derived state categories, portal summary; 3 tools (toolset `plows`); keyless. | `eva plugins install plow-tracker` |
+| [Package Tracker](plugins/package-tracker/README.md) | Parcel tracking across Canada Post, USPS, UPS, FedEx, DHL and Dragonfly (Intelcom) with per-carrier credentials or an optional aggregator key; 3 tools (toolset `parcels`: `track_parcel`, `track_list`, `carrier_list`) + `eva package-tracker` CLI. | `eva plugins install package-tracker` |
 
 ## Layout
 

@@ -1,0 +1,106 @@
+{
+  "transactionId": "035fa9f5-b282-42c2-9e84-550bbf131988",
+  "customerTransactionId": "EVA-TEST-1",
+  "output": {
+    "completeTrackResults": [
+      {
+        "trackingNumber": "794644790132",
+        "trackResults": [
+          {
+            "trackingNumberInfo": {
+              "trackingNumber": "794644790132",
+              "trackingNumberUniqueId": "2459417000~794644790132~FX",
+              "carrierCode": "FDXE"
+            },
+            "serviceDetail": {
+              "type": "FEDEX_2_DAY",
+              "description": "FedEx 2Day",
+              "shortDescription": "2D"
+            },
+            "latestStatusDetail": {
+              "code": "DL",
+              "derivedCode": "DL",
+              "statusByLocale": "Delivered",
+              "description": "Delivered",
+              "scanLocation": {
+                "residential": false,
+                "city": "TORONTO",
+                "stateOrProvinceCode": "ON",
+                "countryCode": "CA"
+              }
+            },
+            "dateAndTimes": [
+              {
+                "type": "ACTUAL_DELIVERY",
+                "dateTime": "2026-11-04T10:12:00-05:00"
+              },
+              {
+                "type": "ESTIMATED_DELIVERY",
+                "dateTime": "2026-11-04T20:00:00-05:00"
+              },
+              {
+                "type": "SHIP",
+                "dateTime": "2026-11-02T00:00:00-05:00"
+              }
+            ],
+            "deliveryDetails": {
+              "receivedByName": "A RECEIVER",
+              "signedByName": "A SIGNER",
+              "locationDescription": "Front desk"
+            },
+            "shipperInformation": {
+              "address": {
+                "city": "MEMPHIS",
+                "stateOrProvinceCode": "TN",
+                "postalCode": "38118",
+                "countryCode": "US"
+              }
+            },
+            "recipientInformation": {
+              "address": {
+                "city": "TORONTO",
+                "stateOrProvinceCode": "ON",
+                "postalCode": "M5V 2T6",
+                "countryCode": "CA"
+              }
+            },
+            "estimatedDeliveryTimeWindow": {
+              "window": {
+                "begins": "2026-11-04T09:00:00-05:00",
+                "ends": "2026-11-04T20:00:00-05:00"
+              }
+            },
+            "scanEvents": [
+              {
+                "date": "2026-11-04T10:12:00-05:00",
+                "eventType": "DL",
+                "eventDescription": "Delivered",
+                "derivedStatusCode": "DL",
+                "derivedStatus": "Delivered",
+                "scanLocation": {
+                  "city": "TORONTO",
+                  "stateOrProvinceCode": "ON",
+                  "postalCode": "M5V 2T6",
+                  "countryCode": "CA"
+                }
+              },
+              {
+                "date": "2026-11-03T06:47:00-05:00",
+                "eventType": "AR",
+                "eventDescription": "At local FedEx facility",
+                "derivedStatusCode": "IT",
+                "derivedStatus": "In transit",
+                "scanLocation": {
+                  "city": "MEMPHIS",
+                  "stateOrProvinceCode": "TN",
+                  "postalCode": "38118",
+                  "countryCode": "US"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

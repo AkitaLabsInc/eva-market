@@ -1,0 +1,47 @@
+{
+  "pin": "7023210215628702",
+  "activeExists": true,
+  "archiveExists": false,
+  "changedExpectedDate": "2023-12-11T00:00:00.000Z",
+  "destinationPostalId": "E2V1C0",
+  "expectedDeliveryDate": "2023-12-08T00:00:00.000Z",
+  "changedExpectedDeliveryReason": "Friday",
+  "originalPin": "7022137378507402",
+  "serviceName": "Expedited Parcels",
+  "serviceName2": "Colis accélérés",
+  "customerRef1": "ORDER-1001",
+  "customerRef2": "1",
+  "returnPin": "",
+  "signatureImageExists": true,
+  "suppressSignature": false,
+  "deliveryOptions": [
+    {
+      "deliveryOption": "CH_SGN_OPTION",
+      "deliveryOptionDescription": "Signature Required"
+    }
+  ],
+  "significantEvents": [
+    {
+      "eventIdentifier": 1496,
+      "eventDate": "2023-12-11T00:00:00.000Z",
+      "eventTime": "11:59:59",
+      "eventTimeZone": "AST",
+      "eventDescription": "Delivered",
+      "eventSite": "OROMOCTO",
+      "eventProvince": "NB",
+      "eventRetailLocationId": null,
+      "eventRetailName": null
+    },
+    {
+      "eventIdentifier": 20,
+      "eventDate": "2023-12-11T00:00:00.000Z",
+      "eventTime": "09:50:23",
+      "eventTimeZone": "AST",
+      "eventDescription": "Signature available",
+      "eventSite": "OROMOCTO",
+      "eventProvince": null,
+      "eventRetailLocationId": null,
+      "eventRetailName": null
+    }
+  ]
+}

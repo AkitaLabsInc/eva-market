@@ -1,0 +1,105 @@
+name: package-tracker
+label: Package Tracker
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/package-tracker
+manifest_version: 2
+description: >
+  Parcel tracking for Eva across Canada Post, USPS, UPS, FedEx, DHL and Dragonfly
+  Shipping Canada (Intelcom), with an optional Shipment Tracking API aggregator. Three
+  tools on toolset parcels (track_parcel, track_list, carrier_list) plus the
+  `eva package-tracker track|list|carriers` CLI. `track_parcel` normalizes one tracking
+  number with optional carrier and format auto-detection; `track_list` does 1-10 numbers
+  with per-number results; `carrier_list` reports credential readiness without making a
+  request. Direct APIs: Canada Post OAuth 2.0 client credentials (CANADAPOST_CLIENT_ID /
+  CANADAPOST_CLIENT_SECRET) at api.canadapost-postescanada.ca .../tracking/v1/pins/{pin}/
+  details; USPS OAuth client credentials (USPS_CLIENT_ID / USPS_CLIENT_SECRET) at
+  apis.usps.com OAuth2 v3 + Tracking v3 JSON (the retired Web Tools XML API is not used);
+  UPS OAuth client credentials (UPS_CLIENT_ID / UPS_CLIENT_SECRET) at onlinetools.ups.com
+  Track v1; FedEx OAuth client credentials (FEDEX_CLIENT_ID / FEDEX_CLIENT_SECRET) at
+  apis.fedex.com Track v1; DHL API key (DHL_API_KEY) at api-eu.dhl.com Shipment Tracking -
+  Unified. Dragonfly Shipping Canada / Intelcom is keyless through the public JSON
+  endpoint behind dragonflyshipping.ca (intelcom.ca fallback; undocumented, may change).
+  Optional aggregator TRACKING_API_KEY (shipmenttrackingapi.com, free 1,000 lookups/month,
+  USPS/UPS/FedEx/DHL only, carrier + trackingNumbers POST request) is tried first for those
+  four carriers with direct credentials as fallback. Disclosure: read-only HTTPS requests
+  only to the selected carrier API or aggregator, through Eva's HTTP service; OAuth tokens
+  are cached in process memory only; credentials are read from the profile .env via Eva
+  secrets and never logged, echoed, or written to disk; successful results are cached in
+  profile plugin state for cache_ttl_seconds (default 300 s, 0 disables); no files are
+  written, no subprocesses, no telemetry, no background jobs, no self-updating. Carrier
+  tracking data can lag or be incomplete, and Dragonfly's endpoint is unofficial.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: CANADAPOST_CLIENT_ID
+    description: "Canada Post Developer Portal OAuth client id (API Key), paired with CANADAPOST_CLIENT_SECRET for the tracking/v1/pins/{pin}/details API; kept in the profile .env and never echoed or logged"
+    prompt: "Canada Post client ID"
+  - name: CANADAPOST_CLIENT_SECRET
+    description: "Canada Post Developer Portal OAuth client secret (API Secret) for the client-credentials token request; kept in the profile .env and never echoed or logged"
+    prompt: "Canada Post client secret"
+    password: true
+  - name: USPS_CLIENT_ID
+    description: "USPS APIs OAuth client id (Consumer Key), paired with USPS_CLIENT_SECRET for the OAuth2 v3 token and Tracking v3 JSON API; kept in the profile .env and never echoed or logged"
+    prompt: "USPS client ID"
+  - name: USPS_CLIENT_SECRET
+    description: "USPS APIs OAuth client secret (Consumer Secret) for the client-credentials token request; kept in the profile .env and never echoed or logged"
+    prompt: "USPS client secret"
+    password: true
+  - name: UPS_CLIENT_ID
+    description: "UPS OAuth client id, paired with UPS_CLIENT_SECRET for the client-credentials token used by the Track v1 API; kept in the profile .env and never echoed or logged"
+    prompt: "UPS client ID"
+  - name: UPS_CLIENT_SECRET
+    description: "UPS OAuth client secret for the client-credentials token request; kept in the profile .env and never echoed or logged"
+    prompt: "UPS client secret"
+    password: true
+  - name: FEDEX_CLIENT_ID
+    description: "FedEx Developer Portal OAuth client id, paired with FEDEX_CLIENT_SECRET for the Track v1 API; kept in the profile .env and never echoed or logged"
+    prompt: "FedEx client ID"
+  - name: FEDEX_CLIENT_SECRET
+    description: "FedEx Developer Portal OAuth client secret for the client-credentials token request; kept in the profile .env and never echoed or logged"
+    prompt: "FedEx client secret"
+    password: true
+  - name: DHL_API_KEY
+    description: "DHL Developer Portal Consumer Key sent in the DHL-API-Key header to the Shipment Tracking - Unified API at api-eu.dhl.com; kept in the profile .env and never echoed or logged"
+    prompt: "DHL API key"
+    password: true
+  - name: TRACKING_API_KEY
+    description: "Optional Shipment Tracking API key for api.shipmenttrackingapi.com (free 1,000 lookups/month; covers USPS, UPS, FedEx and DHL). Tried first for those four carriers when set; sent as a Bearer token and never echoed or logged"
+    prompt: "Shipment Tracking API key"
+    password: true
+provides_tools:
+  - carrier_list
+  - track_list
+  - track_parcel
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 300
+    label: "Result cache TTL (seconds)"
+    description: "Seconds a successful tracking result stays cached in profile plugin state before a fresh lookup. 0 disables caching; 0-86400, default 300. Not-found results are never cached."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "Direct carrier HTTP timeout (seconds)"
+    description: "Per-request timeout for direct carrier token and tracking calls, 5-120, default 20."
+  aggregator_timeout_seconds:
+    type: int
+    default: 65
+    label: "Aggregator HTTP timeout (seconds)"
+    description: "Per-request timeout for Shipment Tracking API lookups; its docs recommend 60 s because lookups can take 24-28 s. 10-120, default 65."
+tags:
+  - parcels
+  - package-tracking
+  - shipping
+  - canada-post
+  - usps
+  - ups
+  - fedex
+  - dhl
+  - dragonfly
+  - intelcom
+  - commands

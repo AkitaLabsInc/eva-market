@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "data": {
+    "carrier": "ups",
+    "results": [
+      {
+        "trackingNumber": "1Z999AA10123456784",
+        "status": "delivered",
+        "estimatedDelivery": "2026-11-05T18:00:00-06:00",
+        "lastUpdated": "2026-11-05T13:40:00Z",
+        "events": [
+          {
+            "timestamp": "2026-11-03T09:15:00-06:00",
+            "status": "in_transit",
+            "description": "Departed facility",
+            "location": "Louisville, KY, US"
+          },
+          {
+            "timestamp": "2026-11-04T08:20:00-06:00",
+            "status": "out_for_delivery",
+            "description": "Loaded on delivery vehicle",
+            "location": "Chicago, IL, US"
+          },
+          {
+            "timestamp": "2026-11-05T13:36:00-06:00",
+            "status": "delivered",
+            "description": "DELIVERED",
+            "location": "Chicago, IL, US"
+          }
+        ]
+      }
+    ]
+  }
+}

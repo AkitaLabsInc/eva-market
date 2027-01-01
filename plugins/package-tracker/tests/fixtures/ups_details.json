@@ -1,0 +1,100 @@
+{
+  "trackResponse": {
+    "shipment": [
+      {
+        "inquiryNumber": "1Z999AA10123456784",
+        "package": [
+          {
+            "trackingNumber": "1Z999AA10123456784",
+            "currentStatus": {
+              "code": "D",
+              "description": "DELIVERED",
+              "simplifiedTextDescription": "Delivered",
+              "statusCode": "011",
+              "type": "D"
+            },
+            "deliveryDate": [
+              {
+                "type": "DEL",
+                "date": "20220126"
+              }
+            ],
+            "deliveryTime": {
+              "type": "DEL",
+              "endTime": "163000"
+            },
+            "service": {
+              "code": "003",
+              "description": "UPS Ground"
+            },
+            "packageAddress": [
+              {
+                "type": "ORIGIN",
+                "address": {
+                  "city": "ATLANTA",
+                  "stateProvince": "GA",
+                  "postalCode": "30301",
+                  "countryCode": "US"
+                }
+              },
+              {
+                "type": "DESTINATION",
+                "address": {
+                  "city": "PARAMUS",
+                  "stateProvince": "NJ",
+                  "postalCode": "07652",
+                  "countryCode": "US"
+                }
+              }
+            ],
+            "packageCount": 1,
+            "activity": [
+              {
+                "location": {
+                  "address": {
+                    "city": "PARAMUS",
+                    "stateProvince": "NJ",
+                    "postalCode": "07652",
+                    "countryCode": "US",
+                    "country": "US"
+                  },
+                  "slic": "0761"
+                },
+                "status": {
+                  "type": "D",
+                  "description": "DELIVERED ",
+                  "code": "F4",
+                  "statusCode": "011"
+                },
+                "date": "20220126",
+                "time": "163000",
+                "gmtDate": "20220126",
+                "gmtTime": "213000",
+                "gmtOffset": "-05:00"
+              },
+              {
+                "location": {
+                  "address": {
+                    "countryCode": "US",
+                    "country": "US"
+                  }
+                },
+                "status": {
+                  "type": "M",
+                  "description": "Shipper created a label, UPS has not received the package yet. ",
+                  "code": "MP",
+                  "statusCode": "003"
+                },
+                "date": "20220126",
+                "time": "151641",
+                "gmtDate": "20220126",
+                "gmtTime": "201641",
+                "gmtOffset": "-05:00"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

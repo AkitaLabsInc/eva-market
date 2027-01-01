@@ -1,0 +1,89 @@
+{
+  "success": true,
+  "data": {
+    "code": "found",
+    "result": {
+      "version": "v3",
+      "tracking_id": "INTLCMJ012345678",
+      "eta": "2026-10-05T13:11:27.000000-04:00",
+      "public_eta": {
+        "from": "2026-10-05T23:25:00.000Z",
+        "to": "2026-10-06T03:25:00.000Z",
+        "min": 7,
+        "max": 22
+      },
+      "subsidiary": "dragonfly_ca",
+      "service_type": "SMDYEXP",
+      "last_status": {
+        "package_location": {
+          "address": {
+            "city": "Montreal",
+            "state": "QC",
+            "country": "CA"
+          }
+        },
+        "timestamp": 1791241908869,
+        "task_type": "last_mile_delivery",
+        "status": 601,
+        "label": "Delivered - No Signature",
+        "step": 4,
+        "isDelivered": true,
+        "hidden": false
+      },
+      "status_list": [
+        {
+          "package_location": {
+            "address": {
+              "city": "Montreal",
+              "state": "QC",
+              "country": "CA"
+            }
+          },
+          "timestamp": 1791241908869,
+          "task_type": "last_mile_delivery",
+          "status": 601,
+          "label": "Delivered - No Signature",
+          "step": 4,
+          "isDelivered": true,
+          "hidden": false
+        },
+        {
+          "package_location": {
+            "address": {
+              "city": "Montreal",
+              "state": "QC",
+              "country": "CA"
+            }
+          },
+          "timestamp": 1791227440102,
+          "task_type": "last_mile_delivery",
+          "status": 300,
+          "label": "Loaded",
+          "step": 3,
+          "isDelivered": false,
+          "hidden": false
+        },
+        {
+          "package_location": null,
+          "timestamp": 1791162885559,
+          "task_type": "last_mile_delivery",
+          "status": 0,
+          "label": "Data received",
+          "step": 1,
+          "isDelivered": false,
+          "hidden": false
+        },
+        {
+          "package_location": null,
+          "timestamp": 1791162800000,
+          "task_type": "internal",
+          "status": 108,
+          "label": "Hidden internal scan",
+          "step": 2,
+          "isDelivered": false,
+          "hidden": true
+        }
+      ]
+    }
+  }
+}
