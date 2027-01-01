@@ -1,0 +1,72 @@
+id: code-review
+title: Code Review
+description: >
+  A structured review of {{target}} with {{focus}} first: scope the change, read it, hunt
+  defects, check tests and deliver a clear verdict.
+vars:
+  target: the change under review
+  focus: correctness and security
+budget:
+  max_llm_calls: 12
+  max_minutes: 90
+  max_attempts: 3
+roles:
+  - name: lead
+    kind: planner
+  - name: reader
+    kind: worker
+  - name: skeptic
+    kind: critic
+  - name: checker
+    kind: verifier
+  - name: scribe
+    kind: scribe
+tasks:
+  - id: scope
+    title: Scope the review
+    description: >
+      List the files, behaviour and risks in {{target}}, with {{focus}} first.
+    role: lead
+    depends_on: []
+    acceptance:
+      - "contains: files"
+    priority: high
+  - id: read
+    title: Read the change
+    description: >
+      Walk the change line by line; note what each hunk does and anything surprising.
+    role: reader
+    depends_on: [scope]
+    acceptance: []
+    priority: high
+  - id: risks
+    title: Hunt for defects
+    description: >
+      For each suspicious spot write the failure scenario, its severity and a suggested fix.
+    role: skeptic
+    depends_on: [read]
+    acceptance:
+      - requires-evidence
+      - "min-evidence:2"
+      - "contains: severity"
+    priority: high
+  - id: checks
+    title: Check tests and gates
+    description: >
+      Confirm the tests cover the change and note what is missing; run the project's checks
+      when they are available.
+    role: checker
+    depends_on: [read]
+    acceptance:
+      - requires-evidence
+    priority: medium
+  - id: verdict
+    title: Write the review
+    description: >
+      Summarise the verdict: must-fix items, nice-to-haves and a clear approve or
+      request-changes call.
+    role: scribe
+    depends_on: [risks, checks]
+    acceptance:
+      - "contains: verdict"
+    priority: high

@@ -1,0 +1,12 @@
+[project]
+name = "eva-swarm-ops"
+version = "0.1.0"
+description = "Swarm and task-graph orchestration control plane for Eva: blueprints, DAG tasks, leases, acceptance criteria, blackboard, reports and autopilot"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/swarm-ops"

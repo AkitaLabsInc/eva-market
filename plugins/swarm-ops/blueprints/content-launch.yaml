@@ -1,0 +1,81 @@
+id: content-launch
+title: Content Launch
+description: >
+  Ship {{launch}} on {{channel}}: define the angle, gather proof, draft, prepare assets,
+  review and run the launch checklist.
+vars:
+  launch: the launch
+  channel: the primary channel
+budget:
+  max_llm_calls: 14
+  max_minutes: 120
+  max_attempts: 3
+roles:
+  - name: lead
+    kind: planner
+  - name: researcher
+    kind: researcher
+  - name: writer
+    kind: worker
+  - name: maker
+    kind: worker
+  - name: editor
+    kind: verifier
+tasks:
+  - id: angle
+    title: Define the angle
+    description: >
+      Audience, promise, proof and the one action for {{launch}} on {{channel}}.
+    role: lead
+    depends_on: []
+    acceptance:
+      - "contains: audience"
+    priority: high
+  - id: research
+    title: Gather proof
+    description: >
+      Collect facts, quotes and examples that back the promise of {{launch}}.
+    role: researcher
+    depends_on: [angle]
+    acceptance:
+      - requires-evidence
+      - "min-evidence:2"
+    priority: high
+  - id: draft
+    title: Draft the content
+    description: >
+      Write the draft for {{channel}}; lead with the promise and close with the action.
+    role: writer
+    depends_on: [research]
+    acceptance:
+      - "contains: action"
+      - requires-evidence
+    priority: high
+  - id: assets
+    title: Prepare the assets
+    description: >
+      List or produce the supporting assets (images, links, snippets) the draft needs.
+    role: maker
+    depends_on: [draft]
+    acceptance:
+      - "contains: assets"
+    priority: medium
+  - id: review
+    title: Review before launch
+    description: >
+      Check claims against evidence, tone, links and the call to action; pass it or send it
+      back.
+    role: editor
+    depends_on: [draft, assets]
+    acceptance: []
+    priority: high
+  - id: checklist
+    title: Launch checklist
+    description: >
+      Confirm everything is scheduled, linked and owned; record the launch time and the
+      rollback plan.
+    role: lead
+    depends_on: [review]
+    acceptance:
+      - "contains: rollback"
+    priority: medium

@@ -1,0 +1,15 @@
+id: dup-swarm
+title: Duplicate Tasks
+description: Declares the same task id twice.
+roles:
+  - name: lead
+    kind: planner
+tasks:
+  - id: once
+    title: Once
+    role: lead
+    depends_on: []
+  - id: once
+    title: Twice
+    role: lead
+    depends_on: []

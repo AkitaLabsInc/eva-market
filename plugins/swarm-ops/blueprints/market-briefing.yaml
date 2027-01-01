@@ -1,0 +1,72 @@
+id: market-briefing
+title: Market Briefing
+description: >
+  A short briefing on {{market}} over {{horizon}}: scan what moved, explain the drivers, map
+  the risks, write it bottom-line-first and edit it.
+vars:
+  market: the market
+  horizon: the week
+budget:
+  max_llm_calls: 14
+  max_minutes: 60
+  max_attempts: 3
+roles:
+  - name: lead
+    kind: planner
+  - name: researcher
+    kind: researcher
+    toolsets: [web]
+  - name: analyst
+    kind: worker
+  - name: editor
+    kind: critic
+  - name: scribe
+    kind: scribe
+tasks:
+  - id: scan
+    title: Scan the market
+    description: >
+      Collect the notable moves, headlines and data for {{market}} over {{horizon}}.
+    role: researcher
+    depends_on: []
+    acceptance:
+      - requires-evidence
+      - "min-evidence:3"
+    priority: high
+  - id: drivers
+    title: Identify drivers
+    description: >
+      Explain what moved {{market}}: catalysts, flows and second-order effects.
+    role: analyst
+    depends_on: [scan]
+    acceptance:
+      - requires-evidence
+      - "contains: driver"
+    priority: high
+  - id: risks
+    title: Map the risks
+    description: >
+      Name what could invalidate the view and the signals to watch next.
+    role: editor
+    depends_on: [drivers]
+    acceptance:
+      - "contains: watch"
+    priority: medium
+  - id: brief
+    title: Write the briefing
+    description: >
+      Bottom line up front: what happened, why and what to watch, in under 400 words.
+    role: scribe
+    depends_on: [drivers, risks]
+    acceptance:
+      - "contains: bottom line"
+      - "min-evidence:2"
+    priority: high
+  - id: edit
+    title: Edit the briefing
+    description: >
+      Cut jargon, check every number against the evidence and pass it or return it.
+    role: editor
+    depends_on: [brief]
+    acceptance: []
+    priority: medium

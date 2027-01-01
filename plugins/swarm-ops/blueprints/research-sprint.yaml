@@ -1,0 +1,77 @@
+id: research-sprint
+title: Research Sprint
+description: >
+  A focused research pass on {{topic}} for {{audience}}: frame the question, gather primary
+  sources, synthesise findings, draft a brief and review it against the frame.
+vars:
+  topic: the research question
+  audience: the decision maker
+budget:
+  max_llm_calls: 16
+  max_minutes: 180
+  max_attempts: 3
+roles:
+  - name: lead
+    kind: planner
+    model_hint: reasoning
+  - name: scout
+    kind: researcher
+    toolsets: [web, notes]
+  - name: analyst
+    kind: worker
+  - name: reviewer
+    kind: verifier
+  - name: scribe
+    kind: scribe
+tasks:
+  - id: frame
+    title: Frame the question
+    description: >
+      Restate {{topic}} for {{audience}}: scope, key questions, assumptions, and what a good
+      answer looks like.
+    role: lead
+    depends_on: []
+    acceptance:
+      - "contains: questions"
+    priority: high
+  - id: gather
+    title: Gather sources
+    description: >
+      Collect primary sources on {{topic}}. Record each with a link or citation and one line
+      on why it matters.
+    role: scout
+    depends_on: [frame]
+    acceptance:
+      - requires-evidence
+      - "min-evidence:3"
+    priority: high
+  - id: synthesize
+    title: Synthesise findings
+    description: >
+      Turn the gathered evidence into findings, tensions and open gaps for {{audience}}.
+    role: analyst
+    depends_on: [gather]
+    acceptance:
+      - requires-evidence
+      - "contains: finding"
+    priority: medium
+  - id: draft
+    title: Draft the brief
+    description: >
+      Write the brief for {{audience}}: bottom line first, then findings, caveats and next
+      steps.
+    role: scribe
+    depends_on: [synthesize]
+    acceptance:
+      - "contains: next steps"
+      - "min-evidence:2"
+    priority: medium
+  - id: review
+    title: Review the brief
+    description: >
+      Check the brief against the frame: does it answer every question, cite evidence and
+      stay concise? Pass it or send it back with reasons.
+    role: reviewer
+    depends_on: [draft, frame]
+    acceptance: []
+    priority: high

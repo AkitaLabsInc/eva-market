@@ -1,0 +1,87 @@
+id: incident-response
+title: Incident Response
+description: >
+  Run an incident on {{service}} at {{severity}}: triage impact, contain, find the root cause,
+  ship the fix, verify recovery and write the postmortem.
+vars:
+  service: the affected service
+  severity: sev2
+budget:
+  max_llm_calls: 20
+  max_minutes: 120
+  max_attempts: 3
+roles:
+  - name: commander
+    kind: planner
+    model_hint: reasoning
+  - name: investigator
+    kind: researcher
+    toolsets: [terminal, notes]
+  - name: fixer
+    kind: worker
+    toolsets: [terminal]
+  - name: verifier
+    kind: verifier
+  - name: scribe
+    kind: scribe
+tasks:
+  - id: triage
+    title: Triage the incident
+    description: >
+      State the impact on {{service}}, the current {{severity}}, the timeline and who owns
+      what.
+    role: commander
+    depends_on: []
+    acceptance:
+      - "contains: impact"
+    priority: high
+  - id: contain
+    title: Contain the impact
+    description: >
+      Apply the smallest safe mitigation; record exactly what changed and how to roll it back.
+    role: fixer
+    depends_on: [triage]
+    acceptance:
+      - "contains: rollback"
+    priority: high
+  - id: root-cause
+    title: Find the root cause
+    description: >
+      Trace the failure to its cause; list the evidence (logs, metrics, commits) that rules
+      alternatives in or out.
+    role: investigator
+    depends_on: [triage]
+    acceptance:
+      - requires-evidence
+      - "min-evidence:2"
+    priority: high
+  - id: fix
+    title: Ship the durable fix
+    description: >
+      Implement the fix that removes the cause, not just the symptom.
+    role: fixer
+    depends_on: [root-cause]
+    acceptance:
+      - requires-evidence
+    priority: medium
+  - id: verify
+    title: Verify recovery
+    description: >
+      Confirm {{service}} is healthy, the fix holds and monitoring is clean; note the
+      residual risk.
+    role: verifier
+    depends_on: [fix, contain]
+    acceptance:
+      - requires-evidence
+      - "contains: residual"
+    priority: high
+  - id: postmortem
+    title: Write the postmortem
+    description: >
+      Timeline, root cause, what went well, what did not, and three follow-up actions with
+      owners.
+    role: scribe
+    depends_on: [verify]
+    acceptance:
+      - "contains: follow-up"
+    priority: medium

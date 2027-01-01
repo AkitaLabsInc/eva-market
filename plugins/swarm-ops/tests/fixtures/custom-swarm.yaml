@@ -1,0 +1,46 @@
+id: fixture-support
+title: Support Triage
+description: >
+  A small custom blueprint used by tests: triage {{product}} tickets for {{queue}}.
+vars:
+  product: widget
+  queue: tier-one
+budget:
+  max_llm_calls: 6
+  max_minutes: 45
+  max_attempts: 2
+roles:
+  - name: lead
+    kind: planner
+  - name: agent
+    kind: worker
+    toolsets: [notes]
+  - name: reviewer
+    kind: verifier
+tasks:
+  - id: triage
+    title: Triage the queue
+    description: Sort {{product}} tickets in {{queue}} by severity and owner.
+    role: lead
+    depends_on: []
+    acceptance:
+      - "contains: severity"
+    priority: high
+  - id: reply
+    title: Draft replies
+    description: Draft a reply for each high-severity {{product}} ticket.
+    role: agent
+    depends_on: [triage]
+    acceptance:
+      - requires-evidence
+      - "min-evidence:2"
+      - "contains: reply"
+    priority: medium
+    max_attempts: 4
+  - id: review
+    title: Review the replies
+    description: Check tone, facts and links in every reply.
+    role: reviewer
+    depends_on: [reply]
+    acceptance: []
+    priority: low

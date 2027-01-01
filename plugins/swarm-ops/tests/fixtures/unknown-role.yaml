@@ -1,0 +1,11 @@
+id: bad-role-swarm
+title: Unknown Role
+description: Uses a role that is not declared.
+roles:
+  - name: lead
+    kind: planner
+tasks:
+  - id: only
+    title: Only task
+    role: wizard
+    depends_on: []

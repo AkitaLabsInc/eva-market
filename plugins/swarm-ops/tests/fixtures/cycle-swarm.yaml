@@ -1,0 +1,21 @@
+id: cycle-swarm
+title: Cyclic Swarm
+description: Tasks that depend on each other in a loop (must be refused with reason "cycle").
+roles:
+  - name: lead
+    kind: planner
+  - name: worker
+    kind: worker
+tasks:
+  - id: alpha
+    title: Alpha
+    role: lead
+    depends_on: [gamma]
+  - id: beta
+    title: Beta
+    role: worker
+    depends_on: [alpha]
+  - id: gamma
+    title: Gamma
+    role: worker
+    depends_on: [beta]

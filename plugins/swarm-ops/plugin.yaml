@@ -1,0 +1,66 @@
+name: swarm-ops
+label: Swarm Ops
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/swarm-ops
+manifest_version: 2
+description: >
+  Swarm and task-graph orchestration control plane for Eva (toolset swarm, 16 tools and the
+  `eva swarm` CLI): create a swarm from a built-in or user YAML blueprint (roles, a validated
+  task DAG of 4-6 tasks with dependencies, acceptance criteria and priorities, per-swarm
+  budget); advance it with tick (recycle expired leases, promote ready tasks, mark blocked
+  dependents, optional LLM triage); hand out work as task briefs through next and claim with
+  leases and attempt counting; take submissions that hash local artifact files (SHA-256),
+  check acceptance criteria deterministically (`contains:`, `requires-evidence`,
+  `min-evidence:N`) and optionally ask Eva's model for a strict pass/rework/fail verdict;
+  route rework back to pending until max_attempts and then dead-letter with an escalation
+  list; override any task with verify; keep a deduplicated blackboard (notes with tags, keys,
+  task links, FTS5 search with a LIKE fallback); produce a Markdown report and a
+  self-contained HTML dashboard with an inline SVG DAG; and register an Eva cron job with
+  autopilot that runs the CLI tick every N minutes. Disclosure: all state lives in one local
+  SQLite database (swarm-ops.sqlite3) under the plugin data directory (services.data_dir);
+  user blueprints are read from explicit paths or services.data_dir/blueprints; optional
+  LLM calls go through Eva's configured provider via services.llm.structured with a
+  per-swarm call budget (max_llm_calls, default 20) and never happen without a provider
+  answering; the plugin has no network of its own, runs no subprocesses, sends no telemetry,
+  and registers an Eva cron job only when you enable autopilot.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - swarm_autopilot
+  - swarm_blueprints
+  - swarm_claim
+  - swarm_control
+  - swarm_create
+  - swarm_dashboard
+  - swarm_factory
+  - swarm_next
+  - swarm_note
+  - swarm_notes
+  - swarm_report
+  - swarm_status
+  - swarm_submit
+  - swarm_tasks
+  - swarm_tick
+  - swarm_verify
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  llm_assist:
+    type: str
+    default: auto
+    choices: [auto, off]
+    label: "Optional LLM assist"
+    description: "auto (default) lets tick triage and acceptance checks use services.llm.structured when a provider answers and the swarm's call budget remains; off keeps every decision deterministic."
+  lease_seconds:
+    type: int
+    default: 900
+    label: "Default lease (seconds)"
+    description: "How long a claim holds a task before tick (or the next claim) recycles it back to pending. 60-86400, default 900."
+  autopilot_minutes:
+    type: int
+    default: 15
+    label: "Autopilot interval (minutes)"
+    description: "How often the autopilot cron job ticks the swarm when swarm_autopilot enable omits minutes. 1-1440, default 15."
+tags: [swarm, agents, orchestration, task-graph, dag, blackboard, autopilot]

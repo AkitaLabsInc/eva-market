@@ -1,0 +1,11 @@
+id: broken-swarm
+title: Broken Swarm
+description: Depends on a task that does not exist.
+roles:
+  - name: lead
+    kind: planner
+tasks:
+  - id: first
+    title: First
+    role: lead
+    depends_on: [missing]
