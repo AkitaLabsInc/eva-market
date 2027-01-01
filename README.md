@@ -56,6 +56,8 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Market Alerts](plugins/market-alerts/README.md) | Watchlists and a rule engine: 11 rule types (price, day %, RSI, SMA cross, volume spike, 52w high/low, crypto spread) with per-rule cooldown and quiet hours, deduped triggered/resolved alerts, cron-friendly checks and alert history; 4 `alerts_*` tools + `eva alerts` CLI. | `eva plugins install market-alerts` |
 | [Minutes](plugins/minutes/README.md) | Meeting/event minutes studio: transcript/chat/notes → structured minutes, Mermaid/offline-HTML mindmaps, Markdown/HTML/PDF export, SMTP email and translation; 5 `minutes_*` tools + `eva minutes` CLI. | `eva plugins install minutes` |
 | [IRC](plugins/irc/README.md) | Working IRC platform adapter (any ircd: ngircd, ircd-hybrid, unrealircd; TLS + SASL): allowlisted chats, channels, SQLite history, `irc_status`/`irc_channels`/`irc_send`/`irc_history`/`irc_join`/`irc_part` + `eva irc` CLI. | `eva plugins install irc` |
+| [Zoom](plugins/zoom/README.md) | Zoom meetings manager + cloud recordings: list/create/update/delete meetings, recordings and VTT transcripts (→ minutes), participant reports; S2S OAuth (`EVA_ZOOM_*`), `eva zoom` CLI. | `eva plugins install zoom` |
+| [Slack Tools](plugins/slack-tools/README.md) | Slack workspace app: channels, users, history, threads, search, post, and channel export (Markdown+JSON for minutes); bot token (`EVA_SLACK_BOT_TOKEN`) + optional user token, `eva slack` CLI. | `eva plugins install slack-tools` |
 
 ## Layout
 
