@@ -1,0 +1,88 @@
+name: office-security
+label: Office Security
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/office-security
+manifest_version: 2
+description: >
+  Physical office security for Eva (toolset officesec, 16 tools and the `eva officesec` CLI):
+  import a JSON/YAML site config (site, country dial plan, doors/readers, badges and holders
+  with role, clearance, expiry and status, schedules, per-door access rules with anti-passback
+  and escort-required, keyholders call tree, muster points, escalation timers); evaluate badge
+  swipes with explicit denial reasons and door unlock; record door events (forced, held_open,
+  closed, tamper) with a cooldown alarm rules engine; manage visitors (NDA, check-in to a
+  temporary badge, check-out, overdue), presence, muster roll-call, site modes (lockdown,
+  shelter, secure, after_hours), device commands through a simulated or webhook driver,
+  escalation plans with a dial-plan number and dispatcher script, a single-use confirm token
+  that records a human-confirmed dial and optionally asks a configured voice gateway to place
+  the call; incidents with timelines, SHA-256 evidence and chain of custody; Markdown
+  incident/audit reports; a zoneinfo-driven scheduled unlock/lock sweep; and an end-of-day
+  closing checklist. Disclosure: state lives in one local SQLite database
+  (office-security.sqlite3) under the plugin data directory (services.data_dir); HTTP requests
+  go only through Eva's services.http.request to the configured device webhook
+  (device_webhook_url) or voice-gateway webhook (voice_gateway_webhook_url); the optional
+  bearer tokens are EVA_OFFICE_DEVICE_TOKEN and EVA_OFFICE_VOICE_TOKEN from Eva's secrets; the
+  plugin never dials emergency services itself — a human places every call and the plugin only
+  logs the confirmed dial (plus an optional gateway request); config files are read only from
+  the explicit path passed to office_import after Eva's read policy allows it; evidence files
+  are hashed read-only. No telemetry, no subprocesses, no background polling, no self-updating.
+  Not legal advice; follow your local privacy and retention rules.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_OFFICE_DEVICE_TOKEN
+    description: "Optional bearer token for the device webhook (device_driver=webhook, device_webhook_url); sent only in the Authorization header to that URL."
+    prompt: "Office device webhook token"
+    password: true
+  - name: EVA_OFFICE_VOICE_TOKEN
+    description: "Optional bearer token for the voice-gateway webhook used by office_confirm_authority_call; sent only in the Authorization header to that URL."
+    prompt: "Office voice gateway token"
+    password: true
+provides_tools:
+  - office_badge_swipe
+  - office_confirm_authority_call
+  - office_device_command
+  - office_door_event
+  - office_doors
+  - office_escalate_plan
+  - office_events
+  - office_import
+  - office_incident
+  - office_mode
+  - office_muster
+  - office_panic
+  - office_presence
+  - office_report
+  - office_site
+  - office_visitors
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  device_driver:
+    type: str
+    default: simulated
+    choices: [simulated, webhook]
+    label: "Door device driver"
+    description: "simulated (default; commands succeed locally and update door state) or webhook (POST each command to device_webhook_url)."
+  device_webhook_url:
+    type: str
+    default: ""
+    label: "Device webhook URL"
+    description: "HTTPS URL that accepts {door, controller, command, at, site, hold_seconds, note} POSTs when device_driver=webhook."
+  voice_gateway_webhook_url:
+    type: str
+    default: ""
+    label: "Voice-gateway webhook URL"
+    description: "Optional HTTPS URL POSTed after a human-confirmed authority call; the gateway (not this plugin) places the call. Empty means log only."
+  confirm_token_ttl_seconds:
+    type: int
+    default: 600
+    label: "Confirmation token TTL (seconds)"
+    description: "How long an escalation plan's single-use confirmation token stays valid (30-3600, default 600)."
+  visitor_default_hours:
+    type: int
+    default: 8
+    label: "Default visitor pass (hours)"
+    description: "Default visitor pass expiry when add omits expires_at."
+tags: [security, office, access-control, incident-response, visitors, muster, escalation, commands]

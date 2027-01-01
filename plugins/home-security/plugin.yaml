@@ -1,0 +1,63 @@
+name: home-security
+label: Home Security
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/home-security
+manifest_version: 2
+description: >
+  Professional home alarm and safety control plane for Eva (toolset homesec). Sixteen tools and
+  the `eva homesec` CLI cover site config import (JSON/YAML via a policy-checked read: site name,
+  country dial plan, zones, sensors with entry delay, pet immunity, 24h/life-safety flags,
+  devices, contacts/keyholders and call tree, schedules, escalation timers), SQLite state plus an
+  append-only event log, PBKDF2-HMAC-SHA256 user codes with owner/member/guest roles, duress-code
+  flag and keypad lockout, sensor ingest and supervision, away/home/night/vacation arming with
+  exit/entry delays evaluated on an explicit now= clock, the alarm state machine
+  idle->exit_pending->armed->entry_pending->alarm->escalating->acknowledged->resolved, a rules
+  engine with per-rule cooldown and dedupe (notify/siren/lights/escalate), simulated or webhook
+  device commands (siren/light/lock/camera), ntfy/JSON notifier webhooks, incident timeline and
+  evidence handling, Markdown reports, country-aware escalation plans with call tree and
+  read-aloud script, and timezone-aware auto arm/disarm schedules. Disclosure: one local SQLite
+  database (site config, hashed codes, rules, incidents, append-only events) lives under the
+  plugin data directory; HTTP requests go only through Eva's HTTP service to device, notifier
+  or voice-gateway webhook URLs configured in the site file (optional Bearer tokens come from
+  declared optional_env secrets); simulated devices are local-only and default. It never dials
+  emergency services itself — home_confirm_authority_call requires a one-time confirmation token
+  from home_escalate_plan, logs the human confirmation and either marks ready_to_dial or POSTs a
+  call request to a configured voice gateway; no subprocesses, no model calls, no telemetry, no
+  cloud service. Not legal advice; verify local emergency numbers and privacy law.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_HOMESEC_DEVICE_TOKEN
+    description: "Optional Bearer token for webhook-driven devices; set only if your device gateway requires authorization."
+    prompt: "Home-security device webhook token (optional)"
+    password: true
+  - name: EVA_HOMESEC_NOTIFY_TOKEN
+    description: "Optional Bearer token for ntfy or JSON notifier webhooks; ntfy topics can alternatively be public or use their own access token."
+    prompt: "Home-security notifier webhook token (optional)"
+    password: true
+  - name: EVA_HOMESEC_VOICE_TOKEN
+    description: "Optional Bearer token for the authority voice-gateway webhook that places a human-confirmed emergency call."
+    prompt: "Home-security voice gateway token (optional)"
+    password: true
+provides_tools:
+  - home_arm
+  - home_confirm_authority_call
+  - home_device_command
+  - home_disarm
+  - home_escalate_plan
+  - home_evaluate
+  - home_events
+  - home_import
+  - home_incident
+  - home_panic
+  - home_report
+  - home_rules
+  - home_schedule_check
+  - home_sensors
+  - home_status
+  - home_users
+provides_hooks: []
+provides_middleware: []
+tags: [security, home, alarm, safety, incident-response, sqlite, automation]

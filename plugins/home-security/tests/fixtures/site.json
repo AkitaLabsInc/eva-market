@@ -1,0 +1,81 @@
+{
+  "site": {
+    "name": "Maple House",
+    "address": "123 Example Lane, Testville",
+    "country": "CA",
+    "timezone": "America/Toronto",
+    "exit_delay": 5,
+    "entry_delay": 3,
+    "escalation_delay": 10,
+    "life_safety_escalation_delay": 0,
+    "supervision_seconds": 3600,
+    "siren_pulse_seconds": 2
+  },
+  "zones": [
+    {"id": "front", "name": "Front Entry", "kind": "entry_exit", "entry_delay": 3, "exit_delay": 5},
+    {"id": "perimeter", "name": "Perimeter", "kind": "perimeter", "entry_delay": 0},
+    {"id": "interior", "name": "Interior", "kind": "interior"},
+    {"id": "kitchen", "name": "Kitchen", "kind": "life_safety", "entry_delay": 0}
+  ],
+  "sensors": [
+    {"id": "front_door", "name": "Front Door", "zone": "front", "type": "door", "pets": false},
+    {"id": "back_window", "name": "Back Window", "zone": "perimeter", "type": "window"},
+    {"id": "hall_motion", "name": "Hall Motion", "zone": "interior", "type": "motion", "pets": true},
+    {"id": "smoke_kitchen", "name": "Kitchen Smoke", "zone": "kitchen", "type": "smoke"},
+    {"id": "co_basement", "name": "Basement CO", "zone": "kitchen", "type": "co"},
+    {"id": "water_utility", "name": "Utility Water Leak", "zone": "kitchen", "type": "water", "battery": 80}
+  ],
+  "devices": [
+    {"id": "siren_main", "name": "Main Siren", "kind": "siren", "driver": "simulated"},
+    {"id": "light_hall", "name": "Hall Light", "kind": "light", "driver": "simulated"},
+    {"id": "lock_front", "name": "Front Lock", "zone": "front", "kind": "lock", "driver": "simulated"},
+    {"id": "cam_entry", "name": "Entry Camera", "zone": "front", "kind": "camera", "driver": "simulated"},
+    {"id": "siren_web", "name": "Webhook Siren", "kind": "siren", "driver": "webhook",
+     "webhook_url": "https://device.example.test/siren", "token_env": "EVA_HOMESEC_DEVICE_TOKEN"}
+  ],
+  "contacts": [
+    {"id": "alice", "name": "Alice", "phone": "+15555550100", "role": "owner", "priority": 1,
+     "keyholder": true, "channels": ["voice", "sms"], "notify_url": "https://contact.example.test/alice"},
+    {"id": "bob", "name": "Bob", "phone": "+15555550101", "role": "neighbor", "priority": 2,
+     "keyholder": true, "channels": ["voice"]},
+    {"id": "carol", "name": "Carol", "phone": "+15555550102", "role": "family", "priority": 3,
+     "keyholder": false, "channels": ["sms"]}
+  ],
+  "call_tree": [
+    {"contact": "alice", "delay_seconds": 0},
+    {"contact": "bob", "delay_seconds": 60},
+    {"contact": "carol", "delay_seconds": 120}
+  ],
+  "users": [
+    {"id": "alice", "name": "Alice", "role": "owner", "codes": [
+      {"code": "1234", "label": "primary"},
+      {"code": "9999", "label": "duress", "duress": true}
+    ]},
+    {"id": "dana", "name": "Dana", "role": "member", "code": "2468"},
+    {"id": "gwen", "name": "Gwen", "role": "guest", "code": "1357"}
+  ],
+  "schedules": [
+    {"id": "night_arm", "name": "Night arm", "action": "arm", "mode": "night",
+     "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], "at": "23:00",
+     "timezone": "America/Toronto", "window_seconds": 300},
+    {"id": "morning_disarm", "name": "Morning disarm", "action": "disarm",
+     "days": "weekdays", "at": "07:00", "timezone": "America/Toronto", "window_seconds": 300}
+  ],
+  "notifiers": [
+    {"id": "ntfy_owner", "kind": "ntfy", "url": "https://ntfy.sh/maple-house-test",
+     "token_env": "EVA_HOMESEC_NOTIFY_TOKEN", "priority": "high"},
+    {"id": "json_ops", "kind": "json", "url": "https://hooks.example.test/security",
+     "token_env": "EVA_HOMESEC_NOTIFY_TOKEN", "enabled": true}
+  ],
+  "authority_gateway": {
+    "webhook_url": "https://voice.example.test/call",
+    "token_env": "EVA_HOMESEC_VOICE_TOKEN",
+    "timeout_seconds": 10
+  },
+  "rules": [
+    {"id": "water_leak_urgent", "name": "Water leak alert",
+     "trigger": {"kind": "alarm", "alarm_type": "life_safety", "sensor": "water_utility"},
+     "actions": [{"type": "notify", "target": "json_ops", "priority": "high"}],
+     "cooldown_seconds": 0}
+  ]
+}

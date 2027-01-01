@@ -1,0 +1,42 @@
+site:
+  name: Cedar Cottage
+  address: 9 Example Row, Testshire
+  country: GB
+  timezone: Europe/London
+  exit_delay: 0
+  entry_delay: 1
+  escalation_delay: 5
+zones:
+  - id: entry
+    name: Entry
+    kind: entry_exit
+    entry_delay: 1
+  - id: utilities
+    name: Utilities
+    kind: life_safety
+sensors:
+  - id: entry_door
+    name: Entry Door
+    zone: entry
+    type: door
+  - id: smoke_hall
+    name: Hall Smoke
+    zone: utilities
+    type: smoke
+devices:
+  - id: bell
+    name: Bell
+    kind: siren
+    driver: simulated
+contacts:
+  - id: owner
+    name: Owner
+    phone: "+15555550199"
+    role: owner
+    keyholder: true
+users:
+  - id: owner
+    name: Owner
+    role: owner
+    code: "4242"
+    duress_code: "0000"

@@ -1,0 +1,9 @@
+[project]
+name = "eva-home-security"
+version = "0.1.0"
+description = "Professional home alarm and safety control plane for Eva: config import, alarm state machine, sensor supervision, hashed codes, rules, escalation and reports"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.eva]
+plugin-id = "home-security"
