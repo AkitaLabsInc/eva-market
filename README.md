@@ -51,6 +51,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Macro Data](plugins/macro-data/README.md) | Keyless US Treasury yield curve with 10y-2y / 10y-3m spreads and inversion flags, FRED macro series with `EVA_FINANCE_FRED_API_KEY`, and a recession-watch dashboard (curve, Sahm-rule-style unemployment check, claims, payrolls, CPI/core PCE YoY); `eva macro` CLI. | `eva plugins install macro-data` |
 | [DeFi Yields](plugins/defi-yields/README.md) | Keyless DeFiLlama research: yield pools with filters, protocol TVL and history, stablecoin pegs and flows, plus a SQLite watch list and deduped alert polling (`defi_yields`, `defi_protocols`, `defi_stablecoins`, `defi_watch`, `defi_poll` + `eva defi` CLI). | `eva plugins install defi-yields` |
 | [Options Lab](plugins/options-lab/README.md) | Option chains and a local Black-Scholes engine: `options_chain`, `options_summary` (put/call, max pain, ATM IV, IV rank), `options_greeks`, `options_screener` (covered calls / cash-secured puts) and `options_unusual`; keyless CBOE delayed chains + Deribit crypto options, optional marketdata.app key, `eva options` CLI. | `eva plugins install options-lab` |
+| [Market Calendar](plugins/market-calendar/README.md) | Combined financial calendar: FOMC meetings, FRED release dates, Nasdaq earnings and dividends, a merged day-grouped agenda, and one-shot cron reminders; 6 `calendar_*` tools + `eva mkt-calendar` CLI. | `eva plugins install market-calendar` |
 
 ## Layout
 
