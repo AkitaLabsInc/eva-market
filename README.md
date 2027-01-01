@@ -60,6 +60,8 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Slack Tools](plugins/slack-tools/README.md) | Slack workspace app: channels, users, history, threads, search, post, and channel export (Markdown+JSON for minutes); bot token (`EVA_SLACK_BOT_TOKEN`) + optional user token, `eva slack` CLI. | `eva plugins install slack-tools` |
 | [Teams Tools](plugins/teams-tools/README.md) | Microsoft Teams workspace app: teams, channels, messages (plain-text bodies), send / thread reply, and day-grouped export for minutes; app-only Graph (`MSGRAPH_*`), `eva teams` CLI. | `eva plugins install teams-tools` |
 | [Telegram Tools](plugins/telegram-tools/README.md) | Telegram Bot API app: chat info, members, send (4096-char splitting), polls, admin actions (invite links/pin/title/ban), getUpdates digest → SQLite and Markdown export for minutes; `EVA_TELEGRAM_BOT_TOKEN`, `eva telegram` CLI. | `eva plugins install telegram-tools` |
+| [WhatsApp Tools](plugins/whatsapp-tools/README.md) | WhatsApp chat-export processor: parses Android/iOS "Export chat" text (media, deleted, edited, multiline), stats, and day-grouped Markdown+JSON for minutes; `eva whatsapp` CLI. | `eva plugins install whatsapp-tools` |
+| [Comms Digest](plugins/comms-digest/README.md) | Cross-service briefing: merges Slack/Teams/Telegram/WhatsApp/minutes/IRC exports into one UTC-day timeline with counts, highlights and carry-over actions; Markdown/HTML/text output; `eva digest` CLI. | `eva plugins install comms-digest` |
 
 ## Layout
 
