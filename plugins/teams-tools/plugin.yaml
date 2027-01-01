@@ -1,0 +1,44 @@
+name: teams-tools
+label: Teams Tools
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/teams-tools
+manifest_version: 2
+description: >
+  Microsoft Teams workspace tools for Eva (wave 4 of the meetings & comms studio; complements
+  the teams-pipeline meetings plugin). Five tools (toolset teams: teams_list, teams_channels,
+  teams_messages, teams_send, teams_export) and the `eva teams` CLI list teams and channels,
+  read channel messages (sender, time, plain text), post a message or thread reply, and export
+  a channel slice as day-grouped Markdown + JSON for the minutes plugin. Disclosure: requests
+  go only to login.microsoftonline.com (app-only client-credentials token) and
+  graph.microsoft.com (Microsoft Graph) via Eva's HostPolicy-checked HTTP service, with the
+  app-only access token kept in process memory (never logged or returned). Files: only those
+  the plugin itself reads/writes (none beyond caches); no telemetry, no subprocesses, no
+  background polling. Graph application permissions needed: Team.ReadBasic.All,
+  Channel.ReadBasic.All, ChannelMessage.Read.All (sending may need ChannelMessage.Send or be
+  refused by tenant policy — Graph's 403 is reported honestly). Not legal advice.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: MSGRAPH_TENANT_ID
+    description: "Microsoft Entra tenant id (directory id) for the app registration"
+    prompt: "Microsoft tenant id"
+    password: false
+  - name: MSGRAPH_CLIENT_ID
+    description: "Microsoft Entra application (client) id"
+    prompt: "Microsoft client id"
+    password: false
+  - name: MSGRAPH_CLIENT_SECRET
+    description: "Microsoft Entra client secret value"
+    prompt: "Microsoft client secret"
+    password: true
+provides_tools:
+  - teams_channels
+  - teams_export
+  - teams_list
+  - teams_messages
+  - teams_send
+provides_hooks: []
+config_schema: {}
+tags: [comms, teams, meetings, microsoft, graph]

@@ -1,0 +1,9 @@
+[project]
+name = "eva-teams-tools"
+version = "0.1.0"
+description = "Microsoft Teams workspace tools for Eva: teams, channels, messages, send and Markdown export"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.eva]
+plugin-id = "teams-tools"

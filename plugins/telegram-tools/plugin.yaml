@@ -1,0 +1,43 @@
+name: telegram-tools
+label: Telegram Tools
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/telegram-tools
+manifest_version: 2
+description: >
+  Telegram Bot API tools for Eva (wave 4 of the meetings & comms studio; complements Eva's
+  native Telegram platform adapter). Seven tools (toolset telegram: telegram_chat_info,
+  telegram_members, telegram_send, telegram_poll, telegram_manage, telegram_digest,
+  telegram_export) and the `eva telegram` CLI cover chat and member lookup, sending messages
+  (split under Telegram's 4096-character limit), polls, invite links/pins/title/description/
+  ban-unban admin actions, draining bot updates (getUpdates) into a local SQLite digest and
+  exporting a chat slice as day-grouped Markdown + JSON for the minutes plugin. Disclosure:
+  requests go only to https://api.telegram.org with the bot token in the URL path (Bot API
+  requirement; never logged or echoed) and the chat/text you supply; the digest database is
+  one SQLite file under the plugin data directory. No telemetry, no subprocesses, no
+  background polling (the digest only runs when you call it or schedule it), no message
+  deletion. Not legal advice; respect Telegram's terms and chat privacy.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_TELEGRAM_BOT_TOKEN
+    description: "Telegram bot token from @BotFather (123456:ABC-…); needs admin rights in the chat for admin actions."
+    prompt: "Telegram bot token"
+    password: true
+provides_tools:
+  - telegram_chat_info
+  - telegram_digest
+  - telegram_export
+  - telegram_manage
+  - telegram_members
+  - telegram_poll
+  - telegram_send
+provides_hooks: []
+config_schema:
+  digest_max_pages:
+    type: int
+    default: 5
+    label: "Digest page cap"
+    description: "How many getUpdates pages (100 updates each) one telegram_digest call may drain."
+tags: [comms, telegram, meetings, digest, bot]

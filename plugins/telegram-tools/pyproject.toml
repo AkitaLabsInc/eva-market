@@ -1,0 +1,9 @@
+[project]
+name = "eva-telegram-tools"
+version = "0.1.0"
+description = "Telegram Bot API tools for Eva: chat info, send, polls, admin actions, update digest and export"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.eva]
+plugin-id = "telegram-tools"
