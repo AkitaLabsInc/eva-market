@@ -1,0 +1,35 @@
+{
+  "title": "Weekly Ops Sync",
+  "date": "2026-12-23",
+  "time": "10:00",
+  "attendees": [
+    "Dana Lee <dana@example.com>",
+    "Sam Park"
+  ],
+  "summary": "Reviewed the on-call rota and archived old runbooks.",
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "Move standup to 09:30",
+      "rationale": "More people can attend",
+      "owner": "Dana Lee"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "action": "Update the on-call rota",
+      "owner": "Dana Lee",
+      "due": "2026-12-29",
+      "status": "open"
+    },
+    {
+      "id": "A2",
+      "action": "Archive old runbooks",
+      "owner": "Sam Park",
+      "due": "2026-12-24",
+      "status": "done"
+    }
+  ],
+  "chat_log": "[10:00] Dana Lee: Let us review the rota.\n[10:05] Sam Park: Archived drafts are ready."
+}

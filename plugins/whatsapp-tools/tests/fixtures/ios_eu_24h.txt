@@ -1,0 +1,4 @@
+[31.12.2026, 21:15:05] Marta: ¿Confirmamos la reserva?
+[31.12.2026, 21:16:10] Luca: Sí, para cuatro a las nueve.
+[31.12.2026, 21:17:00] ‎Marta añadió a Luca
+[31.12.2026, 21:18:30] Luca: Perfecto.

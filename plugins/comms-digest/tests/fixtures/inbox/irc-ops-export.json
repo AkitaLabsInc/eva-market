@@ -1,0 +1,19 @@
+{
+  "channel": "#ops",
+  "messages": [
+    {
+      "ts": 1798632000,
+      "channel": "#ops",
+      "nick": "alice",
+      "kind": "message",
+      "text": "IRC bridge is up."
+    },
+    {
+      "ts": 1798632060,
+      "channel": "#ops",
+      "nick": "bob",
+      "kind": "join",
+      "text": "bob has joined #ops"
+    }
+  ]
+}

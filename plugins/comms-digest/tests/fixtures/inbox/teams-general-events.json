@@ -1,0 +1,29 @@
+{
+  "team": {
+    "id": "11111111-2222-3333-4444-555555555555",
+    "name": "Engineering",
+    "description": "Eng team"
+  },
+  "channel": {
+    "id": "19:abc@thread.tacv2",
+    "name": "General",
+    "description": "chat",
+    "type": "standard"
+  },
+  "markdown": "# Teams export — Engineering / General (2 messages)\n\n## 2026-12-31\n\n- 08:30 Bob Smith: Kickoff notes for the migration.\n- 15:04 Alice Chen: Deploy done & verified\n",
+  "events": [
+    {
+      "id": "m1",
+      "created": "2026-12-31T08:30:00Z",
+      "from": "Bob Smith",
+      "text": "Kickoff notes for the migration."
+    },
+    {
+      "id": "m2",
+      "created": "2026-12-31T15:04:00Z",
+      "from": "Alice Chen",
+      "text": "Deploy done & verified"
+    }
+  ],
+  "count": 2
+}

@@ -1,0 +1,19 @@
+12/31/26, 9:15 PM - Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. Tap to learn more.
+12/31/26, 9:15 PM - Alice created group "Launch Team"
+12/31/26, 9:16 PM - Alice: Hey team, quick sync on the launch plan.
+12/31/26, 9:16 PM - Alice: Agenda:
+1. Pricing page
+2. Partner emails
+3. Launch date
+12/31/26, 9:17 PM - Bob: Sounds good. I'll take the pricing page.
+12/31/26, 9:18 PM - Bob: <Media omitted>
+12/31/26, 9:19 PM - Alice: IMG-20261231-WA0001.jpg (file attached)
+12/31/26, 9:20 PM - Carol: image omitted
+12/31/26, 9:21 PM - Bob: Here is the draft: https://example.com/draft: v2
+12/31/26, 9:22 PM - Carol: This message was deleted
+12/31/26, 9:23 PM - Alice: Launch is set for 1/15/27. <This message was edited>
+12/31/26, 9:24 PM - Alice: Keep this between us please.
+12/31/26, 11:59 PM - Bob: Late night check-in
+1/1/27, 8:05 AM - Alice: Happy new year! Let's regroup Monday.
+1/1/27, 8:06 AM - Bob: Works for me.
+1/1/27, 8:07 AM - Alice changed the subject to "Launch Team — Q1"

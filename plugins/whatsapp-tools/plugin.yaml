@@ -1,0 +1,63 @@
+name: whatsapp-tools
+label: WhatsApp Tools
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/whatsapp-tools
+manifest_version: 2
+description: >
+  WhatsApp chat-export tools for Eva (wave 4 of the meetings & comms studio). Three tools
+  (toolset whatsapp: whatsapp_parse, whatsapp_stats, whatsapp_export) and the
+  `eva whatsapp parse|stats|export` CLI read WhatsApp's "Export chat" .txt files in both
+  layouts — Android (`12/31/26, 9:15 PM - Alice: text`) and iOS
+  (`[12/31/26, 9:15:30 PM] Alice: text`) — including 12/24-hour clocks, / . - date
+  separators, two- and four-digit years, system notices, media placeholders
+  (`<Media omitted>`, `image omitted`, `<attached: …>`, `… (file attached)`), deleted and
+  edited notes and multiline messages. whatsapp_parse returns structured messages
+  (timestamp, sender, text, type, media kind, edited flag), participants, date range and
+  counts; whatsapp_stats adds per-participant and per-day counts, busiest hours, media
+  counts and the busiest day; whatsapp_export renders day-grouped Markdown (day headings
+  and `**Name** (HH:MM): text` lines shaped for the minutes plugin's chat-log parser) plus
+  a JSON event document (schema eva.whatsapp-export/1), with optional since/until dates,
+  inline or written to paths you name (Markdown + JSON siblings, relative paths under the
+  plugin data directory). Eva's native WhatsApp bridge (Baileys) keeps no persistent
+  message store — its message cache is in memory and its session folder holds auth files
+  only — so this plugin deliberately offers no live chat-digest source and never touches
+  the bridge. Disclosure: reads only the export .txt file you point it at after Eva's
+  read policy (services.policy.check_read) allows it; writes only the export files you
+  name after Eva's write policy (services.policy.check_write) allows them; no WhatsApp
+  servers, no network requests, no subprocesses, no telemetry, no background work, no
+  self-updating. Timestamps are local wall-clock times read in the configured timezone;
+  ambiguous numeric dates default to month/day and are flagged; media files themselves
+  are never read, only their placeholder text; system notices appear in JSON but not the
+  Markdown transcript. Not affiliated with WhatsApp; respect chat privacy and WhatsApp's
+  terms.
+requires_hermes: ">=1.1.0"
+config_schema:
+  max_messages:
+    type: int
+    default: 5000
+    label: "Max messages"
+    description: "Upper bound on messages parsed, counted or exported per call (1-100000; default 5000). For whatsapp_export the cap applies after the since/until window is filtered."
+  timezone:
+    type: str
+    default: UTC
+    label: "Timezone"
+    description: "IANA timezone used to interpret export timestamps (WhatsApp exports carry local wall-clock times without a zone), for day grouping and for since/until dates (default UTC; e.g. Europe/Berlin, America/New_York)."
+  date_order:
+    type: str
+    default: auto
+    label: "Date order"
+    description: "How numeric dates in an export are read: auto (day/month when any date proves it, otherwise month/day with a warning), mdy (month/day) or dmy (day/month)."
+tags:
+  - whatsapp
+  - comms
+  - meetings
+  - export
+  - chat
+  - commands
+provides_tools:
+  - whatsapp_export
+  - whatsapp_parse
+  - whatsapp_stats

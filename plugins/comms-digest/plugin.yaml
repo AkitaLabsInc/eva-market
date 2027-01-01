@@ -1,0 +1,64 @@
+name: comms-digest
+label: Comms Digest
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/comms-digest
+manifest_version: 2
+description: >
+  Cross-service briefing builder for Eva (wave 4 of the meetings & comms studio,
+  the capstone): reads the export files OTHER comms plugins produce — slack-tools
+  export JSON/Markdown, teams-tools and telegram-tools events JSON/Markdown,
+  minutes JSON/Markdown, WhatsApp-style chat export JSON, IRC export JSON and
+  plain Markdown notes — auto-detects each file's source from its schema or
+  headers, merges every event by UTC day into one chronological timeline, counts
+  messages per source and per participant, extracts highlights (non-system
+  messages, top senders, busiest hours), pulls open action items and decisions
+  from any minutes files with a carry-over list, and renders ONE daily or weekly
+  digest as Markdown, print-ready HTML or plain text. Tools (toolset digest):
+  digest_build, digest_write, digest_latest, digest_sources. CLI: eva digest
+  build|show|sources. Disclosure: local and offline only — it reads only export
+  files you point it at (or the inbox folder under its data directory) after
+  Eva's read-policy check; it never talks to Slack, Teams, Telegram or any other
+  network service, opens no sockets, runs no subprocesses, calls no model and
+  does not summarise or rewrite what the exports say. Files written: one copy of
+  each saved digest (JSON record plus the rendered Markdown/HTML/text) under
+  services.data_dir/digests, and, when you pass a path to digest_write, that one
+  file after Eva's write-policy check. No telemetry, no background work, no
+  credentials or env vars. The digest reflects the supplied exports only; check
+  the source services for authoritative message state and treat action items as
+  notes rather than assignments. Not legal advice.
+requires_hermes: ">=1.1.0"
+config_schema:
+  lookback_days:
+    type: int
+    default: 1
+    label: "Lookback days"
+    description: "UTC calendar days covered when digest_build is called without since/until (1-365; 1 means today's UTC day, 7 a rolling week)."
+  max_items:
+    type: int
+    default: 200
+    label: "Max items per source"
+    description: "Most recent events kept from each export file (1-5000). Action items and notes are never dropped by this cap."
+  title:
+    type: str
+    default: "Comms digest"
+    label: "Digest title"
+    description: "Default title used in the Markdown, HTML and text renderings."
+provides_tools:
+  - digest_build
+  - digest_latest
+  - digest_sources
+  - digest_write
+provides_hooks: []
+provides_middleware: []
+tags:
+  - comms
+  - digest
+  - briefing
+  - meetings
+  - slack
+  - teams
+  - telegram
+  - minutes

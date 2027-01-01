@@ -1,0 +1,22 @@
+{
+  "markdown": "# Telegram export (2 messages)\n\n## 2026-12-30\n\n- 18:20 alice: On-call handoff: all quiet.\n\n## 2026-12-31\n\n- 07:45 bob: Morning check-in: queue is empty.",
+  "count": 2,
+  "events": [
+    {
+      "ts": 1798654800,
+      "iso": "2026-12-30T18:20:00Z",
+      "chat": "Ops",
+      "chat_id": -1001234567890,
+      "user": "alice",
+      "text": "On-call handoff: all quiet."
+    },
+    {
+      "ts": 1798703100,
+      "iso": "2026-12-31T07:45:00Z",
+      "chat": "Ops",
+      "chat_id": -1001234567890,
+      "user": "bob",
+      "text": "Morning check-in: queue is empty."
+    }
+  ]
+}

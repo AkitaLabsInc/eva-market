@@ -1,0 +1,141 @@
+{
+  "schema": "eva.slack-export/1",
+  "generated_at": "2026-12-31T21:00:00Z",
+  "channel": {
+    "id": "C012AB3CD",
+    "name": "general",
+    "is_private": false,
+    "topic": "Company-wide announcements and work-based matters",
+    "purpose": "This channel is for team-wide communication and announcements.",
+    "member_count": 12
+  },
+  "window": {
+    "oldest": "2026-12-30T00:00:00Z",
+    "latest": "2026-12-31T23:59:59Z",
+    "oldest_ts": null,
+    "latest_ts": null
+  },
+  "timezone": "UTC",
+  "message_count": 7,
+  "top_level_count": 6,
+  "reply_count": 1,
+  "truncated": false,
+  "warnings": [],
+  "days": [
+    {
+      "date": "2026-12-30",
+      "weekday": "Wednesday",
+      "message_count": 5,
+      "messages": [
+        {
+          "ts": "1798621200.000000",
+          "datetime": "2026-12-30T09:00:00Z",
+          "user": "U061F7AUR",
+          "user_name": "Alice Chen",
+          "text": "Morning team! Quick sync on the *launch* checklist.",
+          "markdown": "Morning team! Quick sync on the **launch** checklist.",
+          "thread_ts": "1798621200.000000",
+          "reply_count": 1,
+          "is_thread_parent": true,
+          "is_thread_reply": false,
+          "date": "2026-12-30",
+          "time": "09:00",
+          "replies": [
+            {
+              "ts": "1798621320.000000",
+              "datetime": "2026-12-30T09:02:00Z",
+              "user": "U012A3CDE",
+              "user_name": "Bob Smith",
+              "text": "Checklist is in the shared drive; I added owners.",
+              "markdown": "Checklist is in the shared drive; I added owners.",
+              "thread_ts": "1798621200.000000",
+              "reply_count": 0,
+              "is_thread_parent": false,
+              "is_thread_reply": true,
+              "date": "2026-12-30",
+              "time": "09:02"
+            }
+          ]
+        },
+        {
+          "ts": "1798621500.000000",
+          "datetime": "2026-12-30T09:05:00Z",
+          "user": "U012A3CDE",
+          "user_name": "Bob Smith",
+          "text": "I'll own the <#C0FALCON99|project-falcon> checklist. cc <@U061F7AUR>",
+          "markdown": "I'll own the #project-falcon checklist. cc @Alice Chen",
+          "thread_ts": null,
+          "reply_count": 0,
+          "is_thread_parent": false,
+          "is_thread_reply": false,
+          "date": "2026-12-30",
+          "time": "09:05"
+        },
+        {
+          "ts": "1798621800.000000",
+          "datetime": "2026-12-30T09:10:00Z",
+          "user": "U0EGON0001",
+          "user_name": "Egon Spengler",
+          "text": "Snippet:\n```\nprint(\"ready\")\n```\n> Reminder: review _before_ Friday & flag risks.",
+          "markdown": "Snippet:\n```\nprint(\"ready\")\n```\n> Reminder: review _before_ Friday & flag risks.",
+          "thread_ts": null,
+          "reply_count": 0,
+          "is_thread_parent": false,
+          "is_thread_reply": false,
+          "date": "2026-12-30",
+          "time": "09:10"
+        },
+        {
+          "ts": "1798627200.000000",
+          "datetime": "2026-12-30T10:40:00Z",
+          "user": "U0NEW00001",
+          "user_name": "U0NEW00001",
+          "text": "@U0NEW00001 has joined the channel",
+          "markdown": "@U0NEW00001 has joined the channel",
+          "subtype": "channel_join",
+          "thread_ts": null,
+          "reply_count": 0,
+          "is_thread_parent": false,
+          "is_thread_reply": false,
+          "date": "2026-12-30",
+          "time": "10:40"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "weekday": "Thursday",
+      "message_count": 2,
+      "messages": [
+        {
+          "ts": "1798708500.000000",
+          "datetime": "2026-12-31T09:15:00Z",
+          "user": "U061F7AUR",
+          "user_name": "Alice Chen",
+          "text": "Day two update: three items open, one blocker (vendor contract).",
+          "markdown": "Day two update: three items open, one blocker (vendor contract).",
+          "thread_ts": null,
+          "reply_count": 0,
+          "is_thread_parent": false,
+          "is_thread_reply": false,
+          "date": "2026-12-31",
+          "time": "09:15"
+        },
+        {
+          "ts": "1798717500.000000",
+          "datetime": "2026-12-31T11:45:00Z",
+          "user": "U012A3CDE",
+          "user_name": "Bob Smith",
+          "text": "Vendor contract is with legal now.",
+          "markdown": "Vendor contract is with legal now.",
+          "thread_ts": null,
+          "reply_count": 0,
+          "is_thread_parent": false,
+          "is_thread_reply": false,
+          "date": "2026-12-31",
+          "time": "11:45"
+        }
+      ]
+    }
+  ]
+}

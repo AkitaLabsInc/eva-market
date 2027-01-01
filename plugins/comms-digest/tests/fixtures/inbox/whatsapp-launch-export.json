@@ -1,0 +1,40 @@
+{
+  "schema": "eva.whatsapp-export/1",
+  "generated_at": "2026-12-31T21:00:00Z",
+  "chat": {
+    "id": "120363000000000000@g.us",
+    "name": "Launch War Room"
+  },
+  "window": {
+    "oldest": "2026-12-31T00:00:00Z",
+    "latest": "2026-12-31T23:59:59Z"
+  },
+  "timezone": "UTC",
+  "message_count": 3,
+  "messages": [
+    {
+      "id": "w1",
+      "ts": 1798704600,
+      "iso": "2026-12-31T08:10:00Z",
+      "from": "Priya Nair",
+      "text": "Vendor contract draft is in the shared folder.",
+      "is_system": false
+    },
+    {
+      "id": "w2",
+      "ts": 1798704720,
+      "iso": "2026-12-31T08:12:00Z",
+      "from": "Sam Park",
+      "text": "Great, reviewing now.",
+      "is_system": false
+    },
+    {
+      "id": "w3",
+      "ts": 1798704780,
+      "iso": "2026-12-31T08:13:00Z",
+      "from": "system",
+      "text": "Priya Nair added Sam Park",
+      "is_system": true
+    }
+  ]
+}
