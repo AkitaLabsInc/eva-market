@@ -1,0 +1,27 @@
+{
+  "temperature": {
+    "tool0": {
+      "actual": 214.8821,
+      "target": 220.0,
+      "offset": 0
+    },
+    "tool1": {
+      "actual": 25.3,
+      "target": 0.0,
+      "offset": 0
+    },
+    "bed": {
+      "actual": 50.221,
+      "target": 70.0,
+      "offset": 0
+    },
+    "chamber": {
+      "actual": 28.0,
+      "target": 0.0,
+      "offset": 0
+    }
+  },
+  "sd": {
+    "ready": true
+  }
+}

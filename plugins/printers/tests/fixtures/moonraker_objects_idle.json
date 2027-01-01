@@ -1,0 +1,40 @@
+{
+  "result": {
+    "eventtime": 1230000.25,
+    "status": {
+      "webhooks": {
+        "state": "ready",
+        "state_message": "Printer is ready"
+      },
+      "print_stats": {
+        "filename": "",
+        "total_duration": 0.0,
+        "print_duration": 0.0,
+        "filament_used": 0.0,
+        "state": "standby",
+        "message": ""
+      },
+      "virtual_sdcard": {
+        "file_path": null,
+        "progress": 0.0,
+        "is_active": false,
+        "file_position": 0,
+        "file_size": 0
+      },
+      "display_status": {
+        "progress": 0.0,
+        "message": null
+      },
+      "extruder": {
+        "temperature": 25.0,
+        "target": 0.0,
+        "power": 0.0
+      },
+      "heater_bed": {
+        "temperature": 23.5,
+        "target": 0.0,
+        "power": 0.0
+      }
+    }
+  }
+}

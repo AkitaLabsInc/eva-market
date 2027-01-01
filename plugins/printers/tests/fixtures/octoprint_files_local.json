@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "name": "whistle_v2.gcode",
+      "path": "whistle_v2.gcode",
+      "display": "whistle_v2.gcode",
+      "size": 1468987,
+      "date": 1378847754,
+      "origin": "local",
+      "permissions": {
+        "read": true,
+        "write": true,
+        "delete": true
+      },
+      "type": "machinecode",
+      "typePath": ["machinecode", "gcode"],
+      "hash": "b1946ac92492d2347c6235b4d2611184",
+      "prints": {
+        "success": 1,
+        "failure": 0
+      }
+    },
+    {
+      "name": "some_folder",
+      "path": "some_folder",
+      "display": "Some Folder",
+      "size": null,
+      "date": 1378847754,
+      "origin": "local",
+      "permissions": {
+        "read": true,
+        "write": true,
+        "delete": true
+      },
+      "type": "folder",
+      "children": []
+    },
+    {
+      "name": "benchy.gcode",
+      "path": "some_folder/benchy.gcode",
+      "display": "3DBenchy",
+      "size": 293943,
+      "date": 1378847800,
+      "origin": "local",
+      "permissions": {
+        "read": true,
+        "write": true,
+        "delete": true
+      },
+      "type": "machinecode",
+      "typePath": ["machinecode", "gcode"],
+      "hash": "acbd18db4cc2f85cedef654fccc4a4d8"
+    }
+  ],
+  "free": 123456789,
+  "total": 987654321
+}

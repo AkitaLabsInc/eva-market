@@ -1,0 +1,9 @@
+{
+  "@context": {
+    "@version": "1.1"
+  },
+  "type": "FeatureCollection",
+  "features": [],
+  "title": "Current watches, warnings, and advisories for New York",
+  "updated": "2027-01-01T22:30:11+00:00"
+}

@@ -1,0 +1,12 @@
+[project]
+name = "eva-unifi-network"
+version = "0.1.0"
+description = "Read-only UniFi Network console insights (local Integration API) for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/unifi-network"

@@ -1,0 +1,20 @@
+{
+  "offset": 0,
+  "limit": 200,
+  "count": 1,
+  "totalCount": 1,
+  "data": [
+    {
+      "id": "c1c1c1c1-2222-4333-8444-555566667777",
+      "name": "Branch iPhone",
+      "type": "WIRELESS",
+      "ipAddress": "10.20.0.15",
+      "macAddress": "de:ad:be:ef:00:03",
+      "connectedAt": "2026-01-01T09:30:00Z",
+      "uplinkDeviceId": "71cb254a-b068-39f9-9138-0fbf8fe11caf",
+      "access": {
+        "type": "DEFAULT"
+      }
+    }
+  ]
+}

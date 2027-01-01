@@ -1,0 +1,23 @@
+{
+  "result": {
+    "state": "ready",
+    "state_message": "Printer is ready",
+    "hostname": "voron",
+    "klippy_connected": true,
+    "klippy_state": "ready",
+    "components": [
+      "pause_resume",
+      "display_status",
+      "virtual_sdcard",
+      "heaters",
+      "webhooks"
+    ],
+    "failed_components": [],
+    "registered_directories": ["gcodes", "config", "logs"],
+    "warnings": [],
+    "websocket_count": 1,
+    "moonraker_version": "v0.9.3",
+    "api_version": [1, 4, 0],
+    "api_version_string": "1.4.0"
+  }
+}

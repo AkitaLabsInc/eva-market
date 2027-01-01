@@ -1,0 +1,98 @@
+name: tailscale
+label: Tailscale
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tailscale
+license: MIT
+manifest_version: 2
+description: >
+  Tailscale for Eva: tailnet control through the official tailscale CLI — connection
+  status, device list, Tailscale-layer ping with route and latency, Serve handlers
+  (status, background tailnet-only serve, reset), connect/disconnect (up/down with
+  hostname, routes, tags and exit node), exit-node list/use/clear, and Taildrop file
+  send. Tools (toolset tailscale): tailscale_status, tailscale_devices,
+  tailscale_ping, tailscale_serve, tailscale_up, tailscale_down,
+  tailscale_exit_node, tailscale_send. CLI: eva tailscale
+  status|devices|ping|serve|up|down (plus exit-node and send). Works on Linux,
+  FreeBSD and NetBSD including Akita Labs Adamantium. Disclosure: runs the tailscale
+  CLI as root (or through passwordless sudo -n when Eva is not root) and reads the
+  local tailscaled socket (or the configured socket_path); up starts tailscaled via
+  systemctl/service when the daemon is unreachable; serve exposes a local target to
+  the tailnet and send transmits a local file to a peer through tailscaled;
+  EVA_TAILSCALE_AUTHKEY (or legacy TAILSCALE_AUTHKEY/TS_AUTHKEY from the process
+  environment) is written to a 0600 temporary file, passed to `tailscale up` as
+  --auth-key=file:<path>, and deleted as soon as the command returns — never printed,
+  never stored by the plugin; the plugin makes no network calls of its own, writes no
+  state files and sends no telemetry.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_TAILSCALE_AUTHKEY
+    description: "Optional Tailscale auth key for non-interactive `tailscale up`. Written to a 0600 temp file, passed as --auth-key=file:<path> and deleted immediately after the call."
+    prompt: "Tailscale auth key (optional)"
+    password: true
+provides_tools:
+  - tailscale_devices
+  - tailscale_down
+  - tailscale_exit_node
+  - tailscale_ping
+  - tailscale_send
+  - tailscale_serve
+  - tailscale_status
+  - tailscale_up
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  hostname:
+    type: str
+    default: ""
+    description: "Hostname requested by `tailscale up --hostname` when set (empty = leave unchanged)"
+  accept_routes:
+    type: bool
+    default: false
+    description: "Pass --accept-routes on up (accept routes advertised by other tailnet nodes)"
+  exit_node:
+    type: str
+    default: ""
+    description: "Default exit node for up (hostname, IP or auto:any; empty = leave unchanged)"
+  exit_node_allow_lan_access:
+    type: bool
+    default: false
+    description: "Pass --exit-node-allow-lan-access on up when an exit node is selected"
+  advertise_exit_node:
+    type: bool
+    default: false
+    description: "Offer this node as an exit node (--advertise-exit-node) on up"
+  advertise_routes:
+    type: str
+    default: ""
+    description: "Comma-separated CIDR routes advertised on up, e.g. 10.0.0.0/8,192.168.0.0/24"
+  advertise_tags:
+    type: str
+    default: ""
+    description: "Comma-separated ACL tags requested on up, e.g. tag:server,tag:prod"
+  ssh:
+    type: bool
+    default: false
+    description: "Run the Tailscale SSH server on up (--ssh)"
+  shields_up:
+    type: bool
+    default: false
+    description: "Refuse incoming connections on up (--shields-up)"
+  up_timeout_seconds:
+    type: int
+    default: 30
+    description: "How long `tailscale up` waits for Running before giving up, 1-300 seconds"
+  ping_count:
+    type: int
+    default: 4
+    description: "Default number of pings for tailscale_ping / `eva tailscale ping`, 1-100"
+  ping_timeout_seconds:
+    type: float
+    default: 5.0
+    description: "Default per-ping timeout in seconds, 0.5-60"
+  socket_path:
+    type: str
+    default: ""
+    description: "Path to a non-default tailscaled socket (--socket=<path>); empty = tailscale default"
+tags: [vpn, tailscale, networking, tailnet, serve, taildrop, host]

@@ -1,0 +1,31 @@
+{
+  "job": {
+    "file": {
+      "name": "Astronaut.gco",
+      "path": "Astronaut.gco",
+      "display": "Astronaut.gco",
+      "origin": "local",
+      "size": 1234,
+      "date": 1433781242
+    },
+    "estimatedPrintTime": 1100,
+    "averagePrintTime": 1100,
+    "lastPrintTime": 1200,
+    "filament": {
+      "tool0": {
+        "length": 1000.0,
+        "volume": 2.4
+      }
+    },
+    "user": "admin"
+  },
+  "progress": {
+    "completion": 42.5,
+    "filepos": 500,
+    "printTime": 100,
+    "printTimeLeft": 200,
+    "printTimeLeftOrigin": "analysis"
+  },
+  "state": "Printing",
+  "error": null
+}

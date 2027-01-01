@@ -1,0 +1,123 @@
+
+
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+
+    <script language="JavaScript">
+        function sysTime() {
+            var today = new Date()
+            var h = today.getHours()
+            var m = today.getMinutes()
+            var s = today.getSeconds()
+            // add a zero in front of numbers<10
+            m = checkTime(m)
+            s = checkTime(s)
+            return document.write(h + ":" + m + ":" + s);
+        }
+
+        function checkTime(i) {
+            if (i < 10) { i = "0" + i }
+            return i
+        }
+        //--end hiding here -->
+    </script>
+
+    <link rel="stylesheet" type="text/css" href="/css/bridgeclosure.min.css">
+    <link rel="StyleSheet" type="text/css" href="/css/bridgeStatus.min.css">
+    <link rel="StyleSheet" type="text/css" href="/css/bridgeStatusNew.min.css">
+
+    <!--Favicon-->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta http-equiv="refresh" content="120">
+</head>
+
+<body>
+    <div bgcolor="#FFFFFF">
+        
+        
+<title>Bridge Status - Salaberry / Beauharnois / Suroît Region</title>
+<div class="new-bridgestatus-container" align="center">
+    <div class="title-banner">
+        <h1 id="bridge-status-title">Bridge Status</h1>
+    </div>
+    <div class="information-container">
+        <p id="updated" align="center">
+            <span>
+                Last Refreshed at
+                2027-01-01 17:48
+            </span>
+        </p>
+        <a target="_blank" href="/vis/en/Valleyfield.html"><span id="live-map-txt">Live Map</span></a>
+    </div>
+    <div class="d-flex flex-column bridge-items-container">
+                <div class="bridge-item">
+                    <div class="item-title-banner" style="background-color: #C1D6A8">
+                        <h3>St-Louis-de-Gonzague Bridge</h3>
+                            <h1 class="status-title" style="font-size: 30px;"><b>Available</b></h1>
+                    </div>
+
+                    <div class="bridge-lift-container" style="text-align: left;">
+                        <div style="display:flex;justify-content:left;align-items:center;margin-left:-33px;">
+                            <div style="margin-left:4px; margin-right:1px;"> <img height="24" style="margin-right: 5px; margin-top: -14px" src="/assets/images/clock.png" alt="clock icon" /></div>
+
+                            <div>
+                                <p class="item-subtitle mb-1" style="line-height: 17px;"> Next 60 Minutes <br /> Bridge Lifts:</p>
+                            </div>
+                        </div>
+                            <p class="item-data">No anticipated bridge lifts</p>
+
+                    </div>
+
+                </div>
+                <div class="bridge-item">
+                    <div class="item-title-banner" style="background-color: #C1D6A8">
+                        <h3>Larocque Bridge (Salaberry-de-Valleyfield)</h3>
+                            <h1 class="status-title" style="font-size: 30px;"><b>Available</b></h1>
+                    </div>
+
+                    <div class="bridge-lift-container" style="text-align: left;">
+                        <div style="display:flex;justify-content:left;align-items:center;margin-left:-33px;">
+                            <div style="margin-left:4px; margin-right:1px;"> <img height="24" style="margin-right: 5px; margin-top: -14px" src="/assets/images/clock.png" alt="clock icon" /></div>
+
+                            <div>
+                                <p class="item-subtitle mb-1" style="line-height: 17px;"> Next 60 Minutes <br /> Bridge Lifts:</p>
+                            </div>
+                        </div>
+                            <p class="item-data">No anticipated bridge lifts</p>
+
+                    </div>
+
+                </div>
+
+
+    </div>
+    <div class="footer-banner">
+        <div class="footer-text-container">
+            <div style="margin-left: 20px;">
+                <a class="disclaimer_link" style="text-decoration: none; color: white;" href="/bridgestatus/faq">
+                    Frequently Asked Questions
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <script type="text/javascript">
+            var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+            document.write("\<script src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'>\<\/script>");
+        </script>
+        <script src="https://ssl.google-analytics.com/ga.js" type="text/javascript"></script>
+        <script type="text/javascript">
+            var pageTracker = _gat._getTracker("UA-3514905-1");
+            pageTracker._initData();
+            pageTracker._trackPageview();
+        </script>
+    </div>
+
+</body>
+</html>

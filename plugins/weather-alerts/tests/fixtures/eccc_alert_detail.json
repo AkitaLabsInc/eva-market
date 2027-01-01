@@ -1,0 +1,175 @@
+{
+  "id": "2217080341281030701202612300503_fea1-1217",
+  "type": "Feature",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -79.59350145,
+          45.55735254
+        ],
+        [
+          -79.59350155,
+          45.55735273
+        ],
+        [
+          -79.59350159,
+          45.55735282
+        ],
+        [
+          -79.59392053,
+          45.55821004
+        ],
+        [
+          -79.77852108,
+          45.90105141
+        ],
+        [
+          -80.50069159,
+          45.8843401
+        ],
+        [
+          -80.57060874,
+          45.88564765
+        ],
+        [
+          -80.72514099,
+          45.88995656
+        ],
+        [
+          -80.7432824,
+          45.88947943
+        ],
+        [
+          -80.79415606,
+          45.86067983
+        ],
+        [
+          -80.77867803,
+          45.81386628
+        ],
+        [
+          -80.71090184,
+          45.75284247
+        ],
+        [
+          -80.71066444,
+          45.72463184
+        ],
+        [
+          -80.63766965,
+          45.62983703
+        ],
+        [
+          -80.63027781,
+          45.60736764
+        ],
+        [
+          -80.61552281,
+          45.58857958
+        ],
+        [
+          -80.57672911,
+          45.56865209
+        ],
+        [
+          -80.5364049,
+          45.52063635
+        ],
+        [
+          -80.46657068,
+          45.53582581
+        ],
+        [
+          -80.44925295,
+          45.53063913
+        ],
+        [
+          -80.42662741,
+          45.5416117
+        ],
+        [
+          -80.37858742,
+          45.53992851
+        ],
+        [
+          -80.36070148,
+          45.54040142
+        ],
+        [
+          -79.59358063,
+          45.55735112
+        ],
+        [
+          -79.59350145,
+          45.55735254
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "alert_code": "SPS",
+    "alert_type": "statement",
+    "alert_name_en": "special weather statement",
+    "alert_name_fr": "bulletin météorologique spécial",
+    "alert_short_name_en": "Special weather",
+    "alert_short_name_fr": "Météorologique spécial",
+    "publication_datetime": "2027-01-01T20:13:44.719Z",
+    "expiration_datetime": "2027-01-02T02:00:44.719Z",
+    "validity_datetime": "2027-01-01T20:12:00.000Z",
+    "event_end_datetime": "2027-01-02T00:00:00.000Z",
+    "alert_text_en": "Winter weather travel statement in effect.\n\nMotorists should expect hazardous winter driving conditions and adjust travel plans accordingly.\n\nPrepare for quickly changing and deteriorating travel conditions. If visibility is reduced while driving, slow down, watch for tail lights ahead and be prepared to stop.\n\nPlease continue to monitor alerts and forecasts issued by Environment Canada. To report severe weather, send an email to ONstorm@ec.gc.ca or post reports on social media using #ONStorm.",
+    "alert_text_fr": "Bulletin de conditions routières hivernales en vigueur.\n\nLes automobilistes doivent s'attendre à des conditions routières hivernales dangereuses et modifier leurs plans en conséquence.\n\nPréparez-vous à composer avec des conditions routières qui changent et se détériorent rapidement. Si la visibilité est réduite alors que vous conduisez, ralentissez, surveillez les feux arrière des véhicules devant vous et soyez prêt à arrêter.\n\nVeuillez continuer à surveiller les alertes et les prévisions émises par Environnement Canada. Pour signaler du temps violent, envoyez un courriel à meteoON@ec.gc.ca ou publiez un message sur les réseaux sociaux en utilisant #ONMeteo.",
+    "risk_colour_en": null,
+    "risk_colour_fr": null,
+    "confidence_en": null,
+    "confidence_fr": null,
+    "impact_en": null,
+    "impact_fr": null,
+    "feature_name_en": "Bayfield Inlet - Dunchurch",
+    "feature_name_fr": "Bayfield Inlet - Dunchurch",
+    "province": "ON",
+    "status_en": "ended",
+    "status_fr": "terminé",
+    "feature_id": "fea1-1217"
+  },
+  "links": [
+    {
+      "type": "application/json",
+      "rel": "root",
+      "title": "The landing page of this server as JSON",
+      "href": "https://api.weather.gc.ca?f=json"
+    },
+    {
+      "type": "text/html",
+      "rel": "root",
+      "title": "The landing page of this server as HTML",
+      "href": "https://api.weather.gc.ca?f=html"
+    },
+    {
+      "rel": "self",
+      "type": "application/geo+json",
+      "title": "This document as JSON",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items/2217080341281030701202612300503_fea1-1217?f=json"
+    },
+    {
+      "rel": "alternate",
+      "type": "application/ld+json",
+      "title": "This document as RDF (JSON-LD)",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items/2217080341281030701202612300503_fea1-1217?f=jsonld"
+    },
+    {
+      "rel": "alternate",
+      "type": "text/html",
+      "title": "This document as HTML",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items/2217080341281030701202612300503_fea1-1217?f=html"
+    },
+    {
+      "rel": "collection",
+      "type": "application/json",
+      "title": "Weather Alerts",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts"
+    }
+  ]
+}

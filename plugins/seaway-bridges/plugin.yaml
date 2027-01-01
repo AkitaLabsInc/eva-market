@@ -1,0 +1,62 @@
+name: seaway-bridges
+label: Seaway Bridges
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/seaway-bridges
+manifest_version: 2
+description: >
+  St. Lawrence Seaway bridge status for Eva, scraped from the official SLSMC bridge-status
+  pages on seaway-greatlakes.com (HTML only, no JSON API). Three tools on toolset bridges
+  (bridges_status, bridges_closures, bridge_lookup) and the `eva seaway-bridges
+  status|closures|lookup` CLI cover five groups: St. Catharines / Thorold
+  (https://seaway-greatlakes.com/bridgestatus/detailsnai?key=BridgeSCT), Port Colborne
+  (…/detailsnai?key=BridgePC), Salaberry / Beauharnois / Suroît (…/detailsmai2?key=BridgeSBS),
+  Montreal South Shore (…/detailsmai?key=BridgeM) and Kahnawake (…/detailsmai?key=BridgeK).
+  Each bridge carries the site's published wording (e.g. "Available", "Available (raising
+  soon)", "Unavailable (raised since 17:40)"), normalised to available / raising_soon /
+  unavailable / unknown, plus the colour signal, raised-since and next-arrival/lift-forecast
+  text where the page prints it; planned closure notices are parsed from the closure blocks
+  and their /bridgestatus/detailsclosure/<id> links (detail pages are not fetched).
+  Disclosure: read-only GET requests to seaway-greatlakes.com only, through Eva's HTTP
+  service (or a public-address-guarded urllib fallback when no services object is present);
+  no API key, account or credential is used or sent, and no personal data leaves the machine.
+  Parsed pages are cached in the profile's plugin state for cache_ttl_seconds (default 45 s,
+  0 disables) so repeat calls do not re-fetch; a failed refresh serves the last cached page
+  labelled stale=true with the error attached, and no cache is a clear fetch_failed error.
+  No subprocesses, no telemetry, no background jobs, no self-updating, and nothing is
+  written outside plugin state. Scraping caveats: the pages are HTML and their markup can
+  change, in which case the parser reports a parse failure instead of guessing; the pages
+  refresh themselves every 120 s and carry no server timestamp ("Last refreshed at" is the
+  visitor's browser clock, so fetched_at is when Eva retrieved the page); the status wording,
+  colours and closure notices are exactly as the site publishes them and may lag, be
+  incomplete, or omit emergency/last-minute lifts; the information is informational only and
+  not a guarantee of bridge availability for travel, emergency or safety decisions.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - bridge_lookup
+  - bridges_closures
+  - bridges_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 45
+    label: "Page cache TTL (seconds)"
+    description: "Seconds a parsed bridge-status page stays cached in profile state before it is fetched again. 0 disables caching; 0-3600, default 45."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for each page GET, 1-120, default 15."
+tags:
+  - seaway
+  - bridges
+  - st-lawrence
+  - travel
+  - canada
+  - ontario
+  - quebec
+  - commands

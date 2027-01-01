@@ -1,0 +1,220 @@
+{
+ "draw": 1,
+ "recordsTotal": 8,
+ "recordsFiltered": 8,
+ "data": [
+  {
+   "DT_RowId": "455",
+   "tooltipUrl": "/tooltip/Cameras/455?lang=%7Blang%7D&noCss=true",
+   "agencyLogoEnabled": false,
+   "visible": true,
+   "isDefault": false,
+   "images": [
+    {
+     "id": 815,
+     "cameraSiteId": 455,
+     "sortOrder": 1,
+     "imageUrl": "/map/Cctv/815",
+     "imageType": 0,
+     "isVideoAuthRequired": false,
+     "videoDisabled": false,
+     "disabled": false,
+     "blocked": false,
+     "language": "en"
+    }
+   ],
+   "id": 455,
+   "sourceId": "968-407 E/of Bethesda Rd",
+   "source": "COMPASS - Central",
+   "type": "Traffic",
+   "areaId": "county-0006",
+   "area": null,
+   "sortOrder": 3330,
+   "roadway": "Highway 407",
+   "direction": "Unknown",
+   "location": "Highway 407 East of Bethesda",
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-78.6864 43.992)"
+    }
+   },
+   "linkId1": null,
+   "linkId2": null,
+   "created": "2024-09-25T02:30:14.18391+00:00",
+   "lastUpdated": null,
+   "lastEditedBy": null,
+   "defaultCameraSite": false,
+   "nickname": null,
+   "language": "en",
+   "jsonData": {},
+   "jsonDataSerialized": "{}",
+   "region": "Central",
+   "state": "Ontario",
+   "county": "Durham",
+   "city": null,
+   "dotDistrict": null,
+   "country": "Canada"
+  },
+  {
+   "DT_RowId": "728",
+   "tooltipUrl": "/tooltip/Cameras/728?lang=%7Blang%7D&noCss=true",
+   "agencyLogoEnabled": false,
+   "visible": true,
+   "isDefault": false,
+   "images": [
+    {
+     "id": 1373,
+     "cameraSiteId": 728,
+     "sortOrder": 1,
+     "imageUrl": "/map/Cctv/1373",
+     "imageType": 0,
+     "isVideoAuthRequired": false,
+     "videoDisabled": false,
+     "disabled": false,
+     "blocked": false,
+     "language": "en"
+    }
+   ],
+   "id": 728,
+   "sourceId": "540-401 Gardiners Rd (1)",
+   "source": "COMPASS - East",
+   "type": "Traffic",
+   "areaId": "county-0009",
+   "area": null,
+   "sortOrder": 2710,
+   "roadway": "Highway 401",
+   "direction": "Unknown",
+   "location": "Highway 401 and Gardiners Road",
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-76.570623 44.285463)"
+    }
+   },
+   "linkId1": null,
+   "linkId2": null,
+   "created": "2024-09-25T02:30:14.1680177+00:00",
+   "lastUpdated": null,
+   "lastEditedBy": null,
+   "defaultCameraSite": false,
+   "nickname": null,
+   "language": "en",
+   "jsonData": {},
+   "jsonDataSerialized": "{}",
+   "region": "Eastern",
+   "state": "Ontario",
+   "county": "Frontenac",
+   "city": null,
+   "dotDistrict": null,
+   "country": "Canada"
+  },
+  {
+   "DT_RowId": "729",
+   "tooltipUrl": "/tooltip/Cameras/729?lang=%7Blang%7D&noCss=true",
+   "agencyLogoEnabled": false,
+   "visible": true,
+   "isDefault": false,
+   "images": [
+    {
+     "id": 1374,
+     "cameraSiteId": 729,
+     "sortOrder": 1,
+     "imageUrl": "/map/Cctv/1374",
+     "imageType": 0,
+     "isVideoAuthRequired": false,
+     "videoDisabled": false,
+     "disabled": false,
+     "blocked": false,
+     "language": "en"
+    }
+   ],
+   "id": 729,
+   "sourceId": "541-401 Gardiners Rd (2)",
+   "source": "COMPASS - East",
+   "type": "Traffic",
+   "areaId": "county-0009",
+   "area": null,
+   "sortOrder": 2715,
+   "roadway": "Highway 401",
+   "direction": "Unknown",
+   "location": "Highway 401 and Gardiners Road",
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-76.570623 44.285463)"
+    }
+   },
+   "linkId1": null,
+   "linkId2": null,
+   "created": "2024-09-25T02:30:14.1680177+00:00",
+   "lastUpdated": null,
+   "lastEditedBy": null,
+   "defaultCameraSite": false,
+   "nickname": null,
+   "language": "en",
+   "jsonData": {},
+   "jsonDataSerialized": "{}",
+   "region": "Eastern",
+   "state": "Ontario",
+   "county": "Frontenac",
+   "city": null,
+   "dotDistrict": null,
+   "country": "Canada"
+  },
+  {
+   "DT_RowId": "1291",
+   "tooltipUrl": "/tooltip/Cameras/1291?lang=%7Blang%7D&noCss=true",
+   "agencyLogoEnabled": false,
+   "visible": true,
+   "isDefault": false,
+   "images": [
+    {
+     "id": 2572,
+     "cameraSiteId": 1291,
+     "sortOrder": 1,
+     "description": "Looking West",
+     "imageUrl": "/map/Cctv/2572",
+     "imageType": 0,
+     "isVideoAuthRequired": false,
+     "videoDisabled": false,
+     "disabled": false,
+     "blocked": false,
+     "language": "en"
+    }
+   ],
+   "id": 1291,
+   "sourceId": "CR-Hwy_420_Stanley",
+   "source": "Maintenance - Central",
+   "type": "Maintenance",
+   "areaId": "county-001A",
+   "area": null,
+   "sortOrder": 3636,
+   "roadway": "Highway 420",
+   "direction": "Unknown",
+   "location": "Highway 420 at Stanley Avenue",
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-79.085545 43.096317)"
+    }
+   },
+   "linkId1": null,
+   "linkId2": null,
+   "created": "2025-10-23T18:30:05.6972309+00:00",
+   "lastUpdated": null,
+   "lastEditedBy": null,
+   "defaultCameraSite": false,
+   "nickname": null,
+   "language": "en",
+   "jsonData": {},
+   "jsonDataSerialized": "{}",
+   "region": "Central",
+   "state": "Ontario",
+   "county": "Niagara",
+   "city": null,
+   "dotDistrict": null,
+   "country": "Canada"
+  }
+ ]
+}

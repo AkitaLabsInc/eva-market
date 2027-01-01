@@ -1,0 +1,62 @@
+name: printers
+label: Printers
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/printers
+license: MIT
+manifest_version: 2
+description: >
+  Printers for Eva: 3D printer control over the network with two dialects — OctoPrint
+  REST (X-Api-Key; OctoPi and OctoEverywhere shared-connection URLs work as the base
+  URL) and Moonraker/Klipper. Tools (toolset printers): printers_list, printer_status,
+  printer_files, printer_start, printer_pause, printer_resume, printer_cancel,
+  printer_preheat, printer_gcode. CLI: eva printers list|status|files|start|pause|
+  resume|cancel|preheat|gcode|add|remove. Printers are configured as a JSON list
+  (name, kind octoprint|moonraker, url, api_key, verify_tls) in printers.json under
+  the plugin data directory, or in the `printers` plugin setting (which overrides the
+  file when non-empty). Requests go to each configured printer's URL through Eva's
+  policy-checked HTTP service; for a LAN printer enable `security.allow_private_urls`
+  or use an OctoEverywhere shared-connection URL. Requests normally use
+  services.http.request; when an https printer is explicitly configured with
+  verify_tls: false, the plugin uses a direct stdlib HTTPS connection with certificate
+  verification disabled instead (after the same fetch-policy check). Disclosure:
+  stores printer API keys in the plugin's printers.json (mode 0600) or in Eva config
+  when the `printers` setting is used; sends each API key in the X-Api-Key header only
+  to that printer's configured URL; reads printer status, file lists, job info and
+  temperatures; starts, pauses, resumes and cancels prints, sets hotend/bed
+  temperatures and sends raw G-code to the configured printer. No telemetry, no
+  subprocesses, no self-updating, no background work; the only files written are
+  printers.json (0600) and its temporary sibling during an add/remove in the plugin
+  data directory.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - printer_cancel
+  - printer_files
+  - printer_gcode
+  - printer_pause
+  - printer_preheat
+  - printer_resume
+  - printer_start
+  - printer_status
+  - printers_list
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  printers:
+    type: str
+    default: ""
+    label: "Printers (JSON list)"
+    description: "Optional JSON list of printer objects (name, kind octoprint|moonraker, url, api_key, verify_tls). When non-empty it overrides printers.json in the plugin data directory; prefer printers.json because config.yaml is not a secret store."
+  timeout_seconds:
+    type: int
+    default: 15
+    label: "Request timeout (seconds)"
+    description: "HTTP timeout in seconds for each printer request (1-120, default 15)."
+tags:
+  - 3d-printing
+  - octoprint
+  - moonraker
+  - klipper
+  - printers
+  - commands

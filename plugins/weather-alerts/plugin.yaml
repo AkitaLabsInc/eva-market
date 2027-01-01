@@ -1,0 +1,43 @@
+name: weather-alerts
+label: Weather Alerts
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/weather-alerts
+manifest_version: 2
+description: >
+  Weather Alerts for Eva: official keyless severe-weather alerts from the US National
+  Weather Service and Environment and Climate Change Canada. Three tools (toolset
+  weather-alerts: alerts_active, alert_detail, alerts_for_point) cover active alerts
+  for a US state/territory/marine area code (e.g. NY) or Canadian province/territory
+  code (e.g. ON), full detail for one alert by id, and alerts covering a latitude and
+  longitude (NWS point query plus an ECCC bounding-box query refined by
+  point-in-polygon). Disclosure: explicit tool calls send only the requested area
+  code, coordinates or alert id over HTTPS GET to api.weather.gov (with a User-Agent
+  naming this plugin and no personal data) and api.weather.gc.ca; no API key, account,
+  cookie or credential is used or stored, and no other hosts are contacted. NWS
+  severity is the feed's own; ECCC publishes no CAP severity, so its normalized
+  severity is derived from alert_type (warning=severe, watch=moderate,
+  advisory/statement=minor, other=unknown) and always shown with
+  severity_basis='derived'. ECCC ended alerts and NWS non-Actual (test, draft, etc.)
+  entries are excluded from active listings and counted in the result; alert_detail
+  still returns them by id. No files are written, no cache, database, telemetry,
+  subprocesses, polling or background work; responses are fetched live on each call.
+  The feeds are public and may lag, omit updates or be unavailable; this is not
+  official advice, every field is shown as published with its fetch time, and for
+  life-safety decisions follow local emergency officials and official alerts.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - alert_detail
+  - alerts_active
+  - alerts_for_point
+provides_hooks: []
+provides_middleware: []
+tags:
+  - weather
+  - alerts
+  - nws
+  - eccc
+  - united-states
+  - canada

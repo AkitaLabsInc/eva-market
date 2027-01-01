@@ -1,0 +1,33 @@
+{
+  "offset": 0,
+  "limit": 200,
+  "count": 2,
+  "totalCount": 2,
+  "data": [
+    {
+      "id": "f95a0eb4-ddf9-3f41-942c-1793ac30d4c9",
+      "name": "Pixel 8",
+      "type": "WIRELESS",
+      "ipAddress": "192.168.1.50",
+      "macAddress": "aa:bb:cc:dd:ee:01",
+      "connectedAt": "2026-01-01T11:55:00Z",
+      "uplinkDeviceId": "71cb254a-b068-39f9-9138-0fbf8fe11cad",
+      "access": {
+        "type": "DEFAULT"
+      }
+    },
+    {
+      "id": "f95a0eb4-ddf9-3f41-942c-1793ac30d4ca",
+      "name": "Living Room TV",
+      "type": "WIRED",
+      "ipAddress": "192.168.1.60",
+      "macAddress": "aa:bb:cc:dd:ee:02",
+      "connectedAt": "2026-01-01T08:00:00Z",
+      "uplinkDeviceId": "71cb254a-b068-39f9-9138-0fbf8fe11cae",
+      "access": {
+        "type": "GUEST",
+        "authorized": true
+      }
+    }
+  ]
+}

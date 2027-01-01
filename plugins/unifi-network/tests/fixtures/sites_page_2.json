@@ -1,0 +1,13 @@
+{
+  "offset": 1,
+  "limit": 1,
+  "count": 1,
+  "totalCount": 2,
+  "data": [
+    {
+      "id": "a1b2c3d4-1111-4222-8333-444455556666",
+      "internalReference": "branch",
+      "name": "Branch Office"
+    }
+  ]
+}

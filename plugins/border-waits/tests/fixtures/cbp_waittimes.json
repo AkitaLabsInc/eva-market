@@ -1,0 +1,345 @@
+[
+  {
+    "port_number": "070801",
+    "border": "Canadian Border",
+    "port_name": "Alexandria Bay",
+    "crossing_name": "Thousand Islands Bridge",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "5",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "8",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "2"},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "Lanes Closed", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "300401",
+    "border": "Canadian Border",
+    "port_name": "Blaine",
+    "crossing_name": "Pacific Highway",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "14:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "3",
+      "standard_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "2"},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "10",
+      "standard_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "delay", "delay_minutes": "70", "lanes_open": "5"},
+      "NEXUS_SENTRI_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "2"},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "300402",
+    "border": "Canadian Border",
+    "port_name": "Blaine",
+    "crossing_name": "Peace Arch",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "14:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "12",
+      "standard_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "delay", "delay_minutes": "80", "lanes_open": "8"},
+      "NEXUS_SENTRI_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "300403",
+    "border": "Canadian Border",
+    "port_name": "Blaine",
+    "crossing_name": "Point Roberts",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "14:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "", "operational_status": "Update Pending", "delay_minutes": "", "lanes_open": ""},
+      "FAST_lanes": {"update_time": "", "operational_status": "Update Pending", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "", "operational_status": "Update Pending", "delay_minutes": "", "lanes_open": ""},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "Update Pending", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "Update Pending", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "Update Pending", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "Update Pending", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "090101",
+    "border": "Canadian Border",
+    "port_name": "Buffalo/Niagara Falls",
+    "crossing_name": "Peace Bridge",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "4",
+      "standard_lanes": {"update_time": "At 4:00 pm EST", "operational_status": "no delay", "delay_minutes": "2", "lanes_open": "1"},
+      "FAST_lanes": {"update_time": "At 4:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "8",
+      "standard_lanes": {"update_time": "At 4:00 pm EST", "operational_status": "no delay", "delay_minutes": "4", "lanes_open": "6"},
+      "NEXUS_SENTRI_lanes": {"update_time": "At 4:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "090102",
+    "border": "Canadian Border",
+    "port_name": "Buffalo/Niagara Falls",
+    "crossing_name": "Rainbow Bridge",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "10",
+      "standard_lanes": {"update_time": "At 4:00 pm EST", "operational_status": "delay", "delay_minutes": "20", "lanes_open": "5"},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "", "operational_status": "Lanes Closed", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "380002",
+    "border": "Canadian Border",
+    "port_name": "Detroit",
+    "crossing_name": "Windsor Tunnel",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "", "operational_status": "Lanes Closed", "delay_minutes": "", "lanes_open": ""},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "6",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "delay", "delay_minutes": "10", "lanes_open": "5"},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "380102",
+    "border": "Canadian Border",
+    "port_name": "Detroit",
+    "crossing_name": "Gordie Howe International Bridge ",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "6",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "delay", "delay_minutes": "10", "lanes_open": "6"},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "Lanes Closed", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "071201",
+    "border": "Canadian Border",
+    "port_name": "Champlain",
+    "crossing_name": "",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "4",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "3"},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "011502",
+    "border": "Canadian Border",
+    "port_name": "Calais",
+    "crossing_name": "Milltown",
+    "hours": "8 am-4 pm",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Closed",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "3",
+      "standard_lanes": {"update_time": "At 4:00 pm EST", "operational_status": "Lanes Closed", "delay_minutes": "", "lanes_open": "0"},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "021101",
+    "border": "Canadian Border",
+    "port_name": "Norton",
+    "crossing_name": "",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "17:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "1",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "At 5:00 pm EST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "250201",
+    "border": "Mexican Border",
+    "port_name": "Andrade",
+    "crossing_name": "",
+    "hours": "6 am-10 pm",
+    "date": "1/1/2027",
+    "time": "15:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "1",
+      "standard_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "Lanes Closed", "delay_minutes": "", "lanes_open": ""},
+      "FAST_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "3",
+      "standard_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "delay", "delay_minutes": "30", "lanes_open": "1"},
+      "NEXUS_SENTRI_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""},
+      "ready_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "4",
+      "standard_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"},
+      "ready_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  },
+  {
+    "port_number": "240501",
+    "border": "Mexican Border",
+    "port_name": "B&M Bridge",
+    "crossing_name": "",
+    "hours": "24 hrs/day",
+    "date": "1/1/2027",
+    "time": "15:26:56",
+    "port_status": "Open",
+    "commercial_vehicle_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "passenger_vehicle_lanes": {
+      "maximum_lanes": "2",
+      "standard_lanes": {"update_time": "At 2:00 pm PST", "operational_status": "no delay", "delay_minutes": "0", "lanes_open": "1"}
+    },
+    "pedestrian_lanes": {
+      "maximum_lanes": "N/A",
+      "standard_lanes": {"update_time": "", "operational_status": "N/A", "delay_minutes": "", "lanes_open": ""}
+    },
+    "construction_notice": ""
+  }
+]

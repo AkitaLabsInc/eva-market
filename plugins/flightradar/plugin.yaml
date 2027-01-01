@@ -1,0 +1,73 @@
+name: flightradar
+label: Flightradar
+kind: standalone
+version: 0.1.0
+manifest_version: 2
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/flightradar
+description: >
+  Flightradar for Eva: live aircraft tracking from free, keyless community ADS-B feeds.
+  Five tools (toolset flights: flights_near, flights_box, flight_lookup, flights_military,
+  flight_airport) and the `eva flightradar near|box|lookup|military|airport` CLI cover
+  aircraft near a latitude/longitude, inside a bounding box, by ICAO hex/callsign/
+  registration, military-flagged aircraft, and traffic around an airport code. Primary
+  source is the adsb.lol v2 API (api.adsb.lol: /v2/point, /v2/hex, /v2/callsign, /v2/reg,
+  /v2/mil); bounding-box queries use OpenSky's anonymous REST API
+  (opensky-network.org/api/states/all), which also serves as the point-search fallback.
+  Optional OpenSky OAuth client credentials (EVA_OPENSKY_CLIENT_ID,
+  EVA_OPENSKY_CLIENT_SECRET) and an optional adsb.lol API key (EVA_ADSB_LOL_API_KEY) live
+  in the profile .env through Eva secrets and are never logged or echoed. Requests send
+  only the coordinates or identifiers you ask for to those hosts; responses are cached in
+  one local SQLite file, cache.sqlite3, under the plugin data directory (default 15 s).
+  Airport codes resolve against a bundled OurAirports-derived table of 3,264
+  scheduled-service airports stored in data/airports.json.gz; no lookup request is sent
+  for the airport code itself. No subprocesses, no telemetry, no background work, no
+  self-updating. Disclosure: adsb.lol and OpenSky are volunteer-run community ADS-B feeds
+  with uneven coverage — aircraft can be missing, delayed, stale or misattributed, and
+  results are not for operational, navigation, emergency or safety use. No FlightRadar24
+  API or data is used (its API is not free).
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_OPENSKY_CLIENT_ID
+    description: "Optional OpenSky API client id for the OAuth2 client-credentials flow (higher daily credit allowance); anonymous OpenSky access is used when unset"
+    prompt: "OpenSky API client ID"
+  - name: EVA_OPENSKY_CLIENT_SECRET
+    description: "Optional OpenSky API client secret paired with EVA_OPENSKY_CLIENT_ID; kept in the profile .env and never echoed or logged"
+    prompt: "OpenSky API client secret"
+    password: true
+  - name: EVA_ADSB_LOL_API_KEY
+    description: "Optional adsb.lol API key sent as the x-api-key header (raises the free 500 requests/day anonymous quota); optional, keyless access works without it"
+    prompt: "adsb.lol API key"
+    password: true
+provides_tools:
+  - flight_airport
+  - flight_lookup
+  - flights_box
+  - flights_military
+  - flights_near
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 15
+    label: "Response cache TTL (seconds)"
+    description: "Seconds a flight query result is reused from the local SQLite cache (0-3600; 0 disables caching)."
+  min_request_interval_ms:
+    type: int
+    default: 1000
+    label: "Minimum request interval (ms)"
+    description: "Minimum milliseconds between requests to the same upstream host (0-60000). Default 1000 for polite pacing of volunteer-run feeds."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Timeout for each upstream request (5-60)."
+tags:
+  - flights
+  - aviation
+  - adsb
+  - flight-tracking
+  - opensky
+  - commands

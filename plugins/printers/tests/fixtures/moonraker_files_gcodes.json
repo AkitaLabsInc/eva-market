@@ -1,0 +1,31 @@
+{
+  "result": [
+    {
+      "path": "3DBenchy.gcode",
+      "modified": 1627069233.123,
+      "size": 293943,
+      "permissions": "rw",
+      "type": "file",
+      "print_start_time": null,
+      "job_id": null
+    },
+    {
+      "path": "calibration",
+      "modified": 1627069233.123,
+      "size": 0,
+      "permissions": "r",
+      "type": "directory",
+      "print_start_time": null,
+      "job_id": null
+    },
+    {
+      "path": "calibration/flow_tower.gcode",
+      "modified": 1627069300.0,
+      "size": 154321,
+      "permissions": "rw",
+      "type": "file",
+      "print_start_time": null,
+      "job_id": null
+    }
+  ]
+}

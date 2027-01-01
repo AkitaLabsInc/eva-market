@@ -1,0 +1,9 @@
+{
+  "statusCode": 400,
+  "statusName": "BAD_REQUEST",
+  "code": "api.request.invalid-filter",
+  "message": "Invalid filter expression",
+  "timestamp": "2026-01-01T12:00:00.000Z",
+  "requestPath": "/integration/v1/sites",
+  "requestId": "3fa85f64-5717-4562-b3fc-2c963f66afab"
+}

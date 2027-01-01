@@ -1,0 +1,194 @@
+{
+  "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+      "@version": "1.1",
+      "wx": "https://api.weather.gov/ontology#",
+      "@vocab": "https://api.weather.gov/ontology#"
+    }
+  ],
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.69d8b439eea82870b9d2433a89db3c98e297db87.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.69d8b439eea82870b9d2433a89db3c98e297db87.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.69d8b439eea82870b9d2433a89db3c98e297db87.001.1",
+        "areaDesc": "Griggs; Steele; Barnes; Cass; Ransom; Sargent; Richland",
+        "geocode": {
+          "SAME": [
+            "038039",
+            "038091",
+            "038003",
+            "038017",
+            "038073",
+            "038081",
+            "038077"
+          ],
+          "UGC": [
+            "NDZ028",
+            "NDZ029",
+            "NDZ038",
+            "NDZ039",
+            "NDZ049",
+            "NDZ052",
+            "NDZ053"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/NDZ028",
+          "https://api.weather.gov/zones/forecast/NDZ029",
+          "https://api.weather.gov/zones/forecast/NDZ038",
+          "https://api.weather.gov/zones/forecast/NDZ039",
+          "https://api.weather.gov/zones/forecast/NDZ049",
+          "https://api.weather.gov/zones/forecast/NDZ052",
+          "https://api.weather.gov/zones/forecast/NDZ053"
+        ],
+        "references": [],
+        "sent": "2027-01-01T15:16:00-06:00",
+        "effective": "2027-01-01T15:16:00-06:00",
+        "onset": "2027-01-01T15:16:00-06:00",
+        "expires": "2027-01-01T19:00:00-06:00",
+        "ends": null,
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Observed",
+        "urgency": "Expected",
+        "event": "Special Weather Statement",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Grand Forks ND",
+        "headline": "Special Weather Statement issued January 1 at 3:16PM CST by NWS Grand Forks ND",
+        "description": "Light drizzle, rain, and wintry mix are working across parts of\nsoutheast North Dakota this afternoon. Accumulation potential is\nminimal for most locations; however, isolated minor travel impacts\nare possible where light freezing precipitation is more\npersistent.",
+        "instruction": null,
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "SPSFGF"
+          ],
+          "WMOidentifier": [
+            "WWUS83 KFGF 012116"
+          ],
+          "NWSheadline": [
+            "AREAS OF LIGHT FREEZING RAIN AND FREEZING DRIZZLE THIS AFTERNOON THROUGH LATE EVENING"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "EAS-ORG": [
+            "WXR"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "SPS"
+          ],
+          "NationalWeatherService": [
+            "SPS"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.14f94be13e4eb11fa9479146eb2d2c1ef77a4214.001.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.14f94be13e4eb11fa9479146eb2d2c1ef77a4214.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.14f94be13e4eb11fa9479146eb2d2c1ef77a4214.001.1",
+        "areaDesc": "Sheridan; Wells; Foster; Stutsman; La Moure; Dickey",
+        "geocode": {
+          "SAME": [
+            "038083",
+            "038103",
+            "038031",
+            "038093",
+            "038045",
+            "038021"
+          ],
+          "UGC": [
+            "NDZ022",
+            "NDZ023",
+            "NDZ025",
+            "NDZ037",
+            "NDZ048",
+            "NDZ051"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/NDZ022",
+          "https://api.weather.gov/zones/forecast/NDZ023",
+          "https://api.weather.gov/zones/forecast/NDZ025",
+          "https://api.weather.gov/zones/forecast/NDZ037",
+          "https://api.weather.gov/zones/forecast/NDZ048",
+          "https://api.weather.gov/zones/forecast/NDZ051"
+        ],
+        "references": [],
+        "sent": "2027-01-01T13:19:00-06:00",
+        "effective": "2027-01-01T13:19:00-06:00",
+        "onset": "2027-01-01T13:19:00-06:00",
+        "expires": "2027-01-01T17:00:00-06:00",
+        "ends": null,
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Observed",
+        "urgency": "Expected",
+        "event": "Special Weather Statement",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS Bismarck ND",
+        "headline": "Special Weather Statement issued January 1 at 1:19PM CST by NWS Bismarck ND",
+        "description": "A period of light freezing rain is expected across the James\nRiver Valley in North Dakota from 2 PM CST to 5 PM CST. The\nfreezing rain will lead to icy spots on roads and sidewalks.\n\nAllow extra time for travel and check the latest road conditions\nbefore setting out. Do not use cruise control when driving on icy\nroads, and leave plenty of stopping distance ahead of you.\n\nThe freezing rain is expected to end by 5 PM CST.",
+        "instruction": null,
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "SPSBIS"
+          ],
+          "WMOidentifier": [
+            "WWUS83 KBIS 011919"
+          ],
+          "NWSheadline": [
+            "A PERIOD OF LIGHT FREEZING RAIN AND FREEZING DRIZZLE EXPECTED ACROSS THE JAMES RIVER VALLEY IN NORTH DAKOTA AROUND 2 PM CST UNTIL 5 PM CST"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "EAS-ORG": [
+            "WXR"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "SPS"
+          ],
+          "NationalWeatherService": [
+            "SPS"
+          ]
+        }
+      }
+    }
+  ],
+  "title": "Current watches, warnings, and advisories for North Dakota",
+  "updated": "2027-01-01T22:39:10+00:00"
+}

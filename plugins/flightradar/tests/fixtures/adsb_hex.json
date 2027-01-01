@@ -1,0 +1,30 @@
+{
+  "ac": [
+    {
+      "hex": "406947",
+      "type": "adsb_icao",
+      "flight": "BAW15   ",
+      "r": "G-STBG",
+      "t": "B77W",
+      "alt_baro": 19850,
+      "alt_geom": 18650,
+      "gs": 432.4,
+      "track": 94.64,
+      "baro_rate": 1920,
+      "squawk": "2255",
+      "emergency": "none",
+      "category": "A5",
+      "lat": 51.198715,
+      "lon": 0.809128,
+      "seen_pos": 0.311,
+      "seen": 0.0,
+      "spi": 0,
+      "dbFlags": 0
+    }
+  ],
+  "msg": "No error",
+  "now": 1798842703000,
+  "total": 1,
+  "ctime": 1798842703000,
+  "ptime": 0
+}

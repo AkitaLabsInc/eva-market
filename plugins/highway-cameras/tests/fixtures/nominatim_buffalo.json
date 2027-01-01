@@ -1,0 +1,23 @@
+[
+ {
+  "place_id": 1,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 1,
+  "lat": "42.8863855",
+  "lon": "-78.8783689",
+  "category": "boundary",
+  "type": "administrative",
+  "place_rank": 12,
+  "importance": 0.7,
+  "addresstype": "city",
+  "name": "Buffalo",
+  "display_name": "Buffalo, Erie County, New York, United States",
+  "address": {
+   "city": "Buffalo",
+   "state": "New York",
+   "country": "United States",
+   "country_code": "us"
+  }
+ }
+]

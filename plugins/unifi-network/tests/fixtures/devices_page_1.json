@@ -1,0 +1,34 @@
+{
+  "offset": 0,
+  "limit": 2,
+  "count": 2,
+  "totalCount": 3,
+  "data": [
+    {
+      "id": "71cb254a-b068-39f9-9138-0fbf8fe11cac",
+      "name": "Office Gateway",
+      "model": "UDR7",
+      "macAddress": "94:2a:6f:ce:26:52",
+      "ipAddress": "192.168.1.1",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "4.1.17",
+      "firmwareUpdatable": false,
+      "features": ["gateway", "accessPoint", "switching"],
+      "interfaces": ["ports", "radios"]
+    },
+    {
+      "id": "71cb254a-b068-39f9-9138-0fbf8fe11cad",
+      "name": "Living Room AP",
+      "model": "U6-Pro",
+      "macAddress": "94:2a:6f:aa:bb:cc",
+      "ipAddress": "192.168.1.55",
+      "state": "ONLINE",
+      "supported": true,
+      "firmwareVersion": "6.6.77",
+      "firmwareUpdatable": true,
+      "features": ["accessPoint"],
+      "interfaces": ["radios"]
+    }
+  ]
+}

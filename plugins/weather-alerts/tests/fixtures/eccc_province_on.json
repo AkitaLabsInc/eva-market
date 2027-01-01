@@ -1,0 +1,448 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "2217080341281030701202612300503_fea1-1217",
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.59350145,
+              45.55735254
+            ],
+            [
+              -79.59350155,
+              45.55735273
+            ],
+            [
+              -79.59350159,
+              45.55735282
+            ],
+            [
+              -79.59392053,
+              45.55821004
+            ],
+            [
+              -79.77852108,
+              45.90105141
+            ],
+            [
+              -80.50069159,
+              45.8843401
+            ],
+            [
+              -80.57060874,
+              45.88564765
+            ],
+            [
+              -80.72514099,
+              45.88995656
+            ],
+            [
+              -80.7432824,
+              45.88947943
+            ],
+            [
+              -80.79415606,
+              45.86067983
+            ],
+            [
+              -80.77867803,
+              45.81386628
+            ],
+            [
+              -80.71090184,
+              45.75284247
+            ],
+            [
+              -80.71066444,
+              45.72463184
+            ],
+            [
+              -80.63766965,
+              45.62983703
+            ],
+            [
+              -80.63027781,
+              45.60736764
+            ],
+            [
+              -80.61552281,
+              45.58857958
+            ],
+            [
+              -80.57672911,
+              45.56865209
+            ],
+            [
+              -80.5364049,
+              45.52063635
+            ],
+            [
+              -80.46657068,
+              45.53582581
+            ],
+            [
+              -80.44925295,
+              45.53063913
+            ],
+            [
+              -80.42662741,
+              45.5416117
+            ],
+            [
+              -80.37858742,
+              45.53992851
+            ],
+            [
+              -80.36070148,
+              45.54040142
+            ],
+            [
+              -79.59358063,
+              45.55735112
+            ],
+            [
+              -79.59350145,
+              45.55735254
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "alert_code": "SPS",
+        "alert_type": "statement",
+        "alert_name_en": "special weather statement",
+        "alert_name_fr": "bulletin météorologique spécial",
+        "alert_short_name_en": "Special weather",
+        "alert_short_name_fr": "Météorologique spécial",
+        "publication_datetime": "2027-01-01T20:13:44.719Z",
+        "expiration_datetime": "2027-01-02T02:00:44.719Z",
+        "validity_datetime": "2027-01-01T20:12:00.000Z",
+        "event_end_datetime": "2027-01-02T00:00:00.000Z",
+        "alert_text_en": "Winter weather travel statement in effect.\n\nMotorists should expect hazardous winter driving conditions and adjust travel plans accordingly.\n\nPrepare for quickly changing and deteriorating travel conditions. If visibility is reduced while driving, slow down, watch for tail lights ahead and be prepared to stop.\n\nPlease continue to monitor alerts and forecasts issued by Environment Canada. To report severe weather, send an email to ONstorm@ec.gc.ca or post reports on social media using #ONStorm.",
+        "alert_text_fr": "Bulletin de conditions routières hivernales en vigueur.\n\nLes automobilistes doivent s'attendre à des conditions routières hivernales dangereuses et modifier leurs plans en conséquence.\n\nPréparez-vous à composer avec des conditions routières qui changent et se détériorent rapidement. Si la visibilité est réduite alors que vous conduisez, ralentissez, surveillez les feux arrière des véhicules devant vous et soyez prêt à arrêter.\n\nVeuillez continuer à surveiller les alertes et les prévisions émises par Environnement Canada. Pour signaler du temps violent, envoyez un courriel à meteoON@ec.gc.ca ou publiez un message sur les réseaux sociaux en utilisant #ONMeteo.",
+        "risk_colour_en": null,
+        "risk_colour_fr": null,
+        "confidence_en": null,
+        "confidence_fr": null,
+        "impact_en": null,
+        "impact_fr": null,
+        "feature_name_en": "Bayfield Inlet - Dunchurch",
+        "feature_name_fr": "Bayfield Inlet - Dunchurch",
+        "province": "ON",
+        "status_en": "ended",
+        "status_fr": "terminé",
+        "feature_id": "fea1-1217"
+      }
+    },
+    {
+      "id": "2217080341281030701202612300503_fea1-1223",
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -80.5364049,
+              45.52063635
+            ],
+            [
+              -80.52824356,
+              45.48717119
+            ],
+            [
+              -80.49055853,
+              45.44646442
+            ],
+            [
+              -80.37502985,
+              45.38208543
+            ],
+            [
+              -80.34952631,
+              45.33878554
+            ],
+            [
+              -80.36431643,
+              45.29707089
+            ],
+            [
+              -80.31109652,
+              45.21798058
+            ],
+            [
+              -80.20227192,
+              45.18184957
+            ],
+            [
+              -80.14048756,
+              45.07699287
+            ],
+            [
+              -80.10166835,
+              45.1262891
+            ],
+            [
+              -80.10102069,
+              45.12711364
+            ],
+            [
+              -80.02666311,
+              45.11636384
+            ],
+            [
+              -80.01422894,
+              45.11455978
+            ],
+            [
+              -79.99730619,
+              45.12427911
+            ],
+            [
+              -79.98990193,
+              45.12852945
+            ],
+            [
+              -79.98530006,
+              45.12751275
+            ],
+            [
+              -79.97321112,
+              45.12484059
+            ],
+            [
+              -79.96666099,
+              45.12339195
+            ],
+            [
+              -79.96553864,
+              45.12154155
+            ],
+            [
+              -79.96010771,
+              45.11258553
+            ],
+            [
+              -79.95971387,
+              45.11246369
+            ],
+            [
+              -79.93280785,
+              45.10413449
+            ],
+            [
+              -79.93236528,
+              45.1039974
+            ],
+            [
+              -79.93231652,
+              45.10399349
+            ],
+            [
+              -79.9141107,
+              45.10253145
+            ],
+            [
+              -79.90995981,
+              45.10219758
+            ],
+            [
+              -79.90192666,
+              45.10334391
+            ],
+            [
+              -79.87928535,
+              45.09432141
+            ],
+            [
+              -79.87718084,
+              45.09323161
+            ],
+            [
+              -79.87666566,
+              45.09275565
+            ],
+            [
+              -79.87611269,
+              45.09181903
+            ],
+            [
+              -79.87601747,
+              45.09165774
+            ],
+            [
+              -79.6631608,
+              45.11279475
+            ],
+            [
+              -79.66302579,
+              45.11280799
+            ],
+            [
+              -79.65015445,
+              45.11408662
+            ],
+            [
+              -79.64976722,
+              45.11412506
+            ],
+            [
+              -79.64973685,
+              45.11412808
+            ],
+            [
+              -79.63349113,
+              45.11574159
+            ],
+            [
+              -79.63320969,
+              45.11576952
+            ],
+            [
+              -79.63315268,
+              45.11577523
+            ],
+            [
+              -79.62199121,
+              45.11689233
+            ],
+            [
+              -79.62054589,
+              45.11702731
+            ],
+            [
+              -79.61191197,
+              45.11788469
+            ],
+            [
+              -79.60540389,
+              45.11853106
+            ],
+            [
+              -79.60540378,
+              45.11853107
+            ],
+            [
+              -79.60427229,
+              45.11864371
+            ],
+            [
+              -79.55423205,
+              45.12361044
+            ],
+            [
+              -79.55400087,
+              45.12363332
+            ],
+            [
+              -79.54356205,
+              45.12467001
+            ],
+            [
+              -79.53085498,
+              45.12593026
+            ],
+            [
+              -79.52941261,
+              45.12607454
+            ],
+            [
+              -79.38950347,
+              45.13995571
+            ],
+            [
+              -79.59350145,
+              45.55735254
+            ],
+            [
+              -79.59358063,
+              45.55735112
+            ],
+            [
+              -80.36070148,
+              45.54040142
+            ],
+            [
+              -80.37858742,
+              45.53992851
+            ],
+            [
+              -80.42662741,
+              45.5416117
+            ],
+            [
+              -80.44925295,
+              45.53063913
+            ],
+            [
+              -80.46657068,
+              45.53582581
+            ],
+            [
+              -80.5364049,
+              45.52063635
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "alert_code": "SPS",
+        "alert_type": "statement",
+        "alert_name_en": "special weather statement",
+        "alert_name_fr": "bulletin météorologique spécial",
+        "alert_short_name_en": "Special weather",
+        "alert_short_name_fr": "Météorologique spécial",
+        "publication_datetime": "2027-01-01T20:13:44.719Z",
+        "expiration_datetime": "2027-01-02T02:00:44.719Z",
+        "validity_datetime": "2027-01-01T20:12:00.000Z",
+        "event_end_datetime": "2027-01-02T00:00:00.000Z",
+        "alert_text_en": "Winter weather travel statement in effect.\n\nWhat:\nTotal snowfall up to 10 cm. \nReduced visibility in areas of heavier snow.\n\nWhen:\nTapering off early this evening.\n\nAdditional information:\nSnow may briefly fall heavily, leading to potentially hazardous road conditions.\n\nMotorists should expect hazardous winter driving conditions and adjust travel plans accordingly.\n\nPrepare for quickly changing and deteriorating travel conditions. If visibility is reduced while driving, slow down, watch for tail lights ahead and be prepared to stop.\n\nFor road conditions and other traveller information from the Ministry of Transportation, visit https://www.ontario.ca/511, https://x.com/511Ontario, or call 5-1-1.\n\nPlease continue to monitor alerts and forecasts issued by Environment Canada. To report severe weather, send an email to ONstorm@ec.gc.ca or post reports on social media using #ONStorm.",
+        "alert_text_fr": "Bulletin de conditions routières hivernales en vigueur.\n\nQuoi :\nQuantité totale de neige : jusqu'à 10 cm.\nVisibilité réduite dans les zones de neige forte.\n\nQuand :\nCessant peu à peu tôt ce soir.\n\nRenseignements supplémentaires :\nLa neige pourrait être forte pendant une courte période, ce qui pourrait rendre les conditions routières dangereuses.\n\nLes automobilistes doivent s'attendre à des conditions routières hivernales dangereuses et modifier leurs plans en conséquence.\n\nPréparez-vous à composer avec des conditions routières qui changent et se détériorent rapidement. Si la visibilité est réduite alors que vous conduisez, ralentissez, surveillez les feux arrière des véhicules devant vous et soyez prêt à arrêter.\n\nPour les conditions routières et d'autres renseignements à l'intention des voyageurs du ministère des Transports, visitez https://www.ontario.ca/511, https://x.com/Ontario511, ou composez le 5-1-1.\n\nVeuillez continuer à surveiller les alertes et les prévisions émises par Environnement Canada. Pour signaler du temps violent, envoyez un courriel à meteoON@ec.gc.ca ou publiez un message sur les réseaux sociaux en utilisant #ONMeteo.",
+        "risk_colour_en": null,
+        "risk_colour_fr": null,
+        "confidence_en": null,
+        "confidence_fr": null,
+        "impact_en": null,
+        "impact_fr": null,
+        "feature_name_en": "Town of Parry Sound - Rosseau - Killbear Park",
+        "feature_name_fr": "ville de Parry Sound - Rosseau - parc Killbear",
+        "province": "ON",
+        "status_en": "continued",
+        "status_fr": "maintenu",
+        "feature_id": "fea1-1223"
+      }
+    }
+  ],
+  "numberMatched": 2,
+  "numberReturned": 2,
+  "links": [
+    {
+      "type": "application/geo+json",
+      "rel": "self",
+      "title": "This document as GeoJSON",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items?f=json&province=ON"
+    },
+    {
+      "rel": "alternate",
+      "type": "application/ld+json",
+      "title": "This document as RDF (JSON-LD)",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items?f=jsonld&province=ON"
+    },
+    {
+      "type": "text/html",
+      "rel": "alternate",
+      "title": "This document as HTML",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items?f=html&province=ON"
+    },
+    {
+      "type": "application/json",
+      "title": "Weather Alerts",
+      "rel": "collection",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts"
+    }
+  ],
+  "timeStamp": "2027-01-01T22:37:52.783855Z"
+}

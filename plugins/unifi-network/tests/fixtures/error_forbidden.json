@@ -1,0 +1,9 @@
+{
+  "statusCode": 403,
+  "statusName": "FORBIDDEN",
+  "code": "api.authorization.insufficient-permissions",
+  "message": "The API key lacks permission for this resource",
+  "timestamp": "2026-01-01T12:00:00.000Z",
+  "requestPath": "/integration/v1/sites/123/devices",
+  "requestId": "3fa85f64-5717-4562-b3fc-2c963f66afa7"
+}

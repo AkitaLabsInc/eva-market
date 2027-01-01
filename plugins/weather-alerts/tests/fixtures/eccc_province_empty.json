@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [],
+  "numberMatched": 0,
+  "numberReturned": 0,
+  "links": [
+    {
+      "type": "application/geo+json",
+      "rel": "self",
+      "title": "This document as GeoJSON",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items?f=json&province=ZZ"
+    },
+    {
+      "rel": "alternate",
+      "type": "application/ld+json",
+      "title": "This document as RDF (JSON-LD)",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items?f=jsonld&province=ZZ"
+    },
+    {
+      "type": "text/html",
+      "rel": "alternate",
+      "title": "This document as HTML",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts/items?f=html&province=ZZ"
+    },
+    {
+      "type": "application/json",
+      "title": "Weather Alerts",
+      "rel": "collection",
+      "href": "https://api.weather.gc.ca/collections/weather-alerts"
+    }
+  ],
+  "timeStamp": "2027-01-01T22:35:02.173300Z"
+}

@@ -1,0 +1,9 @@
+{
+  "statusCode": 404,
+  "statusName": "NOT_FOUND",
+  "code": "api.resource.not-found",
+  "message": "Site not found",
+  "timestamp": "2026-01-01T12:00:00.000Z",
+  "requestPath": "/integration/v1/sites/123/clients/456",
+  "requestId": "3fa85f64-5717-4562-b3fc-2c963f66afa8"
+}

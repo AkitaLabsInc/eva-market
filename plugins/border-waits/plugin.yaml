@@ -1,0 +1,56 @@
+name: border-waits
+label: Border Waits
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/border-waits
+manifest_version: 2
+description: >
+  Border wait times for Eva from two keyless official feeds (toolset border: border_crossings,
+  border_waits, border_summary) plus the `eva border-waits crossings|waits|summary` CLI. The US
+  CBP Border Wait Times feed (https://bwt.cbp.gov/api/waittimes) lists US ports of entry on the
+  Canadian and Mexican borders with passenger, commercial and pedestrian lane groups (standard,
+  NEXUS/SENTRI, FAST and ready lanes), delay_minutes, lanes_open, operational_status and the
+  port's local date/time — travel into the United States. The CBSA Border Wait Times feed
+  (https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv) is a BOM-prefixed semicolon CSV with doubled
+  empty columns listing Canadian customs offices with travellers and commercial Canada-bound
+  delays (No Delay / N minutes / 1 hour 10 minutes / Not Applicable / --) — travel into Canada;
+  it has no pedestrian lanes and its U.S.-bound columns are not used. Disclosure: read-only GET
+  requests to those two hosts only, through Eva's HTTP service (or a public-address-guarded
+  urllib fallback when no services object is present). No API key, account or credential is
+  needed or sent, and no personal data leaves the machine. Parsed results are cached in the
+  profile's plugin state for cache_ttl_seconds (default 120 s, 0 disables) so repeat calls do
+  not re-fetch the feeds; a failed refresh serves the last cached reading labelled stale=true
+  with cache_error, and no cache is a clear tool error. No subprocesses, no telemetry, no
+  background jobs, no self-updating, and nothing is written outside plugin state. Timestamps
+  stay in each agency's published local port time; updated_utc is derived only when the feed
+  prints a zone abbreviation and is null otherwise. Data is as published by CBP/CBSA, may lag or
+  read "Update Pending", and is informational — not a guarantee of crossing times.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - border_crossings
+  - border_summary
+  - border_waits
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 120
+    label: "Feed cache TTL (seconds)"
+    description: "Seconds a parsed feed stays cached in profile state before it is fetched again. 0 disables caching; 0-86400, default 120."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for each feed GET, 1-120, default 15."
+tags:
+  - border
+  - travel
+  - wait-times
+  - cbp
+  - cbsa
+  - canada
+  - mexico
+  - commands

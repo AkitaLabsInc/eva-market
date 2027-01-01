@@ -1,0 +1,21 @@
+{
+  "offset": 2,
+  "limit": 2,
+  "count": 1,
+  "totalCount": 3,
+  "data": [
+    {
+      "id": "71cb254a-b068-39f9-9138-0fbf8fe11cae",
+      "name": "Garage Switch",
+      "model": "USW-Lite-8-PoE",
+      "macAddress": "94:2a:6f:dd:ee:ff",
+      "ipAddress": "192.168.1.56",
+      "state": "OFFLINE",
+      "supported": true,
+      "firmwareVersion": "6.6.55",
+      "firmwareUpdatable": false,
+      "features": ["switching"],
+      "interfaces": ["ports"]
+    }
+  ]
+}

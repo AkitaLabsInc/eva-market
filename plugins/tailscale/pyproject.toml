@@ -1,0 +1,12 @@
+[project]
+name = "eva-tailscale"
+version = "0.1.0"
+description = "Tailscale tailnet control for Eva via the official tailscale CLI"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tailscale"

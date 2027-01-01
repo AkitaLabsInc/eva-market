@@ -1,0 +1,18 @@
+{
+  "job": {
+    "file": null,
+    "estimatedPrintTime": null,
+    "averagePrintTime": null,
+    "lastPrintTime": null,
+    "filament": null,
+    "user": null
+  },
+  "progress": {
+    "completion": null,
+    "filepos": null,
+    "printTime": null,
+    "printTimeLeft": null
+  },
+  "state": "Operational",
+  "error": null
+}

@@ -1,0 +1,70 @@
+name: highway-cameras
+label: Highway Cameras
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/highway-cameras
+manifest_version: 2
+description: >
+  Highway Cameras for Eva: search and view Ontario 511 public highway camera locations.
+  Four tools (toolset cameras: camera_snapshot, camera_info, cameras_near, cameras_search)
+  and the `eva highway-cameras search|near|info|snapshot` CLI cover roadway/location/
+  free-text search of the Ontario 511 camera catalogue, proximity search around a place
+  name (OpenStreetMap Nominatim geocode) or a latitude/longitude radius, full details and
+  the view list for one camera, and downloading one camera view as a JPEG. Data comes from
+  Ontario 511 (https://511on.ca): the keyless paged public camera list
+  (POST https://511on.ca/List/GetData/Cameras, 100 records per page, about 10 requests
+  for the full catalogue) or, when the optional ONTARIO_511_API_KEY secret is set, the
+  documented GET https://511on.ca/api/v2/get/cameras?key=... endpoint; a failed keyed
+  request falls back to the public list. Place geocoding sends the place text to
+  nominatim.openstreetmap.org (Canada-biased first, worldwide fallback). Disclosure:
+  read-only HTTPS requests to 511on.ca and, for place lookup only,
+  nominatim.openstreetmap.org; no other hosts. The ONTARIO_511_API_KEY secret lives in
+  the profile .env through Eva secrets and is never logged or echoed. The normalised
+  camera catalogue is cached in profile plugin state for catalog_cache_ttl_seconds
+  (default 6 h); geocodes are cached in plugin state for geocode_cache_ttl_seconds
+  (default 30 days). Snapshots are written only under
+  services.data_dir/snapshots/ as camera-<camera_id>-view-<image_id>-<UTC timestamp>.jpg.
+  No subprocesses, no telemetry, no background jobs, no self-updating. Camera data is as
+  published by Ontario 511 under the Open Government Licence - Ontario; attribution is
+  "Ontario 511 (https://511on.ca) — Open Government Licence - Ontario" and no Ontario 511
+  logo is used or bundled. Camera listings and images may lag, omit updates or be
+  unavailable and are not for safety-critical, operational or legal use.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: ONTARIO_511_API_KEY
+    description: "Optional Ontario 511 developer API key for https://511on.ca/api/v2/get/cameras (free registration at https://511on.ca/developers); when unset the keyless public camera list is used"
+    prompt: "Ontario 511 API key"
+    password: true
+provides_tools:
+  - camera_info
+  - camera_snapshot
+  - cameras_near
+  - cameras_search
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  catalog_cache_ttl_seconds:
+    type: int
+    default: 21600
+    label: "Camera catalogue cache TTL (seconds)"
+    description: "Seconds the normalised camera catalogue stays cached in profile state before refetching. 0 disables caching; 0-604800, default 21600 (6 h)."
+  geocode_cache_ttl_seconds:
+    type: int
+    default: 2592000
+    label: "Place geocode cache TTL (seconds)"
+    description: "Seconds a Nominatim place lookup stays cached in profile state. 0 disables; 0-31536000, default 2592000 (30 days)."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Ontario 511 and Nominatim requests, 1-120, default 15."
+tags:
+  - ontario
+  - canada
+  - highways
+  - cameras
+  - traffic
+  - 511
+  - commands

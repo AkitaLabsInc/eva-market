@@ -1,0 +1,381 @@
+{
+  "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+      "@version": "1.1",
+      "wx": "https://api.weather.gov/ontology#",
+      "@vocab": "https://api.weather.gov/ontology#"
+    }
+  ],
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a25b752f890311bc06366b179fb3e4b73f5493ce.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a25b752f890311bc06366b179fb3e4b73f5493ce.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.a25b752f890311bc06366b179fb3e4b73f5493ce.002.1",
+        "areaDesc": "San Bernardino and Riverside County Valleys-The Inland Empire; San Diego County Inland Valleys; Santa Ana Mountains and Foothills",
+        "geocode": {
+          "SAME": [
+            "006065",
+            "006071",
+            "006073",
+            "006059"
+          ],
+          "UGC": [
+            "CAZ048",
+            "CAZ050",
+            "CAZ057"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ048",
+          "https://api.weather.gov/zones/forecast/CAZ050",
+          "https://api.weather.gov/zones/forecast/CAZ057"
+        ],
+        "references": [],
+        "sent": "2027-01-01T14:25:00-08:00",
+        "effective": "2027-01-01T14:25:00-08:00",
+        "onset": "2027-01-01T14:25:00-08:00",
+        "expires": "2027-01-01T22:00:00-08:00",
+        "ends": "2027-01-01T22:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met",
+        "severity": "Moderate",
+        "certainty": "Likely",
+        "urgency": "Expected",
+        "event": "Wind Advisory",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Wind Advisory issued January 1 at 2:25PM PST until January 1 at 10:00PM PST by NWS San Diego CA",
+        "description": "* WHAT...South winds 20 to 30 mph with gusts up to 50 mph expected.\nIsolated gusts to 60 mph.\n\n* WHERE...San Bernardino and Riverside County Valleys-The Inland\nEmpire, San Diego County Valleys, and Santa Ana Mountains and\nFoothills.\n\n* WHEN...Until 10 PM PST this evening.\n\n* IMPACTS...Gusty winds will blow around unsecured objects. Tree\nlimbs could be blown down and a few power outages may result.",
+        "instruction": "Winds this strong can make driving difficult, especially for high\nprofile vehicles. Use extra caution.\n\nSecure outdoor objects.",
+        "response": "Execute",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "NPWSGX"
+          ],
+          "WMOidentifier": [
+            "WWUS76 KSGX 012225"
+          ],
+          "NWSheadline": [
+            "WIND ADVISORY REMAINS IN EFFECT UNTIL 10 PM PST THIS EVENING"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "VTEC": [
+            "/O.CON.KSGX.WI.Y.0033.000000T0000Z-270102T0600Z/"
+          ],
+          "eventEndingTime": [
+            "2027-01-01T22:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.73871a49aec103edcaab3c0b0538989b63b509d6.004.1,2027-01-01T02:23:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.60498a99d4a3093539ae8370122edf1edf716752.004.1,2026-12-31T14:37:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.7d4f3b8502ec2b0c2104544506d0d2b636d79d30.004.1,2026-12-31T13:11:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ec2c67ab7f5ba93406be957e999c999ebfee022e.003.1,2026-12-31T01:39:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "NWS"
+          ],
+          "NationalWeatherService": [
+            "WIY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.19bffe49e932a3f19b407b1edc3b8c2a1d174863.001.1",
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -117.8,
+              33.55
+            ],
+            [
+              -117.78,
+              33.64
+            ],
+            [
+              -117.7,
+              33.79
+            ],
+            [
+              -117.66,
+              33.93
+            ],
+            [
+              -117.55,
+              34.18
+            ],
+            [
+              -117.43,
+              34.22
+            ],
+            [
+              -117.36,
+              34.16
+            ],
+            [
+              -117.54,
+              33.81
+            ],
+            [
+              -117.59,
+              33.74
+            ],
+            [
+              -117.56,
+              33.66
+            ],
+            [
+              -117.71,
+              33.48
+            ],
+            [
+              -117.75,
+              33.51
+            ],
+            [
+              -117.76,
+              33.51
+            ],
+            [
+              -117.77,
+              33.52
+            ],
+            [
+              -117.77,
+              33.53
+            ],
+            [
+              -117.78,
+              33.54
+            ],
+            [
+              -117.8,
+              33.55
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.19bffe49e932a3f19b407b1edc3b8c2a1d174863.001.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.19bffe49e932a3f19b407b1edc3b8c2a1d174863.001.1",
+        "areaDesc": "Orange, CA; Riverside, CA; San Bernardino, CA",
+        "geocode": {
+          "SAME": [
+            "006059",
+            "006065",
+            "006071"
+          ],
+          "UGC": [
+            "CAC059",
+            "CAC065",
+            "CAC071"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/county/CAC059",
+          "https://api.weather.gov/zones/county/CAC065",
+          "https://api.weather.gov/zones/county/CAC071"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.a0c68f02a22b6cd59469686c011f3bcbe9e8be05.001.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.a0c68f02a22b6cd59469686c011f3bcbe9e8be05.001.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2027-01-01T12:31:00-08:00"
+          }
+        ],
+        "sent": "2027-01-01T13:58:00-08:00",
+        "effective": "2027-01-01T13:58:00-08:00",
+        "onset": "2027-01-01T13:58:00-08:00",
+        "expires": "2027-01-01T16:15:00-08:00",
+        "ends": "2027-01-01T16:15:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Likely",
+        "urgency": "Immediate",
+        "event": "Flash Flood Warning",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Flash Flood Warning issued January 1 at 1:58PM PST until January 1 at 4:15PM PST by NWS San Diego CA",
+        "description": "FFWSGX\n\nThe National Weather Service in San Diego has extended the\n\n* Flash Flood Warning for...\nRiverside County in southern California...\nSan Bernardino County in southern California...\nCentral Orange County in southwestern California...\n\n* Until 415 PM PST.\n\n* At 158 PM PST, Doppler radar and automated rain gauges indicated\nheavy rain falling across the warned area. Between 1 and 3.5 inches\nof rain have fallen. The expected rainfall rate is 0.5 to 0.75\ninches in 1 hour. Additional rainfall amounts of 0.5 to 1 inch are\npossible in the warned area. Flash flooding is ongoing or expected\nto begin shortly.\n\nHAZARD...Life threatening flash flooding. Heavy rain producing\nflash flooding.\n\nSOURCE...Radar and automated gauges.\n\nIMPACT...Life threatening flash flooding of creeks and streams,\nurban areas, highways, streets and underpasses.\n\n* Some locations that will experience flash flooding include...\nRiverside, Irvine, Fontana, Ontario, Corona, Rialto, Mission Viejo\nand Chino.",
+        "instruction": "Turn around, don't drown when encountering flooded roads. Most flood\ndeaths occur in vehicles.\n\nBe aware of your surroundings and do not drive on flooded roads.",
+        "response": "Avoid",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "FFWSGX"
+          ],
+          "WMOidentifier": [
+            "WGUS56 KSGX 012158"
+          ],
+          "flashFloodDetection": [
+            "RADAR AND GAUGE INDICATED"
+          ],
+          "flashFloodDamageThreat": [
+            "CONSIDERABLE"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM"
+          ],
+          "EAS-ORG": [
+            "WXR"
+          ],
+          "VTEC": [
+            "/O.EXT.KSGX.FF.W.0003.000000T0000Z-270102T0015Z/"
+          ],
+          "eventEndingTime": [
+            "2027-01-01T16:15:00-08:00"
+          ],
+          "WEAHandling": [
+            "Imminent Threat"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.09261dbe2b51df50b4e612c96167c955445263a3.001.1,2027-01-01T10:59:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.3379522d722a95f48ba602f391af0167a8d3d6a3.001.1,2027-01-01T08:17:00-08:00"
+          ],
+          "CMAMtext": [
+            "NWS: FLASH FLOOD WARNING this area til 4:15 PM PST. Avoid flooded areas."
+          ],
+          "CMAMlongtext": [
+            "National Weather Service: A FLASH FLOOD WARNING is in effect for this area until 4:15 PM PST. This is a dangerous and life-threatening situation. Do not attempt to travel unless you are fleeing an area subject to flooding or under an evacuation order."
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "FFW"
+          ],
+          "NationalWeatherService": [
+            "FFW"
+          ]
+        }
+      }
+    },
+    {
+      "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b2885267b0466bdca1add03636c6b325cfed804b.002.1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b2885267b0466bdca1add03636c6b325cfed804b.002.1",
+        "@type": "wx:Alert",
+        "id": "urn:oid:2.49.0.1.840.0.b2885267b0466bdca1add03636c6b325cfed804b.002.1",
+        "areaDesc": "San Bernardino and Riverside County Valleys-The Inland Empire; San Bernardino County Mountains; Santa Ana Mountains and Foothills; Orange County Coastal; Orange County Inland",
+        "geocode": {
+          "SAME": [
+            "006065",
+            "006071",
+            "006059",
+            "006073"
+          ],
+          "UGC": [
+            "CAZ048",
+            "CAZ055",
+            "CAZ057",
+            "CAZ552",
+            "CAZ554"
+          ]
+        },
+        "affectedZones": [
+          "https://api.weather.gov/zones/forecast/CAZ048",
+          "https://api.weather.gov/zones/forecast/CAZ055",
+          "https://api.weather.gov/zones/forecast/CAZ057",
+          "https://api.weather.gov/zones/forecast/CAZ552",
+          "https://api.weather.gov/zones/forecast/CAZ554"
+        ],
+        "references": [
+          {
+            "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.f719a341c9777da44e4449ac9782447eddd4021a.002.1",
+            "identifier": "urn:oid:2.49.0.1.840.0.f719a341c9777da44e4449ac9782447eddd4021a.002.1",
+            "sender": "w-nws.webmaster@noaa.gov",
+            "sent": "2026-12-31T14:20:00-08:00"
+          }
+        ],
+        "sent": "2027-01-01T00:52:00-08:00",
+        "effective": "2027-01-01T00:52:00-08:00",
+        "onset": "2027-01-01T00:52:00-08:00",
+        "expires": "2027-01-01T14:00:00-08:00",
+        "ends": "2027-01-02T08:00:00-08:00",
+        "status": "Actual",
+        "messageType": "Update",
+        "category": "Met",
+        "severity": "Severe",
+        "certainty": "Possible",
+        "urgency": "Future",
+        "event": "Flood Watch",
+        "sender": "w-nws.webmaster@noaa.gov",
+        "senderName": "NWS San Diego CA",
+        "headline": "Flood Watch issued January 1 at 12:52AM PST until January 2 at 8:00AM PST by NWS San Diego CA",
+        "description": "* WHAT...Flash flooding caused by excessive rainfall continues to be\npossible.\n\n* WHERE...A portion of Southwest California, including the following\nareas, Orange County Coastal Areas, Orange County Inland Areas, San\nBernardino County Mountains, San Bernardino and Riverside County\nValleys-The Inland Empire and Santa Ana Mountains and Foothills.\n\n* WHEN...Through Saturday morning.\n\n* IMPACTS...Excessive runoff may result in flooding of rivers,\ncreeks, streams, and other low-lying and flood-prone locations.\nCreeks and streams may rise out of their banks. Extensive street\nflooding and flooding of creeks and rivers are possible. Area\ncreeks and streams are running high and could flood with more heavy\nrain.\n\n* ADDITIONAL DETAILS...\n- An Atmospheric River will bring widespread moderate to heavy rain\nto the region into tonight, tapering off Saturday morning.\nRainfall rates up to 1 inch per hour are possible, locally as\nhigh as 1.5-2 inches per hour in thunderstorms and along the\ncoastal slopes of the mountains. Additional rainfall of 2.5-4\ninches is expected in the lower elevations, and 5-8 inches in the\nmountains.\n\n- Https://www.weather.gov/safety/flood",
+        "instruction": "You should monitor later forecasts and be prepared to take action\nshould Flash Flood Warnings be issued.",
+        "response": "Prepare",
+        "note": null,
+        "parameters": {
+          "AWIPSidentifier": [
+            "FFASGX"
+          ],
+          "WMOidentifier": [
+            "WGUS66 KSGX 010852"
+          ],
+          "NWSheadline": [
+            "FLOOD WATCH REMAINS IN EFFECT THROUGH SATURDAY MORNING"
+          ],
+          "BLOCKCHANNEL": [
+            "EAS",
+            "NWEM",
+            "CMAS"
+          ],
+          "EAS-ORG": [
+            "WXR"
+          ],
+          "VTEC": [
+            "/O.CON.KSGX.FA.A.0003.000000T0000Z-270102T1600Z/"
+          ],
+          "eventEndingTime": [
+            "2027-01-02T08:00:00-08:00"
+          ],
+          "expiredReferences": [
+            "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.b407c54aa0a5cd132aae3b5287cbac8890129eb2.001.1,2026-12-31T01:44:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.7a34487a09a36cfb4411b21a1a2835dcd936ae89.001.1,2026-12-30T12:08:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.e690d3b55cf2f8be5d5e0feb5f6f28a428200956.001.1,2026-12-30T03:33:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.ed846638bf9526ff04f9bc92b702caa6e1de9906.003.1,2026-12-29T10:24:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.cc2b371920ad2e9af40a38acef030148e6f78831.001.1,2026-12-29T02:06:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.a885f45e90b782d955962faa6319bb40260b9244.001.1,2026-12-28T21:00:00-08:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.4f5660d174d750460f69a260451c692ef9b2522e.001.1,2026-12-28T12:37:00-08:00"
+          ]
+        },
+        "scope": "Public",
+        "code": "IPAWSv1.0",
+        "language": "en-US",
+        "web": "http://www.weather.gov",
+        "eventCode": {
+          "SAME": [
+            "FFA"
+          ],
+          "NationalWeatherService": [
+            "FAA"
+          ]
+        }
+      }
+    }
+  ],
+  "title": "Current watches, warnings, and advisories for 34.05 N, 117.5 W",
+  "updated": "2027-01-01T22:32:28+00:00"
+}

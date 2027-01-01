@@ -1,0 +1,40 @@
+{
+  "result": {
+    "eventtime": 1234600.5,
+    "status": {
+      "webhooks": {
+        "state": "ready",
+        "state_message": "Printer is ready"
+      },
+      "print_stats": {
+        "filename": "3DBenchy.gcode",
+        "total_duration": 610.0,
+        "print_duration": 600.0,
+        "filament_used": 1400.25,
+        "state": "paused",
+        "message": ""
+      },
+      "virtual_sdcard": {
+        "file_path": "3DBenchy.gcode",
+        "progress": 0.5,
+        "is_active": true,
+        "file_position": 146971,
+        "file_size": 293943
+      },
+      "display_status": {
+        "progress": 0.5,
+        "message": "Paused"
+      },
+      "extruder": {
+        "temperature": 205.0,
+        "target": 205.0,
+        "power": 0.2
+      },
+      "heater_bed": {
+        "temperature": 60.0,
+        "target": 60.0,
+        "power": 0.2
+      }
+    }
+  }
+}
