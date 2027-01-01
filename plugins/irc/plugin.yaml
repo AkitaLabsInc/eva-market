@@ -1,0 +1,161 @@
+name: irc
+label: IRC
+kind: platform
+version: 0.1.0
+author: Akita Labs
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/irc
+license: MIT
+description: >
+  IRC as an Eva platform: connect to any IRC server (ircd) as Eva's own nick with a
+  bundled standard-library client (no third-party dependency; socket + ssl + select +
+  threading). Plain TCP or TLS (ports 6667/6697 by default, certificate verification
+  on unless use_tls_verify is off), optional server password (PASS) and SASL PLAIN,
+  NICK/USER registration with nick fallback, keepalive PING/PONG, JOIN of the
+  configured channels, parsing of PRIVMSG, NOTICE, JOIN, PART, NICK, QUIT, TOPIC,
+  KICK, names and the usual numerics, IRC formatting stripping, CTCP ACTION and
+  splitting long messages to the 512-byte IRC line limit. Inbound PRIVMSGs from
+  allowlisted nicks start Eva turns (channel messages only when they mention the bot's
+  nick unless mention_required is off; private messages always); replies go back to
+  the channel or nick. Adds the irc toolset (irc_status, irc_channels, irc_send,
+  irc_history, irc_join, irc_part) and `eva irc status|channels|send|history`.
+  Disclosure: one outbound IRC connection per gateway to the configured server:port
+  over TCP or TLS, plus a short-lived connection for cron/standalone sends,
+  `eva irc send`, and irc_send when the gateway connection is not in this process;
+  server password in EVA_IRC_SERVER_PASSWORD (or platforms.irc.token) and SASL
+  password in EVA_IRC_SASL_PASSWORD; inbound turns are gated by the nick allowlist
+  EVA_IRC_ALLOWED_USERS (empty refuses every sender); channel messages, notices and
+  connection state are kept in a local SQLite ring buffer (default 200 messages per
+  channel) at services.data_dir/irc_state.sqlite3; no subprocesses, no telemetry, no
+  other network targets.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - irc_channels
+  - irc_history
+  - irc_join
+  - irc_part
+  - irc_send
+  - irc_status
+provides_hooks: []
+provides_middleware: []
+optional_env:
+  - name: EVA_IRC_SERVER
+    description: "IRC server hostname (overrides the plugin setting server)"
+    prompt: "IRC server hostname"
+    password: false
+  - name: EVA_IRC_PORT
+    description: "IRC server port (default: 6667 plain, 6697 with TLS)"
+    prompt: "IRC server port (optional)"
+    password: false
+  - name: EVA_IRC_TLS
+    description: "Connect over TLS (true/false; default false)"
+    prompt: "IRC TLS (true/false)"
+    password: false
+  - name: EVA_IRC_NICK
+    description: "Nickname Eva registers with (default: eva)"
+    prompt: "IRC nick (default eva)"
+    password: false
+  - name: EVA_IRC_CHANNELS
+    description: "Comma-separated channels to join after registration (e.g. #eva,#ops)"
+    prompt: "IRC channels (optional)"
+    password: false
+  - name: EVA_IRC_DEFAULT_CHANNEL
+    description: "Channel used for proactive sends when no home channel is set"
+    prompt: "IRC default channel (optional)"
+    password: false
+  - name: EVA_IRC_SASL_USERNAME
+    description: "SASL PLAIN account name; enables SASL when EVA_IRC_SASL_PASSWORD is set"
+    prompt: "IRC SASL username (optional)"
+    password: false
+  - name: EVA_IRC_SASL_PASSWORD
+    description: "SASL PLAIN password for EVA_IRC_SASL_USERNAME"
+    prompt: "IRC SASL password (optional)"
+    password: true
+  - name: EVA_IRC_SERVER_PASSWORD
+    description: "Server password sent as PASS during registration (optional)"
+    prompt: "IRC server password (optional)"
+    password: true
+  - name: EVA_IRC_ALLOWED_USERS
+    description: "Comma-separated IRC nicks allowed to start Eva turns (empty refuses every sender; * allows everyone)"
+    prompt: "IRC allowed nicks"
+    password: false
+  - name: EVA_IRC_HOME_CHANNEL
+    description: "Home channel (e.g. #eva) for cron deliver=irc and proactive messages"
+    prompt: "IRC home channel (optional)"
+    password: false
+config_schema:
+  server:
+    type: str
+    default: ""
+    description: "IRC server hostname, e.g. irc.example.org (env EVA_IRC_SERVER overrides)"
+  port:
+    type: int
+    default: 0
+    description: "TCP port; 0 = 6667 (plain) or 6697 (tls); env EVA_IRC_PORT overrides"
+  tls:
+    type: bool
+    default: false
+    description: "Connect over TLS (certificate verification is controlled by use_tls_verify; env EVA_IRC_TLS overrides)"
+  use_tls_verify:
+    type: bool
+    default: true
+    description: "Verify the server certificate and hostname; false disables verification (UNSAFE, lab use only)"
+  tls_ca_file:
+    type: str
+    default: ""
+    description: "PEM CA bundle for a private CA or self-signed server certificate; blank = system trust store"
+  nick:
+    type: str
+    default: "eva"
+    description: "Nickname Eva registers with; a nick in use (433) falls back to eva_, eva__… (env EVA_IRC_NICK overrides)"
+  username:
+    type: str
+    default: "eva"
+    description: "Ident / USER name sent during registration"
+  realname:
+    type: str
+    default: "Eva"
+    description: "Real name (USER trailing field)"
+  channels:
+    type: list
+    default: []
+    description: "Channels joined after registration (YAML list or comma-separated string, e.g. [\"#eva\", \"#ops\"]); env EVA_IRC_CHANNELS overrides"
+  default_channel:
+    type: str
+    default: ""
+    description: "Channel used for proactive sends and as the irc_history default when EVA_IRC_HOME_CHANNEL is unset (env EVA_IRC_DEFAULT_CHANNEL overrides)"
+  sasl_username:
+    type: str
+    default: ""
+    description: "SASL PLAIN account name; blank skips SASL. The password is EVA_IRC_SASL_PASSWORD (env EVA_IRC_SASL_USERNAME overrides)"
+  mention_required:
+    type: bool
+    default: true
+    description: "In channels, only messages that mention the bot's nick (e.g. 'eva: hi') start a turn; private messages always reach the agent. false lets every channel message through"
+  reconnect_seconds:
+    type: float
+    default: 2.0
+    description: "Base delay in seconds before reconnecting after a dropped connection (doubles up to reconnect_max_seconds)"
+  reconnect_max_seconds:
+    type: float
+    default: 60.0
+    description: "Maximum reconnect delay in seconds"
+  message_limit:
+    type: int
+    default: 400
+    description: "Maximum bytes of text per IRC message line (0 = automatic from the 512-byte line limit; the full relayed line always stays within 512 bytes including CRLF)"
+  history_limit:
+    type: int
+    default: 200
+    description: "Messages kept per channel in the local SQLite ring buffer"
+  ping_interval:
+    type: float
+    default: 120.0
+    description: "Seconds between client keepalive PINGs (0 disables keepalive)"
+  connect_timeout:
+    type: float
+    default: 15.0
+    description: "Seconds allowed for the TCP/TLS connect and registration handshake"
+  dedupe_seconds:
+    type: float
+    default: 1.0
+    description: "Window in seconds where an identical message from the same nick in the same chat counts as a duplicate (0 disables)"

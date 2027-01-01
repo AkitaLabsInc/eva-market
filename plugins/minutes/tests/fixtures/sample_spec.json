@@ -1,0 +1,20 @@
+{
+  "title": "Design Review",
+  "date": "2027-02-03",
+  "time": "09:30",
+  "attendees": ["Dana Lee <dana@example.com>", "Sam Park"],
+  "summary": "Reviewed the onboarding flow and agreed on two changes.",
+  "agenda": ["Walk through onboarding screens", "Decide on copy changes"],
+  "decisions": [
+    {"decision": "Simplify the welcome screen", "rationale": "Fewer choices up front", "owner": "Dana Lee"}
+  ],
+  "actions": [
+    {"action": "Update welcome screen copy", "owner": "Sam Park", "due": "2027-02-10"},
+    {"action": "Prototype the two-step signup", "owner": "Dana Lee", "due": "2027-02-12"}
+  ],
+  "risks": [
+    {"risk": "Copy review may delay development", "impact": "medium", "likelihood": "medium", "mitigation": "Review copy in parallel"}
+  ],
+  "questions": ["Do we need legal review for the new copy?"],
+  "chat_log": "[09:30] Dana Lee: Let us start with the welcome screen.\n[09:42] Sam Park: Agreed, two steps is enough."
+}

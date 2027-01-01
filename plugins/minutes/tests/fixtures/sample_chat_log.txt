@@ -1,0 +1,3 @@
+[10:00] Alice Smith: Morning all, starting the standup.
+[10:01] Bob Jones: API deploy finished last night.
+[10:02] Priya Nair: Docs are still blocked on screenshots.

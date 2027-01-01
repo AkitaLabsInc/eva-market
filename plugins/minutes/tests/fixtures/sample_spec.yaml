@@ -1,0 +1,46 @@
+title: Q1 Launch Sync
+date: 2027-01-15
+time: 14:00
+end_time: 15:00
+timezone: UTC
+location: Room 4
+service: Zoom
+organizer: Alice Smith
+attendees:
+  - Alice Smith <alice@example.com>
+  - Bob Jones (Product)
+  - Priya Nair <priya@example.com>
+summary: |
+  The team confirmed the May 1 launch date and assigned the launch checklist.
+agenda:
+  - item: Review Q1 launch timeline
+    presenter: Alice Smith
+    duration_minutes: 15
+  - Launch checklist and owners
+decisions:
+  - decision: Launch on May 1
+    rationale: Venue and campaign window are confirmed
+    owner: Alice Smith
+actions:
+  - action: Finalise launch checklist
+    owner: Priya Nair
+    due: 2027-02-14
+  - "Bob Jones: Brief the sales team by 2027-02-20"
+risks:
+  - risk: Venue deposit deadline could slip
+    impact: high
+    likelihood: medium
+    mitigation: Pay deposit this week
+    owner: Alice Smith
+questions:
+  - question: Who signs off the press release?
+    owner: Bob Jones
+    status: open
+next_steps:
+  - step: Circulate the updated launch plan
+    owner: Alice Smith
+    due: 2027-01-20
+transcript: |
+  00:00:05 Alice Smith: Good morning everyone, thanks for joining the Q1 launch sync.
+  00:00:18 Bob Jones: The venue is confirmed for May 1.
+  00:01:02 Alice Smith: Let us record that as a decision.
