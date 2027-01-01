@@ -1,0 +1,220 @@
+header {
+  gtfs_realtime_version: "2.0"
+  incrementality: FULL_DATASET
+  timestamp: 1798845254
+}
+entity {
+  id: "83464"
+  alert {
+    active_period {
+      start: 1798844572
+    }
+    informed_entity {
+      route_id: "4"
+      stop_id: "13862"
+    }
+    informed_entity {
+      route_id: "4"
+      stop_id: "13861"
+    }
+    informed_entity {
+      route_id: "4"
+      stop_id: "13844"
+    }
+    informed_entity {
+      route_id: "4"
+      stop_id: "13843"
+    }
+    cause: POLICE_ACTIVITY
+    effect: NO_SERVICE
+    header_text {
+      translation {
+        text: "Line 4 Sheppard: No service between Sheppard-Yonge and Bayview stations due to a security incident at Sheppard-Yonge station. Thank you for your patience."
+        language: "en"
+      }
+    }
+  }
+}
+entity {
+  id: "83463"
+  alert {
+    active_period {
+      start: 1798844543
+    }
+    informed_entity {
+      route_id: "1"
+      stop_id: "13859"
+    }
+    informed_entity {
+      route_id: "1"
+      stop_id: "13860"
+    }
+    cause: POLICE_ACTIVITY
+    effect: NO_SERVICE
+    header_text {
+      translation {
+        text: "Line 1 Yonge-University: Trains are not stopping at Sheppard-Yonge station due to a security incident. Thank you for your patience."
+        language: "en"
+      }
+    }
+  }
+}
+entity {
+  id: "100"
+  alert {
+    active_period {
+      start: 1773547200
+      end: 1804221000
+    }
+    informed_entity {
+      route_id: "88"
+    }
+    effect: MODIFIED_SERVICE
+    header_text {
+      translation {
+        text: "88 South Leaside – Route change, due to Ontario Line construction"
+        language: "en"
+      }
+    }
+    description_text {
+      translation {
+        text: "The routing of the 88 South Leaside will be adjusted to accommodate the temporary full closure of Beth Nealson Drive for Ontario Line construction. \n \n88A South Leaside will be adjusted to operate between St Clair Station and Thorncliffe Park. \n \n88B South Leaside will be adjusted to operate between St Clair Station and Wicksteed Avenue via Laird Station. \n \nTo accommodate local travel, temporary service on the new 156 Millwood will begin, operating between Thorncliffe Park and Wicksteed Avenue via Laird Station. \n \nService on the 156 Millwood will operate every 25 to 30 minutes approximately between 5 a.m. and 7 p.m. on weekdays, 5:30 a.m. and 7 p.m. on Saturdays, and 7 a.m. and 7 p.m. on Sundays."
+        language: "en"
+      }
+    }
+    url {
+      translation {
+        text: "https://www.ttc.ca/service-advisories/Service-Changes/88-Route-change-due-to-Ontario-Line-construction"
+        language: "en"
+      }
+    }
+    image {
+      localized_image {
+        url: "https://cdn.ttc.ca/-/media/Project/TTC/DevProto/Images/Home/Service-alerts/Route-Diversions/2026/March/88-South-Leaside-RC-031526-PoleCard-PG.jpg?rev=8ad9ea77e27d4a7d9f16ac5ab2dfefca"
+        media_type: "image/jpeg"
+        language: "en"
+      }
+    }
+    image_alternative_text {
+      translation {
+        text: "advisory image"
+        language: "en"
+      }
+    }
+  }
+}
+entity {
+  id: "108"
+  alert {
+    active_period {
+      start: 1797829200
+      end: 1799037000
+    }
+    informed_entity {
+      route_id: "941"
+    }
+    effect: MODIFIED_SERVICE
+    header_text {
+      translation {
+        text: "941 Keele Express – Service suspended, due to reduced seasonal demand"
+        language: "en"
+      }
+    }
+    description_text {
+      translation {
+        text: "Service on the 941 Keele Express will be suspended on weekdays due to reduced seasonal demand. \n \nCustomers can continue to use alternative service on 41 Keele during these times."
+        language: "en"
+      }
+    }
+    url {
+      translation {
+        text: "https://www.ttc.ca/service-advisories/Service-Changes/941-Service-suspended-due-to-reduced-seasonal-demand"
+        language: "en"
+      }
+    }
+  }
+}
+entity {
+  "id": "00005",
+  "alert": {
+    "activePeriod": [
+      {
+        "start": "1791194400",
+        "end": "1793505599"
+      }
+    ],
+    "informedEntity": [
+      {
+        "routeId": "5"
+      }
+    ],
+    "cause": "OTHER_CAUSE",
+    "effect": "NO_EFFECT",
+    "url": {
+      "translation": [
+        {
+          "text": "https://ca.decipherinc.com/survey/selfserve/53b/260953?loc=2&pid=11017EN",
+          "language": "en"
+        }
+      ]
+    },
+    "headerText": {
+      "translation": [
+        {
+          "text": "Tell us about your experience riding on Line 5.",
+          "language": "en"
+        }
+      ]
+    },
+    "descriptionText": {
+      "translation": [
+        {
+          "text": "Click here to complete the survey!",
+          "language": "en"
+        }
+      ]
+    }
+  }
+}
+entity {
+  "id": "00006",
+  "alert": {
+    "activePeriod": [
+      {
+        "start": "1791194400",
+        "end": "1793505599"
+      }
+    ],
+    "informedEntity": [
+      {
+        "routeId": "6"
+      }
+    ],
+    "cause": "OTHER_CAUSE",
+    "effect": "NO_EFFECT",
+    "url": {
+      "translation": [
+        {
+          "text": "https://ca.decipherinc.com/survey/selfserve/53b/260953?loc=2&pid=11017EN",
+          "language": "en"
+        }
+      ]
+    },
+    "headerText": {
+      "translation": [
+        {
+          "text": "Tell us about your experience riding on Line 6.",
+          "language": "en"
+        }
+      ]
+    },
+    "descriptionText": {
+      "translation": [
+        {
+          "text": "Click here to complete the survey!",
+          "language": "en"
+        }
+      ]
+    }
+  }
+}

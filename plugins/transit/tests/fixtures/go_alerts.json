@@ -1,0 +1,77 @@
+{
+  "header": {
+    "gtfs_realtime_version": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": 1798845400
+  },
+  "entity": [
+    {
+      "id": "GO-AL-1",
+      "alert": {
+        "active_period": [
+          {
+            "start": 1798800000,
+            "end": 1798900000
+          }
+        ],
+        "informed_entity": [
+          {
+            "route_id": "LW"
+          },
+          {
+            "route_id": "LW",
+            "stop_id": "WE"
+          }
+        ],
+        "cause": "WEATHER",
+        "effect": "SIGNIFICANT_DELAYS",
+        "severity_level": "WARNING",
+        "header_text": {
+          "translation": [
+            {
+              "text": "Lakeshore West delays",
+              "language": "en"
+            },
+            {
+              "text": "Retards Lakeshore West",
+              "language": "fr"
+            }
+          ]
+        },
+        "description_text": {
+          "translation": [
+            {
+              "text": "Expect 15 minute delays.",
+              "language": "en"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "GO-AL-2",
+      "alert": {
+        "active_period": [
+          {
+            "start": 1791000000,
+            "end": 1792000000
+          }
+        ],
+        "informed_entity": [
+          {
+            "route_id": "KI"
+          }
+        ],
+        "effect": "NO_SERVICE",
+        "header_text": {
+          "translation": [
+            {
+              "text": "Old Kitchener alert",
+              "language": "en"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

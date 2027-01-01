@@ -1,0 +1,182 @@
+{
+  "sha": "02e9e0f88b741841563ff0a2043e2079fb698474",
+  "tree": [
+    {
+      "path": "catalogs/sources/gtfs/realtime/ca-ontario-toronto-transit-commission-gtfs-rt-vp-2140.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9605f1f298dc6a53feaff4fac0bd09bd0603913",
+      "size": 454,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/c9605f1f298dc6a53feaff4fac0bd09bd0603913"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/ca-ontario-toronto-transit-commission-gtfs-2253.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3176df691ea41436307b450d5af20cbae9e40f94",
+      "size": 964,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/3176df691ea41436307b450d5af20cbae9e40f94"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/ca-ontario-toronto-transit-commission-gtfs-732.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37729c54065219f79df96c7907bd15285cf9b313",
+      "size": 906,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/37729c54065219f79df96c7907bd15285cf9b313"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/ca-quebec-stm-gtfs-rt-vp-3347.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1f5de6626d08370a9c1ef085c80c5dcf488569c9",
+      "size": 538,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/1f5de6626d08370a9c1ef085c80c5dcf488569c9"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/ca-quebec-stm-gtfs-rt-sa-3345.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2fee860663e1ac231063c4d880a80b48da94a2a",
+      "size": 534,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/d2fee860663e1ac231063c4d880a80b48da94a2a"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/ca-quebec-stm-gtfs-rt-tu-3346.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16dc25766787b16f5bb0f5a4b289e77f62146f06",
+      "size": 533,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/16dc25766787b16f5bb0f5a4b289e77f62146f06"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/ca-quebec-societe-de-transport-de-montreal-stm-gtfs-2126.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "10a1acb8f8c45eccfa0f0658f8c422432d55eb44",
+      "size": 927,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/10a1acb8f8c45eccfa0f0658f8c422432d55eb44"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/ca-british-columbia-translink-vancouver-gtfs-rt-sa-3348.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c421d2ffdf5a2760b11c3957525b61d6fa34d282",
+      "size": 555,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/c421d2ffdf5a2760b11c3957525b61d6fa34d282"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/ca-british-columbia-translink-vancouver-gtfs-rt-tu-3349.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6baf0b9aa8781a382cc8cfb2703884f808398778",
+      "size": 557,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/6baf0b9aa8781a382cc8cfb2703884f808398778"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/ca-british-columbia-translink-vancouver-gtfs-rt-vp-3350.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45ad045d7fc55009ce4377061dfa196418a952ea",
+      "size": 557,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/45ad045d7fc55009ce4377061dfa196418a952ea"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/ca-british-columbia-translink-vancouver-gtfs-1222.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14941d8db20ed43a129c747211f9edd8fe44d367",
+      "size": 996,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/14941d8db20ed43a129c747211f9edd8fe44d367"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/au-canberra-transport-for-canberra-gtfs-rt-tu-2676.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9522b3bcadb40f04331a8571453b8a40935a116f",
+      "size": 658,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/9522b3bcadb40f04331a8571453b8a40935a116f"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/au-australian-capital-territory-canberra-metro-light-rail-gtfs-rt-vp-sa-tu-1423.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b49824cdba86f3efdec62407c8cf29d0252f8b66",
+      "size": 590,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/b49824cdba86f3efdec62407c8cf29d0252f8b66"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/au-australian-capital-territory-transport-canberra-gtfs-2675.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86a6951f86799a5511f3598a2595f4915144b677",
+      "size": 1109,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/86a6951f86799a5511f3598a2595f4915144b677"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/ae-abu-dhabi-emirate-department-of-municipalities-and-transport-gtfs-1329.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c76b54752e69bcd0ad0fa553931adbc9d26e3f5",
+      "size": 1015,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/7c76b54752e69bcd0ad0fa553931adbc9d26e3f5"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/fr-ile-de-france-transilien-sncf-gtfs-1069.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6b622465587ef0a5d09cfcaf02814352ba066c35",
+      "size": 896,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/6b622465587ef0a5d09cfcaf02814352ba066c35"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/us-oregon-trimet-portland-streetcar-gtfs-247.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fe77b98d3fa5fd08338d273b01977d411405d201",
+      "size": 760,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/fe77b98d3fa5fd08338d273b01977d411405d201"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/us-oregon-trimet-gtfs-rt-sa-1709.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2bba14402043428b75187e862be5a9cf45d2a347",
+      "size": 493,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/2bba14402043428b75187e862be5a9cf45d2a347"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/us-oregon-trimet-gtfs-rt-tu-1708.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b827f30a0bf1a1e5ff3cc21b91c7f50c270754c5",
+      "size": 488,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/b827f30a0bf1a1e5ff3cc21b91c7f50c270754c5"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/us-oregon-trimet-gtfs-rt-vp-1710.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9d8ab194ec44fa5e7cd1f66dcae3ff826843e091",
+      "size": 494,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/9d8ab194ec44fa5e7cd1f66dcae3ff826843e091"
+    },
+    {
+      "path": "catalogs/sources/gtfs/realtime/us-maine-island-explorer-gtfs-rt-tu-3213-.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdd61585aa80c93b2f93cb00ea5fb52b0162de2d",
+      "size": 409,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/cdd61585aa80c93b2f93cb00ea5fb52b0162de2d"
+    },
+    {
+      "path": "catalogs/sources/gtfs/schedule/us-virginia-fredericksburg-regional-transit-gtfs-2430.json.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61b9819debbb1447d5de05032a6cb4ab90db27af",
+      "size": 932,
+      "url": "https://api.github.com/repos/MobilityData/mobility-database-catalogs/git/blobs/61b9819debbb1447d5de05032a6cb4ab90db27af"
+    }
+  ],
+  "truncated": false
+}

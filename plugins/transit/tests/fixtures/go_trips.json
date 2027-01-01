@@ -1,0 +1,47 @@
+{
+  "header": {
+    "gtfs_realtime_version": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": 1798845400
+  },
+  "entity": [
+    {
+      "id": "1",
+      "trip_update": {
+        "trip": {
+          "trip_id": "go-trip-1",
+          "route_id": "LW",
+          "schedule_relationship": "SCHEDULED",
+          "direction_id": 0
+        },
+        "vehicle": {
+          "id": "801",
+          "label": "801"
+        },
+        "timestamp": 1798845390,
+        "delay": 120,
+        "stop_time_update": [
+          {
+            "stop_sequence": 5,
+            "stop_id": "EX",
+            "arrival": {
+              "time": 1798845700
+            },
+            "departure": {
+              "time": 1798845720
+            },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "WE",
+            "arrival": {
+              "time": 1798846000
+            },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ]
+      }
+    }
+  ]
+}

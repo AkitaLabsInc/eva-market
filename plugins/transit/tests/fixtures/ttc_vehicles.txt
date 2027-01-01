@@ -1,0 +1,380 @@
+header {
+  gtfs_realtime_version: "2.0"
+  incrementality: FULL_DATASET
+  timestamp: 1798845229
+}
+entity {
+  id: "1"
+  vehicle {
+    trip {
+      trip_id: "89716060"
+      schedule_relationship: SCHEDULED
+      route_id: "96"
+    }
+    position {
+      latitude: 43.750877
+      longitude: -79.61424
+      bearing: 254.0
+      speed: 0.0
+    }
+    current_stop_sequence: 2
+    current_status: IN_TRANSIT_TO
+    timestamp: 1798845208
+    stop_id: "8864"
+    vehicle {
+      id: "3638"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "2"
+  vehicle {
+    trip {
+      trip_id: "182609060"
+      schedule_relationship: SCHEDULED
+      route_id: "96"
+    }
+    position {
+      latitude: 43.74517
+      longitude: -79.4063
+      bearing: 291.0
+      speed: 0.0
+    }
+    current_stop_sequence: 1
+    current_status: STOPPED_AT
+    timestamp: 1798845214
+    stop_id: "3887"
+    vehicle {
+      id: "3631"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "3"
+  vehicle {
+    position {
+      latitude: 43.745872
+      longitude: -79.53207
+      bearing: 139.0
+      speed: 0.0
+    }
+    timestamp: 1798845208
+    vehicle {
+      id: "3632"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "4"
+  vehicle {
+    position {
+      latitude: 43.74514
+      longitude: -79.534
+      bearing: 65.0
+      speed: 0.0
+    }
+    timestamp: 1798845205
+    vehicle {
+      id: "3633"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "5"
+  vehicle {
+    trip {
+      trip_id: "11061060"
+      schedule_relationship: SCHEDULED
+      route_id: "927"
+    }
+    position {
+      latitude: 43.720448
+      longitude: -79.597176
+      bearing: 161.0
+      speed: 16.09344
+    }
+    current_stop_sequence: 22
+    current_status: IN_TRANSIT_TO
+    timestamp: 1798845206
+    stop_id: "8875"
+    vehicle {
+      id: "3634"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "6"
+  vehicle {
+    trip {
+      trip_id: "64963060"
+      schedule_relationship: SCHEDULED
+      route_id: "165"
+    }
+    position {
+      latitude: 43.739086
+      longitude: -79.53955
+      bearing: 169.0
+      speed: 7.59968
+    }
+    current_stop_sequence: 13
+    current_status: INCOMING_AT
+    timestamp: 1798845208
+    stop_id: "9333"
+    vehicle {
+      id: "3636"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "7"
+  vehicle {
+    trip {
+      trip_id: "46675060"
+      schedule_relationship: SCHEDULED
+      route_id: "96"
+    }
+    position {
+      latitude: 43.746803
+      longitude: -79.62202
+      bearing: 337.0
+      speed: 0.0
+    }
+    current_stop_sequence: 1
+    current_status: INCOMING_AT
+    timestamp: 1798845210
+    stop_id: "8084"
+    vehicle {
+      id: "3637"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "8"
+  vehicle {
+    trip {
+      trip_id: "171752060"
+      schedule_relationship: SCHEDULED
+      route_id: "102"
+    }
+    position {
+      latitude: 43.738895
+      longitude: -79.2173
+      bearing: 165.0
+      speed: 0.0
+    }
+    current_stop_sequence: 32
+    current_status: IN_TRANSIT_TO
+    timestamp: 1798845206
+    stop_id: "8609"
+    vehicle {
+      id: "3650"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "9"
+  vehicle {
+    trip {
+      trip_id: "161029060"
+      schedule_relationship: SCHEDULED
+      route_id: "85"
+    }
+    position {
+      latitude: 43.818867
+      longitude: -79.17876
+      bearing: 65.0
+      speed: 4.91744
+    }
+    current_stop_sequence: 2
+    current_status: IN_TRANSIT_TO
+    timestamp: 1798845214
+    stop_id: "5556"
+    vehicle {
+      id: "3651"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "10"
+  vehicle {
+    trip {
+      trip_id: "54090060"
+      schedule_relationship: SCHEDULED
+      route_id: "95"
+    }
+    position {
+      latitude: 43.75973
+      longitude: -79.30705
+      bearing: 252.0
+      speed: 9.83488
+    }
+    current_stop_sequence: 42
+    current_status: INCOMING_AT
+    timestamp: 1798845208
+    stop_id: "8932"
+    vehicle {
+      id: "3404"
+    }
+    occupancy_status: FEW_SEATS_AVAILABLE
+  }
+}
+entity {
+  id: "11"
+  vehicle {
+    position {
+      latitude: 43.794037
+      longitude: -79.243034
+      bearing: 334.0
+      speed: 0.0
+    }
+    timestamp: 1798845056
+    vehicle {
+      id: "3403"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "12"
+  vehicle {
+    trip {
+      trip_id: "12296060"
+      schedule_relationship: SCHEDULED
+      route_id: "102"
+    }
+    position {
+      latitude: 43.88693
+      longitude: -79.262886
+      bearing: 350.0
+      speed: 12.517119
+    }
+    current_stop_sequence: 67
+    current_status: IN_TRANSIT_TO
+    timestamp: 1798845210
+    stop_id: "2576"
+    vehicle {
+      id: "3402"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "17"
+  vehicle {
+    trip {
+      trip_id: "192344060"
+      schedule_relationship: SCHEDULED
+      route_id: "102"
+    }
+    position {
+      latitude: 43.712345
+      longitude: -79.27977
+      bearing: 73.0
+      speed: 0.0
+    }
+    current_stop_sequence: 1
+    current_status: INCOMING_AT
+    timestamp: 1798845209
+    stop_id: "43232"
+    vehicle {
+      id: "3408"
+    }
+    occupancy_status: FEW_SEATS_AVAILABLE
+  }
+}
+entity {
+  id: "22"
+  vehicle {
+    trip {
+      trip_id: "109652060"
+      schedule_relationship: SCHEDULED
+      route_id: "506"
+    }
+    position {
+      latitude: 43.65267
+      longitude: -79.43217
+      bearing: 253.0
+      speed: 0.0
+    }
+    current_stop_sequence: 50
+    current_status: STOPPED_AT
+    timestamp: 1798845211
+    stop_id: "4979"
+    vehicle {
+      id: "4508"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "28"
+  vehicle {
+    position {
+      latitude: 43.658978
+      longitude: -79.32668
+      bearing: 252.0
+      speed: 0.0
+    }
+    timestamp: 1798845201
+    vehicle {
+      id: "4501"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "29"
+  vehicle {
+    trip {
+      trip_id: "126582060"
+      schedule_relationship: SCHEDULED
+      route_id: "504"
+    }
+    position {
+      latitude: 43.669594
+      longitude: -79.35312
+      bearing: 146.0
+      speed: 6.7056
+    }
+    current_stop_sequence: 5
+    current_status: INCOMING_AT
+    timestamp: 1798845212
+    stop_id: "7808"
+    vehicle {
+      id: "4502"
+    }
+    occupancy_status: EMPTY
+  }
+}
+entity {
+  id: "287"
+  vehicle {
+    trip {
+      trip_id: "144701060"
+      schedule_relationship: SCHEDULED
+      route_id: "9"
+    }
+    position {
+      latitude: 43.77466
+      longitude: -79.25634
+      bearing: 247.0
+      speed: 0.0
+    }
+    current_stop_sequence: 1
+    current_status: INCOMING_AT
+    timestamp: 1798845210
+    stop_id: "3853"
+    vehicle {
+      id: "8517"
+    }
+  }
+}

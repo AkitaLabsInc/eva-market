@@ -1,0 +1,69 @@
+{
+  "feeds": [
+    {
+      "id": 12345,
+      "onestop_id": "f-dp3-ttc~rt",
+      "name": "Toronto Transit Commission",
+      "spec": "GTFS_RT",
+      "languages": [
+        "en"
+      ],
+      "urls": {
+        "realtime_vehicle_positions": "https://bustime.ttc.ca/gtfsrt/vehicles",
+        "realtime_trip_updates": "https://bustime.ttc.ca/gtfsrt/trips",
+        "realtime_alerts": "https://gtfsrt.ttc.ca/alerts/all",
+        "static_current": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/ttc-routes-and-schedules/resource/SurfaceGTFS.zip"
+      },
+      "license": {
+        "spdx_identifier": null,
+        "url": "https://open.toronto.ca/dataset/ttc-bustime-real-time-next-vehicle-arrival-nvas/",
+        "use_without_attribution": "no",
+        "create_derived_product": "yes",
+        "redistribution_allowed": "yes",
+        "commercial_use_allowed": "yes",
+        "share_alike_optional": "unknown",
+        "attribution_text": "Toronto Transit Commission",
+        "attribution_instructions": null
+      },
+      "authorization": null,
+      "feed_state": {
+        "feed_version": {
+          "id": 99123,
+          "sha1": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+          "url": "https://files.mobilitydatabase.org/mdb-2253/latest.zip",
+          "fetched_at": "2027-01-01T22:10:00Z"
+        }
+      },
+      "feed_versions": [
+        {
+          "id": 99123,
+          "sha1": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+          "fetched_at": "2027-01-01T22:10:00Z",
+          "url": "https://files.mobilitydatabase.org/mdb-2253/latest.zip",
+          "earliest_calendar_date": "2026-12-01",
+          "latest_calendar_date": "2027-06-30"
+        }
+      ]
+    },
+    {
+      "id": 12346,
+      "onestop_id": "f-dp3-ttc",
+      "name": "Toronto Transit Commission — schedule",
+      "spec": "GTFS",
+      "languages": [
+        "en"
+      ],
+      "urls": {
+        "static_current": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/ttc-routes-and-schedules/resource/SurfaceGTFS.zip"
+      },
+      "license": {
+        "spdx_identifier": "CC-BY-4.0",
+        "url": null,
+        "attribution_text": "Toronto Transit Commission"
+      },
+      "authorization": null,
+      "feed_state": null,
+      "feed_versions": []
+    }
+  ]
+}

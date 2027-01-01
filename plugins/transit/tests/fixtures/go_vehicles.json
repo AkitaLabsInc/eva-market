@@ -1,0 +1,58 @@
+{
+  "header": {
+    "gtfs_realtime_version": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": 1798845400,
+    "feed_version": "go-20270101"
+  },
+  "entity": [
+    {
+      "id": "1",
+      "vehicle": {
+        "trip": {
+          "trip_id": "go-trip-1",
+          "route_id": "LW",
+          "schedule_relationship": "SCHEDULED",
+          "direction_id": 0
+        },
+        "position": {
+          "latitude": 43.6453,
+          "longitude": -79.3806,
+          "bearing": 90.0,
+          "speed": 12.5
+        },
+        "timestamp": 1798845390,
+        "stop_id": "WE",
+        "vehicle": {
+          "id": "801",
+          "label": "801"
+        },
+        "current_stop_sequence": 4,
+        "current_status": "STOPPED_AT",
+        "occupancy_status": "MANY_SEATS_AVAILABLE"
+      }
+    },
+    {
+      "id": "2",
+      "vehicle": {
+        "trip": {
+          "trip_id": "go-trip-2",
+          "route_id": "UP",
+          "schedule_relationship": "SCHEDULED",
+          "direction_id": 1
+        },
+        "position": {
+          "latitude": 43.638,
+          "longitude": -79.39,
+          "bearing": 200.0,
+          "speed": 0.0
+        },
+        "timestamp": 1798845380,
+        "vehicle": {
+          "id": "901",
+          "label": "UP 901"
+        }
+      }
+    }
+  ]
+}

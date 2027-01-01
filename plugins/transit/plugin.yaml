@@ -1,0 +1,93 @@
+name: transit
+label: Transit
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/transit
+manifest_version: 2
+description: >
+  Transit for Eva: world-wide public-transit feed discovery, stop/departure lookup,
+  keyless TTC GTFS-Realtime and multi-agency service alerts. Six tools (toolset
+  transit: transit_feeds, transit_nearby, transit_departures, transit_ttc,
+  transit_alerts, transit_realtime) and the `eva transit feeds|nearby|departures|ttc|
+  alerts|realtime` CLI. Keyless data comes from the Mobility Database catalog
+  (raw.githubusercontent.com/MobilityData/mobility-database-catalogs per-feed JSON with a
+  fallback to the official CSV export at files.mobilitydatabase.org), the TTC GTFS-RT
+  textproto feeds (gtfsrt.ttc.ca, bustime.ttc.ca), and OpenStreetMap Nominatim for place
+  geocoding (nominatim.openstreetmap.org, only for nearby searches with a place name).
+  With a free TRANSITLAND_API_KEY the plugin also queries Transitland v2
+  (transit.land/api/v2/rest: feed search, nearby stops, stop departures, cached
+  download_latest_rt alerts.json; key sent as the apikey header). Optional agency keys
+  add GO Transit / Metrolinx (api.openmetrolinx.com OpenDataAPI JSON, GO_API_KEY in the
+  query string), STM Montreal (api.stm.info GTFS-RT protobuf, STM_API_KEY in the apiKey
+  header) and TransLink (gtfsapi.translink.ca protobuf, TRANSLINK_API_KEY in the query
+  string). Disclosure: read-only HTTPS requests to those hosts only, through Eva's HTTP
+  service or a public-address-guarded urllib fallback; no POSTs, no subprocesses, no
+  telemetry, no background jobs, no self-updating. The Mobility Database catalog index
+  is cached in profile plugin state for catalog_cache_ttl_seconds; the CSV export and
+  raw per-feed catalog JSON are cached under services.data_dir/catalog/; geocodes are
+  cached in profile plugin state for geocode_cache_ttl_seconds. Realtime feeds (TTC,
+  Transitland, GO, STM, TransLink) are fetched fresh on every call. API keys live in the
+  profile .env through Eva secrets and are never logged, echoed or returned (endpoints
+  reported to callers omit key parameters). All feeds are third-party data that may lag,
+  omit updates or be unavailable; results are informational and not for safety-critical,
+  operational or legal use.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: TRANSITLAND_API_KEY
+    description: "Free Transitland v2 API key (https://www.transit.land/documentation/rest-api/) for transit_nearby, transit_departures, Transitland feed search and Transitland alert snapshots"
+    prompt: "Transitland API key"
+    password: true
+  - name: GO_API_KEY
+    description: "GO Transit / Metrolinx OpenDataAPI key (https://api.openmetrolinx.com/OpenDataAPI/Help) for GO realtime vehicles, trip updates and alerts"
+    prompt: "GO Transit / Metrolinx OpenDataAPI key"
+    password: true
+  - name: STM_API_KEY
+    description: "STM (Montreal) API Hub key (https://portail.developpeurs.stm.info/apihub/) for STM GTFS-RT vehicle positions and trip updates"
+    prompt: "STM API key"
+    password: true
+  - name: TRANSLINK_API_KEY
+    description: "TransLink Open API key (https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources) for TransLink vehicle positions, trip updates and alerts"
+    prompt: "TransLink API key"
+    password: true
+provides_tools:
+  - transit_alerts
+  - transit_departures
+  - transit_feeds
+  - transit_nearby
+  - transit_realtime
+  - transit_ttc
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  catalog_cache_ttl_seconds:
+    type: int
+    default: 86400
+    label: "Mobility Database catalog cache TTL (seconds)"
+    description: "Seconds the catalog tree index, per-feed JSON and CSV export stay cached. 0 disables caching; 0-604800, default 86400 (24 h)."
+  geocode_cache_ttl_seconds:
+    type: int
+    default: 2592000
+    label: "Place geocode cache TTL (seconds)"
+    description: "Seconds a Nominatim place lookup stays cached in profile state. 0 disables; 0-31536000, default 2592000 (30 days)."
+  catalog_detail_fetch_limit:
+    type: int
+    default: 30
+    label: "Per-feed catalog JSON fetch budget"
+    description: "Maximum matching catalog entries fetched individually from raw.githubusercontent.com per transit_feeds call before switching to the single-request Mobility Database CSV export. 1-100, default 30."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for every upstream request, 1-120, default 15."
+tags:
+  - transit
+  - gtfs
+  - gtfs-rt
+  - departures
+  - alerts
+  - ttc
+  - transitland
+  - mobility-database
+  - commands

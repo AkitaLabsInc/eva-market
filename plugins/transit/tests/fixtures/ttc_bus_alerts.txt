@@ -1,0 +1,135 @@
+header {
+  gtfs_realtime_version: "2.0"
+  incrementality: FULL_DATASET
+  timestamp: 1798845348
+}
+entity {
+  id: "DevAPI-A7A47D84-4C20-4E7B-A011-BE3F74D8425A"
+  alert {
+    informed_entity {
+      agency_id: "1"
+      route_id: "7"
+      stop_id: "3718"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "84"
+      stop_id: "3748"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "104"
+      stop_id: "3975"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "984"
+      stop_id: "3754"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "84"
+      stop_id: "3755"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "84"
+      stop_id: "3755"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "108"
+      stop_id: "3756"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "84"
+      stop_id: "3755"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "108"
+      stop_id: "3756"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "106"
+      stop_id: "3751"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "107"
+      stop_id: "3753"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "984"
+      stop_id: "3750"
+    }
+    informed_entity {
+      agency_id: "1"
+      route_id: "105"
+      stop_id: "3749"
+    }
+    cause: UNKNOWN_CAUSE
+    effect: UNKNOWN_EFFECT
+    header_text {
+      translation {
+        text: "Have proof of payment ready for"
+        language: "en"
+      }
+    }
+    description_text {
+      translation {
+        text: "Have proof of payment ready for inspection."
+        language: "en"
+      }
+    }
+  }
+}
+entity {
+  id: "DevAPI-43495798-AC4F-433E-B08C-A15A8A7A676A"
+  alert {
+    informed_entity {
+      agency_id: "1"
+      route_id: "79"
+    }
+    cause: UNKNOWN_CAUSE
+    effect: UNKNOWN_EFFECT
+    header_text {
+      translation {
+        text: "79 Scarlett Rd: Detour northboun"
+        language: "en"
+      }
+    }
+    description_text {
+      translation {
+        text: "79 Scarlett Rd: Detour northbound via Runnymede Rd, St Clair Ave W and Castleton Ave due to construction."
+        language: "en"
+      }
+    }
+  }
+}
+entity {
+  id: "DevAPI-18BDB204-26A0-497A-A260-C5BED48F808F"
+  alert {
+    informed_entity {
+      agency_id: "1"
+      route_id: "501"
+    }
+    cause: UNKNOWN_CAUSE
+    effect: UNKNOWN_EFFECT
+    header_text {
+      translation {
+        text: "501 Queen: Detour eastbound via"
+        language: "en"
+      }
+    }
+    description_text {
+      translation {
+        text: "501 Queen: Detour eastbound via King St E and Church St while we deal with an operational problem."
+        language: "en"
+      }
+    }
+  }
+}

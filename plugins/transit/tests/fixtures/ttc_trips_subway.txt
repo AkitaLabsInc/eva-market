@@ -1,0 +1,603 @@
+header {
+  gtfs_realtime_version: "2.0"
+  incrementality: FULL_DATASET
+  timestamp: 1798845259
+}
+entity {
+  id: "subway-194419344|West"
+  trip_update {
+    trip {
+      trip_id: "194419344"
+      route_id: "6"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "16294"
+      stop_sequence: 16
+      arrival {
+        time: 1796151049
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "16292"
+      stop_sequence: 17
+      arrival {
+        time: 1796151169
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "16292"
+      stop_sequence: 17
+      arrival {
+        time: 1796151169
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "16"
+      label: "16"
+    }
+  }
+}
+entity {
+  id: "subway-194418371|West"
+  trip_update {
+    trip {
+      trip_id: "194418371"
+      route_id: "2"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13766"
+      stop_sequence: 21
+      arrival {
+        time: 1798845259
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13767"
+      stop_sequence: 22
+      arrival {
+        time: 1798845319
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13770"
+      stop_sequence: 23
+      arrival {
+        time: 1798845379
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13771"
+      stop_sequence: 24
+      arrival {
+        time: 1798845499
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13774"
+      stop_sequence: 25
+      arrival {
+        time: 1798845559
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13775"
+      stop_sequence: 26
+      arrival {
+        time: 1798845619
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13778"
+      stop_sequence: 27
+      arrival {
+        time: 1798845679
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13779"
+      stop_sequence: 28
+      arrival {
+        time: 1798845799
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13782"
+      stop_sequence: 29
+      arrival {
+        time: 1798845919
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "208"
+      label: "208"
+    }
+  }
+}
+entity {
+  id: "subway-194418376|West"
+  trip_update {
+    trip {
+      trip_id: "194418376"
+      route_id: "2"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13865"
+      stop_sequence: 1
+      arrival {
+        time: 1798845259
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "216"
+      label: "216"
+    }
+  }
+}
+entity {
+  id: "subway-194406757|North"
+  trip_update {
+    trip {
+      trip_id: "194406757"
+      route_id: "1"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13839"
+      stop_sequence: 8
+      arrival {
+        time: 1798845378
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13838"
+      stop_sequence: 9
+      arrival {
+        time: 1798845498
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13835"
+      stop_sequence: 10
+      arrival {
+        time: 1798845618
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13834"
+      stop_sequence: 11
+      arrival {
+        time: 1798845678
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "28"
+      label: "28"
+    }
+  }
+}
+entity {
+  id: "subway-194418374|West"
+  trip_update {
+    trip {
+      trip_id: "194418374"
+      route_id: "2"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13736"
+      stop_sequence: 4
+      arrival {
+        time: 1798845259
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13737"
+      stop_sequence: 5
+      arrival {
+        time: 1798845319
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13740"
+      stop_sequence: 6
+      arrival {
+        time: 1798845439
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13741"
+      stop_sequence: 7
+      arrival {
+        time: 1798845499
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13744"
+      stop_sequence: 8
+      arrival {
+        time: 1798845559
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13745"
+      stop_sequence: 9
+      arrival {
+        time: 1798845619
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13747"
+      stop_sequence: 10
+      arrival {
+        time: 1798845679
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13750"
+      stop_sequence: 11
+      arrival {
+        time: 1798845739
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13751"
+      stop_sequence: 12
+      arrival {
+        time: 1798845799
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13754"
+      stop_sequence: 13
+      arrival {
+        time: 1798845859
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13758"
+      stop_sequence: 15
+      arrival {
+        time: 1798845979
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13755"
+      stop_sequence: 14
+      arrival {
+        time: 1798845979
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "214"
+      label: "214"
+    }
+  }
+}
+entity {
+  id: "subway-194419396|West"
+  trip_update {
+    trip {
+      trip_id: "194419396"
+      route_id: "6"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "16294"
+      stop_sequence: 16
+      arrival {
+        time: 1796151469
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "16294"
+      stop_sequence: 16
+      arrival {
+        time: 1796151469
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "16290"
+      stop_sequence: 18
+      arrival {
+        time: 1796151709
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "4"
+      label: "4"
+    }
+  }
+}
+entity {
+  id: "subway-194406746|North"
+  trip_update {
+    trip {
+      trip_id: "194406746"
+      route_id: "1"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13859"
+      stop_sequence: 29
+      arrival {
+        time: 1798845378
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13790"
+      stop_sequence: 30
+      arrival {
+        time: 1798845438
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "14944"
+      stop_sequence: 31
+      arrival {
+        time: 1798845618
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "916"
+      label: "916"
+    }
+  }
+}
+entity {
+  id: "subway-194418152|East"
+  trip_update {
+    trip {
+      trip_id: "194418152"
+      route_id: "2"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13780"
+      stop_sequence: 4
+      arrival {
+        time: 1798845259
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13777"
+      stop_sequence: 5
+      arrival {
+        time: 1798845319
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13776"
+      stop_sequence: 6
+      arrival {
+        time: 1798845439
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13773"
+      stop_sequence: 7
+      arrival {
+        time: 1798845499
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13772"
+      stop_sequence: 8
+      arrival {
+        time: 1798845559
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13769"
+      stop_sequence: 9
+      arrival {
+        time: 1798845619
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13768"
+      stop_sequence: 10
+      arrival {
+        time: 1798845739
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13765"
+      stop_sequence: 11
+      arrival {
+        time: 1798845739
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13764"
+      stop_sequence: 12
+      arrival {
+        time: 1798845859
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13761"
+      stop_sequence: 13
+      arrival {
+        time: 1798845919
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "203"
+      label: "203"
+    }
+  }
+}
+entity {
+  id: "subway-194407135|East"
+  trip_update {
+    trip {
+      trip_id: "194407135"
+      route_id: "2"
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13852"
+      stop_sequence: 15
+      arrival {
+        time: 1798845259
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13760"
+      stop_sequence: 14
+      arrival {
+        time: 1798845259
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13856"
+      stop_sequence: 16
+      arrival {
+        time: 1798845319
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13757"
+      stop_sequence: 17
+      arrival {
+        time: 1798845379
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13756"
+      stop_sequence: 18
+      arrival {
+        time: 1798845439
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13753"
+      stop_sequence: 19
+      arrival {
+        time: 1798845559
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13752"
+      stop_sequence: 20
+      arrival {
+        time: 1798845619
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13749"
+      stop_sequence: 21
+      arrival {
+        time: 1798845679
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13748"
+      stop_sequence: 22
+      arrival {
+        time: 1798845739
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13746"
+      stop_sequence: 23
+      arrival {
+        time: 1798845799
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13743"
+      stop_sequence: 24
+      arrival {
+        time: 1798845859
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13742"
+      stop_sequence: 25
+      arrival {
+        time: 1798845979
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13739"
+      stop_sequence: 26
+      arrival {
+        time: 1798845979
+      }
+      schedule_relationship: SCHEDULED
+    }
+    stop_time_update {
+      stop_id: "13738"
+      stop_sequence: 27
+      arrival {
+        time: 1798846099
+      }
+      schedule_relationship: SCHEDULED
+    }
+    vehicle {
+      id: "222"
+      label: "222"
+    }
+  }
+}

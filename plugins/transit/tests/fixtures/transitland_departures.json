@@ -1,0 +1,211 @@
+{
+  "stops": [
+    {
+      "id": 1001,
+      "stop_id": "14768",
+      "stop_name": "King St West at Bay St",
+      "stop_code": "14768",
+      "stop_timezone": "America/Toronto",
+      "onestop_id": "s-dp3-14768",
+      "location_type": 0,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.382,
+          43.6485
+        ]
+      },
+      "alerts": [],
+      "departures": [
+        {
+          "stop_sequence": 12,
+          "stop_headsign": null,
+          "timepoint": null,
+          "pickup_type": 0,
+          "drop_off_type": 0,
+          "continuous_pickup": null,
+          "continuous_drop_off": null,
+          "interpolated": 0,
+          "service_date": "2027-01-01",
+          "date": "2027-01-01",
+          "arrival_time": "23:20:00",
+          "departure_time": "23:20:00",
+          "schedule_relationship": "STATIC",
+          "arrival": {
+            "scheduled": "23:20:00",
+            "scheduled_utc": "2027-01-01T23:20:00Z",
+            "scheduled_local": "2027-01-01T18:20:00-05:00",
+            "estimated": "23:22:00",
+            "estimated_utc": "2027-01-01T23:22:00Z",
+            "estimated_local": "2027-01-01T18:22:00-05:00",
+            "estimated_delay": 120,
+            "delay": 120,
+            "uncertainty": 30
+          },
+          "departure": {
+            "scheduled": "23:20:00",
+            "scheduled_utc": "2027-01-01T23:20:00Z",
+            "scheduled_local": "2027-01-01T18:20:00-05:00",
+            "estimated": "23:22:00",
+            "estimated_utc": "2027-01-01T23:22:00Z",
+            "estimated_local": "2027-01-01T18:22:00-05:00",
+            "estimated_delay": 120,
+            "delay": 120,
+            "uncertainty": 30
+          },
+          "trip": {
+            "id": 9001,
+            "trip_id": "t-9001",
+            "trip_headsign": "East - 504 King towards Broadview Station",
+            "trip_short_name": null,
+            "direction_id": 0,
+            "block_id": null,
+            "schedule_relationship": "STATIC",
+            "timestamp": null,
+            "route": {
+              "id": 501,
+              "onestop_id": "r-dp3-504",
+              "route_id": "504",
+              "route_short_name": "504",
+              "route_long_name": "King",
+              "route_desc": null,
+              "route_color": "ED1C24",
+              "route_text_color": "FFFFFF",
+              "route_type": 0,
+              "route_type_basic": 0,
+              "agency": {
+                "id": 1,
+                "agency_id": "1",
+                "agency_name": "Toronto Transit Commission",
+                "onestop_id": "o-dp3-ttc"
+              },
+              "alerts": []
+            },
+            "alerts": []
+          }
+        },
+        {
+          "stop_sequence": 4,
+          "stop_headsign": "West - 38 Bathurst towards Exhibition",
+          "pickup_type": 0,
+          "drop_off_type": 0,
+          "service_date": "2027-01-01",
+          "date": "2027-01-01",
+          "schedule_relationship": "STATIC",
+          "departure": {
+            "scheduled": "23:25:00",
+            "scheduled_utc": "2027-01-01T23:25:00Z",
+            "scheduled_local": "2027-01-01T18:25:00-05:00",
+            "estimated": null,
+            "estimated_utc": null,
+            "estimated_local": null,
+            "estimated_delay": null,
+            "delay": null,
+            "uncertainty": null
+          },
+          "trip": {
+            "id": 9002,
+            "trip_id": "t-9002",
+            "trip_headsign": "West - 38 Bathurst towards Exhibition",
+            "direction_id": 1,
+            "schedule_relationship": "STATIC",
+            "route": {
+              "id": 502,
+              "onestop_id": "r-dp3-38",
+              "route_id": "38",
+              "route_short_name": "38",
+              "route_long_name": "Bathurst",
+              "route_type": 0,
+              "route_type_basic": 0,
+              "route_color": null,
+              "agency": {
+                "agency_id": "1",
+                "agency_name": "Toronto Transit Commission",
+                "onestop_id": "o-dp3-ttc"
+              },
+              "alerts": []
+            },
+            "alerts": []
+          }
+        },
+        {
+          "stop_sequence": 1,
+          "service_date": "2027-01-01",
+          "schedule_relationship": "CANCELED",
+          "departure": {
+            "scheduled": "23:30:00",
+            "scheduled_utc": "2027-01-01T23:30:00Z",
+            "scheduled_local": "2027-01-01T18:30:00-05:00",
+            "estimated": null,
+            "estimated_utc": null,
+            "estimated_local": null,
+            "estimated_delay": null,
+            "delay": null,
+            "uncertainty": null
+          },
+          "trip": {
+            "id": 9003,
+            "trip_id": "t-9003",
+            "trip_headsign": "East - 504 King towards Broadview Station",
+            "direction_id": 0,
+            "schedule_relationship": "CANCELED",
+            "route": {
+              "id": 501,
+              "onestop_id": "r-dp3-504",
+              "route_id": "504",
+              "route_short_name": "504",
+              "route_long_name": "King",
+              "route_type": 0,
+              "route_type_basic": 0,
+              "route_color": "ED1C24",
+              "agency": {
+                "agency_id": "1",
+                "agency_name": "Toronto Transit Commission",
+                "onestop_id": "o-dp3-ttc"
+              },
+              "alerts": [
+                {
+                  "entity_id": "TTC-AL-9",
+                  "rt_feed_onestop_id": "f-dp3-ttc~rt",
+                  "cause": "CONSTRUCTION",
+                  "effect": "DETOUR",
+                  "severity_level": "WARNING",
+                  "url": [
+                    {
+                      "language": "en",
+                      "text": "https://www.ttc.ca/service-advisories"
+                    }
+                  ],
+                  "header_text": [
+                    {
+                      "language": "en",
+                      "text": "504 King detour via Richmond"
+                    }
+                  ],
+                  "description_text": [
+                    {
+                      "language": "en",
+                      "text": "Buses are diverting around King and Yonge."
+                    }
+                  ],
+                  "active_period": [
+                    {
+                      "start": 1798800000,
+                      "end": 1798900000
+                    }
+                  ],
+                  "informed_entity": [
+                    {
+                      "route_id": "504"
+                    }
+                  ]
+                }
+              ]
+            },
+            "alerts": []
+          }
+        }
+      ]
+    }
+  ]
+}

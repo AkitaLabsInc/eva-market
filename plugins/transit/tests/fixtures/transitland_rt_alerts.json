@@ -1,0 +1,86 @@
+{
+  "header": {
+    "gtfsRealtimeVersion": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": "1798845400"
+  },
+  "entity": [
+    {
+      "id": "AL-1",
+      "alert": {
+        "activePeriod": [
+          {
+            "start": "1798840000",
+            "end": "1798860000"
+          }
+        ],
+        "informedEntity": [
+          {
+            "agencyId": "1",
+            "routeId": "504"
+          },
+          {
+            "routeId": "504",
+            "stopId": "14768"
+          }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "DETOUR",
+        "url": {
+          "translation": [
+            {
+              "text": "https://example.org/detour/504",
+              "language": "en"
+            }
+          ]
+        },
+        "headerText": {
+          "translation": [
+            {
+              "text": "504 King detour via Queen",
+              "language": "en"
+            },
+            {
+              "text": "Détour 504 King",
+              "language": "fr"
+            }
+          ]
+        },
+        "descriptionText": {
+          "translation": [
+            {
+              "text": "Buses detour via Queen Street until 06:00.",
+              "language": "en"
+            }
+          ]
+        },
+        "severityLevel": "WARNING"
+      }
+    },
+    {
+      "id": "AL-2",
+      "alert": {
+        "activePeriod": [
+          {
+            "start": "1791000000",
+            "end": "1792000000"
+          }
+        ],
+        "informedEntity": [
+          {
+            "routeId": "38"
+          }
+        ],
+        "effect": "NO_SERVICE",
+        "headerText": {
+          "translation": [
+            {
+              "text": "Old 38 alert",
+              "language": "en"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

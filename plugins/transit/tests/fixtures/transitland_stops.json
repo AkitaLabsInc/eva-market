@@ -1,0 +1,192 @@
+{
+  "stops": [
+    {
+      "id": 1001,
+      "stop_id": "14768",
+      "stop_name": "King St West at Bay St",
+      "stop_code": "14768",
+      "stop_desc": null,
+      "stop_timezone": "America/Toronto",
+      "stop_url": null,
+      "location_type": 0,
+      "onestop_id": "s-dp3-14768",
+      "wheelchair_boarding": 1,
+      "platform_code": null,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.382,
+          43.6485
+        ]
+      },
+      "place": {
+        "adm0_name": "Canada",
+        "adm0_iso": "CA",
+        "adm1_name": "Ontario",
+        "adm1_iso": "CA-ON"
+      },
+      "feed_version": {
+        "id": 5,
+        "sha1": "abc123",
+        "fetched_at": "2027-01-01T22:00:00Z",
+        "feed": {
+          "id": 12346,
+          "onestop_id": "f-dp3-ttc"
+        }
+      },
+      "route_stops": [
+        {
+          "route": {
+            "id": 501,
+            "onestop_id": "r-dp3-504",
+            "route_id": "504",
+            "route_short_name": "504",
+            "route_long_name": "King",
+            "route_type": 0,
+            "route_type_basic": 0,
+            "route_color": "ED1C24",
+            "route_desc": null,
+            "agency": {
+              "agency_id": "1",
+              "agency_name": "Toronto Transit Commission",
+              "onestop_id": "o-dp3-ttc"
+            }
+          }
+        },
+        {
+          "route": {
+            "id": 502,
+            "onestop_id": "r-dp3-504a",
+            "route_id": "504A",
+            "route_short_name": "504A",
+            "route_long_name": "King",
+            "route_type": 0,
+            "route_type_basic": 0,
+            "route_color": "ED1C24",
+            "route_desc": null,
+            "agency": {
+              "agency_id": "1",
+              "agency_name": "Toronto Transit Commission",
+              "onestop_id": "o-dp3-ttc"
+            }
+          }
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "id": 1002,
+      "stop_id": "14769",
+      "stop_name": "King St West at Yonge St",
+      "stop_code": "14769",
+      "stop_desc": "Westbound platform",
+      "stop_timezone": "America/Toronto",
+      "stop_url": null,
+      "location_type": 0,
+      "onestop_id": "s-dp3-14769",
+      "wheelchair_boarding": 2,
+      "platform_code": "A",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.379,
+          43.6488
+        ]
+      },
+      "place": {
+        "adm0_name": "Canada",
+        "adm0_iso": "CA",
+        "adm1_name": "Ontario",
+        "adm1_iso": "CA-ON"
+      },
+      "feed_version": {
+        "id": 5,
+        "sha1": "abc123",
+        "fetched_at": "2027-01-01T22:00:00Z",
+        "feed": {
+          "id": 12346,
+          "onestop_id": "f-dp3-ttc"
+        }
+      },
+      "route_stops": [
+        {
+          "route": {
+            "id": 501,
+            "onestop_id": "r-dp3-504",
+            "route_id": "504",
+            "route_short_name": "504",
+            "route_long_name": "King",
+            "route_type": 0,
+            "route_type_basic": 0,
+            "route_color": "ED1C24",
+            "route_desc": null,
+            "agency": {
+              "agency_id": "1",
+              "agency_name": "Toronto Transit Commission",
+              "onestop_id": "o-dp3-ttc"
+            }
+          }
+        }
+      ],
+      "alerts": [
+        {
+          "entity_id": "TTC-AL-9",
+          "rt_feed_onestop_id": "f-dp3-ttc~rt",
+          "cause": "CONSTRUCTION",
+          "effect": "DETOUR",
+          "severity_level": "WARNING",
+          "url": [
+            {
+              "language": "en",
+              "text": "https://www.ttc.ca/service-advisories"
+            }
+          ],
+          "header_text": [
+            {
+              "language": "en",
+              "text": "504 King detour via Richmond"
+            }
+          ],
+          "description_text": [
+            {
+              "language": "en",
+              "text": "Buses are diverting around King and Yonge."
+            }
+          ],
+          "tts_header_text": null,
+          "tts_description_text": null,
+          "active_period": [
+            {
+              "start": 1798800000,
+              "end": 1798900000
+            }
+          ],
+          "informed_entity": [
+            {
+              "route_id": "504",
+              "stop_id": "14769"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1003,
+      "stop_id": "14770",
+      "stop_name": "Queen St West at Bay St",
+      "stop_code": null,
+      "stop_desc": null,
+      "stop_timezone": "America/Toronto",
+      "stop_url": null,
+      "location_type": 0,
+      "onestop_id": "s-dp3-14770",
+      "wheelchair_boarding": 0,
+      "platform_code": null,
+      "geometry": null,
+      "place": null,
+      "feed_version": null,
+      "route_stops": [],
+      "alerts": []
+    }
+  ]
+}
