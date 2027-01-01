@@ -1,0 +1,12 @@
+[project]
+name = "eva-options-lab"
+version = "0.1.0"
+description = "Option chains, a local Black-Scholes engine and income screens for Eva"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/options-lab"

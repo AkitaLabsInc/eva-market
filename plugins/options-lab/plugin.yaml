@@ -1,0 +1,94 @@
+name: options-lab
+label: Options Lab
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/options-lab
+manifest_version: 2
+description: >
+  Options Lab for Eva: option chains, a local Black-Scholes engine and income screens for
+  the finance suite. Five tools (toolset options: options_chain, options_summary,
+  options_greeks, options_screener, options_unusual) and the `eva options
+  summary|chain|greeks|screener|unusual` CLI cover chain rows (strike, expiry, type,
+  bid/ask/last, volume, open interest, IV, delta/gamma/theta/vega/rho), per-expiry
+  summaries (put/call ratios by volume and OI, totals, max pain, ATM IV, IV
+  rank/percentile from accumulated daily snapshots), Black-Scholes pricing with greeks
+  and implied-volatility solving, covered-call and cash-secured-put screening, and
+  unusual volume-vs-open-interest ranking. US equity/index chains use Cboe's public
+  delayed-quotes JSON (keyless; 15-minute delayed during US market hours and labelled
+  'delayed' with source/as_of timestamps), with marketdata.app as an optional fallback
+  only when EVA_FINANCE_MARKETDATA_API_KEY is set (labelled 'eod' with the response's
+  updated time as as_of). Crypto option chains use Deribit's keyless public API
+  (realtime; BTC, ETH and USDC option currencies; Deribit does not offer EUR options —
+  its API rejects that currency). Computed greeks are labelled 'computed' or 'mixed' when
+  a provider omits them; IV rank honestly reports 'insufficient_history' until the
+  plugin has accumulated enough daily snapshots. Disclosure: this plugin makes HTTPS GET
+  requests only, through Eva's services.http.request, to cdn-api.cboe.com (with a
+  Referer header), www.deribit.com and — only when the optional key is configured —
+  api.marketdata.app (the key travels only as a query parameter and is scrubbed from
+  errors). Responses and a rolling daily ATM-IV snapshot history are stored in one
+  SQLite database (options-lab.sqlite3) under the plugin data directory
+  (services.data_dir); nothing else is written. The Black-Scholes engine is pure
+  stdlib Python (no numpy/scipy). Options Lab places no orders and talks to no broker:
+  it is read-only market data plus a local calculator. Quotes may be delayed,
+  end-of-day or stale; nothing here is investment advice. No telemetry, no subprocesses,
+  no background work, no self-updating.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_FINANCE_MARKETDATA_API_KEY
+    description: "Optional marketdata.app API key for US option chains as a fallback provider when Cboe is unavailable (or when provider='marketdata')."
+    prompt: "marketdata.app API key"
+    password: true
+provides_tools:
+  - options_chain
+  - options_greeks
+  - options_screener
+  - options_summary
+  - options_unusual
+provides_hooks: []
+config_schema:
+  risk_free_rate:
+    type: float
+    default: 0.04
+    label: "Risk-free rate"
+    description: "Annualised continuously compounded risk-free rate as a decimal (0.04 = 4%) for Black-Scholes and computed US chain greeks. Crypto greeks use Deribit's per-contract interest_rate (usually 0)."
+  default_dividend_yield:
+    type: float
+    default: 0.0
+    label: "Default dividend yield"
+    description: "Continuous dividend yield as a decimal (0.015 = 1.5%) used when computing US greeks from provider IV; options_greeks accepts a per-call dividend_yield override."
+  chain_ttl_seconds:
+    type: int
+    default: 120
+    label: "Chain cache TTL (seconds)"
+    description: "How long a fetched option chain stays cached in SQLite under the plugin data directory (default 120; 0 disables caching and stale fallback)."
+  deribit_instruments_ttl_seconds:
+    type: int
+    default: 21600
+    label: "Deribit instruments cache TTL (seconds)"
+    description: "How long Deribit's option instrument metadata (expiry timestamps, strikes, contract sizes) stays cached (default 6 hours)."
+  max_rows:
+    type: int
+    default: 500
+    label: "Maximum chain page rows"
+    description: "Upper bound applied to options_chain limit (default 500; larger requests are clamped and noted)."
+  iv_rank_window_days:
+    type: int
+    default: 365
+    label: "IV rank window (days)"
+    description: "Trailing calendar-day window of daily ATM-IV snapshots used for IV rank and percentile (default 365)."
+  iv_rank_min_samples:
+    type: int
+    default: 20
+    label: "IV rank minimum daily snapshots"
+    description: "Distinct daily ATM-IV snapshots required before an IV rank/percentile is reported; below this the result says 'insufficient_history' (default 20)."
+tags:
+  - finance
+  - options
+  - derivatives
+  - black-scholes
+  - cboe
+  - deribit
+  - marketdata
+  - commands
