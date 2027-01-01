@@ -53,6 +53,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Options Lab](plugins/options-lab/README.md) | Option chains and a local Black-Scholes engine: `options_chain`, `options_summary` (put/call, max pain, ATM IV, IV rank), `options_greeks`, `options_screener` (covered calls / cash-secured puts) and `options_unusual`; keyless CBOE delayed chains + Deribit crypto options, optional marketdata.app key, `eva options` CLI. | `eva plugins install options-lab` |
 | [Market Calendar](plugins/market-calendar/README.md) | Combined financial calendar: FOMC meetings, FRED release dates, Nasdaq earnings and dividends, a merged day-grouped agenda, and one-shot cron reminders; 6 `calendar_*` tools + `eva mkt-calendar` CLI. | `eva plugins install market-calendar` |
 | [Strategy Lab](plugins/strategy-lab/README.md) | YAML-rule strategy backtester: templates (buy & hold, MA cross/trend, RSI mean reversion, dual momentum), strict no-look-ahead execution, full metrics, walk-forward optimisation, saved strategies; keyless crypto or BYO-key equities or CSV; 6 `strategy_*` tools + `eva strategy` CLI. | `eva plugins install strategy-lab` |
+| [Market Alerts](plugins/market-alerts/README.md) | Watchlists and a rule engine: 11 rule types (price, day %, RSI, SMA cross, volume spike, 52w high/low, crypto spread) with per-rule cooldown and quiet hours, deduped triggered/resolved alerts, cron-friendly checks and alert history; 4 `alerts_*` tools + `eva alerts` CLI. | `eva plugins install market-alerts` |
 
 ## Layout
 
