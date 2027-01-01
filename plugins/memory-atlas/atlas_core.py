@@ -791,6 +791,7 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
     payload = {"query": query, "results": results,
                "channels": {name: len(hits) for name, hits in channel_hits.items()}}
     store.set_cache(cache_key, payload)
+    store.commit()
     return payload
 
 
@@ -806,4 +807,5 @@ def precache(store: AtlasStore, *, limit: int = 5000) -> dict[str, Any]:
             "neighbours": [{"id": n["id"], "title": n.get("title", ""), "weight": n["weight"]} for n in neighbours],
         })
         packed += 1
+    store.commit()
     return {"packed": packed}
