@@ -64,6 +64,8 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Telegram Tools](plugins/telegram-tools/README.md) | Telegram Bot API app: chat info, members, send (4096-char splitting), polls, admin actions (invite links/pin/title/ban), getUpdates digest → SQLite and Markdown export for minutes; `EVA_TELEGRAM_BOT_TOKEN`, `eva telegram` CLI. | `eva plugins install telegram-tools` |
 | [WhatsApp Tools](plugins/whatsapp-tools/README.md) | WhatsApp chat-export processor: parses Android/iOS "Export chat" text (media, deleted, edited, multiline), stats, and day-grouped Markdown+JSON for minutes; `eva whatsapp` CLI. | `eva plugins install whatsapp-tools` |
 | [Comms Digest](plugins/comms-digest/README.md) | Cross-service briefing: merges Slack/Teams/Telegram/WhatsApp/minutes/IRC exports into one UTC-day timeline with counts, highlights and carry-over actions; Markdown/HTML/text output; `eva digest` CLI. | `eva plugins install comms-digest` |
+| [Home Security](plugins/home-security/README.md) | Home alarm & safety control plane: sensors, arm/disarm with delays, life-safety zones, rules, sirens/lights/locks via drivers, escalation plan + human-confirmed authority dial, incidents + reports, hashed user codes; `eva homesec` CLI. | `eva plugins install home-security` |
+| [Office Security](plugins/office-security/README.md) | Office access control: badge swipe decisions (schedules, clearance, anti-passback), door forced/held alarms, presence, visitors, muster, lockdown modes, closing checklist, chain-of-custody incident reports; `eva officesec` CLI. | `eva plugins install office-security` |
 
 ## Layout
 
