@@ -1,0 +1,117 @@
+name: market-calendar
+label: Market Calendar
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/market-calendar
+manifest_version: 2
+description: >
+  Market Calendar for Eva: one combined financial calendar. Six tools (toolset
+  mkt_calendar: calendar_fomc, calendar_releases, calendar_earnings,
+  calendar_dividends, calendar_agenda, calendar_reminders) and the
+  `eva mkt-calendar agenda|fomc|releases|earnings|dividends|reminders` CLI.
+  calendar_fomc reads the Federal Reserve Board's official FOMC calendar page and
+  returns upcoming and past meeting dates with status, SEP flag, statement and
+  minutes links/notes and release dates. calendar_releases reads FRED's
+  releases/dates endpoint with an optional free key (EVA_FINANCE_FRED_API_KEY) and
+  friendly release labels (CPI, PPI, JOBS, FOMC, GDP, PCE, JOLTS, RETAIL, CLAIMS,
+  TRADE, IMPORT_EXPORT_PRICES). calendar_earnings and calendar_dividends read
+  Nasdaq's public calendar APIs for a date range (symbol, name, market cap, EPS
+  forecast, time-of-day; ex-date, dividend, pay date, and a latest yield looked up
+  from Nasdaq's per-symbol dividend page for a capped number of symbols).
+  calendar_agenda merges FOMC meetings, macro releases, earnings and dividends into
+  one upcoming window grouped by day, degrading honestly when a source is
+  unavailable. calendar_reminders creates, lists and deletes one-shot Eva cron
+  reminders for an FOMC meeting, a symbol's next earnings date, or a custom
+  calendar date/time (through the SDK cron service; each reminder fires once with
+  the prompt text as its message). Disclosure: this plugin makes HTTPS GET requests
+  only and only through Eva's services.http.request, to
+  www.federalreserve.gov/monetarypolicy/fomccalendars.htm, api.stlouisfed.org/fred
+  (releases/dates) and api.nasdaq.com (calendar/earnings, calendar/dividends and
+  quote/<symbol>/dividends). Nasdaq requests send browser-like User-Agent, Origin
+  and Referer headers because the public endpoint stalls or resets bare clients.
+  The optional FRED key EVA_FINANCE_FRED_API_KEY is read from the profile's Eva
+  secrets with a process-environment fallback, travels only in FRED query strings
+  and is scrubbed from results and error messages. Responses are cached and
+  reminder metadata is stored in one SQLite database (market-calendar.sqlite3,
+  WAL mode with SQLite's transient -wal/-shm sidecars) under the plugin data
+  directory (services.data_dir), path-checked through services.policy; nothing
+  else is written. Reminders create Eva cron jobs only
+  when calendar_reminders or `eva mkt-calendar reminders create` is called. No
+  subprocesses, no telemetry, no background polling, no self-updating. Calendar
+  dates, forecasts and dividends are as published by the Federal Reserve, FRED and
+  Nasdaq, may be delayed, revised, empty or unavailable; Nasdaq's calendar has no
+  yield field (yields come from a separate per-symbol page and can be stale).
+  Nothing here is investment advice.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: EVA_FINANCE_FRED_API_KEY
+    description: "FRED API key (free from fred.stlouisfed.org) for calendar_releases and the releases section of calendar_agenda"
+    prompt: "FRED API key"
+    password: true
+provides_tools:
+  - calendar_agenda
+  - calendar_dividends
+  - calendar_earnings
+  - calendar_fomc
+  - calendar_releases
+  - calendar_reminders
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 900
+    label: "Nasdaq cache TTL (seconds)"
+    description: "Seconds a Nasdaq earnings, dividends or per-symbol yield response stays cached in SQLite under the plugin data directory (default 900, max 86400). 0 disables caching."
+  fomc_cache_ttl_seconds:
+    type: int
+    default: 21600
+    label: "FOMC calendar cache TTL (seconds)"
+    description: "Seconds the parsed Federal Reserve FOMC calendar stays cached (default 21600, max 86400). 0 disables caching."
+  fred_cache_ttl_seconds:
+    type: int
+    default: 3600
+    label: "FRED release cache TTL (seconds)"
+    description: "Seconds FRED release-date responses stay cached (default 3600, max 86400). 0 disables caching."
+  default_lookahead_days:
+    type: int
+    default: 14
+    label: "Default lookahead window (days)"
+    description: "Default upcoming window for calendar_agenda and for calendar_earnings/calendar_dividends when no dates are given (default 14, range 1-31)."
+  yield_lookup_limit:
+    type: int
+    default: 10
+    label: "Dividend yield lookup cap"
+    description: "Maximum number of dividend symbols whose latest yield is looked up from Nasdaq's per-symbol dividend page per calendar_dividends call (default 10, range 0-50). 0 leaves every yield null."
+  default_reminder_minutes_before:
+    type: int
+    default: 30
+    label: "Reminder lead time (minutes)"
+    description: "Default minutes before the event anchor for FOMC (14:00 ET statement) and earnings (09:30 open / 16:00 close) reminders when neither time nor minutes_before is given (default 30)."
+  default_reminder_time:
+    type: str
+    default: "08:30"
+    label: "Default custom reminder time"
+    description: "Time HH:MM used for kind=custom reminders when time is omitted (in reminder_timezone)."
+  reminder_timezone:
+    type: str
+    default: "America/New_York"
+    label: "Reminder timezone"
+    description: "IANA timezone in which reminder times are read (default America/New_York, matching US market hours)."
+  reminder_deliver:
+    type: str
+    default: ""
+    label: "Reminder cron delivery target"
+    description: "Where created reminders deliver their output (any Eva cron --deliver target, e.g. telegram, discord, local). Empty uses Eva's default."
+tags:
+  - finance
+  - calendar
+  - fomc
+  - fred
+  - nasdaq
+  - earnings
+  - dividends
+  - reminders
+  - commands

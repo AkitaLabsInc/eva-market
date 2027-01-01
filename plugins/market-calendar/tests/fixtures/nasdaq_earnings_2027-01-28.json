@@ -1,0 +1,157 @@
+{
+ "data": {
+  "asOf": "Thu, Jan 28, 2027",
+  "headers": {
+   "time": "Time",
+   "symbol": "Symbol",
+   "name": "Company Name",
+   "marketCap": "Market Cap",
+   "fiscalQuarterEnding": "Fiscal Quarter Ending",
+   "epsForecast": "Consensus EPS* Forecast",
+   "noOfEsts": "# of Ests",
+   "lastYearRptDt": "Last Year's Report Date",
+   "lastYearEPS": "Last year's EPS*"
+  },
+  "rows": [
+   {
+    "lastYearRptDt": "1/22/2026",
+    "lastYearEPS": "$1.57",
+    "time": "time-not-supplied",
+    "symbol": "GE",
+    "name": "GE Aerospace",
+    "marketCap": "$363,150,868,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$2.03",
+    "noOfEsts": "6"
+   },
+   {
+    "lastYearRptDt": "1/22/2026",
+    "lastYearEPS": "$0.04",
+    "time": "time-not-supplied",
+    "symbol": "INTC",
+    "name": "Intel Corporation",
+    "marketCap": "$300,669,534,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$0.15",
+    "noOfEsts": "13"
+   },
+   {
+    "lastYearRptDt": "1/22/2026",
+    "lastYearEPS": "$1.50",
+    "time": "time-not-supplied",
+    "symbol": "ABT",
+    "name": "Abbott Laboratories",
+    "marketCap": "$193,007,567,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$1.64",
+    "noOfEsts": "9"
+   },
+   {
+    "lastYearRptDt": "2/11/2026",
+    "lastYearEPS": "$2.14",
+    "time": "time-after-hours",
+    "symbol": "TMUS",
+    "name": "T-Mobile US, Inc.",
+    "marketCap": "$178,042,536,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$2.71",
+    "noOfEsts": "8"
+   },
+   {
+    "lastYearRptDt": "1/22/2026",
+    "lastYearEPS": "$2.10",
+    "time": "time-not-supplied",
+    "symbol": "ISRG",
+    "name": "Intuitive Surgical, Inc.",
+    "marketCap": "$148,973,601,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$2.47",
+    "noOfEsts": "8"
+   },
+   {
+    "lastYearRptDt": "1/29/2026",
+    "lastYearEPS": "$3.82",
+    "time": "time-pre-market",
+    "symbol": "VLO",
+    "name": "Valero Energy Corporation",
+    "marketCap": "$104,620,696,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$16.98",
+    "noOfEsts": "6"
+   },
+   {
+    "lastYearRptDt": "1/29/2026",
+    "lastYearEPS": "$2.12",
+    "time": "time-pre-market",
+    "symbol": "MRSH",
+    "name": "Marsh",
+    "marketCap": "$101,398,675,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$2.19",
+    "noOfEsts": "10"
+   },
+   {
+    "lastYearRptDt": "1/29/2026",
+    "lastYearEPS": "$0.84",
+    "time": "time-pre-market",
+    "symbol": "CMCSA",
+    "name": "Comcast Corporation",
+    "marketCap": "$97,191,043,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$0.65",
+    "noOfEsts": "8"
+   },
+   {
+    "lastYearRptDt": "1/22/2026",
+    "lastYearEPS": "$0.39",
+    "time": "time-after-hours",
+    "symbol": "CSX",
+    "name": "CSX Corporation",
+    "marketCap": "$91,469,423,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$0.53",
+    "noOfEsts": "8"
+   },
+   {
+    "lastYearRptDt": "1/22/2026",
+    "lastYearEPS": "$0.47",
+    "time": "time-not-supplied",
+    "symbol": "FCX",
+    "name": "Freeport-McMoran, Inc.",
+    "marketCap": "$71,789,847,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$0.89",
+    "noOfEsts": "8"
+   },
+   {
+    "lastYearRptDt": "1/29/2026",
+    "lastYearEPS": "$0.21",
+    "time": "time-pre-market",
+    "symbol": "NOK",
+    "name": "Nokia Corporation",
+    "marketCap": "$47,430,902,000",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$0.17",
+    "noOfEsts": "6"
+   },
+   {
+    "lastYearRptDt": "1/22/2026",
+    "lastYearEPS": "$0.37",
+    "time": "time-not-supplied",
+    "symbol": "HBAN",
+    "name": "Huntington Bancshares Incorporated",
+    "marketCap": "$26,724,034,600",
+    "fiscalQuarterEnding": "Dec/2026",
+    "epsForecast": "$0.40",
+    "noOfEsts": "9"
+   }
+  ]
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ },
+ "_fixture_note": "Trimmed real response: https://api.nasdaq.com/api/calendar/earnings?date=2027-01-28 fetched 2027-01-01 (first 12 of 76 rows)."
+}

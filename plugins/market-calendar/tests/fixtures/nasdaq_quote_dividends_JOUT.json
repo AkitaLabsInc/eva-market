@@ -1,0 +1,83 @@
+{
+ "data": {
+  "dividendHeaderValues": [
+   {
+    "label": "Ex-Dividend Date",
+    "value": "10/09/2026"
+   },
+   {
+    "label": "Dividend Yield",
+    "value": "5.12%"
+   },
+   {
+    "label": "Annual Dividend",
+    "value": "$1.32"
+   },
+   {
+    "label": "P/E Ratio",
+    "value": "34.27"
+   }
+  ],
+  "exDividendDate": "10/09/2026",
+  "dividendPaymentDate": "10/23/2026",
+  "yield": "5.12%",
+  "annualizedDividend": "1.32",
+  "payoutRatio": "34.27",
+  "dividends": {
+   "asOf": null,
+   "headers": {
+    "exOrEffDate": "Ex/EFF Date",
+    "type": "Type",
+    "amount": "Cash Amount",
+    "declarationDate": "Declaration Date",
+    "recordDate": "Record Date",
+    "paymentDate": "Payment Date"
+   },
+   "rows": [
+    {
+     "exOrEffDate": "01/14/2027",
+     "type": "Cash",
+     "amount": "$0.33",
+     "declarationDate": "12/03/2026",
+     "recordDate": "01/14/2027",
+     "paymentDate": "01/28/2027",
+     "currency": "USD"
+    },
+    {
+     "exOrEffDate": "10/09/2026",
+     "type": "Cash",
+     "amount": "$0.33",
+     "declarationDate": "09/24/2026",
+     "recordDate": "10/09/2026",
+     "paymentDate": "10/23/2026",
+     "currency": "USD"
+    },
+    {
+     "exOrEffDate": "07/16/2026",
+     "type": "Cash",
+     "amount": "$0.33",
+     "declarationDate": "05/28/2026",
+     "recordDate": "07/16/2026",
+     "paymentDate": "07/30/2026",
+     "currency": "USD"
+    },
+    {
+     "exOrEffDate": "04/16/2026",
+     "type": "Cash",
+     "amount": "$0.33",
+     "declarationDate": "02/27/2026",
+     "recordDate": "04/16/2026",
+     "paymentDate": "04/30/2026",
+     "currency": "USD"
+    }
+   ]
+  }
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ },
+ "_fixture_note": "Trimmed real response: https://api.nasdaq.com/api/quote/JOUT/dividends?assetclass=stocks fetched 2027-01-01."
+}

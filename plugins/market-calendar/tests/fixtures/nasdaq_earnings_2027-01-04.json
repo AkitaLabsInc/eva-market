@@ -1,0 +1,91 @@
+{
+ "data": {
+  "asOf": "Mon, Jan 4, 2027",
+  "headers": {
+   "time": "Time",
+   "symbol": "Symbol",
+   "name": "Company Name",
+   "marketCap": "Market Cap",
+   "fiscalQuarterEnding": "Fiscal Quarter Ending",
+   "epsForecast": "Consensus EPS* Forecast",
+   "noOfEsts": "# of Ests",
+   "lastYearRptDt": "Last Year's Report Date",
+   "lastYearEPS": "Last year's EPS*"
+  },
+  "rows": [
+   {
+    "lastYearRptDt": "N/A",
+    "lastYearEPS": "$0.35",
+    "time": "time-not-supplied",
+    "symbol": "HTT",
+    "name": "High Templar Tech Limited",
+    "marketCap": "$226,713,920",
+    "fiscalQuarterEnding": "Sep/2026",
+    "epsForecast": "",
+    "noOfEsts": "N/A"
+   },
+   {
+    "lastYearRptDt": "N/A",
+    "lastYearEPS": "N/A",
+    "time": "time-not-supplied",
+    "symbol": "AIV",
+    "name": "Apartment Investment and Management Company",
+    "marketCap": "$177,962,896",
+    "fiscalQuarterEnding": "Sep/2026",
+    "epsForecast": "",
+    "noOfEsts": "N/A"
+   },
+   {
+    "lastYearRptDt": "11/24/2025",
+    "lastYearEPS": "$1.32",
+    "time": "time-not-supplied",
+    "symbol": "GDEV",
+    "name": "GDEV Inc.",
+    "marketCap": "$129,233,296",
+    "fiscalQuarterEnding": "Sep/2026",
+    "epsForecast": "",
+    "noOfEsts": "N/A"
+   },
+   {
+    "lastYearRptDt": "11/24/2025",
+    "lastYearEPS": "($0.10)",
+    "time": "time-not-supplied",
+    "symbol": "LOT",
+    "name": "Lotus Technology Inc.",
+    "marketCap": "$127,519,048",
+    "fiscalQuarterEnding": "Sep/2026",
+    "epsForecast": "",
+    "noOfEsts": "N/A"
+   },
+   {
+    "lastYearRptDt": "N/A",
+    "lastYearEPS": "N/A",
+    "time": "time-not-supplied",
+    "symbol": "EZGO",
+    "name": "EZGO Technologies Ltd.",
+    "marketCap": "$79,570,880",
+    "fiscalQuarterEnding": "Sep/2026",
+    "epsForecast": "",
+    "noOfEsts": "N/A"
+   },
+   {
+    "lastYearRptDt": "N/A",
+    "lastYearEPS": "$0.05",
+    "time": "time-not-supplied",
+    "symbol": "CURR",
+    "name": "Currenc Group Inc.",
+    "marketCap": "$73,230,248",
+    "fiscalQuarterEnding": "Sep/2026",
+    "epsForecast": "",
+    "noOfEsts": "N/A"
+   }
+  ]
+ },
+ "message": null,
+ "status": {
+  "rCode": 200,
+  "bCodeMessage": null,
+  "developerMessage": null
+ },
+ "_fixture_note": "Trimmed real response: https://api.nasdaq.com/api/calendar/earnings?date=2027-01-04 fetched 2027-01-01 (first 6 of 11 rows; mostly small caps with no EPS forecast)."
+}
