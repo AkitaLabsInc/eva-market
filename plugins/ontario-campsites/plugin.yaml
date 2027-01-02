@@ -1,0 +1,56 @@
+name: ontario-campsites
+label: Ontario Campsites
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/ontario-campsites
+manifest_version: 2
+description: >
+  Ontario Parks campsite lookup for Eva: a read-only availability and park-finder app for
+  Ontario Parks camping (toolset campsites: campsites_status, campsites_parks,
+  campsites_availability, campsites_rules, plus the `eva campsites` CLI). It finds parks and
+  campground maps from the cached top-level map tree, checks live availability through the
+  reservation site's JSON API for a park, date range and party size, and returns per-site
+  counts, availability codes and official booking links. It never books, holds, carts or pays
+  for a site and never handles reservation accounts or credentials; the human completes every
+  booking at https://reservations.ontarioparks.ca/ or 1-888-668-PARK (7275). Rules are read
+  live from https://www.ontarioparks.ca/reservations/rules with a stored concise fallback.
+  The map tree is cached atomically under the plugin data dir for cache_ttl_hours (default 24).
+  Production uses only the Python standard library (HTTPS urllib, 18s default timeout,
+  User-Agent "Eva Ontario Campsites/0.1"); no credentials, telemetry, subprocesses or extra
+  dependencies. The reservation API is unofficial and may change; HTTP 403 Azure WAF
+  challenges and other upstream errors become clear tool errors, never guessed data.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - campsites_availability
+  - campsites_parks
+  - campsites_rules
+  - campsites_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_hours:
+    type: int
+    default: 24
+    label: "Map cache TTL (hours)"
+    description: "Hours to reuse the cached Ontario Parks map tree before refetching (0-168, default 24; 0 always refreshes)."
+  request_timeout_seconds:
+    type: int
+    default: 18
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Ontario Parks HTTPS requests (15-20, default 18)."
+  max_nights:
+    type: int
+    default: 14
+    label: "Maximum nights per lookup"
+    description: "Maximum nights accepted by campsites_availability (1-23, default 14). Ontario Parks allows 7, 14 or 23 nights depending on park and season."
+tags:
+  - ontario
+  - parks
+  - campsites
+  - camping
+  - availability
+  - travel
+  - read-only
+  - commands
