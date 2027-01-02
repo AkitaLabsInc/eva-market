@@ -89,7 +89,7 @@ def register(plugin) -> None:
         "atlas node",
         "Show one node, its position and its neighbours",
         arguments=(
-            CliArgument("ref", "Node id, exact title, alias, or unique title prefix"),
+            CliArgument("ref", "Node ID, file path, exact title, alias or unique title prefix"),
             CliArgument("--json", "Machine-readable output", flag=True),
         ),
     )
@@ -106,9 +106,27 @@ def register(plugin) -> None:
         ]
         if row["body_excerpt"]:
             lines.append(f"  {row['body_excerpt'][:240]}")
-        if row["neighbours"]:
+        if row["aliases"]:
+            lines.append("  aliases: " + ", ".join(row["aliases"]))
+        direct = set()
+        for key in ("outgoing", "backlinks", "unresolved"):
+            if row[key]:
+                lines.append(f"  {key}:")
+            for link in row[key][:20]:
+                if key == "unresolved":
+                    lines.append(f"    - {link['target']} ({link['reason']}, line {link['line']})")
+                else:
+                    direct.add(link["id"])
+                    first = link["references"][0]
+                    anchor = f"#{first['heading']}" if first["heading"] else ""
+                    label = f" · {first['display']}" if first["display"] else ""
+                    source = link["source_path"] if key == "backlinks" else row["source_path"]
+                    target = f"{first['target']}{anchor}"
+                    lines.append(f"    - {link['title']}{label} ({source}, line {first['line']} → {target})")
+        neighbours = [edge for edge in row["neighbours"] if edge["id"] not in direct]
+        if neighbours:
             lines.append("  neighbours:")
-            for edge in row["neighbours"][:12]:
+            for edge in neighbours[:12]:
                 lines.append(f"    - {edge.get('title', edge['id'])} ({edge['weight']:.2f})")
         return CliResult("\n".join(lines))
 
@@ -148,6 +166,8 @@ def register(plugin) -> None:
         return CliResult(
             f"Atlas: {st['nodes']} nodes ({st['files']} files, {st['chunks']} chunks, {st['notes']} notes, "
             f"{st['entities']} entities), {st['edges']} edges, {st['clusters']} clusters, {st['cache_entries']} cache entries\n"
+            f"  Markdown links: {st['resolved_links']} resolved, {st['unresolved_links']} unresolved"
+            f" · Note aliases: {st['note_aliases']}\n"
             f"  db: {row['db']}"
         )
 

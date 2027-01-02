@@ -17,7 +17,7 @@ class SearchParams(ToolParams, extra="ignore"):
 
 
 class NodeParams(ToolParams, extra="ignore"):
-    ref: str = Field(description="Node id, exact title, alias, or unique title prefix")
+    ref: str = Field(description="Node ID, file path, exact title, alias or unique title prefix")
 
 
 class IngestParams(ToolParams, extra="ignore"):

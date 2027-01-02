@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from . import atlas_core as core
+from . import atlas_notes
 from .atlas_core import AtlasError, AtlasStore
 
 
@@ -121,6 +122,7 @@ def node(services, ref: str) -> dict[str, Any]:
             "valid_from": found["valid_from"], "valid_to": found["valid_to"],
             "body_excerpt": " ".join(body[:1500].split()),
             "neighbours": store.neighbours(found["id"], limit=25),
+            **atlas_notes.details(store.conn, found["id"]),
         }
     finally:
         store.close()

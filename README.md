@@ -4,6 +4,8 @@ Plugins built and maintained by AkitaLabs for Eva. Everything here is a normal E
 directory (`plugin.yaml` + `__init__.py` + `README.md` + `tests/`), installable from the
 [Eva Market catalog](https://github.com/AkitaLabsInc/eva/tree/main/plugin-catalog) by name.
 
+**Project direction** · Shaun Ollivierre, CEO of Akita Labs Inc., leads Eva Market’s first-party plugin program. The [Memory Atlas](plugins/memory-atlas/README.md) guide shows how a plugin can connect local files with Eva’s decision history.
+
 Every plugin is developed and tested on **NetBSD** first and must also work on **FreeBSD**,
 **Linux** and **Adamantium** — Akita Labs' FreeBSD-based OS (FreeBSD ABI; `adam` CLI; signed
 app catalog with the general FreeBSD `pkg` repositories off by default). Plugins detect
@@ -26,7 +28,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Jail Time Machine](plugins/jail-rewind/README.md) | ZFS snapshot timeline, one-command rollback (stops/restarts the jail) and pruning for FreeBSD jails; tools `jail_snapshots|snapshot|restore`. | `eva plugins install jail-rewind` |
 | [Tor](plugins/tor/README.md) | System Tor client status, configuration and service control from chat or shell: settings (SOCKS/control ports, exit country, bridges) rendered into a `tor --verify-config`-checked torrc `%include` fragment, rc.d/service/systemd start-stop, control-port bootstrap; tools `tor_status|start|stop|apply|bootstrap`. | `eva plugins install tor` |
 | [Mullvad](plugins/mullvad/README.md) | Mullvad VPN via the official `mullvad` CLI, or a generated WireGuard config (token exchange, device registration, relay pick from the public relays list, wg-quick up/down) when the app isn't installed; tools `mullvad_status|servers|setup|up|down`. | `eva plugins install mullvad` |
-| [Memory Atlas](plugins/memory-atlas/README.md) | Trace a changed launch date from Eva Echo to the meeting notes behind it. Search your files, explore a 3D map and export linked Markdown notes. | `eva plugins install memory-atlas --enable` |
+| [Memory Atlas](plugins/memory-atlas/README.md) | Which meeting changed the launch date? Follow backlinks from the plan to the minutes, search scanned images and compare past decisions from Eva Echo. Explore the connections in a local 3D map. | `eva plugins install memory-atlas --enable` |
 | [Obsidian](plugins/obsidian/README.md) | Obsidian vault skills for Eva: Obsidian Flavored Markdown, Bases, JSON Canvas, the Obsidian CLI, Obsidian Headless (Sync/Publish), Defuddle and Knap, bundled as one plugin (adapted from `obsidianmd/obsidian-skills`, MIT). | `eva plugins install obsidian` |
 | [Weather Cards](plugins/weather-cards/README.md) | Local conditions and hourly forecasts rendered as responsive inline cards in a conversation (Open-Meteo, no API key, stdlib script + bundled skill). | `eva plugins install weather-cards` |
 | [PDF Shrink](plugins/pdf-shrink/README.md) | `pdf_inspect` + `pdf_shrink`: fit a PDF under a file size limit entirely on your machine — measured quality ladder, never overwrites, honest when the limit is unreachable. Uses pkgsrc/ports pikepdf on NetBSD/FreeBSD. | `eva plugins install pdf-shrink` |

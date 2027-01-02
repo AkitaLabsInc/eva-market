@@ -30,7 +30,7 @@ def atlas_search(ctx: ToolCall, args: _t.SearchParams) -> object:
 
 @plugin.tool(toolset=TOOLSET, available=_available, emoji="🗺️", summary="Atlas node")
 def atlas_node(ctx: ToolCall, args: _t.NodeParams) -> object:
-    """Show one atlas node (by id, title, alias or unique prefix), its map position and neighbours."""
+    """Show an Atlas node, aliases, outgoing links, backlinks, unresolved targets, position and neighbours."""
     return _t.node(ctx.services, args.model_dump(exclude_none=True))
 
 

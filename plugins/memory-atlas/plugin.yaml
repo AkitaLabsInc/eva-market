@@ -1,14 +1,15 @@
 name: memory-atlas
 label: Memory Atlas
 kind: standalone
-version: 0.1.1
+version: 0.2.0
 author: Akita Labs
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/memory-atlas
 license: MIT
 description: >
   Trace a decision from a saved Eva Echo fact to the project notes behind it.
-  Search files and current facts, follow connections in a 3D map, compare past
-  versions and export linked Markdown notes. Local ranking combines full-text
+  Follow Markdown links and backlinks by title, path or note alias. Search
+  files and current facts, explore a 3D map, compare versions and export
+  linked Markdown notes. Local ranking combines full-text
   search, TF-IDF similarity, aliases, graph neighbours and recency.
   Atlas reads configured roots (by default the profile's memories/ and library/
   and /root/Documents when present). It optionally reads Echo's archive.db

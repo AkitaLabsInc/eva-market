@@ -661,3 +661,133 @@ def test_unrelated_vector_cannot_resurrect_a_removed_query(tmp_path):
         # Regression from a real upgrade. This unrelated word shares a vector bucket.
         assert not core.search(store, "earlierterm")["results"]
         assert "vector" in core.search(store, "launch date")["results"][0]["channels"]
+
+
+def test_note_links_backlinks_aliases_and_paths_survive_renames(tmp_path):
+    svc = _sub("atlas_service")
+    vault = tmp_path / "project"
+    folder = vault / "Plan"
+    folder.mkdir(parents=True)
+    services = _services(tmp_path, roots=[str(vault)])
+    agenda = folder / "New date.md"
+    agenda.write_text("---\naliases:\n  - Launch window\n  - \"Q2\"\ntags:\n  - rollout\n  - approved\n---\n# Timing\nJune 4")
+    minutes = vault / "Minutes.md"
+    minutes.write_text("See [[Plan/New date#Timing|decision]] and [agenda](Plan/New%20date.md).\n"
+                       "Ignore `[[example]]`.\n```md\n[[mock]]\n```\n[[Draft]]")
+    assert not svc.ingest(services)["errors"]
+    resolved = svc.node(services, "Launch window")
+    assert resolved["id"] == svc.node(services, "Plan/New date.md")["id"]
+    assert resolved["aliases"] == ["Launch window", "Q2"]
+    assert {"approved", "rollout"} <= set(resolved["tags"].split())
+    assert [hit["title"] for hit in resolved["backlinks"]] == ["Minutes"]
+    stats = svc.stats(services)["stats"]
+    assert (stats["note_aliases"], stats["resolved_links"], stats["unresolved_links"]) == (2, 2, 1)
+    source = svc.node(services, "Minutes")
+    assert [item["title"] for item in source["outgoing"]] == ["New date"]
+    assert source["outgoing"][0]["references"][0]["heading"] == "Timing"
+    assert [item["target"] for item in source["unresolved"]] == ["Draft"]
+    assert svc.path(services, "Minutes", "Q2")["edges"] == ["links_to"]
+    assert svc.search(services, "Launch window", limit=1)["results"][0]["id"] == resolved["id"]
+    (vault / "Draft.md").write_text("placeholder")
+    agenda.rename(folder / "Final.md")
+    svc.ingest(services)
+    assert svc.stats(services)["stats"]["unresolved_links"] == 2
+    revised = svc.node(services, "Minutes")
+    assert [item["title"] for item in revised["outgoing"]] == ["Draft"]
+    assert {item["target"] for item in revised["unresolved"]} == {"Plan/New date", "Plan/New date.md"}
+    assert not svc.node(services, "Final")["backlinks"]
+
+
+def test_note_links_are_scoped_and_ambiguous_names_are_not_guessed(tmp_path):
+    svc = _sub("atlas_service")
+    left, right = tmp_path / "work", tmp_path / "home"
+    for root in [left, right]:
+        root.mkdir()
+        (root / "Today.md").write_text("[[Plan]] and [[North/Plan]]")
+        (root / "North").mkdir()
+        (root / "North/Plan.md").write_text('---\naliases: ["Trip plan", "Summer, fall"]\n---\nready')
+    (left / "South").mkdir()
+    (left / "South/Plan.md").write_text("second")
+    for name in [".obsidian", ".trash", ".git"]:
+        (left / name).mkdir()
+        (left / name / "cache.json").write_text("obsoleteworkspace")
+    services = _services(tmp_path, roots=[str(left), str(right)])
+    result = svc.ingest(services)
+    assert result["stats"]["files"] == 5
+    assert not svc.search(services, "obsoleteworkspace")["results"]
+    assert not svc.ingest(services)["ingested"]
+    work = svc.node(services, str(left / "Today.md"))
+    assert [row["source_path"] for row in work["outgoing"]] == [str(left / "North/Plan.md")]
+    assert work["unresolved"][0]["reason"] == "ambiguous"
+    assert not svc.node(services, str(right / "Today.md"))["unresolved"]
+    assert svc.node(services, str(left / "North/Plan.md"))["aliases"] == ["Trip plan", "Summer, fall"]
+
+
+def test_export_keeps_aliases_and_explicit_links_point_to_exported_names(tmp_path):
+    svc = _sub("atlas_service")
+    vault = tmp_path / "vault"
+    vault.mkdir()
+    (vault / "Minutes.md").write_text("[[Release#Approval|ship it]]\n")
+    (vault / "Release.md").write_text("---\naliases: ['X', 'May, June', 'Départ']\n---\n# Approval\nReady")
+    services = _services(tmp_path, roots=[str(vault)])
+    svc.ingest(services)
+    direct = svc.node(services, "DE\u0301PART")
+    assert direct["aliases"] == ["X", "May, June", "Départ"]
+    assert svc.search(services, "X", limit=1)["results"][0]["id"] == direct["id"]
+    out = tmp_path / "export"
+    out.mkdir()
+    (out / "Release.md").write_text("user-owned")
+    svc.export_obsidian(services, str(out))
+    assert (out / "Release.md").read_text() == "user-owned"
+    generated = next(item for item in out.glob("Release*.md") if item.stem != "Release")
+    assert _sub("atlas_notes").properties(generated.read_text())[1] == direct["aliases"]
+    assert f"## Outgoing\n- [[{generated.stem}]]" in (out / "Minutes.md").read_text()
+    assert "[[Minutes]]" not in generated.read_text()
+
+
+def test_nested_vaults_and_upgrades_keep_only_in_scope_references(tmp_path):
+    svc, core = _sub("atlas_service"), _sub("atlas_core")
+    parent = tmp_path / "notes"
+    for directory in ["work", "personal"]:
+        vault = parent / directory
+        (vault / ".obsidian").mkdir(parents=True)
+        (vault / "Plan.md").write_text("---\naliases: [Launch]\n---\nReady")
+        (vault / "Today.md").write_text("[[Launch]]")
+    old = parent / "work/.obsidian/README.md"
+    old.write_text("obsoleteworkspace")
+    services = _services(tmp_path, roots=[str(parent)])
+    with closing(svc.open_store(services)) as store:
+        core.ingest_file(store, old)
+    report = svc.ingest(services)
+    assert report["stats"]["files"] == 4
+    assert not svc.search(services, "obsoleteworkspace")["results"]
+    for directory in ["work", "personal"]:
+        vault = parent / directory
+        target = svc.node(services, str(vault / "Plan.md"))
+        assert [link["source_path"] for link in target["backlinks"]] == [str(vault / "Today.md")]
+    (parent / "work/Plan.md").write_text("---\naliases: [Delivery]\n---\nReady")
+    svc.ingest(services)
+    assert svc.node(services, str(parent / "work/Today.md"))["unresolved"][0]["reason"] == "missing"
+    assert not svc.node(services, str(parent / "personal/Today.md"))["unresolved"]
+
+
+def test_relative_links_respect_the_selected_file_and_heading(tmp_path):
+    svc = _sub("atlas_service")
+    root = tmp_path / "vault"
+    (root / "Project").mkdir(parents=True)
+    (root / "Elsewhere").mkdir()
+    (root / "Elsewhere/Minutes.md").write_text("other meeting")
+    (root / "Overview.md").write_text("# Next steps")
+    (root / "Project/Source.md").write_text(
+        "[bad](Minutes.md) [good](../Overview.md#Next%20steps) [offsite](https://example.com/file.md) "
+        "[[Future]] [mail](mailto:team@example.com)")
+    services = _services(tmp_path, roots=[str(root)])
+    svc.ingest(services)
+    before = svc.node(services, "Source")
+    assert [r["target"] for r in before["unresolved"]] == ["Minutes.md", "Future"]
+    assert before["outgoing"][0]["references"][0]["heading"] == "Next steps"
+    (root / "Project/Minutes.md").write_text("our meeting")
+    svc.ingest(services)
+    chosen = svc.node(services, "Project/Minutes")
+    assert chosen["backlinks"][0]["title"] == "Source"
+    assert not svc.node(services, "Elsewhere/Minutes")["backlinks"]

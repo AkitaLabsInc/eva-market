@@ -26,7 +26,12 @@ from pathlib import Path
 from typing import Any, Iterable
 from xml.etree import ElementTree
 
-SCHEMA = """
+if __package__:
+    from . import atlas_notes as notes
+else:
+    import atlas_notes as notes
+
+SCHEMA = notes.SCHEMA + """
 CREATE TABLE IF NOT EXISTS nodes (
   id TEXT PRIMARY KEY,
   kind TEXT NOT NULL,            -- file | chunk | note | entity
@@ -508,17 +513,7 @@ def extract_entities(text: str) -> list[str]:
 
 
 def frontmatter_tags(text: str) -> list[str]:
-    if not text.startswith("---"):
-        return []
-    head = text.split("---", 2)
-    if len(head) < 3:
-        return []
-    tags: list[str] = []
-    for line in head[1].splitlines():
-        match = re.match(r"\s*tags?\s*:\s*(.+)$", line, re.IGNORECASE)
-        if match:
-            tags.extend(t.strip(" []\"'") for t in match.group(1).split(",") if t.strip())
-    return tags
+    return notes.properties(text)[0]
 
 
 # ── store ───────────────────────────────────────────────────────────────────
@@ -586,6 +581,7 @@ class AtlasStore:
     def remove_nodes(self, ids: Iterable[str]) -> int:
         targets = [(node_id,) for node_id in ids]
         if targets:
+            notes.forget(self.conn, targets)
             self.conn.executemany("DELETE FROM edges WHERE src=? OR dst=?", [(n, n) for n, in targets])
             self.conn.executemany("DELETE FROM aliases WHERE node_id=?", targets)
             self.conn.executemany("DELETE FROM vectors WHERE node_id=?", targets)
@@ -677,6 +673,11 @@ class AtlasStore:
         node = self.node(ref)
         if node:
             return node
+        documents = notes.candidates(self.conn, ref)
+        if len(documents) == 1:
+            return self.node(documents[0])
+        if documents:
+            raise AtlasError(f"Multiple notes match {ref!r}. Use a file path or an Atlas node ID.")
         row = self.conn.execute(
             "SELECT node_id FROM aliases WHERE alias = ?", (ref.strip().lower(),)).fetchone()
         if row:
@@ -724,6 +725,9 @@ class AtlasStore:
             "entities": count("SELECT COUNT(*) FROM nodes WHERE kind='entity'"),
             "edges": count("SELECT COUNT(*) FROM edges"),
             "aliases": count("SELECT COUNT(*) FROM aliases"),
+            "note_aliases": count("SELECT COUNT(*) FROM note_names WHERE kind='alias'"),
+            "resolved_links": count("SELECT COUNT(*) FROM note_refs WHERE dst IS NOT NULL"),
+            "unresolved_links": count("SELECT COUNT(*) FROM note_refs WHERE dst IS NULL"),
             "clusters": count("SELECT COUNT(DISTINCT cluster) FROM nodes WHERE cluster >= 0"),
             "cache_entries": count("SELECT COUNT(*) FROM cache"),
         }
@@ -825,9 +829,10 @@ def ingest_text(store: AtlasStore, *, title: str, text: str, source_path: str = 
                 chunk_size: int = 1200, file_sha: str = "", mtime: float = 0.0,
                 fsize: int = 0, valid_from: float = 0.0, valid_to: float = 0.0,
                 historical: bool = False, trust: float = 0.5, origin: str = "",
-                extraction: str = "ok") -> dict[str, Any]:
+                extraction: str = "ok", library_root: Path | None = None) -> dict[str, Any]:
     """Replace one document and its derived graph in a single SQLite transaction."""
-    tag_list = list(tags) + frontmatter_tags(text)
+    property_tags, note_aliases = notes.properties(text)
+    tag_list = list(tags) + property_tags
     spans = chunk_text_spans(text, size=chunk_size)
     pages = [(match.start(), int(match[1])) for match in re.finditer(r"--- page (\d+) ---", text)]
 
@@ -859,6 +864,9 @@ def ingest_text(store: AtlasStore, *, title: str, text: str, source_path: str = 
                                           "AND source_path=''", (title, kind))
         store.remove_nodes(row[0] for row in existing)
         node_id = write(kind, title, text[:20000], source_id, 0, len(text))
+        if kind == "file" and source_path and Path(source_path).suffix.lower() in notes.MARKDOWN:
+            source = Path(source_path)
+            notes.record(store.conn, node_id, source, library_root or source.parent, text, note_aliases)
         chunk_ids = []
         if len(spans) > 1:
             for index, (chunk, start, end) in enumerate(spans):
@@ -912,7 +920,8 @@ def link_shared_tokens(store: AtlasStore, *, min_docs: int = 2, max_docs: int = 
 
 
 def ingest_file(store: AtlasStore, path: Path, *, chunk_size: int = 1200,
-                max_bytes: int = 20 * 1024 * 1024, force: bool = False) -> dict[str, Any]:
+                max_bytes: int = 20 * 1024 * 1024, force: bool = False,
+                library_root: Path | None = None) -> dict[str, Any]:
     try:
         stat = path.stat()
         if stat.st_size > max_bytes:
@@ -925,10 +934,19 @@ def ingest_file(store: AtlasStore, path: Path, *, chunk_size: int = 1200,
         raise AtlasError(f"{path.name} exceeds the {max_bytes}-byte ingest limit")
     file_sha = hashlib.sha256(data).hexdigest()
     existing = store.conn.execute(
-        "SELECT id,file_sha,chunk_chars,extraction FROM nodes WHERE kind='file' AND source_path=?",
+        "SELECT n.id,n.file_sha,n.chunk_chars,n.extraction,d.root FROM nodes n "
+        "LEFT JOIN note_documents d ON d.id=n.id WHERE n.kind='file' AND n.source_path=?",
         (str(path),)).fetchone()
     same = (existing and not force and existing["file_sha"] == file_sha
             and existing["chunk_chars"] == chunk_size)
+    if path.suffix.lower() in notes.MARKDOWN:
+        if existing and existing["root"] and path.is_relative_to(existing["root"]):
+            previous = Path(existing["root"])
+            # A targeted rescan of a subfolder should not move it out of the vault.
+            if library_root is None or (library_root.is_relative_to(previous)
+                                        and not (library_root / ".obsidian").is_dir()):
+                library_root = previous
+        same = same and existing["root"] == str(library_root or path.parent)
     # An unavailable OCR engine may have been installed since the last run.
     if same and existing["extraction"] != "needs_ocr":
         status = existing["extraction"]
@@ -941,7 +959,7 @@ def ingest_file(store: AtlasStore, path: Path, *, chunk_size: int = 1200,
     result = ingest_text(store, title=path.stem or path.name, text=text,
                          source_path=str(path), source_id=str(path), kind="file",
                          chunk_size=chunk_size, file_sha=file_sha, extraction=status,
-                         mtime=stat.st_mtime, fsize=stat.st_size)
+                         mtime=stat.st_mtime, fsize=stat.st_size, library_root=library_root)
     result.update({"path": str(path), "status": status, "replaced": existing is not None})
     return result
 
@@ -958,7 +976,9 @@ def purge_missing_files(store: AtlasStore, known_sources: Iterable[str], *,
         path = Path(source)
         if source in keep or (scope is not None and not any(path.is_relative_to(r) for r in scope)):
             continue
-        if source not in reports:
+        ignored = any(notes.IGNORED.intersection(path.relative_to(root).parts[:-1])
+                      for root in scope or () if path.is_relative_to(root))
+        if source not in reports and not ignored:
             try:
                 path.stat()
             except FileNotFoundError:
@@ -975,35 +995,31 @@ def purge_missing_files(store: AtlasStore, known_sources: Iterable[str], *,
 def ingest_tree(store: AtlasStore, roots: Iterable[Path], *, chunk_size: int = 1200,
                 max_bytes: int = 20 * 1024 * 1024, max_files: int = 2000,
                 incremental: bool = True, finalize: bool = True) -> dict[str, Any]:
-    files: list[Path] = []
+    files: dict[Path, Path] = {}
     skipped: list[dict[str, str]] = []
     scanned = []
     reports = {store.db_path.absolute().parent / name for name in _ECHO_REPORTS}
-    seen = set()
+    suffixes = _TEXT_SUFFIXES | _ZIP_SUFFIXES | _IMAGE_SUFFIXES | {".pdf"}
     for root in roots:
         root = root.absolute()
         if not root.exists():
             skipped.append({"path": str(root), "reason": "does not exist"})
             continue
         scanned.append(root)
-        candidates = [root] if root.is_file() else sorted(
-            p for p in root.rglob("*") if p.is_file()
-            and p.suffix.lower() in (_TEXT_SUFFIXES | _ZIP_SUFFIXES | _IMAGE_SUFFIXES | {".pdf"}))
-        for candidate in candidates:
-            if candidate in seen or candidate in reports:
+        for candidate, scope in notes.library_files(root, suffixes):
+            if candidate in files or candidate in reports:
                 continue
-            seen.add(candidate)
             if len(files) >= max_files:
                 skipped.append({"path": str(candidate), "reason": "max_files reached"})
                 break
-            files.append(candidate)
+            files[candidate] = scope
     ingested = []
     unchanged = 0
     errors = []
-    for path in files:
+    for path, scope in files.items():
         try:
             row = ingest_file(store, path, chunk_size=chunk_size, max_bytes=max_bytes,
-                              force=not incremental)
+                              force=not incremental, library_root=scope)
             if row.get("skipped"):
                 unchanged += 1
             ingested.append(row)
@@ -1014,6 +1030,10 @@ def ingest_tree(store: AtlasStore, roots: Iterable[Path], *, chunk_size: int = 1
     purged = purge_missing_files(store, map(str, files), roots=scanned)
     changed = [r for r in ingested if not r.get("skipped")]
     linked = 0
+    if changed or purged or not store.get_cache("notes_connected"):
+        with store.batch():
+            notes.reconnect(store.conn)
+            store.set_cache("notes_connected", True)
     if finalize and (changed or purged):
         if purged or any(row.get("replaced") for row in changed):
             cleanup_entities(store, finalize=False)
@@ -1178,24 +1198,25 @@ def _fts_query(text: str) -> str:
 def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
     limit = max(1, min(50, limit))
     fts = _fts_query(query)
-    if not fts:
-        return {"query": query, "results": [], "channels": {}}
-    cache_key = f"q:v2:{limit}:{_sha(query)}"
+    cache_key = f"q:v3:{limit}:{_sha(query)}"
     cached = store.get_cache(cache_key)
     if isinstance(cached, dict) and isinstance(cached.get("results"), list):
         return cached
     generation = store.conn.execute("PRAGMA data_version").fetchone()[0]
+    exact = notes.candidates(store.conn, query)
+    if not fts and not exact:
+        return {"query": query, "results": [], "channels": {}}
     rows = store.conn.execute(
         "SELECT n.id, bm25(nodes_fts, 10.0, 1.0) AS score, "
         "snippet(nodes_fts,1,'','','…',32) AS excerpt FROM nodes_fts "
         "JOIN current_nodes n ON n.rid=nodes_fts.rowid WHERE nodes_fts MATCH ? "
-        "ORDER BY score,n.id LIMIT 50", (fts,)).fetchall()
+        "ORDER BY score,n.id LIMIT 50", (fts,)).fetchall() if fts else []
     excerpts = {row["id"]: row["excerpt"] for row in rows}
     hits = list(excerpts)
     rankings: list[list[str]] = [hits]
     channel_hits: dict[str, list[str]] = {"fts": hits}
 
-    entity_hits: list[str] = []
+    entity_hits = exact[:50]
     try:
         ensure_vectors(store)
         vector_hits = vector_rank(store, query, limit=50)
@@ -1271,7 +1292,8 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
         overlap = len(qnorm & title_tokens) / len(qnorm) if qnorm and title_tokens else 0.0
         weight = kind_weight.get(node["kind"], 0.7) * (1.0 + 2.0 * overlap)
         ranked_pairs.append((score * weight, node_id))
-    ranked_pairs.sort(key=lambda pair: -pair[0])
+    direct = set(exact)
+    ranked_pairs.sort(key=lambda pair: (pair[1] not in direct, -pair[0]))
     results = []
     for score, node_id in ranked_pairs[:limit]:
         node = store.node(node_id)
@@ -1624,9 +1646,18 @@ def export_obsidian(store: AtlasStore, out_dir: Path, *, limit: int = 5000) -> d
                  f"cluster: {row['cluster']}", "source_path: " + json.dumps(row["source_path"]),
                  "tags: " + json.dumps(row["tags"].split()),
                  "historical: " + ("true" if row["historical"] else "false")]
+        explicit = notes.details(store.conn, row["id"])
+        if explicit["aliases"]:
+            front.append("aliases: " + json.dumps(explicit["aliases"], ensure_ascii=False))
         body = ["---", *front, "---", "", "# " + row["title"], "", _export_body(store, row)]
+        outgoing = [f"- [[{names[link['id']]}]]" for link in explicit["outgoing"]
+                    if link["id"] in names and link["id"] != row["id"]]
+        if outgoing:
+            body.extend(["", "## Outgoing", *outgoing])
+        # Obsidian derives backlinks. Writing them as wikilinks would invent reverse citations.
+        direct = {link["id"] for group in ("outgoing", "backlinks") for link in explicit[group]}
         links = [f"- [[{names[edge['id']]}]] ({edge['weight']:.2f})"
-                 for edge in store.neighbours(row["id"], limit=30) if edge["id"] in names]
+                 for edge in store.neighbours(row["id"], limit=30) if edge["id"] in names and edge["id"] not in direct]
         if links:
             body.extend(["", "## Linked", *links])
         (out_dir / f"{name}.md").write_text("\n".join(body) + "\n", encoding="utf-8")
