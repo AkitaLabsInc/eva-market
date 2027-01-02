@@ -96,6 +96,17 @@ class BridgeStore:
     def _setting(self, key: str) -> Any:
         return self._settings.get(key, DEFAULTS[key])
 
+    def _int_setting(self, key: str, default: int) -> int:
+        # Explicit 0 is a real value (e.g. dedupe_seconds=0 disables dedupe);
+        # `int(value or default)` would silently turn it back into the default.
+        value = self._setting(key)
+        if value is None:
+            return default
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return default
+
     def _csv(self, key: str) -> list[str]:
         return [item.strip().lower() for item in str(self._setting(key) or "").split(",") if item.strip()]
 
@@ -252,7 +263,7 @@ class BridgeStore:
         return events
 
     def _plate_event(self, read: dict[str, Any], *, fallback_camera: str = "", at: Any = None) -> list[dict[str, Any]]:
-        if not isinstance(read, dict):
+        if not isinstance(read, dict) or not read:
             return []
         camera = str(read.get("camera") or fallback_camera or "")
         hit = bool(read.get("watchlist_hit") or read.get("list_type") in ("watch", "block"))
@@ -326,14 +337,23 @@ class BridgeStore:
             camera = str(args.get("camera") or "")
             frame_id = args.get("frame_id")
             events = []
+            skipped = 0
             for item in result.get("detections") or []:
                 if not isinstance(item, dict) or not item.get("label"):
+                    skipped += 1
+                    continue
+                try:
+                    confidence = float(item.get("confidence", 0.0))
+                except (TypeError, ValueError):
+                    skipped += 1
                     continue
                 events.append(self._object_event(
                     camera=str(item.get("camera") or camera), frame_id=item.get("frame_id", frame_id),
-                    label=str(item["label"]), confidence=float(item.get("confidence", 0.0)),
+                    label=str(item["label"]), confidence=confidence,
                     bbox=item.get("bbox") or [], detection_id=item.get("id"),
                     attributes=item.get("attributes") or {}, at=item.get("at_iso") or item.get("at")))
+            if skipped:
+                self.record_error(f"skipped {skipped} malformed object detection(s) in object_detect result")
             return events
         if tool_name == "track_update":
             return self._track_events(camera=str(result.get("camera") or args.get("camera") or "default"),
@@ -363,8 +383,8 @@ class BridgeStore:
         queued_ids: list[int] = []
         suppressed = 0
         now = self.now()
-        dedupe_window = max(0, int(self._setting("dedupe_seconds") or 30))
-        max_rate = max(1, int(self._setting("max_events_per_minute") or 60))
+        dedupe_window = max(0, self._int_setting("dedupe_seconds", 30))
+        max_rate = max(1, self._int_setting("max_events_per_minute", 60))
         min_conf = self._confidence(self._setting("min_confidence"))
         if min_conf is None:
             min_conf = 0.6
@@ -539,7 +559,12 @@ class BridgeStore:
                 return con.execute(sql, params).fetchall()
             finally:
                 con.close()
-        except sqlite3.Error:
+        except sqlite3.Error as exc:
+            # A present-but-unreadable source DB must be loud, not a silent empty scan.
+            try:
+                self.record_error(f"scan failed for {path} ({path.parent}): {exc}")
+            except Exception:  # noqa: BLE001 - recording is best-effort
+                pass
             return []
 
     def _scan_objects(self, batch: int) -> int:
@@ -550,7 +575,16 @@ class BridgeStore:
         if not rows:
             return 0
         events = []
+        skipped = 0
         for row in rows:
+            if not row["label"]:
+                skipped += 1
+                continue
+            try:
+                confidence = float(row["confidence"] or 0.0)
+            except (TypeError, ValueError):
+                skipped += 1
+                continue
             try:
                 bbox = json.loads(row["bbox"] or "[]")
             except (ValueError, TypeError):
@@ -561,9 +595,11 @@ class BridgeStore:
                 attrs = {}
             events.append(self._object_event(
                 camera=str(row["camera"] or ""), frame_id=row["frame_id"], label=str(row["label"]),
-                confidence=float(row["confidence"] or 0.0), bbox=bbox, detection_id=row["id"],
+                confidence=confidence, bbox=bbox, detection_id=row["id"],
                 attributes=attrs, at=iso(row["at"])))
         self.enqueue(events)
+        if skipped:
+            self.record_error(f"skipped {skipped} malformed object detection row(s) in objects scan")
         self._set_cursor("objects", int(rows[-1]["id"]))
         return len(rows)
 
@@ -574,25 +610,33 @@ class BridgeStore:
             cursor = self._cursor(con, "tracker")
         rows = self._scan_page(path, "SELECT * FROM tracks WHERE id > ? ORDER BY id LIMIT ?", (cursor, batch))
         if rows:
-            events = self._track_events(
-                camera=str(rows[-1]["camera"] or "default"), created=[int(row["id"]) for row in rows],
-                lost=[], labels={int(row["id"]): str(row["label"]) for row in rows})
+            # One event per row with that row's own camera: a batch page may span cameras.
+            events = []
+            for row in rows:
+                events.extend(self._track_events(
+                    camera=str(row["camera"] or "default"), created=[int(row["id"])], lost=[],
+                    labels={int(row["id"]): str(row["label"] or "object")}))
             self.enqueue(events)
             self._set_cursor("tracker", int(rows[-1]["id"]))
             total += len(rows)
         with self._open() as con:
             lost_cursor = self._cursor(con, "tracker_lost")
+            lost_id_cursor = self._cursor(con, "tracker_lost_id")
+        # Composite (ended_at, id) cursor: ended_at alone loses every further track that
+        # ended in the same second once the cursor lands on that second.
         lost_rows = self._scan_page(
-            path, "SELECT * FROM tracks WHERE ended_at IS NOT NULL AND ended_at > ? ORDER BY ended_at, id LIMIT ?",
-            (lost_cursor, batch))
+            path, "SELECT * FROM tracks WHERE ended_at IS NOT NULL "
+                  "AND (ended_at > ? OR (ended_at = ? AND id > ?)) ORDER BY ended_at, id LIMIT ?",
+            (lost_cursor, lost_cursor, lost_id_cursor, batch))
         if lost_rows:
-            events = self._track_events(camera="default", created=[], lost=[int(row["id"]) for row in lost_rows],
-                                        labels={int(row["id"]): str(row["label"]) for row in lost_rows})
-            for event, row in zip(events, lost_rows):
-                event["details"]["camera"] = str(row["camera"] or "default")
-                event["zone"] = self._zone(str(row["camera"] or "default"))
+            events = []
+            for row in lost_rows:
+                events.extend(self._track_events(
+                    camera=str(row["camera"] or "default"), created=[],
+                    lost=[int(row["id"])], labels={int(row["id"]): str(row["label"] or "object")}))
             self.enqueue(events)
             self._set_cursor("tracker_lost", int(lost_rows[-1]["ended_at"]))
+            self._set_cursor("tracker_lost_id", int(lost_rows[-1]["id"]))
             total += len(lost_rows)
         return total
 
@@ -610,7 +654,9 @@ class BridgeStore:
             except (ValueError, TypeError):
                 matched = {}
             hit = row["list_type"] in ("watch", "block")
-            display = row["plate"] or row["plate_masked"]
+            # Privacy: the raw plate may only surface on a watchlist hit; other reads
+            # carry the masked display (or none, which _plate_event renders as ***).
+            display = (row["plate"] or row["plate_masked"] or "") if hit else (row["plate_masked"] or "")
             read = {"id": row["id"], "at": row["at"], "camera": row["camera"], "confidence": row["confidence"],
                     "plate_hash": row["plate_hash"], "plate": row["plate"] or None,
                     "plate_display": display, "watchlist_hit": hit, "list_type": row["list_type"],
@@ -641,7 +687,7 @@ class BridgeStore:
         return len(rows)
 
     def scan(self, *, max_pages: int = 25) -> dict[str, Any]:
-        batch = max(1, min(int(self._setting("poll_batch") or 200), 1000))
+        batch = max(1, min(self._int_setting("poll_batch", 200), 1000))
         sources = [("object", self._scan_objects), ("tracker", self._scan_tracker),
                    ("plate", self._scan_plates), ("face", self._scan_faces)]
         scanned = 0
@@ -650,7 +696,11 @@ class BridgeStore:
             if not self._enabled(name):
                 continue
             while pages < max_pages:
-                count = fn(batch)
+                try:
+                    count = fn(batch)
+                except Exception as exc:  # noqa: BLE001 - one malformed source must not block the rest
+                    self.record_error(f"{name} scan failed: {exc}")
+                    break
                 scanned += count
                 pages += 1
                 if count < batch:
@@ -694,8 +744,8 @@ class BridgeStore:
                 "min_confidence": self._confidence(self._setting("min_confidence")),
                 "allowed_labels": str(self._setting("allowed_labels") or ""),
                 "camera_zones": str(self._setting("camera_zones") or ""),
-                "dedupe_seconds": int(self._setting("dedupe_seconds") or 30),
-                "max_events_per_minute": int(self._setting("max_events_per_minute") or 60),
+                "dedupe_seconds": self._int_setting("dedupe_seconds", 30),
+                "max_events_per_minute": self._int_setting("max_events_per_minute", 60),
                 "dry_run": _bool(self._setting("dry_run"), False),
                 "cli_fallback": _bool(self._setting("cli_fallback"), True),
                 "outbox": counts, "pending": counts.get("pending", 0),

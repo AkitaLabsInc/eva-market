@@ -1,17 +1,21 @@
-"""citation-guard for Eva: check that cited papers exist, match what was cited, and are not retracted.
+"""citation-guard for Eva: verify that cited papers are real, match what was
+cited, and have not been retracted.
 
-Surfaces
-  * tool  ``verify_citations``      the model checks a bibliography before presenting it
-  * hook  ``transform_llm_output``  every final reply that contains references gets checked;
-                                    problems are appended as a short footer (never rewritten)
-  * slash ``/citecheck <file|text>`` a full report for a manuscript (.md .txt .bib .docx)
+Three surfaces share one checking engine (``extract`` -> ``verify`` over
+``sources``):
 
-Deterministic and LLM-free: identifiers are resolved at doi.org / PubMed / arXiv, titles are
-matched in Crossref and PubMed, retractions come from Crossref update notices (which include
-the Retraction Watch database). Network failures are reported as "could not be checked",
-never as "fake". All HTTP goes through Eva's ``services.http.request`` host policy.
+* the ``verify_citations`` tool, for checking a bibliography before it is
+  presented;
+* the ``model.output`` reply guard, which appends a short warning footer to
+  a final answer whose references fail — the answer text itself is never
+  rewritten, and clean answers pass through untouched;
+* the ``/citecheck`` command, for a full report on a manuscript file
+  (.md/.txt/.bib/.docx) or pasted references.
 
-Adapted from ChienNguyen23/hermes-citation-guard (MIT).
+Lookups are deterministic registry queries (doi.org, Crossref, PubMed,
+arXiv) through Eva's ``services.http``; there are no LLM calls and no API
+keys.  Anything a registry cannot answer becomes "could not be checked",
+never "fabricated".
 """
 
 from __future__ import annotations
@@ -49,7 +53,7 @@ _client: Optional[sources.Client] = None
 _client_key: Optional[tuple] = None
 
 
-def _cfg(services, key: str, default):
+def _setting(services, key: str, default):
     try:
         value = services.settings.get(key, default)
     except Exception:
@@ -57,14 +61,15 @@ def _cfg(services, key: str, default):
     return default if value is None else value
 
 
-def _get_client(services) -> sources.Client:
+def _registry_client(services) -> sources.Client:
+    """The process-wide registry client, rebuilt when settings change."""
     global _client, _client_key
-    mailto = str(_cfg(services, "contact_email", "") or "")
-    timeout = float(_cfg(services, "request_timeout_s", 8) or 8)
-    ncbi_key = str(_cfg(services, "ncbi_api_key", "") or "")
+    mailto = str(_setting(services, "contact_email", "") or "")
+    timeout = float(_setting(services, "request_timeout_s", 8) or 8)
+    ncbi_key = str(_setting(services, "ncbi_api_key", "") or "")
     cache_path = Path(services.data_dir) / "registry_cache.json"
-    key = (str(cache_path), mailto, timeout, ncbi_key)
-    if _client is None or _client_key != key:
+    identity = (str(cache_path), mailto, timeout, ncbi_key)
+    if _client is None or _client_key != identity:
         _client = sources.Client(
             sources.Cache(cache_path),
             mailto=mailto,
@@ -72,23 +77,27 @@ def _get_client(services) -> sources.Client:
             ncbi_api_key=ncbi_key,
             http=services.http,
         )
-        _client_key = key
+        _client_key = identity
     else:
         _client.http = services.http
     return _client
 
 
-def _citations_from(text: str, max_items: int) -> list[dict]:
+def _get_client(services) -> sources.Client:
+    return _registry_client(services)
+
+
+def _collect_citations(text: str, max_items: int) -> list[dict]:
     if re.search(r"@\w+\s*\{", text):
-        bib = extract.parse_bibtex(text, max_items=max_items)
-        if bib:
-            return bib
+        bibtex = extract.parse_bibtex(text, max_items=max_items)
+        if bibtex:
+            return bibtex
     return extract.extract_citations(text, max_items=max_items)
 
 
-# ---------------------------------------------------------------- tool
+# --------------------------------------------------------------------- tool
 class VerifyCitationsParams(ToolParams):
-    """Inputs for verify_citations (the 0.1.x tool schema as typed parameters)."""
+    """Inputs for verify_citations."""
 
     text: str = Field(
         description="Text containing the references (one per line or a References section), "
@@ -123,16 +132,17 @@ def verify_citations(ctx: ToolCall, args: VerifyCitationsParams) -> object:
         if not isinstance(text, str) or not text.strip():
             return ToolError("text must be a non-empty string")
         if len(text) > MAX_TEXT_CHARS:
-            return ToolError("text exceeds the 200,000 character limit", {"max_chars": MAX_TEXT_CHARS})
+            return ToolError(
+                "text exceeds the 200,000 character limit", {"max_chars": MAX_TEXT_CHARS})
         if args.max_items is None:
             try:
-                max_items = max(1, min(200, int(_cfg(ctx.services, "max_items", 40))))
+                limit = max(1, min(200, int(_setting(ctx.services, "max_items", 40))))
             except (TypeError, ValueError):
-                max_items = 40
+                limit = 40
         else:
-            max_items = max(1, min(200, int(args.max_items)))
-        cits = _citations_from(text, max_items)
-        if not cits:
+            limit = max(1, min(200, int(args.max_items)))
+        citations = _collect_citations(text, limit)
+        if not citations:
             return {
                 "success": True,
                 "checked": 0,
@@ -140,80 +150,94 @@ def verify_citations(ctx: ToolCall, args: VerifyCitationsParams) -> object:
                         "or a full entry with authors, year and title).",
             }
         summary = verify.check_all(
-            cits,
-            _get_client(ctx.services),
+            citations,
+            _registry_client(ctx.services),
             check_retraction=bool(args.check_retractions),
         )
         summary["success"] = True
         summary["legend"] = render.LABEL
         return summary
-    except Exception as e:  # tools must never raise
+    except Exception as exc:  # a tool must report, never blow up the turn
         logger.warning("citation-guard: verify_citations failed", exc_info=True)
-        return ToolError(f"{type(e).__name__}: {e}")
+        return ToolError(f"{type(exc).__name__}: {exc}")
 
 
-# ---------------------------------------------------------------- hook
+# --------------------------------------------------------------- reply guard
 @plugin.on(model.output, hold_stream=True)
 def append_citation_footer(ctx: HookContext, event: ModelOutput) -> str | None:
-    """Append a short warning footer when the reply cites references that fail the check.
+    """Append a warning footer when the reply's references fail the check.
 
-    Returns None (leave the reply untouched) when there is nothing to check, everything checks
-    out, or nothing could be checked. The original text is never altered, only appended to.
+    Returns None — leaving the reply exactly as written — when there is
+    nothing checkable, when everything checks out (unless clean replies are
+    meant to be announced), or when nothing could be checked at all.
     """
     return _on_llm_output(ctx.services, event.response_text)
 
 
 def _on_llm_output(services, response_text: str = "") -> Optional[str]:
     try:
-        if not response_text or not bool(_cfg(services, "guard_replies", True)) or _FOOTER_MARK in response_text:
+        if not response_text:
             return None
-        cits = extract.extract_citations(response_text, max_items=int(_cfg(services, "max_items", 40) or 40))
-        if not cits:
+        if not bool(_setting(services, "guard_replies", True)):
+            return None
+        if _FOOTER_MARK in response_text:
+            return None                       # already guarded; do not stack footers
+        limit = int(_setting(services, "max_items", 40) or 40)
+        citations = extract.extract_citations(response_text, max_items=limit)
+        if not citations:
             return None
         summary = verify.check_all(
-            cits,
-            _get_client(services),
+            citations,
+            _registry_client(services),
             check_retraction=True,
-            suggest=False,
-            time_budget=float(_cfg(services, "guard_timeout_s", 15) or 15),
+            suggest=False,                    # closest-record search is too slow for a reply
+            time_budget=float(_setting(services, "guard_timeout_s", 15) or 15),
         )
         if summary["problems"]:
             return response_text.rstrip() + "\n" + render.footer(summary)
         verified = summary["counts"].get("verified", 0)
-        if verified and bool(_cfg(services, "announce_clean", False)):
-            return (response_text.rstrip() + f"\n\n{_FOOTER_MARK}: all {verified} reference(s) verified "
-                    f"against Crossref/PubMed/arXiv.")
+        if verified and bool(_setting(services, "announce_clean", False)):
+            return (
+                response_text.rstrip()
+                + f"\n\n{_FOOTER_MARK}: all {verified} reference(s) verified "
+                  f"against Crossref/PubMed/arXiv."
+            )
         return None
     except Exception:
         logger.warning("citation-guard: reply check failed", exc_info=True)
         return None
 
 
-# ---------------------------------------------------------------- slash command
-def _read_docx(path: Path) -> str:
-    with zipfile.ZipFile(path) as z:
-        xml = z.read("word/document.xml").decode("utf-8", "replace")
+# --------------------------------------------------------------- /citecheck
+def _docx_text(path: Path) -> str:
+    with zipfile.ZipFile(path) as archive:
+        xml = archive.read("word/document.xml").decode("utf-8", "replace")
     xml = re.sub(r"</w:p>", "\n", xml)
     xml = re.sub(r"<w:tab/>", "\t", xml)
     text = re.sub(r"<[^>]+>", "", xml)
-    for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'")):
-        text = text.replace(a, b)
+    for entity, char in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"),
+                         ("&quot;", '"'), ("&apos;", "'")):
+        text = text.replace(entity, char)
     return text
 
 
+def _read_docx(path: Path) -> str:
+    return _docx_text(path)
+
+
 def _resolve_user_path(ctx, arg: str) -> Path:
-    """A relative path is the caller's: when a gateway serves the chat, the command runs in the
-    gateway process, whose own cwd is not the directory the user typed the command in."""
-    p = Path(os.path.expanduser(arg))
-    if p.is_absolute():
-        return p
+    """Relative paths belong to the caller's session directory, not to the
+    gateway process that happens to execute the command."""
+    candidate = Path(os.path.expanduser(arg))
+    if candidate.is_absolute():
+        return candidate
     base = ""
     try:
         if ctx is not None:
             base = ctx.session.cwd or ""
-    except Exception:  # no session: fall back to this process's cwd
+    except Exception:
         base = ""
-    return Path(base or os.getcwd()) / p
+    return Path(base or os.getcwd()) / candidate
 
 
 @plugin.command(
@@ -228,30 +252,41 @@ def citecheck(ctx: CommandContext, raw_args: str = "") -> str:
 def _handle_command(ctx, raw_args: str = "") -> str:
     arg = (raw_args or "").strip()
     if not arg:
-        return ("Usage: /citecheck <path to .md/.txt/.bib/.docx>  or  /citecheck <pasted references>\n"
-                "Checks every reference against doi.org, Crossref, PubMed and arXiv.")
+        return (
+            "Usage: /citecheck <path to .md/.txt/.bib|.docx>  or  /citecheck <pasted references>\n"
+            "Checks every reference against doi.org, Crossref, PubMed and arXiv."
+        )
     services = ctx.services
-    title = "Citation check"
-    text = arg
-    candidate = _resolve_user_path(ctx, arg.strip("'\""))
+    bare = arg.strip("'\"")
+    candidate = _resolve_user_path(ctx, bare)
     try:
         is_file = len(arg) < 1024 and candidate.is_file()
     except OSError:
         is_file = False
+
+    title = "Citation check"
+    text = arg
     if is_file:
         if candidate.stat().st_size > MAX_FILE_BYTES:
             return f"{candidate.name} is larger than 10 MB; paste the reference list instead."
         try:
-            text = _read_docx(candidate) if candidate.suffix.lower() == ".docx" \
+            text = _docx_text(candidate) if candidate.suffix.lower() == ".docx" \
                 else candidate.read_text(encoding="utf-8", errors="replace")
-        except (OSError, zipfile.BadZipFile, KeyError) as e:
-            return f"Could not read {candidate.name}: {e}"
+        except (OSError, zipfile.BadZipFile, KeyError) as exc:
+            return f"Could not read {candidate.name}: {exc}"
         title = f"Citation check: {candidate.name}"
-    elif re.fullmatch(r"\S+\.(md|txt|bib|docx)", arg.strip("'\""), re.I):
-        return (f"File not found: {candidate}\n"
-                "Relative paths are resolved against the session's working directory; "
-                "pass an absolute path (or ~/...) to be sure.")
-    cits = _citations_from(text, int(_cfg(services, "max_items", 40) or 40) if not is_file else 200)
-    if not cits:
-        return "No checkable references found (need a DOI, PMID, arXiv id, or a full entry with authors, year and title)."
-    return render.report(verify.check_all(cits, _get_client(services)), title=title)
+    elif re.fullmatch(r"\S+\.(md|txt|bib|docx)", bare, re.I):
+        return (
+            f"File not found: {candidate}\n"
+            "Relative paths are resolved against the session's working directory; "
+            "pass an absolute path (or ~/...) to be sure."
+        )
+
+    limit = 200 if is_file else int(_setting(services, "max_items", 40) or 40)
+    citations = _collect_citations(text, limit)
+    if not citations:
+        return (
+            "No checkable references found (need a DOI, PMID, arXiv id, "
+            "or a full entry with authors, year and title)."
+        )
+    return render.report(verify.check_all(citations, _registry_client(services)), title=title)

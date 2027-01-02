@@ -69,12 +69,18 @@ def messages(services: Services, args: MessagesParams) -> object:
 
 
 def nodes(services: Services) -> object:
-    rows = _service(services).nodes()
+    try:
+        rows = _service(services).nodes()
+    except MeshError as exc:
+        return _error(exc)
     return {"count": len(rows), "nodes": rows}
 
 
 def channels(services: Services) -> object:
-    rows = _service(services).channels()
+    try:
+        rows = _service(services).channels()
+    except MeshError as exc:
+        return _error(exc)
     return {"count": len(rows), "channels": rows}
 
 
@@ -86,4 +92,7 @@ def swarm(services: Services, args: SwarmParams) -> object:
 
 
 def status(services: Services) -> object:
-    return _service(services).status()
+    try:
+        return _service(services).status()
+    except MeshError as exc:
+        return _error(exc)

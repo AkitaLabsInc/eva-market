@@ -49,7 +49,13 @@ class MeshService:
         self.path = Path(data_dir) / "meshtastic.db"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._settings = self._read_settings()
-        self.transport = transport if transport is not None else _transports.make_transport(self._settings)
+        if transport is not None:
+            self.transport = transport
+        else:
+            try:
+                self.transport = _transports.make_transport(self._settings)
+            except TransportError as exc:
+                raise MeshError(str(exc), reason="bad_transport") from exc
         self._init()
 
     def _read_settings(self) -> dict[str, Any]:
@@ -315,7 +321,7 @@ class MeshService:
             "alt=excluded.alt, updated_at=excluded.updated_at",
             (node_id, str(node.get("long_name") or ""), str(node.get("short_name") or ""),
              str(node.get("hw_model") or ""), str(node.get("role") or ""),
-             at if node.get("last_heard") is None else node.get("last_heard"), node.get("snr"),
+             max(at, node.get("last_heard") or 0), node.get("snr"),
              node.get("battery"), node.get("voltage"), node.get("lat"), node.get("lon"),
              node.get("alt"), at))
 

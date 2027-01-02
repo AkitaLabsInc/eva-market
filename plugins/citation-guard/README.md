@@ -13,9 +13,13 @@ doi.org, Crossref, PubMed and arXiv. It is deterministic: no LLM calls, no API k
 library only. HTTP requests go through Eva's `services.http.request`, so the host's network policy
 applies.
 
-Adapted from the community plugin
-[`ChienNguyen23/hermes-citation-guard`](https://github.com/ChienNguyen23/hermes-citation-guard) (MIT);
-the original copyright and license are kept in `LICENSE`. Version 0.2.0 is the Eva SDK port.
+The runtime modules (`__init__.py`, `extract.py`, `sources.py`, `verify.py`, `render.py`) are
+original Eva-first code: v0.2.1 was rewritten clean-room against the behaviour pinned by the
+characterization tests in `tests/test_characterization.py` (the 0.2.0 port it replaces is in git
+history). The benchmark harness and data under `bench/` and the mixed-references fixture under
+`tests/` are retained from the original community plugin
+[`ChienNguyen23/hermes-citation-guard`](https://github.com/ChienNguyen23/hermes-citation-guard)
+(MIT), and its license is kept in `LICENSE` — that retained material is why the credit stays.
 
 What the reply guard appended to an answer containing ten references (real output, `tests/fixtures_mixed.md`):
 
@@ -168,19 +172,14 @@ What you would want to know before installing:
 Offline (no network; every HTTP call goes to a FakeHttp responder stub through the SDK `TestHost`):
 
 ```bash
+VPY=$(for v in /srv/eva-home/installs/*/environments/*/venv; do "$v/bin/python3.14" -c 'import pydantic' 2>/dev/null && { echo "$v/bin/python3.14"; break; }; done)
 cd /srv/eva-agent
-uv run --with pytest --no-project python -m pytest /srv/eva-market/plugins/citation-guard/tests -q
+UV_CACHE_DIR=/srv/eva-home/cache/uv uv run --no-project --with pytest --python "$VPY" \
+  python -m pytest /srv/eva-market/plugins/citation-guard/tests -q
 ```
 
-NetBSD (where `uv run --with pytest` cannot add pydantic to its env), using the Eva install venv's
-site-packages via `PYTHONPATH`:
-
-```bash
-SP=$(ls -d /srv/eva-home/installs/*/environments/*/venv/lib/python3.14/site-packages | head -1)
-cd /srv/eva-agent
-PYTHONPATH=/srv/eva-agent:$SP uv run --python /usr/pkg/bin/python3.14 --with pytest pytest -q \
-  /srv/eva-market/plugins/citation-guard/tests
-```
+(The `VPY` dance picks the populated install venv — the alphabetically first
+`environments/*/venv` can be an empty shell whose python has no pydantic.)
 
 Validation and runtime checks:
 
@@ -190,4 +189,5 @@ eva plugins validate /srv/eva-market/plugins/citation-guard --require-sdk
 eva plugins doctor /srv/eva-market/plugins/citation-guard
 ```
 
-MIT licensed. Original code © 2026 Chien Nguyen; adapted for Eva by Akita Labs.
+MIT licensed. Runtime code © 2026 Akita Labs (v0.2.1 rewrite); retained benchmark harness, data
+and fixtures © 2026 Chien Nguyen — see `LICENSE`.

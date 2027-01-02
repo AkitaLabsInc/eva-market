@@ -1,6 +1,6 @@
 name: citation-guard
 label: Citation Guard
-version: 0.2.0
+version: 0.2.1
 manifest_version: 2
 api_version: 1
 description: >
@@ -17,7 +17,8 @@ description: >
   nothing else; optional contact_email (Crossref/NCBI polite pool) and ncbi_api_key (NCBI only)
   settings are sent only to those services; no keys are required. The reply text is never
   rewritten, only a footer is appended. Writes registry_cache.json under the plugin data
-  directory. Adapted from ChienNguyen23/hermes-citation-guard (MIT).
+  directory. Runtime rewritten for Eva (v0.2.1); benchmark harness and data retained from
+  ChienNguyen23/hermes-citation-guard (MIT).
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/citation-guard

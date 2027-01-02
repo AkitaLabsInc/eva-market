@@ -1,10 +1,21 @@
-"""Registry lookups: doi.org (any DOI agency), Crossref, PubMed E-utilities, arXiv.
+"""Talk to the scholarly registries: Crossref, doi.org, PubMed and arXiv.
 
-Every call is read-only, metadata-only, and goes to a public scholarly API through
-Eva's HTTP service (``services.http.request`` — host policy checked, no redirects
-followed). No user text is sent anywhere except the reference strings themselves
-(title / DOI / PMID). Responses are cached on disk so a re-check of the same
-bibliography costs no network at all.
+Design rules baked into this module:
+
+* All traffic goes through Eva's ``services.http`` (the object handed to
+  :class:`Client` as ``http``), so host network policy applies and tests can
+  substitute a fake transport.  Nothing here opens a socket itself.
+* Answers are cached on disk (see :class:`Cache`) keyed by accept-type + URL;
+  a repeat check of the same bibliography is network-free.  Error pages are
+  never cached, and a cached *missing* marker replays as "not found" with no
+  request at all.
+* A registry gets either a usable answer, a definitive "does not exist"
+  (:class:`NotFound`), or "we could not tell"
+  (:class:`NetError`) — never a guess dressed up as an answer.  Hosts answer
+  in their own formats, so a 200 with the wrong shape counts as an error page.
+* Requests are paced per host (the registries publish etiquette limits), and
+  a host that refuses us (403/429/access-denied page) is left alone for ten
+  minutes rather than hammered.
 """
 
 from __future__ import annotations
@@ -23,76 +34,92 @@ from hermes_sdk import HttpError
 
 from .extract import content_tokens
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 USER_AGENT = (
     "citation-guard/" + VERSION +
     " (Eva plugin; +https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/citation-guard)"
 )
+
 CACHE_TTL_S = 7 * 24 * 3600
 CACHE_MAX = 20000
+REFUSAL_COOLDOWN_S = 600
+_MISSING = "__404__"
 
 
 class NotFound(Exception):
-    """The registry answered: this identifier does not exist."""
+    """The registry answered: this identifier does not exist there."""
 
 
 class NetError(Exception):
-    """We could not get an answer (timeout, 5xx, rate limit). Never treated as 'fake'."""
+    """No trustworthy answer was obtained (timeout, refusal, error page...)."""
 
 
-class _HostGate:
-    """Per-host minimum interval + concurrency cap, so we stay inside public API etiquette."""
+# --------------------------------------------------------------- pacing
+class Pacer:
+    """Per-host request pacer: a minimum gap between starts plus a cap on
+    how many requests to that host may be in flight at once."""
 
-    def __init__(self, min_interval: float, concurrency: int):
-        self.min_interval = min_interval
-        self.sem = threading.Semaphore(concurrency)
-        self.lock = threading.Lock()
-        self.next_at = 0.0
+    def __init__(self, min_gap_s: float, max_in_flight: int):
+        self.min_gap_s = min_gap_s
+        self._slots = threading.Semaphore(max_in_flight)
+        self._lock = threading.Lock()
+        self.next_free_at = 0.0
 
     def __enter__(self):
-        self.sem.acquire()
-        with self.lock:
+        self._slots.acquire()
+        with self._lock:
             now = time.monotonic()
-            wait = self.next_at - now
-            self.next_at = max(now, self.next_at) + self.min_interval
+            wait = self.next_free_at - now
+            self.next_free_at = max(now, self.next_free_at) + self.min_gap_s
         if wait > 0:
             time.sleep(wait)
         return self
 
     def __exit__(self, *exc):
-        self.sem.release()
+        self._slots.release()
 
 
-# Limits measured from Crossref's own response headers (Nov 2026):
-#   public pool  : /works?query  1 req/s, concurrency 1 · /works/{doi} 5 req/s, concurrency 1
-#   polite pool  : /works?query  3 req/s, concurrency 3 (requests carrying a contact mailto)
-_GATES = {
-    "crossref_list": _HostGate(1.05, 1),
-    "crossref_single": _HostGate(0.22, 1),
-    "doi.org": _HostGate(0.1, 4),
-    "eutils.ncbi.nlm.nih.gov": _HostGate(0.4, 1),    # NCBI: 3 req/s without an API key; stay under it
-    "export.arxiv.org": _HostGate(3.0, 1),           # arXiv API etiquette: one call every 3 s
+# Gaps follow the registries' published etiquette: Crossref public pool is
+# 1 search/s and 5 lookups/s, its polite pool (mailto present) 3 searches/s
+# with concurrency; NCBI allows 3 requests/s per IP without a key; arXiv
+# asks for one call every three seconds.
+_PACERS = {
+    "crossref-search": Pacer(1.05, 1),
+    "crossref-lookup": Pacer(0.22, 1),
+    "doi.org": Pacer(0.1, 4),
+    "eutils.ncbi.nlm.nih.gov": Pacer(0.4, 1),
+    "export.arxiv.org": Pacer(3.0, 1),
 }
-_DEFAULT_GATE = _HostGate(0.2, 2)
-_POLITE = {"crossref_list": _HostGate(0.35, 3), "crossref_single": _HostGate(0.12, 3)}
+_POLITE_PACERS = {
+    "crossref-search": Pacer(0.35, 3),
+    "crossref-lookup": Pacer(0.12, 3),
+}
+_FALLBACK_PACER = Pacer(0.2, 2)
 
 
-# A host that rate-limits (429) or refuses us (403, or a 200 "Access Denied" page as NCBI serves
-# after a redirect) is not called again for BACKOFF_S: hammering a host that already said no is
-# how a machine gets blocked. Its references come back `unchecked`, never `fabricated`.
-BACKOFF_S = 600
-_BACKOFF_UNTIL: dict = {}
+def _pacer_for(url: str, polite: bool) -> Pacer:
+    parsed = urllib.parse.urlparse(url)
+    if (parsed.hostname or "") == "api.crossref.org":
+        pool = _POLITE_PACERS if polite else _PACERS
+        kind = "crossref-search" if parsed.path.rstrip("/") == "/works" else "crossref-lookup"
+        return pool[kind]
+    return _PACERS.get(parsed.hostname or "", _FALLBACK_PACER)
 
 
-def _back_off(host: str) -> None:
-    _BACKOFF_UNTIL[host] = time.monotonic() + BACKOFF_S
+# --------------------------------------------------------------- host refusals
+_REFUSED_UNTIL: dict = {}
 
 
-def _backing_off(host: str) -> bool:
-    return _BACKOFF_UNTIL.get(host, 0.0) > time.monotonic()
+def _host_refused(host: str) -> bool:
+    return _REFUSED_UNTIL.get(host, 0.0) > time.monotonic()
 
 
-def _is_json(body: str) -> bool:
+def _refuse_host(host: str) -> None:
+    _REFUSED_UNTIL[host] = time.monotonic() + REFUSAL_COOLDOWN_S
+
+
+# --------------------------------------------------------------- payload shape
+def _looks_like_json(body: str) -> bool:
     try:
         json.loads(body)
         return True
@@ -100,26 +127,16 @@ def _is_json(body: str) -> bool:
         return False
 
 
-def _is_valid(body: str, accept: str) -> bool:
-    """A registry answer in the format asked for; anything else is an error page (never cached)."""
+def _shape_ok(body: str, accept: str) -> bool:
+    """Does this body have the shape the caller asked the registry for?"""
     if "json" in accept:
-        return _is_json(body)
-    if "atom" in accept:                   # arXiv: an Atom <feed>, not a 200 HTML error page
-        # arXiv reports a bad query as a 200 Atom feed whose single entry is an error (id .../api/errors)
+        return _looks_like_json(body)
+    if "atom" in accept:
         return "<feed" in body[:4000] and "arxiv.org/api/errors" not in body
     return True
 
 
-def _gate_for(url: str, polite: bool) -> _HostGate:
-    parsed = urllib.parse.urlparse(url)
-    host = parsed.hostname or ""
-    if host == "api.crossref.org":
-        key = "crossref_list" if parsed.path.rstrip("/") == "/works" else "crossref_single"
-        return (_POLITE if polite else _GATES)[key]
-    return _GATES.get(host, _DEFAULT_GATE)
-
-
-def _retry_after(headers) -> float:
+def _retry_delay(headers) -> float:
     raw = None
     for key, value in (headers or {}).items():
         if str(key).lower() == "retry-after":
@@ -131,187 +148,233 @@ def _retry_after(headers) -> float:
         return 2.0
 
 
-SEVERE_NOTICES = ("retraction", "withdrawal", "removal", "partial_retraction")
-
-
+# --------------------------------------------------------------- disk cache
 class Cache:
+    """JSON file cache of ``[timestamp, body]`` pairs, newest ``CACHE_MAX``
+    entries kept.  Writes go through a sibling temp file + ``os.replace`` so
+    a crash mid-flush cannot corrupt the previous cache."""
+
     def __init__(self, path: Optional[Path] = None):
-        self.path = path
+        self.path = Path(path) if path else None
         self.lock = threading.Lock()
         self.data: dict = {}
         self.dirty = False
-        if path and path.exists():
+        if self.path and self.path.exists():
             try:
-                self.data = json.loads(path.read_text(encoding="utf-8"))
-            except Exception:
+                loaded = json.loads(self.path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    self.data = loaded
+            except (OSError, ValueError):
                 self.data = {}
 
     def get(self, key: str):
         with self.lock:
-            hit = self.data.get(key)
-        if hit and time.time() - hit[0] < CACHE_TTL_S:
-            return hit[1]
+            entry = self.data.get(key)
+        if isinstance(entry, (list, tuple)) and len(entry) == 2:
+            stamp, value = entry
+            try:
+                fresh = time.time() - float(stamp) < CACHE_TTL_S
+            except (TypeError, ValueError):
+                return None
+            if fresh:
+                return value
         return None
 
-    def put(self, key: str, value):
+    def put(self, key: str, value) -> None:
         with self.lock:
             self.data[key] = [time.time(), value]
             self.dirty = True
 
-    def flush(self):
+    def flush(self) -> None:
         if not (self.path and self.dirty):
             return
         with self.lock:
-            items = sorted(self.data.items(), key=lambda kv: kv[1][0])[-CACHE_MAX:]
-            self.data = dict(items)
-            tmp = self.path.with_suffix(".tmp")
-            tmp.parent.mkdir(parents=True, exist_ok=True)
-            tmp.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
-            os.replace(tmp, self.path)
+            def _stamp(item):
+                value = item[1]
+                return value[0] if isinstance(value, (list, tuple)) and value else 0
+
+            newest = sorted(self.data.items(), key=_stamp)[-CACHE_MAX:]
+            self.data = dict(newest)
+            snapshot = json.dumps(self.data, ensure_ascii=False)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(snapshot, encoding="utf-8")
+        os.replace(tmp, self.path)
+        with self.lock:
             self.dirty = False
 
 
+# --------------------------------------------------------------- registry client
+SEVERE_NOTICE_TYPES = ("retraction", "withdrawal", "removal", "partial_retraction")
+
+
 class Client:
+    """Read-only metadata client for the four registries, over ``services.http``."""
+
     def __init__(self, cache: Optional[Cache] = None, mailto: str = "", timeout: float = 8.0,
                  ncbi_api_key: str = "", http=None):
         self.cache = cache or Cache(None)
-        self.mailto = mailto.strip()
+        self.mailto = (mailto or "").strip()
         self.timeout = timeout
-        self.ncbi_api_key = ncbi_api_key.strip()
+        self.ncbi_api_key = (ncbi_api_key or "").strip()
         self.http = http
 
-    # ---------- transport ----------
+    # -- transport ------------------------------------------------------
     def _get(self, url: str, accept: str = "application/json") -> str:
-        key = accept + " " + url
-        hit = self.cache.get(key)
-        if hit is not None:
-            if hit == "__404__":
+        """Fetch ``url`` (cached) or raise NotFound / NetError."""
+        key = f"{accept} {url}"
+        cached = self.cache.get(key)
+        if cached is not None:
+            if cached == _MISSING:
                 raise NotFound(url)
-            if _is_valid(hit, accept):   # an error page cached by an older version: refetch
-                return hit
+            if _shape_ok(cached, accept):
+                return cached
+            # An error page cached by an older version: fetch it again.
+
         host = urllib.parse.urlparse(url).hostname or ""
-        if _backing_off(host):
+        if _host_refused(host):
             raise NetError(f"{host} rate-limited or refused an earlier request; not retried for now")
         if self.http is None:
             raise NetError("no HTTP service is available to check registries")
-        gate = _gate_for(url, polite=bool(self.mailto))
-        last: Exception = NetError(url)
-        for attempt in range(2):
+
+        pacer = _pacer_for(url, polite=bool(self.mailto))
+        failure: Exception = NetError(url)
+        for attempt in (0, 1):
             try:
-                with gate:
+                with pacer:
                     resp = self.http.request(
-                        "GET",
-                        url,
+                        "GET", url,
                         headers={"User-Agent": USER_AGENT, "Accept": accept},
                         timeout=self.timeout,
                     )
                 status = int(resp.status)
-                body = resp.text
                 if status in (404, 410):
-                    self.cache.put(key, "__404__")
+                    self.cache.put(key, _MISSING)
                     raise NotFound(url)
                 if status >= 400:
-                    last = NetError(f"HTTP {status} from {host}")
-                    if status == 403 or (status == 429 and attempt == 1):
-                        _back_off(host)
-                        raise last from None
+                    failure = NetError(f"HTTP {status} from {host}")
+                    if status == 403:
+                        _refuse_host(host)
+                        raise failure from None
+                    if status == 429 and attempt == 1:
+                        _refuse_host(host)
+                        raise failure from None
                     if status in (429, 500, 502, 503, 504) and attempt == 0:
-                        time.sleep(_retry_after(resp.headers))
+                        time.sleep(_retry_delay(resp.headers))
                         continue
-                    raise last from None
-                if not _is_valid(body, accept):
-                    # an error or block page served with 200: never cache it, never parse it
+                    raise failure from None
+                body = resp.text
+                if not _shape_ok(body, accept):
                     if re.search(r"access denied|blocked|too many requests|rate limit", body[:4000], re.I):
-                        _back_off(host)
+                        _refuse_host(host)
                         raise NetError(f"{host} refused the request (rate-limited or blocked)")
-                    last = NetError(f"{host} returned an error page instead of {accept}")
+                    failure = NetError(f"{host} returned an error page instead of {accept}")
                     if attempt == 0:
                         time.sleep(1.0)
                         continue
-                    raise last
+                    raise failure
                 self.cache.put(key, body)
                 return body
-            except NotFound:
+            except (NotFound, NetError):
                 raise
-            except NetError:
-                raise
-            except (HttpError, OSError, TimeoutError) as e:
-                last = NetError(f"{type(e).__name__}: {e}")
+            except (HttpError, OSError, TimeoutError) as exc:
+                failure = NetError(f"{type(exc).__name__}: {exc}")
                 if attempt == 0:
                     time.sleep(0.5)
                     continue
-        raise last
+        raise failure
 
     def _crossref_url(self, path: str, params: Optional[dict] = None) -> str:
         params = dict(params or {})
         if self.mailto:
             params["mailto"] = self.mailto
-        q = ("?" + urllib.parse.urlencode(params)) if params else ""
-        return "https://api.crossref.org" + path + q
+        query = "?" + urllib.parse.urlencode(params) if params else ""
+        return "https://api.crossref.org" + path + query
 
-    # ---------- normalizers ----------
+    # -- Crossref / doi.org record shape --------------------------------
     @staticmethod
-    def _years_from(obj: dict, *fields: str) -> list[int]:
-        years = []
-        for f in fields:
-            parts = ((obj.get(f) or {}).get("date-parts") or [[None]])[0]
+    def _years(obj: dict, *fields: str) -> list[int]:
+        years = set()
+        for field in fields:
+            parts = ((obj.get(field) or {}).get("date-parts") or [[None]])[0]
             if parts and parts[0]:
                 try:
-                    years.append(int(parts[0]))
+                    years.add(int(parts[0]))
                 except (TypeError, ValueError):
                     pass
-        return sorted(set(years))
+        return sorted(years)
 
     @classmethod
-    def _norm_csl(cls, d: dict, source: str) -> dict:
-        title = d.get("title")
+    def _from_csl(cls, doc: dict, source: str) -> dict:
+        """Normalize CSL-JSON-ish metadata (Crossref work or doi.org reply)."""
+        if not isinstance(doc, dict):
+            doc = {}
+        title = doc.get("title")
         if isinstance(title, list):
             title = title[0] if title else ""
-        subtitle = d.get("subtitle")
+        subtitle = doc.get("subtitle")
         if isinstance(subtitle, list):
             subtitle = subtitle[0] if subtitle else ""
-        if subtitle and title and subtitle.lower() not in title.lower():
-            title = f"{title.rstrip(' :')}: {subtitle}"   # Crossref often splits "Main: Subtitle"
-        container = d.get("container-title")
+        if subtitle and title and str(subtitle).lower() not in str(title).lower():
+            title = f"{str(title).rstrip(' :')}: {subtitle}"
+        container = doc.get("container-title")
         if isinstance(container, list):
             container = container[0] if container else ""
+
         authors = []
-        for a in d.get("author") or []:
-            name = " ".join(x for x in (a.get("given"), a.get("family")) if x) or a.get("literal") or a.get("name") or ""
-            if name:
-                authors.append({"family": a.get("family") or name.split()[-1], "full": name})
-        # never "created": that is when the DOI was deposited, often years after publication
-        years = cls._years_from(d, "issued", "published-print", "published-online", "published")
+        for person in doc.get("author") or []:
+            if not isinstance(person, dict):
+                continue
+            full = " ".join(x for x in (person.get("given"), person.get("family")) if x) \
+                or person.get("literal") or person.get("name") or ""
+            if full:
+                authors.append({"family": person.get("family") or full.split()[-1], "full": full})
+
         rec = {
             "source": source,
-            "doi": (d.get("DOI") or "").lower() or None,
+            "doi": (doc.get("DOI") or "").lower() or None,
             "title": re.sub(r"<[^>]+>", "", title or "").strip(),
             "authors": authors,
-            "years": years,
+            # "created"/"deposited" are registration dates, often years after
+            # publication; only genuine publication dates count.
+            "years": cls._years(doc, "issued", "published-print", "published-online", "published"),
             "journal": container or "",
-            "type": d.get("type") or "",
+            "type": doc.get("type") or "",
         }
         if source == "crossref":
-            # Crossref merges publisher notices and the Retraction Watch database into `updated-by`.
-            rec["notices"] = [{
-                "type": (u.get("type") or "").lower().replace("-", "_"),
-                "notice_doi": u.get("DOI"),
-                "year": (((u.get("updated") or {}).get("date-parts") or [[None]])[0] or [None])[0],
-                "source": u.get("source"),
-            } for u in d.get("updated-by") or []]
+            notices = []
+            for upd in doc.get("updated-by") or []:
+                if not isinstance(upd, dict):
+                    continue
+                when = (((upd.get("updated") or {}).get("date-parts") or [[None]])[0] or [None])[0]
+                notices.append({
+                    "type": (upd.get("type") or "").lower().replace("-", "_"),
+                    "notice_doi": upd.get("DOI"),
+                    "year": when,
+                    "source": upd.get("source"),
+                })
+            rec["notices"] = notices
         return rec
 
-    # ---------- lookups ----------
+    # Keep the descriptive alias used by older call sites in tests/bench.
+    _norm_csl = _from_csl
+
+    # -- lookups ----------------------------------------------------------
     def crossref_work(self, doi: str) -> dict:
-        body = self._get(self._crossref_url("/works/" + urllib.parse.quote(doi, safe="/:;()<>[]")))
+        url = self._crossref_url("/works/" + urllib.parse.quote(doi, safe="/:;()<>[]"))
+        body = self._get(url)
         try:
-            return self._norm_csl(json.loads(body).get("message") or {}, "crossref")
-        except (json.JSONDecodeError, AttributeError) as e:
-            raise NetError(f"Crossref returned an unexpected body for {doi}") from e
+            message = json.loads(body).get("message")
+        except (ValueError, AttributeError) as exc:
+            raise NetError(f"Crossref returned an unexpected body for {doi}") from exc
+        if not isinstance(message, dict):
+            raise NetError(f"Crossref returned an unexpected body for {doi}")
+        return self._from_csl(message, "crossref")
 
     def doi(self, doi: str) -> dict:
-        """Crossref first (metadata + retraction notices in one call); any other registration
-        agency (DataCite, mEDRA, JaLC...) through doi.org content negotiation."""
+        """Resolve a DOI: Crossref first (it carries retraction notices),
+        then doi.org content negotiation for other registration agencies
+        (DataCite, mEDRA, JaLC...)."""
         try:
             rec = self.crossref_work(doi)
             if rec.get("title") or rec.get("authors"):
@@ -322,95 +385,131 @@ class Client:
         body = self._get(url, accept="application/vnd.citationstyles.csl+json")
         try:
             data = json.loads(body)
-        except json.JSONDecodeError as e:
-            raise NetError(f"doi.org returned non-JSON for {doi}") from e
-        rec = self._norm_csl(data, "doi.org")
+        except ValueError as exc:
+            raise NetError(f"doi.org returned non-JSON for {doi}") from exc
+        if not isinstance(data, dict):
+            raise NetError(f"doi.org returned non-JSON for {doi}")
+        rec = self._from_csl(data, "doi.org")
         rec["doi"] = rec["doi"] or doi.lower()
         return rec
 
     def crossref_search(self, query: str, rows: int = 5) -> list[dict]:
-        url = self._crossref_url("/works", {"query.bibliographic": query[:400], "rows": str(rows),
-                                             "select": "DOI,title,author,issued,published-print,"
-                                                       "published-online,container-title,type,score,updated-by,subtitle"})
+        url = self._crossref_url("/works", {
+            "query.bibliographic": query[:400],
+            "rows": str(rows),
+            "select": "DOI,title,author,issued,published-print,"
+                      "published-online,container-title,type,score,updated-by,subtitle",
+        })
         data = json.loads(self._get(url))
+        message = data.get("message") if isinstance(data, dict) else None
+        if not isinstance(message, dict):
+            raise NetError("Crossref returned an unexpected body for search")
+        items = message.get("items")
+        if items is None:
+            return []
+        if not isinstance(items, list) or not all(isinstance(it, dict) for it in items):
+            raise NetError("Crossref returned an unexpected body for search")
         out = []
-        for it in (data.get("message") or {}).get("items") or []:
-            rec = self._norm_csl(it, "crossref")
-            rec["score"] = it.get("score")
+        for item in items:
+            rec = self._from_csl(item, "crossref")
+            rec["score"] = item.get("score")
             out.append(rec)
         return out
 
+    # -- PubMed -----------------------------------------------------------
     def _eutils(self, tool: str, params: dict) -> str:
         params = dict(params)
-        params.update({"tool": "citation-guard", "retmode": params.get("retmode", "json")})
+        params.setdefault("retmode", "json")
+        params.update({"tool": "citation-guard"})
         if self.ncbi_api_key:
             params["api_key"] = self.ncbi_api_key
         if self.mailto:
             params["email"] = self.mailto
-        return self._get(f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/{tool}.fcgi?" + urllib.parse.urlencode(params))
+        base = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/{tool}.fcgi?"
+        return self._get(base + urllib.parse.urlencode(params))
 
     def pubmed(self, pmid: str) -> dict:
         data = json.loads(self._eutils("esummary", {"db": "pubmed", "id": pmid}))
-        r = (data.get("result") or {}).get(str(pmid))
-        if not r or r.get("error"):
+        entry = None
+        if isinstance(data, dict):
+            entry = (data.get("result") or {}).get(str(pmid))
+        if not isinstance(entry, dict) or entry.get("error"):
             raise NotFound(f"PMID {pmid}")
-        doi = next((a.get("value") for a in r.get("articleids") or [] if a.get("idtype") == "doi"), None)
-        years = sorted({int(x) for x in re.findall(r"\b((?:19|20)\d{2})\b",
-                                                   f"{r.get('pubdate', '')} {r.get('epubdate', '')}")})
+        doi = next(
+            (a.get("value") for a in (entry.get("articleids") or [])
+             if isinstance(a, dict) and a.get("idtype") == "doi"),
+            None,
+        )
+        years = sorted({
+            int(y) for y in re.findall(
+                r"\b((?:19|20)\d{2})\b", f"{entry.get('pubdate') or ''} {entry.get('epubdate') or ''}")
+        })
         authors = []
-        for a in r.get("authors") or []:
-            name = a.get("name") or ""
-            if name and a.get("authtype", "Author") == "Author":
+        for person in entry.get("authors") or []:
+            name = (person.get("name") or "") if isinstance(person, dict) else ""
+            if name and person.get("authtype", "Author") == "Author":
                 authors.append({"family": name.split()[0], "full": name})
+        pubtypes = entry.get("pubtype") or []
         return {
             "source": "pubmed",
             "pmid": str(pmid),
             "doi": (doi or "").lower() or None,
-            "title": (r.get("title") or "").strip(),
+            "title": (entry.get("title") or "").strip(),
             "authors": authors,
             "years": years,
-            "journal": r.get("fulljournalname") or r.get("source") or "",
-            "type": ", ".join(r.get("pubtype") or []),
-            "retracted": "Retracted Publication" in (r.get("pubtype") or []),
+            "journal": entry.get("fulljournalname") or entry.get("source") or "",
+            "type": ", ".join(pubtypes),
+            "retracted": "Retracted Publication" in pubtypes,
         }
 
     def pubmed_title_search(self, title: str, limit: int = 3) -> list[str]:
-        words = [w for w in content_tokens(title) if len(w) > 2][:10]
+        words = [w for w in content_tokens(title or "") if len(w) > 2][:10]
         if len(words) < 3:
             return []
         term = " AND ".join(f"{w}[ti]" for w in words)
-        data = json.loads(self._eutils("esearch", {"db": "pubmed", "term": term, "retmax": str(limit),
-                                                   "sort": "relevance"}))
-        return ((data.get("esearchresult") or {}).get("idlist")) or []
+        data = json.loads(self._eutils("esearch", {
+            "db": "pubmed", "term": term, "retmax": str(limit), "sort": "relevance"}))
+        result = data.get("esearchresult") if isinstance(data, dict) else None
+        ids = (result or {}).get("idlist") if isinstance(result, dict) else None
+        return list(ids) if isinstance(ids, list) else []
 
-    _ATOM = {"a": "http://www.w3.org/2005/Atom"}
+    # -- arXiv ------------------------------------------------------------
+    _ATOM_NS = {"a": "http://www.w3.org/2005/Atom"}
 
     @classmethod
-    def _norm_arxiv_entry(cls, entry) -> Optional[dict]:
-        ns = cls._ATOM
-        title = re.sub(r"\s+", " ", entry.findtext("a:title", default="", namespaces=ns)).strip()
-        entry_id = entry.findtext("a:id", default="", namespaces=ns)
+    def _from_atom_entry(cls, entry) -> Optional[dict]:
+        title = re.sub(r"\s+", " ", entry.findtext("a:title", default="", namespaces=cls._ATOM_NS)).strip()
+        entry_id = entry.findtext("a:id", default="", namespaces=cls._ATOM_NS)
         if not title or title.lower() == "error" or "api/errors" in entry_id:
             return None
         authors = []
-        for a in entry.findall("a:author", ns):
-            name = (a.findtext("a:name", default="", namespaces=ns) or "").strip()
+        for person in entry.findall("a:author", cls._ATOM_NS):
+            name = (person.findtext("a:name", default="", namespaces=cls._ATOM_NS) or "").strip()
             if name:
                 authors.append({"family": name.split()[-1], "full": name})
-        published = entry.findtext("a:published", default="", namespaces=ns)
-        m = re.search(r"arxiv\.org/abs/(\S+?)(?:v\d+)?$", entry_id.strip())
-        return {"source": "arxiv", "arxiv": m.group(1) if m else entry_id, "doi": None, "title": title,
-                "authors": authors, "years": [int(published[:4])] if published[:4].isdigit() else [],
-                "journal": "arXiv", "type": "preprint"}
+        published = entry.findtext("a:published", default="", namespaces=cls._ATOM_NS)
+        m = re.search(r"arxiv\.org/abs/(.+?)(?:v\d+)?$", entry_id.strip())
+        return {
+            "source": "arxiv",
+            "arxiv": m.group(1) if m else entry_id,
+            "doi": None,
+            "title": title,
+            "authors": authors,
+            "years": [int(published[:4])] if published[:4].isdigit() else [],
+            "journal": "arXiv",
+            "type": "preprint",
+        }
+
+    _norm_arxiv_entry = _from_atom_entry
 
     def _arxiv_query(self, params: dict) -> list[dict]:
-        body = self._get("https://export.arxiv.org/api/query?" + urllib.parse.urlencode(params),
-                         accept="application/atom+xml")
+        url = "https://export.arxiv.org/api/query?" + urllib.parse.urlencode(params)
+        body = self._get(url, accept="application/atom+xml")
         try:
             root = ET.fromstring(body)
-        except ET.ParseError as e:
-            raise NetError("arXiv returned malformed XML") from e
-        return [r for r in (self._norm_arxiv_entry(e) for e in root.findall("a:entry", self._ATOM)) if r]
+        except ET.ParseError as exc:
+            raise NetError("arXiv returned malformed XML") from exc
+        return [rec for rec in (self._from_atom_entry(e) for e in root.findall("a:entry", self._ATOM_NS)) if rec]
 
     def arxiv(self, arxiv_id: str) -> dict:
         found = self._arxiv_query({"id_list": arxiv_id})
@@ -419,8 +518,10 @@ class Client:
         return found[0]
 
     def arxiv_title_search(self, title: str, limit: int = 3) -> list[dict]:
-        words = [w for w in content_tokens(title) if len(w) > 2][:10]
+        words = [w for w in content_tokens(title or "") if len(w) > 2][:10]
         if len(words) < 3:
             return []
-        return self._arxiv_query({"search_query": " AND ".join(f"ti:{w}" for w in words),
-                                  "max_results": str(limit)})
+        return self._arxiv_query({
+            "search_query": " AND ".join(f"ti:{w}" for w in words),
+            "max_results": str(limit),
+        })

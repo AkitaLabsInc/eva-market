@@ -78,7 +78,10 @@ def register(plugin) -> None:
     @plugin.cli_command("reticulum status", "Transport, identity and message counts",
                         arguments=(CliArgument("--json", "Machine-readable output", flag=True),))
     def rns_status_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
-        result = RnsService(ctx.services).status()
+        try:
+            result = RnsService(ctx.services).status()
+        except RnsError as exc:
+            return _fail(exc)
         if args.get("json"):
             return CliResult(_json(result))
         return CliResult(
@@ -91,7 +94,10 @@ def register(plugin) -> None:
     @plugin.cli_command("reticulum announce", "Announce the local identity",
                         arguments=(CliArgument("--json", "Machine-readable output", flag=True),))
     def rns_announce_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
-        result = RnsService(ctx.services).announce()
+        try:
+            result = RnsService(ctx.services).announce()
+        except RnsError as exc:
+            return _fail(exc)
         if args.get("json"):
             return CliResult(_json(result))
         return CliResult(f"✓ local identity {result['display_name']} {result['hash']} "

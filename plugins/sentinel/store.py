@@ -103,6 +103,12 @@ def point_in_polygon(lat: float, lon: float, points: list[list[float]]) -> bool:
     for index in range(count):
         y1, x1 = points[index][0], points[index][1]
         y2, x2 = points[(index + 1) % count][0], points[(index + 1) % count][1]
+        # Points exactly on an edge or vertex count as inside; plain ray casting
+        # classifies those inconsistently (half the boundary fell outside).
+        cross = (x2 - x1) * (lat - y1) - (y2 - y1) * (lon - x1)
+        if (abs(cross) <= 1e-9 and min(x1, x2) - 1e-9 <= lon <= max(x1, x2) + 1e-9
+                and min(y1, y2) - 1e-9 <= lat <= max(y1, y2) + 1e-9):
+            return True
         if (y1 > lat) != (y2 > lat):
             crossing = (x2 - x1) * (lat - y1) / (y2 - y1) + x1
             if lon < crossing:
@@ -306,8 +312,10 @@ class SentinelStore:
             hit = False
             distance = None
             if zone["kind"] == "circle":
-                distance = round(haversine_m(float(lat), float(lon), shape["lat"], shape["lon"]), 1)
-                hit = distance <= float(shape["radius_m"])
+                raw_distance = haversine_m(float(lat), float(lon), shape["lat"], shape["lon"])
+                distance = round(raw_distance, 1)
+                # Compare unrounded: rounding first pulled points just outside the radius in.
+                hit = raw_distance <= float(shape["radius_m"])
             elif zone["kind"] == "polygon":
                 hit = point_in_polygon(float(lat), float(lon), shape["points"])
             if hit:
@@ -404,8 +412,10 @@ class SentinelStore:
                 if patterns and not any(fnmatch.fnmatchcase(event["kind"], pat) for pat in patterns):
                     return False
         for key in ("zones", "zone"):
-            if key in match and _listify(match[key]) != [event.get("zone", "")] and event.get("zone") not in _listify(match[key]):
-                return False
+            if key in match:
+                patterns = _listify(match[key])
+                if patterns and not any(fnmatch.fnmatchcase(str(event.get("zone", "")), pat) for pat in patterns):
+                    return False
         if "severities" in match or "severity" in match:
             allowed = _listify(match.get("severities", match.get("severity")))
             if allowed and event["severity"] not in allowed:
@@ -510,9 +520,12 @@ class SentinelStore:
         zone_name = str(zone or "")
         dedupe = str(dedupe_key or "")
         with self._open() as con:
-            if dedupe:
+            if dedupe and window:
+                # The window measures time since the first event was *received* (received_at),
+                # not its event time: a backdated repeat arriving now is still a repeat.
+                # window=0 disables dedupe, as in sentinel-bridge.
                 existing = con.execute(
-                    "SELECT id FROM events WHERE source = ? AND kind = ? AND dedupe_key = ? AND at >= ? "
+                    "SELECT id FROM events WHERE source = ? AND kind = ? AND dedupe_key = ? AND received_at >= ? "
                     "ORDER BY id DESC LIMIT 1", (source, kind, dedupe, now - window)).fetchone()
                 if existing is not None:
                     event = self._event_row(con.execute("SELECT * FROM events WHERE id = ?",
@@ -558,7 +571,14 @@ class SentinelStore:
         if until_ts is not None:
             clauses.append("at <= ?")
             params.append(until_ts)
-        for field, value in (("source", source), ("zone", zone), ("severity", severity)):
+        if source:
+            if "*" in source:
+                clauses.append("source LIKE ?")
+                params.append(source.replace("*", "%"))
+            else:
+                clauses.append("source = ?")
+                params.append(source)
+        for field, value in (("zone", zone), ("severity", severity)):
             if value:
                 clauses.append(f"{field} = ?")
                 params.append(value)

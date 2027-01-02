@@ -132,13 +132,19 @@ def _fast_offline_transport(plugin_module, monkeypatch):
     """No real network, no rate-limit sleeps, and a cold client/cache for every test."""
     src = plugin_module.sources
     monkeypatch.setattr(src.time, "sleep", lambda seconds: None)
-    for gate in (*src._GATES.values(), *src._POLITE.values(), src._DEFAULT_GATE):
-        monkeypatch.setattr(gate, "min_interval", 0.0)
-        gate.next_at = 0.0
-    src._BACKOFF_UNTIL.clear()
+    pacers = {
+        id(p): p for p in vars(src).values() if isinstance(p, src.Pacer)
+    }
+    for pool_name in ("_PACERS", "_POLITE_PACERS"):
+        for pacer in getattr(src, pool_name, {}).values():
+            pacers[id(pacer)] = pacer
+    for pacer in pacers.values():
+        monkeypatch.setattr(pacer, "min_gap_s", 0.0)
+        pacer.next_free_at = 0.0
+    src._REFUSED_UNTIL.clear()
     plugin_module._client = None
     plugin_module._client_key = None
     yield
-    src._BACKOFF_UNTIL.clear()
+    src._REFUSED_UNTIL.clear()
     plugin_module._client = None
     plugin_module._client_key = None

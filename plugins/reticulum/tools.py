@@ -67,8 +67,14 @@ def identities(services: Services, args: IdentitiesParams) -> object:
 
 
 def announce(services: Services) -> object:
-    return _service(services).announce()
+    try:
+        return _service(services).announce()
+    except RnsError as exc:
+        return _error(exc)
 
 
 def status(services: Services) -> object:
-    return _service(services).status()
+    try:
+        return _service(services).status()
+    except RnsError as exc:
+        return _error(exc)

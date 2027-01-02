@@ -40,7 +40,10 @@ def register(plugin) -> None:
     @plugin.cli_command("meshtastic status", "Radio transport, message and node counts",
                         arguments=(CliArgument("--json", "Machine-readable output", flag=True),))
     def mesh_status_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
-        result = MeshService(ctx.services).status()
+        try:
+            result = MeshService(ctx.services).status()
+        except MeshError as exc:
+            return _fail(exc)
         if args.get("json"):
             return CliResult(_json(result))
         return CliResult(
@@ -108,7 +111,10 @@ def register(plugin) -> None:
     @plugin.cli_command("meshtastic nodes", "List known nodes",
                         arguments=(CliArgument("--json", "Machine-readable output", flag=True),))
     def mesh_nodes_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
-        rows = MeshService(ctx.services).nodes()
+        try:
+            rows = MeshService(ctx.services).nodes()
+        except MeshError as exc:
+            return _fail(exc)
         if args.get("json"):
             return CliResult(_json({"count": len(rows), "nodes": rows}))
         if not rows:
@@ -120,7 +126,10 @@ def register(plugin) -> None:
     @plugin.cli_command("meshtastic channels", "List configured channels",
                         arguments=(CliArgument("--json", "Machine-readable output", flag=True),))
     def mesh_channels_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
-        rows = MeshService(ctx.services).channels()
+        try:
+            rows = MeshService(ctx.services).channels()
+        except MeshError as exc:
+            return _fail(exc)
         if args.get("json"):
             return CliResult(_json({"count": len(rows), "channels": rows}))
         return CliResult("\n".join(f"  {c['index']}: {c['name']}{' (default)' if c['default'] else ''}"

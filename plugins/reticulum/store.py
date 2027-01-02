@@ -14,7 +14,7 @@ from typing import Any
 
 DEFAULTS = {"transport": "sim", "identity_name": "eva", "rns_config_dir": "", "storage_subdir": "lxmf"}
 PRIORITIES = ("emergency", "high", "normal", "low")
-_HEX = re.compile(r"^[0-9a-f]{16,64}$")
+_HEX = re.compile(r"^([0-9a-f]{2}){8,32}$")
 
 
 class RnsError(RuntimeError):
@@ -153,7 +153,13 @@ class RnsService:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.path = self.data_dir / "reticulum.db"
         self._settings = self._read_settings()
-        self.transport = transport if transport is not None else make_transport(self._settings, self.data_dir)
+        if transport is not None:
+            self.transport = transport
+        else:
+            try:
+                self.transport = make_transport(self._settings, self.data_dir)
+            except TransportError as exc:
+                raise RnsError(str(exc), reason="bad_transport") from exc
         self._init()
 
     def _read_settings(self) -> dict[str, Any]:

@@ -185,8 +185,10 @@ class ObjectStore:
         at_ts = self._parse_time(at, "at") or self.now()
         stored: list[dict[str, Any]] = []
         skipped = 0
-        for item in detections:
-            detection = self._normalize_detection(item)
+        # validate the whole batch before storing anything, so a bad item
+        # cannot leave earlier items persisted behind the raised error
+        normalized = [self._normalize_detection(item) for item in detections]
+        for detection in normalized:
             if detection["confidence"] < threshold or not self._allowed(detection["label"]):
                 skipped += 1
                 continue
@@ -258,8 +260,13 @@ class ObjectStore:
             labels = [row[0] for row in con.execute("SELECT DISTINCT label FROM detections ORDER BY label").fetchall()]
             cameras = [row[0] for row in con.execute(
                 "SELECT DISTINCT camera FROM detections WHERE camera != '' ORDER BY camera").fetchall()]
+        configured = self._setting("min_confidence")
+        try:
+            min_confidence = float(configured) if configured is not None else 0.35
+        except (TypeError, ValueError):
+            min_confidence = 0.35
         return {"ok": True, "backend": str(self._setting("backend") or "manual"),
                 "http_url_set": bool(str(self._setting("http_url") or "").strip()),
-                "min_confidence": float(self._setting("min_confidence") or 0.35),
+                "min_confidence": min_confidence,
                 "allowed_labels": str(self._setting("allowed_labels") or ""),
                 "db": str(self.path), "detections": total, "labels": labels, "cameras": cameras}
