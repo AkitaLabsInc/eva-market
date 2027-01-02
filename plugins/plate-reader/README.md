@@ -1,0 +1,1 @@
+# plate-reader\n\nEva plugin `plate-reader` — see `plugin.yaml` for tools and settings. Local SQLite state under plugin data. Offline tests: `uv run --with pytest --no-project python -m pytest /path/to/eva-market/plugins/plate-reader/tests -q`.\n

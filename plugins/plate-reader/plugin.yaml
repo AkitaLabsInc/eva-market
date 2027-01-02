@@ -1,0 +1,55 @@
+name: plate-reader
+label: Plate Reader
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/plate-reader
+manifest_version: 2
+description: >
+  Privacy-first license plate reading and watchlist layer for Eva (toolset plates:
+  plate_record, plate_detect, plate_reads, plate_summary, plate_watchlist, plate_status, plus
+  `eva plates` CLI). Plates are normalized (uppercase alphanumerics) and, by default
+  (store_mode: hashed), stored only as a salted SHA-256 hash plus a masked display form
+  unless the plate is on the local watch/allow list or store_mode is plain — queried plates
+  still match because normalization is deterministic. OCR uses the optional local tesseract
+  binary on a supplied image (no network, no model downloads); manual plate strings work
+  without any binary. Watchlists are local; no network, no telemetry, no subprocesses except
+  the configured tesseract binary when plate_detect is called without manual plates.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - plate_detect
+  - plate_reads
+  - plate_record
+  - plate_status
+  - plate_summary
+  - plate_watchlist
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  store_mode:
+    type: str
+    default: hashed
+    choices: [hashed, plain]
+    label: "Plate storage mode"
+    description: "hashed (default) stores unknown plates as salted hashes + masked display; plain stores normalized plates readable."
+  hash_salt:
+    type: str
+    default: "eva-plate-reader"
+    label: "Hash salt"
+    description: "Salt for plate hashes in hashed mode; changing it breaks matching existing hashed reads."
+  tesseract_path:
+    type: str
+    default: "tesseract"
+    label: "tesseract executable"
+    description: "OCR binary used by plate_detect when no manual plates are supplied."
+  ocr_timeout_seconds:
+    type: int
+    default: 10
+    label: "OCR timeout (seconds)"
+    description: "Timeout for one tesseract run (1-120, default 10)."
+tags:
+  - plates
+  - alpr
+  - vision
+  - privacy

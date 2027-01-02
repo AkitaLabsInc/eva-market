@@ -1,0 +1,1 @@
+# face-recognizer\n\nEva plugin `face-recognizer` — see `plugin.yaml` for tools and settings. Local SQLite state under plugin data. Offline tests: `uv run --with pytest --no-project python -m pytest /path/to/eva-market/plugins/face-recognizer/tests -q`.\n

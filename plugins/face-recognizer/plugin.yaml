@@ -1,0 +1,44 @@
+name: face-recognizer
+label: Face Recognizer
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/face-recognizer
+manifest_version: 2
+description: >
+  Consent-first local face recognition layer for Eva (toolset faces: face_enroll, face_match,
+  face_people, face_sightings, face_status, plus `eva faces` CLI). Known people are enrolled
+  only when consent is explicitly true, with optional consent reference and notes; each person
+  stores one or more embedding vectors (JSON in local SQLite faces.db). face_match compares a
+  supplied embedding by cosine similarity and returns a known person only when the best score
+  reaches match_threshold; otherwise it records an anonymous unknown sighting with no name and
+  redacted=true. Nothing identifies strangers, no model or network is called, embeddings are
+  never sent anywhere, and face_people forget removes a person's vectors while anonymising
+  their sightings. No subprocesses, no telemetry.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - face_enroll
+  - face_match
+  - face_people
+  - face_sightings
+  - face_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  match_threshold:
+    type: float
+    default: 0.78
+    label: "Match threshold"
+    description: "Minimum cosine similarity to call a supplied embedding a known person (0-1, default 0.78)."
+  unknown_redacted:
+    type: bool
+    default: true
+    label: "Redact unknown sightings"
+    description: "Record unknown sightings as redacted anonymous visitors (default true)."
+tags:
+  - vision
+  - faces
+  - recognition
+  - privacy
+  - consent
