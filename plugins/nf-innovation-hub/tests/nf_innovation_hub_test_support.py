@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = {
-    "rankin-hub": "eva_rankin_hub_plugin",
+    "nf-innovation-hub": "eva_nf_innovation_hub_plugin",
 }
 
 
@@ -46,17 +46,3 @@ def load_package():
 def submodule(file_name: str):
     package = load_package()
     return importlib.import_module(f"{package.__name__}.{file_name}")
-
-
-class _RootGuard:
-    def pytest_collect_directory(self, path, parent):
-        if Path(path).resolve() == ROOT:
-            import pytest
-            return pytest.Dir.from_parent(parent, path=path)
-        return None
-
-
-def pytest_configure(config):
-    name = f"{ROOT.name}-root"
-    if not config.pluginmanager.has_plugin(name):
-        config.pluginmanager.register(_RootGuard(), name)

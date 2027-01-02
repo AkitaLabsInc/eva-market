@@ -13,7 +13,7 @@ import pytest
 from hermes_sdk import CliContext, HttpError, HttpResponse, ToolError
 from hermes_sdk.testing import FakeServices
 
-from rankin_hub_test_support import ROOT, load_package, submodule
+from nf_innovation_hub_test_support import ROOT, load_package, submodule
 
 NOW = datetime(2027, 1, 2, 16, 0, tzinfo=UTC).timestamp()  # 2027-01-02 11:00 Toronto
 
@@ -273,11 +273,11 @@ def test_manifest_tools_cli_and_config():
         "hub_contact", "hub_events", "hub_news", "hub_programs",
         "hub_search", "hub_status", "hub_tour", "hub_updates",
     ]
-    assert all(tool.toolset == "rankin-hub" for tool in module.plugin.tools)
+    assert all(tool.toolset == "nf-innovation-hub" for tool in module.plugin.tools)
     text = (ROOT / "plugin.yaml").read_text(encoding="utf-8")
     for name in names:
         assert f"  - {name}" in text
-    assert "name: rankin-hub" in text
+    assert "name: nf-innovation-hub" in text
     assert "kind: standalone" in text
     assert "version: 0.1.0" in text
     assert "manifest_version: 2" in text
@@ -287,16 +287,16 @@ def test_manifest_tools_cli_and_config():
     assert "  request_timeout_seconds:" in text and "default: 20" in text
     assert "nfinnovationhub.ca" in text
     assert "mec/v1" in text  # documented as deliberately unused
-    assert (ROOT / "pyproject.toml").read_text(encoding="utf-8").count("eva-rankin-hub") == 1
+    assert (ROOT / "pyproject.toml").read_text(encoding="utf-8").count("eva-nf-innovation-hub") == 1
     assert (ROOT / "LICENSE").read_text(encoding="utf-8").startswith("MIT License")
     cli_names = sorted(
         item.name for item in module.plugin.extensions
         if item.__class__.__name__ == "CliCommand"
     )
     assert cli_names == [
-        "rankin", "rankin contact", "rankin events", "rankin news",
-        "rankin programs", "rankin search", "rankin status",
-        "rankin tour", "rankin updates",
+        "nf-innovation-hub", "nf-innovation-hub contact", "nf-innovation-hub events", "nf-innovation-hub news",
+        "nf-innovation-hub programs", "nf-innovation-hub search", "nf-innovation-hub status",
+        "nf-innovation-hub tour", "nf-innovation-hub updates",
     ]
 
 
@@ -532,7 +532,7 @@ def test_status_and_updates(tmp_path):
     store = store_mod.RankinStore(_services(tmp_path), fetcher=fetch, clock=lambda: NOW)
     status = store.status()
     assert status["ok"] is True and status["reachable"] is True
-    assert status["plugin"] == "rankin-hub"
+    assert status["plugin"] == "nf-innovation-hub"
     assert status["allowed_hosts"] == ["nfinnovationhub.ca"]
     assert status["upcoming_events"] == 3  # Jan + Feb + TBD-kept; past excluded
     assert status["programs"] == 5
@@ -765,22 +765,22 @@ def test_cli_commands_and_json_everywhere(tmp_path):
     module = load_package()
     fake = FakeHttp(_all_routes())
     services = _services(tmp_path, fake)
-    ctx = CliContext(plugin_id="rankin-hub", services=services)
+    ctx = CliContext(plugin_id="nf-innovation-hub", services=services)
 
-    root = _cli_handler(module, "rankin")(ctx, {})
+    root = _cli_handler(module, "nf-innovation-hub")(ctx, {})
     assert root.status == 0
     for name in ("status", "events", "programs", "contact", "tour", "news", "updates", "search"):
-        assert f"rankin {name}" in root.text
+        assert f"nf-innovation-hub {name}" in root.text
 
     checks = {
-        "rankin status": ({}, "Rankin Hub: reachable", ["upcoming_events", "programs"]),
-        "rankin events": ({"limit": 2, "upcoming_only": None}, "Hub events: 2 shown", ["events"]),
-        "rankin programs": ({}, "Hub programs: 5", ["programs"]),
-        "rankin contact": ({}, "Hub contact", ["departments", "form_categories"]),
-        "rankin tour": ({}, "Book a tour:", ["spaces", "preferred_time_options", "form_fields"]),
-        "rankin news": ({"limit": 2}, "Hub news: 2", ["news"]),
-        "rankin updates": ({}, "Hub updates", ["next_events", "latest_news"]),
-        "rankin search": ({"query": "Ignite", "limit": 5}, "Hub search 'Ignite': 1 result", ["results"]),
+        "nf-innovation-hub status": ({}, "Rankin Hub: reachable", ["upcoming_events", "programs"]),
+        "nf-innovation-hub events": ({"limit": 2, "upcoming_only": None}, "Hub events: 2 shown", ["events"]),
+        "nf-innovation-hub programs": ({}, "Hub programs: 5", ["programs"]),
+        "nf-innovation-hub contact": ({}, "Hub contact", ["departments", "form_categories"]),
+        "nf-innovation-hub tour": ({}, "Book a tour:", ["spaces", "preferred_time_options", "form_fields"]),
+        "nf-innovation-hub news": ({"limit": 2}, "Hub news: 2", ["news"]),
+        "nf-innovation-hub updates": ({}, "Hub updates", ["next_events", "latest_news"]),
+        "nf-innovation-hub search": ({"query": "Ignite", "limit": 5}, "Hub search 'Ignite': 1 result", ["results"]),
     }
     for command_name, (args, needle, json_keys) in checks.items():
         cmd = _cli_handler(module, command_name)
@@ -793,31 +793,31 @@ def test_cli_commands_and_json_everywhere(tmp_path):
         for key in json_keys:
             assert key in parsed, (command_name, key)
 
-    events_cmd = _cli_handler(module, "rankin events")
+    events_cmd = _cli_handler(module, "nf-innovation-hub events")
     past = events_cmd(ctx, {"limit": 10, "upcoming_only": False, "json": True})
     assert json.loads(past.text)["count"] == 4
     bad_limit = events_cmd(ctx, {"limit": 999})
     assert bad_limit.status == 1 and bad_limit.text.startswith("✗")
 
-    search_cmd = _cli_handler(module, "rankin search")
+    search_cmd = _cli_handler(module, "nf-innovation-hub search")
     missing = search_cmd(ctx, {"query": None})
     assert missing.status == 1 and missing.text.startswith("✗") and "query" in missing.text
 
-    contact_text = _cli_handler(module, "rankin contact")(ctx, {}).text
+    contact_text = _cli_handler(module, "nf-innovation-hub contact")(ctx, {}).text
     assert "alex@example.org" in contact_text  # parsed live from the fixture page
-    assert "never submits" in _cli_handler(module, "rankin tour")(ctx, {}).text
+    assert "never submits" in _cli_handler(module, "nf-innovation-hub tour")(ctx, {}).text
 
 
 def test_cli_error_exit(tmp_path, monkeypatch):
     module = load_package()
     store_mod = submodule("store")
     services = _services(tmp_path, FakeHttp(_all_routes()))
-    ctx = CliContext(plugin_id="rankin-hub", services=services)
+    ctx = CliContext(plugin_id="nf-innovation-hub", services=services)
 
     def boom(self, *args, **kwargs):
         raise store_mod.RankinError("Events page: network error.", reason="network")
 
     monkeypatch.setattr(store_mod.RankinStore, "events", boom)
-    failed = _cli_handler(module, "rankin events")(ctx, {"limit": 5})
+    failed = _cli_handler(module, "nf-innovation-hub events")(ctx, {"limit": 5})
     assert failed.status == 1 and failed.text.startswith("✗")
     assert "network" in failed.text

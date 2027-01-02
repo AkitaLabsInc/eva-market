@@ -1,6 +1,6 @@
-# rankin-hub
+# NF Innovation Hub
 
-Eva plugin `rankin-hub` — a concept front-desk reader for the Niagara Falls
+Eva plugin `nf-innovation-hub` — a concept front-desk reader for the Niagara Falls
 Rankin Innovation Hub (https://nfinnovationhub.ca), built to pitch to the Hub
 as their AI-agent front desk. See `plugin.yaml` for the manifest.
 
@@ -20,7 +20,7 @@ Endpoints, fields and options above were verified against the live site on
 `wp-json/wp/v2/types`, `.../pages`, `.../media-article`, `.../search` all
 returned HTTP 200 with the shapes described).
 
-## Tools (toolset `rankin-hub`)
+## Tools (toolset `nf-innovation-hub`)
 
 - `hub_status` — site reachability + counts (upcoming events, programs,
   latest news date, `fetched_at`). A failing section reports a null count
@@ -41,7 +41,7 @@ returned HTTP 200 with the shapes described).
   latest 3 news + `fetched_at` (partial results reported, never invented).
 - `hub_search` — wp-json site search: `query`, `limit`.
 
-CLI: `eva rankin status|events|programs|contact|tour|news|updates|search`
+CLI: `eva nf-innovation-hub status|events|programs|contact|tour|news|updates|search`
 with `--json` on **every** subcommand. `events` takes `--limit` and
 `--upcoming-only`/`--no-upcoming-only`; `news` and `search` take `--limit`;
 `search` takes a positional query.
@@ -75,5 +75,5 @@ with `--json` on **every** subcommand. `events` takes `--limit` and
 Offline fixture tests (synthetic MEC-card HTML + wp-json payloads, no network):
 
 ```
-cd /srv/eva-market/plugins/rankin-hub && HERMES_HOME=/srv/eva-home/cache/scratch/skillcheck/home PYTHONPATH=/srv/eva-agent uv run --no-project --with pytest --with pydantic --python /usr/pkg/bin/python3.14 pytest -q tests
+cd /srv/eva-market/plugins/nf-innovation-hub && HERMES_HOME=/srv/eva-home/cache/scratch/skillcheck/home PYTHONPATH=/srv/eva-agent uv run --no-project --with pytest --with pydantic --python /usr/pkg/bin/python3.14 pytest -q tests
 ```

@@ -1,4 +1,4 @@
-"""Parameter models and handlers for the rankin-hub plugin."""
+"""Parameter models and handlers for the nf-innovation-hub plugin."""
 from __future__ import annotations
 
 from hermes_sdk import Services, ToolError, ToolParams

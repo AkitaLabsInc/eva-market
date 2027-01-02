@@ -1,4 +1,4 @@
-"""CLI for ``eva rankin status|events|programs|contact|tour|news|updates|search``."""
+"""CLI for ``eva nf-innovation-hub status|events|programs|contact|tour|news|updates|search``."""
 from __future__ import annotations
 
 import json
@@ -18,14 +18,14 @@ from .store import (
 )
 
 ROOT_HELP = (
-    "Usage: eva rankin status [--json]\n"
-    "       eva rankin events [--limit N] [--upcoming-only|--no-upcoming-only] [--json]\n"
-    "       eva rankin programs [--json]\n"
-    "       eva rankin contact [--json]\n"
-    "       eva rankin tour [--json]\n"
-    "       eva rankin news [--limit N] [--json]\n"
-    "       eva rankin updates [--json]\n"
-    "       eva rankin search <query> [--limit N] [--json]\n"
+    "Usage: eva nf-innovation-hub status [--json]\n"
+    "       eva nf-innovation-hub events [--limit N] [--upcoming-only|--no-upcoming-only] [--json]\n"
+    "       eva nf-innovation-hub programs [--json]\n"
+    "       eva nf-innovation-hub contact [--json]\n"
+    "       eva nf-innovation-hub tour [--json]\n"
+    "       eva nf-innovation-hub news [--limit N] [--json]\n"
+    "       eva nf-innovation-hub updates [--json]\n"
+    "       eva nf-innovation-hub search <query> [--limit N] [--json]\n"
     "\n"
     "  status    Site reachability + counts (upcoming events, programs, latest news)\n"
     "  events    Upcoming Hub events parsed from the /events/ MEC cards\n"
@@ -72,16 +72,16 @@ def _run(ctx: CliContext, fn) -> tuple[Any, CliResult | None]:
 
 
 def register(plugin) -> None:
-    @plugin.cli_command("rankin", "Niagara Falls Rankin Innovation Hub front-desk reader")
-    def rankin_root(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    @plugin.cli_command("nf-innovation-hub", "Niagara Falls Rankin Innovation Hub front-desk reader")
+    def nf_root(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         return CliResult(ROOT_HELP, 0)
 
     @plugin.cli_command(
-        "rankin status",
+        "nf-innovation-hub status",
         "Hub site reachability and counts",
         arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
     )
-    def rankin_status_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_status_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         result, failure = _run(ctx, lambda store: store.status())
         if failure is not None:
             return failure
@@ -112,7 +112,7 @@ def register(plugin) -> None:
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
-        "rankin events",
+        "nf-innovation-hub events",
         "Upcoming Hub events parsed from the /events/ MEC cards",
         arguments=(
             CliArgument("--limit", f"Maximum events (1-{MAX_EVENT_LIMIT})", kind=int, default=DEFAULT_EVENT_LIMIT),
@@ -120,7 +120,7 @@ def register(plugin) -> None:
             CliArgument("--json", "Machine-readable output", flag=True),
         ),
     )
-    def rankin_events_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_events_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         limit, problem = _limit_arg(args, default=DEFAULT_EVENT_LIMIT, maximum=MAX_EVENT_LIMIT)
         if problem:
             return CliResult(f"✗ {problem}", 1)
@@ -158,11 +158,11 @@ def register(plugin) -> None:
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
-        "rankin programs",
+        "nf-innovation-hub programs",
         "Hub programs with apply links",
         arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
     )
-    def rankin_programs_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_programs_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         result, failure = _run(ctx, lambda store: store.programs())
         if failure is not None:
             return failure
@@ -181,11 +181,11 @@ def register(plugin) -> None:
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
-        "rankin contact",
+        "nf-innovation-hub contact",
         "Hub hours, phone, address, department contacts and form categories",
         arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
     )
-    def rankin_contact_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_contact_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         result, failure = _run(ctx, lambda store: store.contact())
         if failure is not None:
             return failure
@@ -215,11 +215,11 @@ def register(plugin) -> None:
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
-        "rankin tour",
+        "nf-innovation-hub tour",
         "Tour spaces, time options and form fields (read-only)",
         arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
     )
-    def rankin_tour_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_tour_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         result, failure = _run(ctx, lambda store: store.tour())
         if failure is not None:
             return failure
@@ -246,14 +246,14 @@ def register(plugin) -> None:
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
-        "rankin news",
+        "nf-innovation-hub news",
         "Latest Hub media-article posts",
         arguments=(
             CliArgument("--limit", f"Maximum posts (1-{MAX_NEWS_LIMIT})", kind=int, default=DEFAULT_NEWS_LIMIT),
             CliArgument("--json", "Machine-readable output", flag=True),
         ),
     )
-    def rankin_news_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_news_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         limit, problem = _limit_arg(args, default=DEFAULT_NEWS_LIMIT, maximum=MAX_NEWS_LIMIT)
         if problem:
             return CliResult(f"✗ {problem}", 1)
@@ -273,11 +273,11 @@ def register(plugin) -> None:
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
-        "rankin updates",
+        "nf-innovation-hub updates",
         "Digest: next 3 events + latest 3 news",
         arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
     )
-    def rankin_updates_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_updates_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         result, failure = _run(ctx, lambda store: store.updates())
         if failure is not None:
             return failure
@@ -300,7 +300,7 @@ def register(plugin) -> None:
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
-        "rankin search",
+        "nf-innovation-hub search",
         "Search the Hub site via wp-json",
         arguments=(
             CliArgument("query", "Site search terms", optional=True),
@@ -308,7 +308,7 @@ def register(plugin) -> None:
             CliArgument("--json", "Machine-readable output", flag=True),
         ),
     )
-    def rankin_search_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def nf_search_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         query = args.get("query")
         if not isinstance(query, str) or not query.strip():
             return CliResult("✗ query is required.", 1)

@@ -8,7 +8,7 @@ from . import tools as _tools
 from .tools import EventsParams, NewsParams, SearchParams
 
 plugin = Plugin()
-TOOLSET = "rankin-hub"
+TOOLSET = "nf-innovation-hub"
 
 
 @plugin.tool(

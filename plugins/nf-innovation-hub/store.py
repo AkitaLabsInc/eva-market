@@ -1,4 +1,4 @@
-"""Niagara Falls Rankin Innovation Hub site reader (rankin-hub plugin).
+"""Niagara Falls Rankin Innovation Hub site reader (nf-innovation-hub plugin).
 
 Concept front-desk reader for https://nfinnovationhub.ca, live-verified on
 2027-01-02:
@@ -880,7 +880,7 @@ class _GuardedRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class RankinStore:
-    """Cached, read-only access to nfinnovationhub.ca for the rankin-hub tools."""
+    """Cached, read-only access to nfinnovationhub.ca for the nf-innovation-hub tools."""
 
     def __init__(
         self,
@@ -1433,7 +1433,7 @@ class RankinStore:
         reachable = any(section.get("ok") for section in sections.values())
         return {
             "ok": reachable,
-            "plugin": "rankin-hub",
+            "plugin": "nf-innovation-hub",
             "version": VERSION,
             "checked_at": iso_utc(now_ts),
             "fetched_at": iso_utc(now_ts),
