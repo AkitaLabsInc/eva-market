@@ -1,6 +1,6 @@
 [project]
 name = "eva-jailbox"
-version = "0.1.0"
+version = "0.1.1"
 description = "Throwaway FreeBSD jail sandboxes cloned from ZFS templates for Eva"
 readme = "README.md"
 license = { text = "MIT" }

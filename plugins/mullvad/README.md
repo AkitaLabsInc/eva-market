@@ -74,7 +74,11 @@ eva mullvad down                         # mullvad disconnect · wg-quick down
 uv run --python "$(command -v python3.14)" --with pytest pytest -q tests
 ```
 
-Seven offline tests (fake Mullvad API + fake command runner): WireGuard setup writes the
-expected config with `0600` key/config files and never leaks the token, device reuse across
-setups, hostname override, account validation, server summary with inactive relays excluded,
-up/down argv, CLI-backend status/setup, and the CLI + tools.
+66 offline tests (fake Mullvad API + fake command runner): relays v2 and v1 fixture
+parsing (both shapes, malformed payloads), cache/refresh and v2→v1 fallback, relay
+selection (country incl. `include_in_country`, city, hostname precedence, inactive/
+keyless skips), WireGuard config generation from fake token-exchange responses
+(structural asserts, hijack-DNS, custom relay port, token never stored or printed),
+HTTP error mapping over byte bodies, account-number unset/malformed errors, CLI-backend
+detection and command construction (status/up/down/connect, JSON + plain-text fallback),
+WireGuard up/down/status parsing, and the CLI + tools.

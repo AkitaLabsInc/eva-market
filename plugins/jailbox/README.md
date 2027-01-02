@@ -109,9 +109,13 @@ eva jailbox gc
 uv run --python "$(command -v python3.14)" --with pytest pytest -q tests
 ```
 
-Nine offline tests drive the real service code through an in-memory FreeBSD
-simulator (`tests/fake_freebsd.py`): template init, isolated runs, `--network`
-and nullfs mounts, keep/destroy, timeout and failure handling,
-`keep_on_failure`, gc/status, and the CLI + tools through
+Forty offline tests drive the real service code through an in-memory FreeBSD
+simulator (`tests/fake_freebsd.py`): template init (including missing-archive and
+tar-failure cleanup, force rebuild), template listing/destroy, isolated runs with
+exact clone/jail command construction, `--network` and nullfs mounts (exact argv,
+modes, missing-source refusal), keep/destroy, timeout and failure handling
+(including jail-create and mount failures cleaning up), `keep_on_failure`,
+gc safety (templates and foreign jails untouched), status, tool `ToolError`
+returns instead of raises, and the CLI + tools through
 `hermes_sdk.testing.TestHost`. Pass them on a FreeBSD box too, then try
 `eva jailbox init` + `eva jailbox run 'uname -a'` for the live check.

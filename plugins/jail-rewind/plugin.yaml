@@ -1,7 +1,7 @@
 name: jail-rewind
 label: Jail Time Machine
 kind: standalone
-version: 0.1.0
+version: 0.1.1
 author: Akita Labs
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/jail-rewind
 license: MIT

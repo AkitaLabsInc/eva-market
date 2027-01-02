@@ -1,6 +1,6 @@
 [project]
 name = "eva-tor"
-version = "0.1.0"
+version = "0.1.1"
 description = "Tor client status, configuration and service control for Eva"
 readme = "README.md"
 license = { text = "MIT" }

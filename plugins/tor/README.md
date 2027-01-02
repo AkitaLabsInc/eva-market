@@ -69,6 +69,9 @@ eva tor bootstrap     # wait for circuits (bootstrap 100%) via the control port
 uv run --python "$(command -v python3.14)" --with pytest pytest -q tests
 ```
 
-Six offline tests (fake service runner, real loopback socket check, fake control-port
-socket): fragment rendering, idempotent `%include`, verify-config rejection, bad exit-country
-rejection, start/stop service argv, control-port bootstrap parsing, and the CLI + tools.
+84 offline tests (fake service runner, real loopback socket check in the original
+suite, fake control-port socket): settings validation (port bounds, exit-country
+codes, bridge lines), fragment rendering (secret-free, disabled-port omissions),
+verify-before-install gating (a rejected render changes neither the installed
+fragment nor torrc), idempotent `%include`, start/stop service argv and error
+surfacing, control-port bootstrap/cookie parsing, and the CLI + tools.

@@ -1,6 +1,6 @@
 [project]
 name = "eva-mullvad"
-version = "0.1.0"
+version = "0.1.1"
 description = "Mullvad VPN via the official CLI or a generated WireGuard config for Eva"
 readme = "README.md"
 license = { text = "MIT" }

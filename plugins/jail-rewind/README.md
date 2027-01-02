@@ -82,8 +82,13 @@ would do (and exits 1).
 uv run --python "$(command -v python3.14)" --with pytest pytest -q tests
 ```
 
-Seven offline tests drive the service through the in-memory FreeBSD simulator:
-snapshot creation + notes, rollback of a running jail (with restart and newer
-snapshots destroyed), stopped-jail rollback, unknown/ambiguous snapshot refusal,
-prune keeping newest and leaving manual snapshots alone, dataset resolution
-errors, and the CLI + tools through `hermes_sdk.testing.TestHost`.
+Twenty-seven offline tests drive the service through the in-memory FreeBSD simulator:
+snapshot creation + notes (including same-second name collisions and the notes
+cap), timeline order/flags, dataset resolution (running path wins, jls-failure
+fallback), rollback of a running jail (stop → rollback → start order, newer
+snapshots destroyed), stopped-jail rollback, unknown/ambiguous/empty snapshot
+refusals that leave a running jail untouched, rollback-failure restart,
+restart-failure warning, stop-failure refusal to roll back, prune retention
+(keep bounds, explicit keep, destroy-failure honesty, manual snapshots always
+left alone), tool `ToolError` returns, and the CLI + tools through
+`hermes_sdk.testing.TestHost`.

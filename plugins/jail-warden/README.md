@@ -98,8 +98,12 @@ eva jail-warden doctor                   # host + jail.conf parse check
 uv run --python "$(command -v python3.14)" --with pytest pytest -q tests
 ```
 
-Ten offline tests drive the service through the in-memory FreeBSD simulator:
-jail.conf parsing (defaults, wildcards, expansion, conf.d), list/status
-merging, start/stop/restart, service-failure fallback to `jail -c`, snapshot
-before stop, exec (including timeout), doctor, and the CLI + tools through
+Thirty-six offline tests drive the service through the in-memory FreeBSD simulator:
+jls output variants (addresses, quoted paths, jid-only rows), jail.conf parsing
+(defaults, wildcards, expansion, conf.d merging, quoted semicolons), name
+validation before any command runs, list/status merging (running, configured,
+foreign and jid-only jails, status by jid), start/stop/restart command
+construction and fallbacks (service → onestart → `jail -c`, desktopctl),
+snapshot-before-stop ordering and its skip cases, exec argv/output capping,
+doctor failure reporting, tool `ToolError` returns, and the CLI + tools through
 `hermes_sdk.testing.TestHost`.

@@ -33,6 +33,11 @@ class FakeFreeBSD:
         self._clock = 0
         self.jexec_reply = lambda command: (0, "FreeBSD jailbox\n", "")
         self._seq = 0
+        # Optional jls overrides: set jls_output to a literal string (with
+        # jls_rc/jls_stderr) to exercise parse_jls variants / jls failures.
+        self.jls_output = None
+        self.jls_rc = 0
+        self.jls_stderr = ""
 
     # ── install ─────────────────────────────────────────────────────────
 
@@ -76,7 +81,11 @@ class FakeFreeBSD:
         self.calls.append(argv)
         handler = getattr(self, "_cmd_" + argv[0].replace("-", "_"), None)
         if handler is None:
-            return _proc(argv, 1, "", f"{argv[0]}: not found\n")
+            # Strict simulator: an unimplemented command must fail loudly
+            # here, never silently succeed (or fail) like a real binary.
+            raise AssertionError(
+                f"FakeFreeBSD: unknown command {argv[0]!r} in {argv!r} — extend the simulator"
+            )
         try:
             return handler(argv)
         except Exception as exc:  # surface simulator bugs loudly
@@ -91,11 +100,21 @@ class FakeFreeBSD:
             if name in self.jails:
                 return _proc(argv, 0)
             return _proc(argv, 1, "", f"jls: jail not found\n")
+        if self.jls_output is not None:
+            return _proc(argv, self.jls_rc, self.jls_output, self.jls_stderr)
+        def _addrs(value):
+            if not value:
+                return "-"
+            if isinstance(value, (list, tuple)):
+                return ",".join(str(v) for v in value) or "-"
+            return str(value)
         lines = []
         for name, jail in sorted(self.jails.items()):
             lines.append(
-                f"name={name} jid={jail['jid']} host.hostname={jail.get('hostname', name)} "
-                f"path={jail['path']} ip4.addr=- ip6.addr=-"
+                f"name={name} jid={jail['jid']} "
+                f"host.hostname={shlex.quote(str(jail.get('hostname', name)))} "
+                f"path={shlex.quote(str(jail['path']))} "
+                f"ip4.addr={_addrs(jail.get('ip4'))} ip6.addr={_addrs(jail.get('ip6'))}"
             )
         return _proc(argv, 0, "\n".join(lines) + ("\n" if lines else ""))
 
@@ -246,7 +265,11 @@ class FakeFreeBSD:
                 return _proc(argv, 0)
             if target not in self.datasets:
                 return _proc(argv, 1, "", f"cannot open '{target}': dataset does not exist\n")
-            doomed = [target] + (self._children(target) if "-r" in argv else [])
+            if "-r" in argv:
+                prefix = target + "/"
+                doomed = [target] + sorted(d for d in self.datasets if d.startswith(prefix))
+            else:
+                doomed = [target]
             for name in doomed:
                 self.datasets.pop(name, None)
                 self.snapshots = [s for s in self.snapshots if s["dataset"] != name]
@@ -274,6 +297,8 @@ class FakeFreeBSD:
         kind = options.get("-t", "filesystem")
         columns = options.get("-o", "name").split(",")
         if kind == "snapshot":
+            if target not in self.datasets:
+                return _proc(argv, 1, "", f"cannot open '{target}': dataset does not exist\n")
             rows = [s for s in self.snapshots if s["dataset"] == target]
             lines = []
             for s in rows:

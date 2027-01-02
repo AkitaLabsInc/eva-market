@@ -247,8 +247,19 @@ def apply_config(services, *, restart: bool = False) -> dict[str, Any]:
         raise TorError(f"Tor config directory does not exist: {directory} — install the tor package first")
     fragment = fragment_path(cfg)
     torrc = torrc_path(cfg)
-    _atomic_write(fragment, render_fragment(cfg))
-    warning = verify_fragment(tor_binary(), fragment)
+    rendered = render_fragment(cfg)
+    # Verify a staged copy first: a rejected render must leave the installed
+    # fragment (and torrc) exactly as they were.
+    staging = fragment.with_name(fragment.name + ".verify-tmp")
+    try:
+        _atomic_write(staging, rendered)
+        warning = verify_fragment(tor_binary(), staging)
+        _atomic_write(fragment, rendered)
+    finally:
+        try:
+            staging.unlink(missing_ok=True)
+        except OSError:
+            pass
     included = _ensure_include(torrc, fragment)
     result: dict[str, Any] = {
         "fragment": str(fragment),
