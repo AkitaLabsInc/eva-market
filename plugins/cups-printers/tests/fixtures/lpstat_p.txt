@@ -1,0 +1,4 @@
+printer office-printer is idle.  enabled since Sat Jan  2 03:00:00 2027
+printer label-printer now printing label-printer-42.  enabled since Sat Jan  2 03:05:00 2027
+printer old-printer disabled since Fri Jan  1 09:00:00 2027 -
+	Paused

@@ -1,0 +1,3 @@
+Rank    Owner   Job     File(s)                         Total Size
+active  alice   12      report.pdf                      102400 bytes
+1st     bob     label-printer-42 shipping label.png     2048 bytes

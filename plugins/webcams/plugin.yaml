@@ -1,0 +1,48 @@
+name: webcams
+label: Webcams
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/webcams
+manifest_version: 2
+description: >
+  USB/UVC webcam discovery, probing and on-demand capture for Eva (toolset webcams:
+  webcam_list, webcam_info, webcam_snapshot, webcam_clip, webcam_status, plus the
+  `eva webcam` CLI). Cross-platform: Linux/BSD /dev/video* enumeration with v4l2-ctl
+  parsing when present, macOS avfoundation and Windows dshow enumeration via
+  `ffmpeg -list_devices`. Snapshots (PNG) and short clips (MP4, max 60s) are captured
+  with the system ffmpeg binary using argv lists only (never a shell) and validated,
+  allowlisted device strings (no option injection). Disclosure: capture runs only on
+  an explicit tool/CLI call; files are written locally under the plugin data directory
+  (captures/, clips/, captures.json) and never leave the host unless the operator
+  feeds a PNG to camera-gateway's file cameras; no network, no telemetry, no model
+  calls, ffmpeg/v4l2-ctl are invoked as subprocesses only when configured tools are
+  present. On NetBSD this needs the uvideo driver plus USB passthrough and an ffmpeg
+  build with the video4linux2 device; without them discovery honestly reports none.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - webcam_clip
+  - webcam_info
+  - webcam_list
+  - webcam_snapshot
+  - webcam_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  ffmpeg_path:
+    type: str
+    default: "ffmpeg"
+    label: "ffmpeg executable"
+    description: "ffmpeg binary used for discovery and capture (plain name or absolute path; never a shell command)."
+  capture_timeout_seconds:
+    type: int
+    default: 20
+    label: "Capture timeout (seconds)"
+    description: "Timeout for a snapshot capture (clips add their duration; 1-300, default 20)."
+tags:
+  - webcam
+  - camera
+  - usb
+  - uvc
+  - video

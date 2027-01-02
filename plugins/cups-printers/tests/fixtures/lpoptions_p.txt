@@ -1,0 +1,1 @@
+copies=1 device-uri=ipp://printer.local/ipp/print job-priority=50 job-sheets=none media=iso_a4_210x297mm number-up=1 printer-error-policy=stop-printer printer-info='Office Printer' printer-is-accepting-jobs=true printer-is-shared=true printer-location='Shelf 2' printer-make-and-model='Example IPP Office Printer' sides=one-sided fit-to-page=false

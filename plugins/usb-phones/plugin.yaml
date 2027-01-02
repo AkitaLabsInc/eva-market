@@ -1,0 +1,51 @@
+name: usb-phones
+label: USB Phones
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/usb-phones
+manifest_version: 2
+description: >
+  USB phone access for Eva (toolset usb_phones: phone_list, phone_info, phone_files,
+  phone_pull, phone_screenshot, phone_status, plus the `eva phone` CLI). Android phones are
+  reached through fixed adb templates (devices -l, shell getprop, shell ls, pull,
+  exec-out screencap); iOS phones through libimobiledevice (idevice_id, ideviceinfo) for
+  listing/info only — iOS file listing, pulling and screenshots return an honest
+  unsupported error instead of mounting or pairing anything. There is no arbitrary
+  shell/adb command parameter: callers supply only a validated serial, an absolute
+  on-device path (strict whitelist, no `..`), and a local destination that must stay
+  inside the plugin data dir or the profile home unless allow_external_destinations is
+  explicitly enabled. phone_pull requires confirm=true; screenshots are written to the
+  plugin data dir. Disclosure: subprocesses are only the fixed adb / idevice_id /
+  ideviceinfo / --version probes listed in the README; device content is only moved on
+  explicit instructed calls (a confirmed pull, or a requested screenshot); no network,
+  no telemetry, no pairing and no lock-screen bypass of any kind.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - phone_files
+  - phone_info
+  - phone_list
+  - phone_pull
+  - phone_screenshot
+  - phone_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  allow_external_destinations:
+    type: bool
+    default: false
+    label: "Allow pull destinations outside the plugin data dir / profile home"
+    description: "When false (default), phone_pull local destinations must stay inside the plugin data dir or the profile home. Enable only if the operator explicitly wants pulls to arbitrary local paths."
+  max_file_entries:
+    type: int
+    default: 200
+    label: "Max file-list entries (1-500)"
+    description: "Hard cap for phone_files listings (absolute maximum 500 regardless of this setting)."
+tags:
+  - phone
+  - android
+  - ios
+  - adb
+  - usb
+  - files

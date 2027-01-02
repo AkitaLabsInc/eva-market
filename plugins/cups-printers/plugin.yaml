@@ -1,0 +1,53 @@
+name: cups-printers
+label: CUPS Printers
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/cups-printers
+manifest_version: 2
+description: >
+  CUPS Printers for Eva: paper printers through the local CUPS client tools
+  (lpstat, lp, lpq, lpoptions, cancel, cupsenable, cupsdisable) — deliberately
+  distinct from the `printers` plugin, which drives 3D printers over
+  OctoPrint/Moonraker HTTP. Tools (toolset cups): cups_status, cups_list,
+  cups_info, cups_print, cups_jobs, cups_cancel, cups_enable, cups_disable,
+  cups_set_default. CLI: `eva cups status|list|info|print|jobs|cancel|enable|
+  disable|set-default [--json]`. Reads are parsed from lpstat -r/-p/-d/-l/-o,
+  lpq -a and lpoptions -p/-l output. Mutating calls (print, cancel, enable,
+  disable, set-default) require confirm=true (CLI --confirm); printing is
+  limited to files under the plugin data dir, profile home or workspace,
+  copies 1-99, and an allowlist of lp -o options (media, sides, fit-to-page,
+  …); printer names are checked against `lpstat -p` when CUPS answers.
+  Disclosure: runs the CUPS client binaries listed above as argv subprocesses
+  (no shell, no network of its own — CUPS itself talks to the printer);
+  printing sends exactly the chosen file to exactly the chosen CUPS queue
+  and only on an explicitly confirmed call; cancel/enable/disable/set-default
+  change CUPS queue state on confirmed calls; CUPS stderr (including
+  permission errors) is returned verbatim; no files are written by the
+  plugin, no credentials are stored, no telemetry, no background work.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - cups_cancel
+  - cups_disable
+  - cups_enable
+  - cups_info
+  - cups_jobs
+  - cups_list
+  - cups_print
+  - cups_set_default
+  - cups_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 15
+    label: "CUPS command timeout (seconds)"
+    description: "Timeout for each CUPS client command such as lpstat/lp (1-120, default 15)."
+tags:
+  - cups
+  - printing
+  - paper-printers
+  - queues
+  - hardware

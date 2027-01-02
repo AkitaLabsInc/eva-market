@@ -1,0 +1,47 @@
+name: removable-media
+label: Removable Media
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/removable-media
+manifest_version: 2
+description: >
+  Safe removable-media handling for Eva (toolset removable_media: media_list, media_info,
+  media_mount, media_unmount, media_inventory, media_analyze, media_status, plus the
+  `eva media` CLI). Enumerates disks/partitions and mounts cross-platform (NetBSD/FreeBSD
+  sysctl kern.disks/hw.disknames + disklabel, Linux lsblk -J when present, macOS diskutil
+  when present), reports filesystem type/label/size/free, mounts read-only by default
+  behind a hard confirm=true gate with a denylist (system mountpoints such as /, /srv and
+  the home directory, mounting over an already-mounted path, and the boot disk are all
+  refused), syncs before unmount, inventories a mounted tree with entry/time caps, and
+  ffprobes a capped audio/video subset with an optional SHA-256 dedupe manifest.
+  Suspicious extensions and executable bits are reported only — never executed, deleted
+  or quarantined. Disclosure: local subprocesses only, always argv lists (sysctl,
+  disklabel, lsblk, diskutil, mount, umount, sync, df, ffprobe); no network, no telemetry.
+  The only files written are hash manifests under the plugin data directory
+  (manifests/*.json) when hash_manifest is requested; media content is never uploaded,
+  copied out or modified by inventory/analyze. It never formats, partitions or fscks.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - media_analyze
+  - media_info
+  - media_inventory
+  - media_list
+  - media_mount
+  - media_status
+  - media_unmount
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  auto_analyze_on_mount:
+    type: bool
+    default: false
+    label: "Auto-analyse on mount"
+    description: "When true, a successful media_mount also runs a capped media_analyze of the mountpoint. Default false; keep it off for untrusted media until inventory/hash has run."
+tags:
+  - storage
+  - usb
+  - removable-media
+  - mount
+  - inventory

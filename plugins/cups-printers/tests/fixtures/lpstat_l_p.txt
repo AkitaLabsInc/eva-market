@@ -1,0 +1,7 @@
+printer office-printer is idle.  enabled since Sat Jan  2 03:00:00 2027
+        Form mounted:
+        Content types: pdf
+        Description: Office Printer
+        Location: Shelf 2
+        Connection: direct
+        Interface: /usr/pkg/share/cups/model/example.ppd

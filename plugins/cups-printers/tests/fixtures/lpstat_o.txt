@@ -1,0 +1,2 @@
+office-printer-12    alice    102400   Sat Jan  2 03:00:00 2027
+label-printer-42     bob      2048     Sat Jan  2 03:05:00 2027

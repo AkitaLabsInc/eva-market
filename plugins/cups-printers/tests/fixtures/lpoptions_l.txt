@@ -1,0 +1,4 @@
+copies: *1 2 3
+fit-to-page: *false true
+media/media: *iso_a4_210x297mm iso_letter_8.5x11in na_letter_8.5x11in
+sides: *one-sided two-sided-long-edge two-sided-short-edge
