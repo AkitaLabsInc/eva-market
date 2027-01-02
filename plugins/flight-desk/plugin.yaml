@@ -1,0 +1,68 @@
+name: flight-desk
+label: Flight Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/flight-desk
+manifest_version: 2
+description: >
+  Flight Desk for Eva: flight lookup and airport boards with FlightAware AeroAPI
+  primary and optional Aviationstack fallback. Four tools (toolset flight-desk:
+  flight_desk_status, flight_lookup, flight_board, flight_airport_delays) and
+  `eva flight status|lookup|board|delays` CLI. FlightAware AeroAPI v4
+  (https://aeroapi.flightaware.com/aeroapi, x-apikey header) is primary:
+  GET /flights/{ident}, GET /airports/{id}/flights with start/end (reading the
+  arrivals/scheduled_arrivals or departures/scheduled_departures arrays), and
+  GET /airports/{id}/delays. Optional Aviationstack
+  (https://api.aviationstack.com/v1/flights with access_key, flight_iata/flight_icao,
+  arr_iata/arr_icao or dep_iata/dep_icao, limit) is used when requested, when only
+  its key is configured, or as an automatic fallback when both keys exist and
+  AeroAPI fails. Keys come from settings (flightaware_api_key, aviationstack_api_key)
+  or FLIGHTAWARE_API_KEY / AVIATIONSTACK_API_KEY via profile secrets, are never
+  logged or echoed, and missing keys return ToolError. No telemetry, no subprocesses,
+  no background work, stdlib urllib only. Flight data is informational only and not
+  for operational, navigation, emergency or safety use. Note flight_lookup shares a
+  tool name with the separate flightradar plugin; enable one of the two lookup
+  providers at a time if your profile rejects duplicate tool names.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: FLIGHTAWARE_API_KEY
+    description: "FlightAware AeroAPI key used when flightaware_api_key is empty; kept in the profile .env and never echoed or logged"
+    prompt: "FlightAware AeroAPI key"
+    password: true
+  - name: AVIATIONSTACK_API_KEY
+    description: "Optional Aviationstack API key used when aviationstack_api_key is empty; kept in the profile .env and never echoed or logged"
+    prompt: "Aviationstack API key"
+    password: true
+provides_tools:
+  - flight_airport_delays
+  - flight_board
+  - flight_desk_status
+  - flight_lookup
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  flightaware_api_key:
+    type: str
+    default: ""
+    label: "FlightAware AeroAPI key"
+    description: "Primary provider key for https://aeroapi.flightaware.com/aeroapi (sent as x-apikey); leave blank to use FLIGHTAWARE_API_KEY."
+  aviationstack_api_key:
+    type: str
+    default: ""
+    label: "Aviationstack API key"
+    description: "Optional fallback key for https://api.aviationstack.com/v1 (sent as access_key query parameter); leave blank to use AVIATIONSTACK_API_KEY."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for flight provider calls (5-60, default 20)."
+tags:
+  - flights
+  - aviation
+  - flightaware
+  - aeroapi
+  - aviationstack
+  - travel
+  - productivity

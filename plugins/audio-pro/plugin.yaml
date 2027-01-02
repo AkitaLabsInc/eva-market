@@ -1,0 +1,85 @@
+name: audio-pro
+label: Audio Pro
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/audio-pro
+manifest_version: 2
+description: >
+  Audio Pro for Eva: optional Deepgram speech-to-text and ElevenLabs text-to-speech.
+  Registers a Deepgram transcription provider (stt.provider: deepgram) and an
+  ElevenLabs TTS provider (tts.provider: elevenlabs-pro; the built-in `elevenlabs`
+  name always wins, so the plugin provider uses elevenlabs-pro) through the plugin
+  speech API, plus three tools (toolset audio-pro: audio_status, audio_transcribe,
+  audio_speak) and `eva audio status|transcribe|speak` CLI. audio_transcribe POSTs
+  the raw audio bytes to https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true
+  with Authorization: Token <key>, parses results.channels[0].alternatives[0].transcript
+  and caps files at max_audio_bytes (default 25 MB). audio_speak POSTs JSON
+  {text, model_id} to https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128
+  with the xi-api-key header, caps text at 5000 characters and writes MP3 bytes
+  under the plugin data directory's audio/ folder. Keys come from settings or
+  DEEPGRAM_API_KEY / ELEVENLABS_API_KEY via profile secrets, are never logged or
+  echoed, and missing keys return ToolError. No telemetry, no subprocesses, no
+  background work, stdlib urllib only; audio is sent only to the selected provider.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: DEEPGRAM_API_KEY
+    description: "Deepgram API key used when deepgram_api_key is empty; kept in the profile .env and never echoed or logged"
+    prompt: "Deepgram API key"
+    password: true
+  - name: ELEVENLABS_API_KEY
+    description: "ElevenLabs API key used when elevenlabs_api_key is empty; kept in the profile .env and never echoed or logged"
+    prompt: "ElevenLabs API key"
+    password: true
+provides_tools:
+  - audio_speak
+  - audio_status
+  - audio_transcribe
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  deepgram_api_key:
+    type: str
+    default: ""
+    label: "Deepgram API key"
+    description: "Deepgram API key for transcription; leave blank to use DEEPGRAM_API_KEY from the profile environment."
+  elevenlabs_api_key:
+    type: str
+    default: ""
+    label: "ElevenLabs API key"
+    description: "ElevenLabs API key for speech synthesis; leave blank to use ELEVENLABS_API_KEY from the profile environment."
+  deepgram_model:
+    type: str
+    default: "nova-2"
+    label: "Deepgram model"
+    description: "Deepgram speech-to-text model id used by audio_transcribe and the deepgram provider (default nova-2)."
+  elevenlabs_model:
+    type: str
+    default: "eleven_multilingual_v2"
+    label: "ElevenLabs model"
+    description: "ElevenLabs text-to-speech model id (default eleven_multilingual_v2)."
+  elevenlabs_voice_id:
+    type: str
+    default: "21m00Tcm4TlvDq8ikWAM"
+    label: "ElevenLabs voice id"
+    description: "Voice id used when none is supplied. The default is the legacy Rachel id, which ElevenLabs routes to Janet where legacy routing is available after its 2026-12-31 default-voice retirement; set a voice id from your own ElevenLabs account."
+  max_audio_bytes:
+    type: int
+    default: 26214400
+    label: "Maximum audio file size (bytes)"
+    description: "Largest audio file audio_transcribe accepts (1-104857600, default 26214400 = 25 MB)."
+  request_timeout_seconds:
+    type: int
+    default: 60
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Deepgram and ElevenLabs calls (1-300, default 60)."
+tags:
+  - audio
+  - speech-to-text
+  - text-to-speech
+  - transcription
+  - tts
+  - deepgram
+  - elevenlabs
+  - media

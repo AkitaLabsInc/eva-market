@@ -1,0 +1,63 @@
+name: civic-311
+label: Civic 311
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/civic-311
+manifest_version: 2
+description: >
+  Civic 311 for Eva: road events via Open511 and city 311 service requests via Open311
+  GeoReport v2. Four tools (toolset civic-311: civic_status, civic_road_events,
+  civic_311_services, civic_311_requests) plus `eva civic status|roads|services|requests`.
+  Road events come from DriveBC's keyless Open511 API
+  (https://api.open511.gov.bc.ca/events?format=json&status=ACTIVE&limit=N, verified live
+  2027-01-02) with optional jurisdiction and bbox filters; open511_base is configurable
+  for other Open511 jurisdictions. City 311 uses standard Open311 endpoints
+  (/services.json and /requests.json?status=&service_code=&page=&page_size=). Built-in
+  registry: Boston (https://311.boston.gov/open311/v2), Chicago
+  (http://311api.cityofchicago.org/open311/v2; HTTP only, HTTPS certificate mismatch)
+  and San Francisco (https://mobile311.sfgov.org/open311/v2; omit jurisdiction_id) were
+  verified live on 2027-01-02; Toronto, Ottawa and Surrey are listed unavailable
+  (previously documented endpoints returned 404 or the host did not resolve); Montreal
+  and Vancouver are link_only (no confirmed Open311 endpoint, portal/dataset link only).
+  Cities without a confirmed endpoint return a ToolError; no endpoint is invented. The
+  cities setting is a JSON registry override/additions (custom verified base URLs must
+  be https). Disclosure: read-only HTTPS (one built-in HTTP exception: Chicago) GET
+  requests with a timeout only to the configured Open511 base and verified Open311 city
+  hosts; tool arguments never contain URLs; no API keys, credentials, files, cache,
+  database, telemetry, subprocesses or background polling. Public feeds may lag, omit
+  updates or be unavailable; results are informational, not official advice.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - civic_311_requests
+  - civic_311_services
+  - civic_road_events
+  - civic_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  open511_base:
+    type: str
+    default: "https://api.open511.gov.bc.ca"
+    label: "Open511 base URL"
+    description: "Base URL for the Open511 events endpoint (https, public host, no query/fragment). Default DriveBC https://api.open511.gov.bc.ca (verified 2027-01-02)."
+  cities:
+    type: str
+    default: ""
+    label: "Cities registry JSON"
+    description: 'Optional JSON object overriding/adding city registry entries, e.g. {"mycity":{"label":"My City","country":"US","status":"verified","base_url":"https://311.example.gov/open311/v2","jurisdiction_id":null,"portal_url":"https://example.gov/311","notes":"probed 2026-01-01"}}. Set a key to null to remove a built-in city. Custom verified base_url must be https; link_only/unavailable entries need no base_url.'
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Open511/Open311 calls (1-120, default 15)."
+tags:
+  - civic
+  - 311
+  - open311
+  - open511
+  - roads
+  - traffic
+  - research
+  - keyless

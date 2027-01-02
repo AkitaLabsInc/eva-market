@@ -1,0 +1,57 @@
+name: storm-belt
+label: Storm Belt
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/storm-belt
+manifest_version: 2
+description: >
+  Storm Belt for Eva: NOAA/NHC tropical cyclone monitoring from keyless public
+  feeds. Five tools (toolset storm-belt: storm_status, storm_active, storm_track,
+  storm_outlook, storm_alerts) and `eva storm status|active|track|outlook|alerts`.
+  Sources: NHC CurrentStorms JSON (https://www.nhc.noaa.gov/CurrentStorms.json)
+  for active cyclones in the Atlantic, Eastern Pacific and Central Pacific;
+  NHC forecast-track KMZ linked from forecastTrack.kmzFile (KML Point placemarks
+  parsed into forecast hour, coordinates, valid-time label and maximum wind,
+  with an official NHC HTTPS host allowlist); NHC Tropical Weather Outlook text
+  products (https://www.nhc.noaa.gov/text/MIATWOAT.shtml, MIATWOEP.shtml,
+  HFOTWOCP.shtml) extracted from the documented <pre> text block; NHC GIS RSS
+  channel pubDate (https://www.nhc.noaa.gov/gis-at.xml) for feed freshness; and
+  NWS active alerts (https://api.weather.gov/alerts/active?area=XX or ?point=lat,lon)
+  filtered client-side to Hurricane, Tropical Storm and Storm Surge Watches and
+  Warnings. No API key. Off-season empty CurrentStorms results are normal; no
+  coordinates are fabricated when a track is absent. Production uses only the
+  Python standard library urllib with timeouts, a descriptive User-Agent, fixed
+  HTTPS URLs and urlencode; no tool argument is ever used as a URL, no telemetry,
+  no subprocesses, no files or cache. Informational only: follow NHC advisories
+  and local emergency officials for life-safety decisions. General NWS/ECCC/USGS
+  hazards remain in hazard-watch.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - storm_active
+  - storm_alerts
+  - storm_outlook
+  - storm_status
+  - storm_track
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for NHC and NWS requests (1-120, default 15)."
+  max_results:
+    type: int
+    default: 50
+    label: "Maximum alerts"
+    description: "Maximum NWS tropical alerts returned after filtering and sorting (1-200, default 50)."
+tags:
+  - tropical-cyclone
+  - hurricane
+  - noaa
+  - nhc
+  - weather
+  - alerts
+  - research
