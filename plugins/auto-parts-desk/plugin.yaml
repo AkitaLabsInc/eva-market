@@ -1,0 +1,59 @@
+name: auto-parts-desk
+label: Auto Parts Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/auto-parts-desk
+manifest_version: 2
+description: >
+  Auto-parts lookup and retailer search links for Eva (toolset parts: parts_status,
+  parts_search, parts_links) plus the `eva parts status|search|links` CLI.
+  parts_search fetches Amazon.ca / Amazon.com public search pages with a browser-like
+  User-Agent and parses s-search-result blocks into normalized listings {market, asin,
+  title, price, currency, rating, review_count, url = https://www.amazon.{ca,com}/dp/ASIN}.
+  Verified live 2027-01-02: Amazon.ca search https://www.amazon.ca/s?k=brake+pads returned
+  HTTP 200 HTML (~2.0 MB, 161 data-asin nodes, 60 result blocks) and Amazon.com ~1.1 MB;
+  Amazon may instead serve a bm-verify interstitial/captcha, HTTP 403/429/503 or change
+  markup, so parsing is defensive. If one market fails, results from the other are returned
+  with partial=true and errors; if every market fails, a ToolError with reason
+  amazon_unavailable carries search_urls and errors (never raises). limit 1-10 per market;
+  min_price/max_price filter client-side on displayed price without FX conversion; a short
+  in-process cache (default 120 s) keeps repeat searches polite. parts_links builds verified
+  search URLs for Amazon.ca, Amazon.com, eBay.ca, eBay.com, RockAuto, AutoZone, NAPA Canada,
+  O'Reilly Auto Parts, Canadian Tire and PartSource, appending optional year/make/model;
+  RockAuto uses part-number search or catalog/{make},{year},{model}. URL patterns verified
+  live 2027-01-02: AutoZone /searchresult?searchText=, Canadian Tire /en/search-results.html?q=,
+  PartSource /search?q=, RockAuto /en/partsearch/?partnum= and /en/catalog/{make},{year},{model};
+  eBay, NAPA Canada and O'Reilly are bot-blocked to scripts (patterns confirmed from site
+  links/indexed pages, link-only). PartsAvatar.ca has no verified keyword URL and is omitted.
+  No free keyless OEM part-catalog API was verified; fitment must be checked against the OEM
+  part number or VIN. Production transport is stdlib urllib only (HTTPS, timeout, gzip,
+  urlencode, browser-like UA for Amazon, 4 MiB cap); no telemetry, subprocesses, extra deps,
+  purchases, logins or stored credentials. 0.1.0.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - parts_links
+  - parts_search
+  - parts_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Amazon search GETs (5-120, default 20)."
+  cache_ttl_seconds:
+    type: int
+    default: 120
+    label: "Search cache TTL (seconds)"
+    description: "In-process cache lifetime for parsed Amazon search results, a courtesy to Amazon (0-3600, default 120; 0 disables)."
+tags:
+  - automotive
+  - parts
+  - shopping
+  - amazon
+  - canada
+  - research
+  - commands

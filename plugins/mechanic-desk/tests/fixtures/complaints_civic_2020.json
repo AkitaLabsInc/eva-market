@@ -1,0 +1,76 @@
+{
+  "count": 5,
+  "message": "Results returned successfully",
+  "results": [
+    {
+      "odiNumber": 11787627,
+      "manufacturer": "Honda (American Honda Motor Co.)",
+      "crash": false,
+      "fire": true,
+      "numberOfInjuries": 0,
+      "numberOfDeaths": 0,
+      "dateOfIncident": "12/22/2026",
+      "dateComplaintFiled": "12/23/2026",
+      "vin": "2HGFC2F62LH",
+      "components": "UNKNOWN OR OTHER",
+      "summary": "I was driving my 2020 Honda Civic LX Sedan when I smelled something burning. The car later caught fire at the front. This is a deliberately long summary used to verify that summary_short is truncated at a word boundary rather than returning the whole owner complaint text. It keeps going with more detail about the incident, the date, the weather, the dealer visit and the follow-up so that the total length comfortably exceeds three hundred characters.",
+      "products": [{"type": "Vehicle", "productYear": "2020", "productMake": "HONDA", "productModel": "CIVIC"}]
+    },
+    {
+      "odiNumber": 11780002,
+      "manufacturer": "Honda (American Honda Motor Co.)",
+      "crash": true,
+      "fire": false,
+      "numberOfInjuries": 1,
+      "numberOfDeaths": 0,
+      "dateOfIncident": "11/04/2026",
+      "dateComplaintFiled": "12/18/2026",
+      "vin": "19XFC2F69LE",
+      "components": "POWER TRAIN,ENGINE,FUEL/PROPULSION SYSTEM",
+      "summary": "Engine stalled while driving and the vehicle was hit from behind.",
+      "products": [{"type": "Vehicle", "productYear": "2020", "productMake": "HONDA", "productModel": "CIVIC"}]
+    },
+    {
+      "odiNumber": 11780003,
+      "manufacturer": "Honda (American Honda Motor Co.)",
+      "crash": false,
+      "fire": false,
+      "numberOfInjuries": 0,
+      "numberOfDeaths": 0,
+      "dateOfIncident": "12/14/2026",
+      "dateComplaintFiled": "12/17/2026",
+      "vin": "2HGFC2F59LH",
+      "components": "FUEL SYSTEM, GASOLINE",
+      "summary": "Fuel smell in the cabin after refuelling; dealer found a cracked vent hose.",
+      "products": [{"type": "Vehicle", "productYear": "2020", "productMake": "HONDA", "productModel": "CIVIC"}]
+    },
+    {
+      "odiNumber": 11780004,
+      "manufacturer": "Honda (American Honda Motor Co.)",
+      "crash": false,
+      "fire": false,
+      "numberOfInjuries": 0,
+      "numberOfDeaths": 1,
+      "dateOfIncident": "12/01/2026",
+      "dateComplaintFiled": "12/09/2026",
+      "vin": "2HGFC2F62LH",
+      "components": "ENGINE,SERVICE BRAKES, HYDRAULIC",
+      "summary": "Brake pedal went soft and the engine idled roughly.",
+      "products": [{"type": "Vehicle", "productYear": "2020", "productMake": "HONDA", "productModel": "CIVIC"}]
+    },
+    {
+      "odiNumber": 11770001,
+      "manufacturer": "Honda (American Honda Motor Co.)",
+      "crash": false,
+      "fire": false,
+      "numberOfInjuries": 0,
+      "numberOfDeaths": 0,
+      "dateOfIncident": "",
+      "dateComplaintFiled": "06/18/2020",
+      "vin": "2HGFC2F60LH",
+      "components": "ENGINE",
+      "summary": "Check engine light came on after a cold start.",
+      "products": [{"type": "Vehicle", "productYear": "2020", "productMake": "HONDA", "productModel": "CIVIC"}]
+    }
+  ]
+}

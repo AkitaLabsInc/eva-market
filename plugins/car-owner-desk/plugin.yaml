@@ -1,0 +1,51 @@
+name: car-owner-desk
+label: Car Owner Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/car-owner-desk
+manifest_version: 2
+description: >
+  Car-ownership helpers with verified links and honest no-API gaps for Eva (toolset owner:
+  owner_status, owner_history_links, owner_insurance, owner_rentals, owner_roadside,
+  owner_forums) plus the `eva owner status|history-links|insurance|rentals|roadside|forums`
+  CLI. Every tool is static and makes no network requests. owner_history_links validates an
+  optional 17-character VIN (format only, excluding I/O/Q) and returns links for CARFAX Canada
+  (EN/FR), CARFAX US, NMVTIS Consumer Access (vehiclehistory.bja.ojp.gov), Ontario UVIP ($20),
+  ICBC vehicle history (BC; $20 + GST claims report / $100.95 + GST CARFAX+lien), NICB VINCheck
+  (free US theft/salvage, 5/IP/day) and the NHTSA vPIC decoder — CARFAX is never scraped and no
+  free full-history API exists. owner_insurance resolves Canadian provinces/territories and US
+  states (code or name, 'canada'/'us') to verified regulator/industry links: FSRA average
+  premium and rate approvals (ON), ICBC (BC), AIRB (AB), SGI (SK), MPI (MB), SAAQ/AMF (QC), NL
+  insurance regulation, IBC auto basics and the NAIC state department directory (US), plus a
+  rate-factor checklist and optional vehicle context — no quotes are produced. owner_rentals
+  returns Expedia.ca/.com, KAYAK (deep link /cars/{location}/{pickup}/{dropoff} verified live),
+  Costco Travel Canada, CAA member/club rental pages and AAA Travel links plus a booking
+  checklist — no live prices. owner_roadside returns region-filtered CAA/AAA links and phone
+  numbers read from official sites (CAA National 1-800-222-4357, CAA Atlantic +1 800-222-4357,
+  AAA 1-800-AAA-HELP / 1-800-222-4357) and states there is no dispatch API. owner_forums
+  returns verified Reddit communities plus ToyotaNation, BimmerFest, JeepForum and VW Vortex
+  and make/model Reddit search links — forums are never scraped. Links verified 2027-01-02.
+  Nothing here is legal, insurance, financial or safety advice; no free APIs for history
+  reports, insurance quotes, rental prices or roadside dispatch were verified. 0.1.0.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - owner_forums
+  - owner_history_links
+  - owner_insurance
+  - owner_rentals
+  - owner_roadside
+  - owner_status
+provides_hooks: []
+provides_middleware: []
+config_schema: {}
+tags:
+  - automotive
+  - car-ownership
+  - insurance
+  - rentals
+  - roadside
+  - canada
+  - research
+  - commands

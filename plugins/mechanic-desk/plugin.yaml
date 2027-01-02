@@ -1,0 +1,59 @@
+name: mechanic-desk
+label: Mechanic Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mechanic-desk
+manifest_version: 2
+description: >
+  All-makes vehicle mechanic lookup for Eva: VIN decode, recalls, complaints,
+  safety ratings, fuel economy and OBD-II / symptom triage. Seven tools on the
+  mechanic-desk toolset (mechanic_status, mechanic_vin, mechanic_recalls,
+  mechanic_complaints, mechanic_safety, mechanic_fuel, mechanic_diagnose) plus
+  `eva mechanic status|vin|recalls|complaints|safety|fuel|diagnose`. Keyless
+  public APIs over HTTPS (stdlib urllib only, default 20 s timeout, 2 MiB cap):
+  NHTSA vPIC VIN decode; NHTSA recallsByVehicle and complaintsByVehicle by
+  make/model/modelYear (recallsByVin returns 403 and is not used); NHTSA
+  SafetyRatings list + VehicleId detail; EPA fueleconomy.gov REST menus and
+  vehicle detail; OBD-II meanings from an embedded curated subset plus live
+  anetesa/obd2-fault-codes (CC BY 4.0) and Wal33D/dtc-database (MIT) generic
+  files with attribution. Canadian recalls are link-only to
+  recalls-rappels.canada.ca and open.canada.ca CKAN metadata/hosts (the
+  Transport Canada CSV/API hosts timed out from this host; no HTML scraping or
+  large spreadsheet fetch). Symptom triage covers 11 common issues with safety
+  urgency and see-a-professional caveats; not a substitute for in-person
+  inspection. No API keys, telemetry, subprocesses, local cache or extra
+  dependencies.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - mechanic_complaints
+  - mechanic_diagnose
+  - mechanic_fuel
+  - mechanic_recalls
+  - mechanic_safety
+  - mechanic_status
+  - mechanic_vin
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for public API calls (clamped 5-60, default 20)."
+  fuel_max_variants:
+    type: int
+    default: 24
+    label: "Max fuel variants"
+    description: "Maximum EPA vehicle variants fetched for one fuel lookup (clamped 1-60, default 24)."
+tags:
+  - automotive
+  - mechanic
+  - vin
+  - recalls
+  - obd2
+  - diagnosis
+  - nhtsa
+  - fuel-economy
+  - research
