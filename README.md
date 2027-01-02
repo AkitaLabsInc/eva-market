@@ -86,6 +86,7 @@ Adamantium and point install hints at `sudo adam apps install <app>` instead of 
 | [Webcams](plugins/webcams/README.md) | USB/UVC webcams (incl. Logitech): discovery, info, single-frame snapshots and short clips via ffmpeg backends (v4l2/avfoundation/dshow); capture only on explicit calls, frames feed the camera pipeline as files. | `eva plugins install webcams` |
 | [Removable Media](plugins/removable-media/README.md) | USB sticks and SD cards: disk/mount enumeration, confirm-gated read-only-first mount/unmount with a system-disk denylist, inventory and ffprobe/SHA-256 analysis for instructed ingest; never auto-formats or fscks. | `eva plugins install removable-media` |
 | [CUPS Printers](plugins/cups-printers/README.md) | Paper printers via CUPS: queue status/list/info/jobs, confirm-gated print/cancel/enable/disable/set-default over `lpstat`/`lp` argv tools; distinct from the 3D-printer `printers` plugin. | `eva plugins install cups-printers` |
+| [Robotics](plugins/robotics/README.md) | General robot registry and safety-gated control: sim/ROS 2/serial backends, confirm-gated motion with per-robot speed caps, latched e-stop (no confirmation needed), dry-run by default; MAVLink robots delegated to the `mavlink` tools. | `eva plugins install robotics` |
 
 ## Layout
 

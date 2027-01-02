@@ -1,0 +1,52 @@
+name: robotics
+label: Robotics Registry and Control
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/robotics
+manifest_version: 2
+description: >
+  General robotics registry and safety-gated control for Eva (toolset robotics:
+  robot_list, robot_status, robot_add, robot_remove, robot_configure, robot_arm,
+  robot_disarm, robot_move, robot_command, robot_estop, robot_estop_clear,
+  robot_telemetry, plus the `eva robot` CLI). One local SQLite robots.db holds
+  every robot (kind sim/ros2/serial/ble/gpio/mavlink/other, generic connection
+  config with env-var references only and never secrets, capability caps,
+  enabled/live/armed state, a latched e-stop, pose/telemetry and a command-event
+  log). The sim backend advances the stored pose deterministically offline.
+  ROS 2 robots publish Twist messages through the ros2 CLI argv-list and serial
+  robots speak JSON-lines over pyserial — both transmit only when the robot is
+  live=true and the call is confirmed, otherwise the intent is recorded as a dry
+  run with zero subprocess calls. MAVLink vehicles are delegated to the separate
+  mavlink plugin and are never driven here. Safety gates: arm/move/command
+  require confirm=true, motion needs an enabled+armed robot with no latched
+  e-stop, speed is clamped to caps.max_speed_mps, duration is capped at 60 s,
+  and the e-stop always fires immediately with no confirmation. Disclosure:
+  subprocesses are the ros2 CLI only and only on live+confirmed calls (plus a
+  hard-timeout one-shot topic echo when telemetry echo is requested); pyserial is
+  an optional lazy import for serial robots; all other state is the local SQLite
+  file; no network except configured robot endpoints on instructed calls.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - robot_add
+  - robot_arm
+  - robot_command
+  - robot_configure
+  - robot_disarm
+  - robot_estop
+  - robot_estop_clear
+  - robot_list
+  - robot_move
+  - robot_remove
+  - robot_status
+  - robot_telemetry
+provides_hooks: []
+provides_middleware: []
+tags:
+  - robotics
+  - robots
+  - ros2
+  - serial
+  - safety
+  - sim
