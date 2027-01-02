@@ -1,0 +1,88 @@
+name: niagara-cities-desk
+label: Niagara Cities Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/niagara-cities-desk
+manifest_version: 2
+description: >
+  Niagara Cities Desk for Eva: a read-only reader for the 12 Niagara
+  municipalities (Welland, St. Catharines, Niagara Falls, Thorold, Port
+  Colborne, Fort Erie, Niagara-on-the-Lake, Grimsby, Lincoln, Pelham,
+  Wainfleet, West Lincoln). Seven tools (toolset niagara-cities:
+  cities_status, city_info, city_news, city_recreation, city_permits,
+  city_opendata, cities_digest) plus the `eva niagara-cities
+  status|info|news|recreation|permits|opendata|digest` CLI, with --json on
+  every subcommand. City `city` arguments accept canonical slugs
+  (welland, st-catharines, niagara-falls, thorold, port-colborne,
+  fort-erie, niagara-on-the-lake, grimsby, lincoln, pelham, wainfleet,
+  west-lincoln) plus forgiving aliases ('St. Catharines', NOTL, 'city of
+  welland'); unknown cities return a clean error listing the supported
+  slugs. city_info parses city-hall address/phone/fax/email/hours live
+  from each city's contact page (homepage/footer as fallback; unknown
+  fields null, never guessed; no personal data hardcoded). city_news
+  parses each city's news listing (RSS/Atom when served or linked;
+  Welland/St. Catharines/Niagara Falls verified first). city_opendata
+  searches Niagara Open Data CKAN (niagaraopendata.ca) by per-municipality
+  organization (city-of-welland, city-of-st-catharines incl. nightly
+  Building Permits + Ontario 511 Events, city-of-niagara-falls,
+  town-of-fort-erie, town-of-lincoln, niagara-on-the-lake) and the ArcGIS
+  Hub records API for the three hub cities (open-welland.hub.arcgis.com,
+  st-catharines-open-data-2-stcatharines.hub.arcgis.com,
+  open.niagarafalls.ca). city_recreation returns registration-portal deep
+  links (account-based ActiveNet/Active Communities-style portals are
+  NEVER logged into or booked through) and, for Welland, facility
+  highlights from a bounded ArcGIS FeatureServer query
+  (arcgisweb.welland.ca OpenData Municipal_Facilities/Parks).
+  city_permits deep-links CityView/CloudPermit-style permit searches and
+  lists open permit datasets (St. Catharines Service Request Portal is
+  deep-link only). cities_digest combines the latest news across all 12
+  cities with per-city errors tolerated and labelled. Disclosure:
+  read-only HTTPS GETs to the 12 city hosts (welland.ca, stcatharines.ca,
+  niagarafalls.ca, thorold.ca, portcolborne.ca, forterie.ca, notl.org,
+  grimsby.ca, lincoln.ca, pelham.ca, wainfleet.ca, westlincoln.ca plus www
+  variants) and the shared open-data hosts (niagaraopendata.ca,
+  open-welland.hub.arcgis.com, open.niagarafalls.ca,
+  st-catharines-open-data-2-stcatharines.hub.arcgis.com,
+  arcgisweb.welland.ca) only — allowed_hosts enforced before every
+  request; tool arguments never carry URLs; no API keys, accounts,
+  credentials, telemetry, subprocesses or background polling. Parsed
+  results are cached in profile plugin state for cache_ttl_seconds
+  (default 300, 0 disables); a failed refresh serves the last cached
+  reading labelled stale=true with cache_error. Missing data is reported
+  as null/empty with a note, never invented.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - cities_digest
+  - cities_status
+  - city_info
+  - city_news
+  - city_opendata
+  - city_permits
+  - city_recreation
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 300
+    label: "Cache TTL (seconds)"
+    description: "Seconds a parsed city page/dataset reading stays cached in profile state before it is fetched again. 0 disables caching; 0-86400, default 300."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for city page, CKAN, Hub and ArcGIS GETs (1-120, default 20)."
+tags:
+  - niagara
+  - municipalities
+  - welland
+  - st-catharines
+  - niagara-falls
+  - open-data
+  - ckan
+  - arcgis
+  - recreation
+  - permits
+  - news

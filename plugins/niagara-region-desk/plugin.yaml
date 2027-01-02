@@ -1,0 +1,79 @@
+name: niagara-region-desk
+label: Niagara Region Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/niagara-region-desk
+manifest_version: 2
+description: >
+  Niagara Region Desk for Eva: Niagara Region Transit, waste collection, open data
+  and Region news in one toolset (niagara-region: region_status, transit_routes,
+  transit_stops_near, transit_next, transit_route_detail, transit_realtime,
+  waste_lookup, opendata_search, region_news) plus the
+  `eva niagara-region status|routes|stops|next|route|realtime|waste|opendata|news`
+  CLI (every subcommand supports --json). Static GTFS is downloaded from
+  http://68.71.24.110/gtfs/GTFSExport.zip (historic mirror
+  https://maps.niagararegion.ca/googletransit/NiagaraRegionTransit.zip as fallback;
+  live-verified 2027-01-02: HTTP 200 zip 8464175 bytes, parsed 99 routes / 1892 stops /
+  21035 trips), parsed with stdlib csv/zipfile and cached in profile plugin state
+  (small tables as JSON state, stop_times.txt under the plugin data dir) for
+  cache_ttl_seconds (default 86400). transit_stops_near haversine-filters stops.txt;
+  transit_next evaluates stop_times.txt against calendar.txt + calendar_dates.txt for
+  the America/Toronto service day (previous service day included for 24:00+ trips);
+  transit_route_detail returns one representative trip's stops in stop_sequence order.
+  GTFS-Realtime vehicle positions (https://gtfs.niagaratransit.ca/vehiclepositions,
+  live-verified 2027-01-02 with 93 decoded entities) are decoded by a minimal
+  protobuf wire parser (Position lat/lon/bearing/speed, timestamp, vehicle and trip
+  descriptors); tripupdates and alerts are health-only (bytes + entity counts). If
+  decoding ever fails the tool reports endpoint health honestly and invents no
+  positions. waste_lookup is guide-based: the Region's address finder is the JS
+  ReCollect widget (area NiagaraRegionON) with no clean keyless address endpoint
+  verified on 2027-01-02, so it returns the 2027 Waste Collection Guide mapping —
+  Week A garbage (Fort Erie, Niagara-on-the-Lake, Pelham, St. Catharines, Thorold,
+  Wainfleet, West Lincoln) vs Week B (Grimsby, Lincoln, Niagara Falls, Port Colborne,
+  Welland), green bin weekly, curb by 7 a.m. — plus the finder deep link and guide.
+  opendata_search uses CKAN package_search on https://niagaraopendata.ca (verified;
+  organization:niagara-region returned 99 datasets) and region_news parses the latest
+  posts from https://www.niagararegion.ca/news-and-notices/. Disclosure: read-only
+  requests to the fixed allow-listed hosts only (68.71.24.110,
+  maps.niagararegion.ca, gtfs.niagaratransit.ca, niagaraopendata.ca,
+  www.niagararegion.ca) through Eva's HTTP service or a public-address-guarded
+  urllib fallback; plain http is used only for the legacy GTFS IP feed; no API keys,
+  no POSTs, no subprocesses, no telemetry, no background polling. Municipal/Region
+  public information only; schedules and realtime positions can lag or be wrong and
+  are not for safety-critical use.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - opendata_search
+  - region_news
+  - region_status
+  - transit_next
+  - transit_realtime
+  - transit_route_detail
+  - transit_routes
+  - transit_stops_near
+  - waste_lookup
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 86400
+    label: "Static GTFS cache TTL (seconds)"
+    description: "Seconds the parsed static GTFS feed stays cached in profile plugin state + data dir (0-604800, default 86400 = 24 h; 0 disables caching)."
+  request_timeout_seconds:
+    type: int
+    default: 30
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for every upstream request including the GTFS zip download (1-120, default 30)."
+tags:
+  - niagara
+  - transit
+  - gtfs
+  - gtfs-rt
+  - waste
+  - open-data
+  - ckan
+  - ontario
+  - municipal

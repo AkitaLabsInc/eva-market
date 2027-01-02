@@ -1,0 +1,12 @@
+[project]
+name = "eva-niagara-region-desk"
+version = "0.1.0"
+description = "Niagara Region Desk for Eva: Niagara Region Transit GTFS + GTFS-RT, waste guide cycles, Niagara Open Data CKAN and Region news"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/niagara-region-desk"
