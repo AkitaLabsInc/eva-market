@@ -47,7 +47,7 @@ def add(services: Services, args: AddCameraParams) -> object:
         return _store(services).camera_add(
             name=args.name, kind=args.kind, uri=args.uri, zone=args.zone, meta=args.meta, camera_id=args.id)
     except CameraError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def cameras(services: Services) -> object:
@@ -59,21 +59,21 @@ def remove(services: Services, args: CameraIdParams) -> object:
     try:
         return _store(services).camera_remove(args.camera_id)
     except CameraError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def snapshot(services: Services, args: CameraIdParams) -> object:
     try:
         return _store(services).snapshot(args.camera_id)
     except CameraError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def frames(services: Services, args: FramesParams) -> object:
     try:
         rows = _store(services).frames(camera_id=args.camera_id, since=args.since, limit=args.limit)
     except CameraError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "frames": rows}
 
 

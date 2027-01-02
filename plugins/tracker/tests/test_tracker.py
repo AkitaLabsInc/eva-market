@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+from hermes_sdk import ToolError
 from hermes_sdk.testing import FakeServices
 
 from tracker_test_support import ROOT, load_package, submodule
@@ -60,7 +61,5 @@ def test_new_objects_same_frame_and_bad_input(tmp_path):
         {"label": "person", "bbox": [0.7, 0.1, 0.2, 0.4]},
     ]))
     assert len(result["created"]) == 2 and len(set(result["created"])) == 2
-    with pytest.raises(Exception):
-        tools.update(services, tools.UpdateParams(camera="gate", detections=[{"label": "person"}]))
-    with pytest.raises(Exception):
-        tools.track(services, tools.TrackIdParams(track_id=999))
+    assert isinstance(tools.update(services, tools.UpdateParams(camera="gate", detections=[{"label": "person"}])), ToolError)
+    assert isinstance(tools.track(services, tools.TrackIdParams(track_id=999)), ToolError)

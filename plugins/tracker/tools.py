@@ -48,7 +48,7 @@ def update(services: Services, args: UpdateParams) -> object:
     try:
         return _store(services).track_update(camera=args.camera, detections=args.detections, at=args.at)
     except TrackError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def tracks(services: Services, args: ListParams) -> object:
@@ -56,7 +56,7 @@ def tracks(services: Services, args: ListParams) -> object:
         rows = _store(services).track_list(camera=args.camera, label=args.label,
                                            state=args.state, limit=args.limit)
     except TrackError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "tracks": rows}
 
 
@@ -64,7 +64,7 @@ def track(services: Services, args: TrackIdParams) -> object:
     try:
         return _store(services).track_get(args.track_id)
     except TrackError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def summary(services: Services, args: SummaryParams) -> object:
@@ -75,4 +75,4 @@ def reset(services: Services, args: ResetParams) -> object:
     try:
         return _store(services).track_reset(camera=args.camera, state=args.state)
     except TrackError as exc:
-        raise _error(exc) from exc
+        return _error(exc)

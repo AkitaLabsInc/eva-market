@@ -54,7 +54,7 @@ def enroll(services: Services, args: EnrollParams) -> object:
         return _store(services).enroll(name=args.name, embeddings=args.embeddings,
                                        consent=args.consent, consent_ref=args.consent_ref, notes=args.notes)
     except FaceError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def match(services: Services, args: MatchParams) -> object:
@@ -63,21 +63,21 @@ def match(services: Services, args: MatchParams) -> object:
                                       threshold=args.threshold, record_unknown=args.record_unknown,
                                       bbox=args.bbox, image_path=args.image_path, at=args.at)
     except FaceError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def people(services: Services, args: PeopleParams) -> object:
     try:
         return _store(services).people(action=args.action, person_id=args.person_id)
     except FaceError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def sightings(services: Services, args: SightingsParams) -> object:
     try:
         rows = _store(services).sightings(**args.model_dump())
     except FaceError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "sightings": rows}
 
 

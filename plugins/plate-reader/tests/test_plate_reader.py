@@ -4,6 +4,7 @@ from __future__ import annotations
 import sqlite3
 
 import pytest
+from hermes_sdk import ToolError
 from hermes_sdk.testing import FakeServices
 
 from plate_reader_test_support import ROOT, load_package, submodule
@@ -48,8 +49,7 @@ def test_hashed_by_default_and_watchlist_hit(tmp_path):
     assert summary["total"] == 2 and summary["unique_plates"] == 2 and summary["watchlist_hits"] == 1
     removed = tools.watchlist(services, tools.WatchlistParams(action="remove", plate="ABC123"))
     assert removed["removed"] == "ABC123"
-    with pytest.raises(Exception):
-        tools.record(services, tools.RecordParams(plate="!!"))
+    assert isinstance(tools.record(services, tools.RecordParams(plate="!!")), ToolError)
     with pytest.raises(Exception):
         tools.watchlist(services, tools.WatchlistParams(action="add", plate="ABC123", list_type="blocked"))
 
@@ -62,7 +62,24 @@ def test_plain_mode_and_manual_detect_and_missing_file(tmp_path):
     detected = tools.detect(services, tools.DetectParams(plates=["abc 123", "qwe-456"], camera="gate"))
     assert detected["stored"] == 2
     assert [r["plate"] for r in detected["reads"]] == ["ABC123", "QWE456"]
-    with pytest.raises(Exception):
-        tools.detect(services, tools.DetectParams(frame_path=str(tmp_path / "missing.jpg")))
+    assert isinstance(tools.detect(services, tools.DetectParams(frame_path=str(tmp_path / "missing.jpg"))), ToolError)
     status = tools.status(services)
     assert status["store_mode"] == "plain" and status["reads"] == 3
+
+
+def test_tesseract_ocr_from_generated_image(tmp_path):
+    import shutil
+    import subprocess
+    if not all(shutil.which(binary) for binary in ("pbmtext", "pnmscale", "tesseract")):
+        pytest.skip("local OCR image tools unavailable")
+    raw = tmp_path / "raw.pbm"
+    big = tmp_path / "plate.pbm"
+    with raw.open("wb") as handle:
+        subprocess.run(["pbmtext", "-builtin", "fixed", "ABC123"], stdout=handle, check=True)
+    with big.open("wb") as handle:
+        subprocess.run(["pnmscale", "4", str(raw)], stdout=handle, check=True)
+    tools = submodule("tools")
+    services = _services(tmp_path, store_mode="plain")
+    result = tools.detect(services, tools.DetectParams(frame_path=str(big), camera="ocr-test"))
+    assert result["stored"] >= 1
+    assert "ABC123" in [read["plate"] for read in result["reads"]]

@@ -48,14 +48,14 @@ def detect(services: Services, args: DetectParams) -> object:
             frame_path=args.frame_path, at=args.at, backend=args.backend,
             min_confidence=args.min_confidence)
     except ObjectError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def events(services: Services, args: EventsParams) -> object:
     try:
         rows = _store(services).events(**args.model_dump())
     except ObjectError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "detections": rows}
 
 
@@ -63,7 +63,7 @@ def summary(services: Services, args: SummaryParams) -> object:
     try:
         return _store(services).summary(since=args.since)
     except ObjectError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def status(services: Services) -> object:

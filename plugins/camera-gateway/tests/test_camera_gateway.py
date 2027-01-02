@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 
 import pytest
+from hermes_sdk import ToolError
 from hermes_sdk.testing import FakeServices
 
 from camera_gateway_test_support import ROOT, load_package, submodule
@@ -38,10 +39,8 @@ def test_sim_camera_snapshot_and_frames(tmp_path):
     assert frames["count"] == 1
     health = tools.health(services)
     assert health["healthy"] is True and health["stale"] == []
-    with pytest.raises(Exception):
-        tools.add(services, tools.AddCameraParams(name="North Gate", kind="sim"))
-    with pytest.raises(Exception):
-        tools.add(services, tools.AddCameraParams(name="Bad RTSP", kind="rtsp", uri="http://example.com"))
+    assert isinstance(tools.add(services, tools.AddCameraParams(name="North Gate", kind="sim")), ToolError)
+    assert isinstance(tools.add(services, tools.AddCameraParams(name="Bad RTSP", kind="rtsp", uri="http://example.com")), ToolError)
 
 
 def test_file_camera_snapshot_remove_and_prune(tmp_path):

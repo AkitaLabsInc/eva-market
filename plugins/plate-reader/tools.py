@@ -63,14 +63,14 @@ def watchlist(services: Services, args: WatchlistParams) -> object:
         return _store(services).watchlist(action=args.action, plate=args.plate,
                                           list_type=args.list_type, label=args.label, notes=args.notes)
     except PlateError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def record(services: Services, args: RecordParams) -> object:
     try:
         return _store(services).record_read(**args.model_dump())
     except PlateError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def detect(services: Services, args: DetectParams) -> object:
@@ -79,14 +79,14 @@ def detect(services: Services, args: DetectParams) -> object:
                                        frame_id=args.frame_id, plates=args.plates,
                                        at=args.at, confidence=args.confidence)
     except PlateError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def reads(services: Services, args: ReadsParams) -> object:
     try:
         rows = _store(services).reads(**args.model_dump())
     except PlateError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "reads": rows}
 
 
@@ -94,7 +94,7 @@ def summary(services: Services, args: SummaryParams) -> object:
     try:
         return _store(services).summary(since=args.since)
     except PlateError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def status(services: Services) -> object:

@@ -1,0 +1,88 @@
+name: mavlink
+label: MAVLink Vehicle Control
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mavlink
+manifest_version: 2
+description: >
+  MAVLink vehicle control for PX4, ArduPilot and ArduRover-style vehicles (toolset mavlink:
+  mavlink_status, mavlink_arm, mavlink_set_mode, mavlink_takeoff, mavlink_goto, mavlink_drive,
+  mavlink_rtl, mavlink_land, mavlink_commands, plus `eva mavlink` CLI). Simulator transport is
+  the default (local SQLite vehicle state: armed, mode, lat/lon/alt, heading, battery, home,
+  command log) so every safety rule is exercised offline with no hardware. Optional
+  transport=pymavlink connects to a real autopilot (udp:127.0.0.1:14550 or serial) when the
+  pymavlink package is installed; it is guarded and requires confirmation for arming and
+  takeoff. Safety gates: arm/takeoff require explicit confirm=true, battery failsafe blocks
+  arming, altitude cap and geofence radius are enforced, rover drive supports forward/back/
+  left/right with speed and duration. No network unless transport=pymavlink is configured.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - mavlink_arm
+  - mavlink_commands
+  - mavlink_drive
+  - mavlink_goto
+  - mavlink_land
+  - mavlink_rtl
+  - mavlink_set_mode
+  - mavlink_status
+  - mavlink_takeoff
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  transport:
+    type: str
+    default: sim
+    choices: [sim, pymavlink]
+    label: "Vehicle transport"
+    description: "sim (default, local simulated vehicle) or pymavlink (real autopilot; needs pymavlink)."
+  connection:
+    type: str
+    default: "udp:127.0.0.1:14550"
+    label: "MAVLink connection string"
+    description: "pymavlink connection, e.g. udp:127.0.0.1:14550 or /dev/ttyU0:57600."
+  vehicle:
+    type: str
+    default: copter
+    choices: [copter, rover]
+    label: "Simulated vehicle type"
+    description: "copter (multirotor) or rover (ground vehicle) for the simulator."
+  autopilot:
+    type: str
+    default: ardupilot
+    choices: [ardupilot, px4]
+    label: "Autopilot"
+    description: "ardupilot (ArduCopter/ArduRover) or px4 (PX4)."
+  home_lat:
+    type: float
+    default: 0.0
+    label: "Home latitude"
+    description: "Home position latitude for the simulator and geofence centre."
+  home_lon:
+    type: float
+    default: 0.0
+    label: "Home longitude"
+    description: "Home position longitude for the simulator and geofence centre."
+  max_altitude_m:
+    type: float
+    default: 120.0
+    label: "Maximum altitude (m)"
+    description: "Altitude cap enforced by takeoff and goto (default 120)."
+  geofence_radius_m:
+    type: float
+    default: 500.0
+    label: "Geofence radius (m)"
+    description: "Goto/drive positions must stay within this distance of home (default 500)."
+  battery_failsafe_pct:
+    type: float
+    default: 20.0
+    label: "Battery failsafe (%)"
+    description: "Arming/takeoff refused below this simulated battery level (default 20)."
+tags:
+  - mavlink
+  - px4
+  - ardupilot
+  - ardurover
+  - drone
+  - rover

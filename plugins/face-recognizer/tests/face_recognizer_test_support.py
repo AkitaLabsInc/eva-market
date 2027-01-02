@@ -20,6 +20,7 @@ PACKAGES = {
     "tracker": "eva_tracker_plugin",
     "plate-reader": "eva_plate_reader_plugin",
     "face-recognizer": "eva_face_recognizer_plugin",
+    "mavlink": "eva_mavlink_plugin",
 }
 
 

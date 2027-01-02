@@ -15,6 +15,12 @@ PACKAGES = {
     "sentinel": "eva_sentinel_plugin",
     "meshtastic": "eva_meshtastic_plugin",
     "reticulum": "eva_reticulum_plugin",
+    "camera-gateway": "eva_camera_gateway_plugin",
+    "object-recognizer": "eva_object_recognizer_plugin",
+    "tracker": "eva_tracker_plugin",
+    "plate-reader": "eva_plate_reader_plugin",
+    "face-recognizer": "eva_face_recognizer_plugin",
+    "mavlink": "eva_mavlink_plugin",
 }
 
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+from hermes_sdk import ToolError
 from hermes_sdk.testing import FakeServices
 
 from reticulum_test_support import ROOT, load_package, submodule
@@ -56,10 +57,8 @@ def test_incoming_messages_dedupe_and_identity_learning(tmp_path):
     assert any(i["hash"] == PEER for i in identities["identities"])
     removed = tools.identities(services, tools.IdentitiesParams(action="remove", identity=PEER))
     assert all(i["hash"] != PEER for i in removed["identities"])
-    with pytest.raises(Exception):
-        tools.send(services, tools.SendParams(destination="Unknown Node", body="x"))
-    with pytest.raises(Exception):
-        tools.send(services, tools.SendParams(destination=PEER, body="   "))
+    assert isinstance(tools.send(services, tools.SendParams(destination="Unknown Node", body="x")), ToolError)
+    assert isinstance(tools.send(services, tools.SendParams(destination=PEER, body="   ")), ToolError)
 
 
 def test_rns_transport_reports_missing_library_without_network(tmp_path):

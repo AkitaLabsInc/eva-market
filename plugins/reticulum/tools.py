@@ -47,14 +47,14 @@ def send(services: Services, args: SendParams) -> object:
     try:
         return _service(services).send(**args.model_dump())
     except RnsError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def messages(services: Services, args: MessagesParams) -> object:
     try:
         rows = _service(services).messages(**args.model_dump())
     except RnsError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "messages": rows}
 
 
@@ -63,7 +63,7 @@ def identities(services: Services, args: IdentitiesParams) -> object:
         return _service(services).identities(action=args.action, identity_hash=args.identity,
                                              display_name=args.name, trusted=args.trusted)
     except RnsError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def announce(services: Services) -> object:

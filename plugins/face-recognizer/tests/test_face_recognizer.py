@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+from hermes_sdk import ToolError
 from hermes_sdk.testing import FakeServices
 
 from face_recognizer_test_support import ROOT, load_package, submodule
@@ -24,8 +25,7 @@ def test_manifest_and_tool_declarations():
 def test_consent_required_and_enrollment(tmp_path):
     tools = submodule("tools")
     services = _services(tmp_path)
-    with pytest.raises(Exception):
-        tools.enroll(services, tools.EnrollParams(name="Alice", embeddings=[[1.0, 0.0, 0.0]], consent=False))
+    assert isinstance(tools.enroll(services, tools.EnrollParams(name="Alice", embeddings=[[1.0, 0.0, 0.0]], consent=False)), ToolError)
     enrolled = tools.enroll(services, tools.EnrollParams(
         name="Alice", embeddings=[[1.0, 0.0, 0.0], [0.9, 0.1, 0.0]], consent=True,
         consent_ref="signed 2027-01-01"))
@@ -33,8 +33,7 @@ def test_consent_required_and_enrollment(tmp_path):
     assert enrolled["person"]["consent"] is True
     people = tools.people(services, tools.PeopleParams())
     assert people["count"] == 1
-    with pytest.raises(Exception):
-        tools.enroll(services, tools.EnrollParams(name="Bad", embeddings=[[1, 2], [1, 2, 3]], consent=True))
+    assert isinstance(tools.enroll(services, tools.EnrollParams(name="Bad", embeddings=[[1, 2], [1, 2, 3]], consent=True)), ToolError)
 
 
 def test_match_known_unknown_threshold_and_sightings(tmp_path):
@@ -73,5 +72,4 @@ def test_forget_removes_vectors_and_anonymises_sightings(tmp_path):
     assert result["sightings_anonymised"] == 1
     status = tools.status(services)
     assert status["people"] == 0 and status["samples"] == 0 and status["unknown_sightings"] == 1
-    with pytest.raises(Exception):
-        tools.match(services, tools.MatchParams(embedding=[]))
+    assert isinstance(tools.match(services, tools.MatchParams(embedding=[])), ToolError)

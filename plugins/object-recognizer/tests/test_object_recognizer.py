@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import pytest
+from hermes_sdk import ToolError
 from hermes_sdk.testing import FakeServices
 
 from object_recognizer_test_support import ROOT, load_package, submodule
@@ -44,12 +45,8 @@ def test_manual_detections_filters_and_summary(tmp_path):
 def test_invalid_detections_and_backend_errors(tmp_path):
     tools = submodule("tools")
     services = _services(tmp_path)
-    with pytest.raises(Exception):
-        tools.detect(services, tools.DetectParams(detections=[{"label": "person", "bbox": [1, 2]}]))
-    with pytest.raises(Exception):
-        tools.detect(services, tools.DetectParams(detections=[{"label": "", "confidence": 0.9}]))
-    with pytest.raises(Exception):
-        tools.detect(services, tools.DetectParams(detections=None))
+    assert isinstance(tools.detect(services, tools.DetectParams(detections=[{"label": "person", "bbox": [1, 2]}])), ToolError)
+    assert isinstance(tools.detect(services, tools.DetectParams(detections=[{"label": "", "confidence": 0.9}])), ToolError)
+    assert isinstance(tools.detect(services, tools.DetectParams(detections=None)), ToolError)
     http_services = _services(tmp_path / "http", backend="http", http_url="")
-    with pytest.raises(Exception):
-        tools.detect(http_services, tools.DetectParams(camera="cam"))
+    assert isinstance(tools.detect(http_services, tools.DetectParams(camera="cam")), ToolError)

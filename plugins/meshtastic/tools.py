@@ -57,14 +57,14 @@ def send(services: Services, args: SendParams) -> object:
     try:
         return _service(services).send(**args.model_dump())
     except MeshError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def messages(services: Services, args: MessagesParams) -> object:
     try:
         rows = _service(services).messages(**args.model_dump())
     except MeshError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "messages": rows}
 
 
@@ -82,7 +82,7 @@ def swarm(services: Services, args: SwarmParams) -> object:
     try:
         return _service(services).swarm(**args.model_dump())
     except MeshError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def status(services: Services) -> object:

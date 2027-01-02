@@ -89,14 +89,14 @@ def emit(services: Services, args: EmitParams) -> object:
     try:
         return _store(services).emit(**args.model_dump())
     except SentinelError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def events(services: Services, args: EventsParams) -> object:
     try:
         rows = _store(services).events(**args.model_dump())
     except SentinelError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
     return {"count": len(rows), "events": rows}
 
 
@@ -124,7 +124,7 @@ def zones(services: Services, args: ZonesParams) -> object:
         hits = store.zones_at(args.lat, args.lon)
         return {"lat": args.lat, "lon": args.lon, "count": len(hits), "zones": hits}
     except SentinelError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def rules(services: Services, args: RulesParams) -> object:
@@ -147,7 +147,7 @@ def rules(services: Services, args: RulesParams) -> object:
             return store.rule_remove(args.id)
         return store.rule_enable(args.id, args.action == "enable")
     except SentinelError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def incidents(services: Services, args: IncidentsParams) -> object:
@@ -167,7 +167,7 @@ def incidents(services: Services, args: IncidentsParams) -> object:
             return store.incident_update(args.id, status="resolved", note=args.note, tags=args.tags)
         return store.incident_update(args.id, status=args.status, note=args.note, tags=args.tags)
     except SentinelError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def notifications(services: Services, args: NotificationsParams) -> object:
@@ -178,7 +178,7 @@ def notifications(services: Services, args: NotificationsParams) -> object:
             return {"count": len(rows), "notifications": rows}
         return store.notification_ack(args.id)
     except SentinelError as exc:
-        raise _error(exc) from exc
+        return _error(exc)
 
 
 def status(services: Services) -> object:
