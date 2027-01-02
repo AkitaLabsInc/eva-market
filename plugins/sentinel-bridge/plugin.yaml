@@ -1,0 +1,89 @@
+name: sentinel-bridge
+label: Sentinel Bridge
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/sentinel-bridge
+manifest_version: 2
+description: >
+  Policy-driven bridge from perception apps (object-recognizer, tracker, plate-reader,
+  face-recognizer) into Sentinel events (toolset bridge: sentinel_bridge_status,
+  sentinel_bridge_events, sentinel_bridge_scan, sentinel_bridge_drain, sentinel_bridge_poll,
+  plus `eva bridge` CLI). Path A subscribes to the SDK post_tool_call hook: when object_detect,
+  track_update, plate_record, plate_detect or face_match succeeds, qualified results are
+  queued in a local outbox (bridge.db) and delivered to Sentinel through sentinel_emit (nested
+  tool call, CLI fallback) via ctx.services.tools.call. Path B scans the perception apps'
+  SQLite stores by row-id cursor (objects.db, tracker.db, plates.db, faces.db) for unattended
+  runs. Filters: enabled sources, min_confidence, allowed_labels, JSON camera->zone map,
+  dedupe window, per-minute rate cap, dry-run. Privacy defaults: plate events carry only
+  plate_hash + masked display (readable only on watchlist hits); face events carry person_id
+  for known consented people and no identity for unknown sightings; never embeddings.
+  No network, no telemetry, no subprocesses except the optional CLI fallback for delivery.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - sentinel_bridge_drain
+  - sentinel_bridge_events
+  - sentinel_bridge_poll
+  - sentinel_bridge_scan
+  - sentinel_bridge_status
+provides_hooks:
+  - post_tool_call
+provides_middleware: []
+config_schema:
+  enabled_sources:
+    type: str
+    default: "object,tracker,plate,face"
+    label: "Enabled sources"
+    description: "Comma-separated source apps: object, tracker, plate, face."
+  min_confidence:
+    type: float
+    default: 0.6
+    label: "Minimum confidence"
+    description: "Object/plate detections below this confidence are suppressed (0-1, default 0.6)."
+  allowed_labels:
+    type: str
+    default: ""
+    label: "Allowed labels"
+    description: "Optional comma list applied to object detections (empty accepts all)."
+  camera_zones:
+    type: str
+    default: ""
+    label: "Camera to zone map"
+    description: 'Optional JSON object mapping camera ids to Sentinel zone ids, e.g. {"cam-1":"gate"} (default zone = camera id).'
+  dedupe_seconds:
+    type: int
+    default: 30
+    label: "Dedupe window (seconds)"
+    description: "Identical dedupe keys within this window are suppressed (default 30)."
+  max_events_per_minute:
+    type: int
+    default: 60
+    label: "Rate cap"
+    description: "Maximum queued events per 60 seconds; extra events are suppressed (default 60)."
+  dry_run:
+    type: bool
+    default: false
+    label: "Dry run"
+    description: "Queue events with status dry_run instead of delivering them (default false)."
+  sources_dir:
+    type: str
+    default: ""
+    label: "Sources directory"
+    description: "Override directory for perception SQLite DBs (default: sibling plugin-data folders)."
+  poll_batch:
+    type: int
+    default: 200
+    label: "Poll batch"
+    description: "Rows read per page during Path B scan (1-1000, default 200)."
+  cli_fallback:
+    type: bool
+    default: true
+    label: "CLI fallback delivery"
+    description: "If nested sentinel_emit is unavailable, deliver with the eva CLI (default true)."
+tags:
+  - vision
+  - sentinel
+  - bridge
+  - automation
+  - privacy
