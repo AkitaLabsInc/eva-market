@@ -1,7 +1,7 @@
 name: mavlink
 label: MAVLink Vehicle Control
 kind: standalone
-version: 0.1.1
+version: 0.1.2
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/mavlink
@@ -73,7 +73,7 @@ config_schema:
     type: float
     default: 500.0
     label: "Geofence radius (m)"
-    description: "Goto/drive positions must stay within this distance of home (default 500)."
+    description: "Goto/drive positions must stay within this distance of home (default 500; 0 or unset = no cap). Enforced even when home is (0,0)."
   battery_failsafe_pct:
     type: float
     default: 20.0

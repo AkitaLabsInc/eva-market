@@ -39,9 +39,9 @@ CLI: `eva mavlink status | arm [--disarm] --confirm | mode MODE | takeoff ALT --
 | `connection` | `udp:127.0.0.1:14550` | pymavlink connection string (UDP or serial) |
 | `vehicle` | `copter` | Simulated vehicle type: `copter` or `rover` |
 | `autopilot` | `ardupilot` | `ardupilot` or `px4` |
-| `home_lat`, `home_lon` | `0.0`, `0.0` | Simulator home / geofence centre — **set before field use**; geofence check is skipped while home is unset (0,0) |
+| `home_lat`, `home_lon` | `0.0`, `0.0` | Simulator home / geofence centre — **set before field use**; when a geofence radius is configured, home (0,0) is still enforced as the centre (fail closed) |
 | `max_altitude_m` | `120` | Altitude cap for takeoff/goto |
-| `geofence_radius_m` | `500` | Max distance from home for goto/drive |
+| `geofence_radius_m` | `500` | Max distance from home for goto/drive; `0` or unset = no cap |
 | `battery_failsafe_pct` | `20` | Arm/takeoff refused below this |
 
 ## Real Vehicles

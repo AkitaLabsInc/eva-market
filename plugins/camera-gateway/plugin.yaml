@@ -1,7 +1,7 @@
 name: camera-gateway
 label: Camera Gateway
 kind: standalone
-version: 0.1.1
+version: 0.1.2
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/camera-gateway

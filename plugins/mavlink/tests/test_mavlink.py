@@ -332,6 +332,74 @@ def test_rover_goto_altitude_refused(tmp_path):
     assert tools.goto(services, tools.GotoParams(lat=43.0, lon=-79.0, alt_m=0))["ok"]
 
 
+def _services_no_geofence(tmp_path, **settings):
+    # No geofence_radius_m key at all: no cap configured.
+    base = {"home_lat": 0.0, "home_lon": 0.0, "max_altitude_m": 100.0}
+    base.update(settings)
+    return FakeServices(profile_home=tmp_path, settings=base).to_services()
+
+
+def test_goto_beyond_radius_from_origin_home_refused(tmp_path):
+    tools = submodule("tools")
+    services = _services(tmp_path, vehicle="copter", home_lat=0.0, home_lon=0.0, geofence_radius_m=500.0)
+    _armed_guided(tools, services)
+    # 0.01 deg latitude from (0,0) is ~1.1 km, outside the 500 m cap.
+    assert _reason(tools.goto(services, tools.GotoParams(lat=0.01, lon=0.0, alt_m=10))) == "geofence"
+    state = tools.status(services)["state"]
+    assert state["lat"] == 0.0 and state["lon"] == 0.0 and state["alt_m"] == 0.0
+
+
+def test_goto_within_radius_from_origin_home_allowed(tmp_path):
+    tools = submodule("tools")
+    services = _services(tmp_path, vehicle="copter", home_lat=0.0, home_lon=0.0, geofence_radius_m=500.0)
+    _armed_guided(tools, services)
+    # ~111 m north of (0,0) is inside the 500 m cap.
+    moved = tools.goto(services, tools.GotoParams(lat=0.001, lon=0.0, alt_m=10))
+    assert moved["ok"] and moved["state"]["lat"] == 0.001
+
+
+def test_goto_at_exact_geofence_boundary_from_origin_home_allowed(tmp_path):
+    tools = submodule("tools")
+    store = submodule("store")
+    radius = store.haversine_m(0.0, 0.0, 0.001, 0.0)
+    services = _services(tmp_path, vehicle="copter", home_lat=0.0, home_lon=0.0, geofence_radius_m=radius)
+    _armed_guided(tools, services)
+    # distance == radius is allowed (refusal is strictly beyond the cap)
+    moved = tools.goto(services, tools.GotoParams(lat=0.001, lon=0.0, alt_m=10))
+    assert moved["ok"] and moved["state"]["lat"] == 0.001
+
+
+def test_drive_beyond_radius_from_origin_home_refused(tmp_path):
+    tools = submodule("tools")
+    services = _services(tmp_path, vehicle="rover", home_lat=0.0, home_lon=0.0, geofence_radius_m=10.0)
+    tools.arm(services, tools.ArmParams(arm=True, confirm=True))
+    tools.set_mode(services, tools.ModeParams(mode="MANUAL"))
+    # 1.0 speed x 10 s = 50 m from (0,0), outside the 10 m fence
+    assert _reason(tools.drive(services, tools.DriveParams(direction="forward", speed=1.0, duration_s=10))) == "geofence"
+    state = tools.status(services)["state"]
+    assert state["lat"] == 0.0 and state["lon"] == 0.0
+    moved = tools.drive(services, tools.DriveParams(direction="forward", speed=0.2, duration_s=1))
+    assert moved["distance_m"] == 1.0
+
+
+def test_goto_unrestricted_when_geofence_radius_unset(tmp_path):
+    tools = submodule("tools")
+    services = _services_no_geofence(tmp_path, vehicle="copter")
+    _armed_guided(tools, services)
+    moved = tools.goto(services, tools.GotoParams(lat=1.0, lon=1.0, alt_m=10))
+    assert moved["ok"] and moved["state"]["lat"] == 1.0
+
+
+@pytest.mark.parametrize("radius", [0.0, -10.0])
+def test_goto_unrestricted_when_geofence_radius_nonpositive(tmp_path, radius):
+    tools = submodule("tools")
+    services = _services(tmp_path / f"r{radius}", vehicle="copter", home_lat=0.0, home_lon=0.0,
+                         geofence_radius_m=radius)
+    _armed_guided(tools, services)
+    moved = tools.goto(services, tools.GotoParams(lat=1.0, lon=1.0, alt_m=10))
+    assert moved["ok"] and moved["state"]["lat"] == 1.0
+
+
 def test_bogus_transport_refused_at_tool_layer(tmp_path):
     tools = submodule("tools")
     services = _services(tmp_path, vehicle="copter", transport="bogus")

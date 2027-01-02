@@ -177,9 +177,33 @@ class MavlinkStore:
                                reason="battery_failsafe")
 
     def _check_geofence(self, lat: float, lon: float, state: dict[str, Any]) -> None:
-        radius = self._float("geofence_radius_m", 500.0, 1.0, 100000.0)
-        if state["home_lat"] == 0.0 and state["home_lon"] == 0.0:
-            return
+        # Enforce whenever a radius cap is configured (>0), including when home
+        # is (0,0): in sim semantics (0,0) is the home pad, and for a real
+        # vehicle an unset/no-fix home correctly fails closed (targets read as
+        # beyond-radius and are refused) rather than failing open. Only skip
+        # when no cap is configured (absent or <=0). Presence is checked
+        # against the live settings service because _read_settings merges the
+        # 500 m default into the cached settings, hiding whether the operator
+        # actually configured a cap.
+        settings = getattr(self._services, "settings", None)
+        if settings is None:
+            radius = self._float("geofence_radius_m", 500.0, 1.0, 100000.0)
+        else:
+            missing = "__mavlink_geofence_radius_unset__"
+            try:
+                raw = settings.get("geofence_radius_m", missing)
+            except Exception:
+                raw = self._setting("geofence_radius_m")
+            if raw is missing or raw == missing or raw is None:
+                return
+            try:
+                configured = float(raw)
+            except (TypeError, ValueError):
+                radius = self._float("geofence_radius_m", 500.0, 1.0, 100000.0)
+            else:
+                if configured <= 0:
+                    return
+                radius = max(1.0, min(configured, 100000.0))
         distance = haversine_m(state["home_lat"], state["home_lon"], lat, lon)
         if distance > radius:
             raise MavlinkError(f"position is {distance:.0f} m from home, outside geofence {radius:.0f} m",

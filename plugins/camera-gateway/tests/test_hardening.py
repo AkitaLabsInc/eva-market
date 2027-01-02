@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -248,3 +249,55 @@ def test_frame_get_iso_and_snapshot_fields(tmp_path):
         svc.frame_get(9999)
     got = svc.camera_get("gate")
     assert got["last_frame_at"] == 1_800_000_000 and got["last_error"] == ""
+
+
+def _seed_frames(svc, camera_id: str, paths: list[Path], at0: int = 1_800_000_000) -> None:
+    rows = [(camera_id, at0 + i, str(p), "0" * 64, 1, 1, 1) for i, p in enumerate(paths)]
+    with sqlite3.connect(str(svc.path)) as con:
+        con.executemany(
+            "INSERT INTO frames (camera_id, at, path, sha, width, height, size) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+        con.commit()
+
+
+def test_remove_camera_with_more_than_500_frames_unlinks_every_file(tmp_path):
+    clock = [1_800_000_000]
+    svc, _ = _store(tmp_path, clock)
+    svc.camera_add(name="Busy", kind="sim")
+    svc.camera_add(name="Sibling", kind="sim")
+    busy_paths = [svc.frames_dir / f"busy-{i:04d}.ppm" for i in range(650)]
+    for path in busy_paths:
+        path.write_bytes(b"x")
+    sibling_paths = [svc.frames_dir / f"sibling-{i}.ppm" for i in range(3)]
+    for path in sibling_paths:
+        path.write_bytes(b"y")
+    _seed_frames(svc, "busy", busy_paths)
+    _seed_frames(svc, "sibling", sibling_paths)
+
+    removed = svc.camera_remove("busy")
+
+    assert removed == {"ok": True, "removed": "busy",
+                       "frames_removed": 650, "files_removed": 650}
+    assert [p for p in busy_paths if p.exists()] == []
+    assert svc.frames(camera_id="busy") == []
+    assert [c["id"] for c in svc.camera_list()] == ["sibling"]
+    assert all(p.exists() for p in sibling_paths)
+    assert len(svc.frames(camera_id="sibling")) == 3
+
+
+def test_remove_camera_does_not_unlink_paths_outside_frames_dir(tmp_path):
+    clock = [1_800_000_000]
+    svc, _ = _store(tmp_path, clock)
+    svc.camera_add(name="Busy", kind="sim")
+    inside = svc.frames_dir / "busy-inside.ppm"
+    inside.write_bytes(b"x")
+    outside = tmp_path / "keep-me.txt"
+    outside.write_bytes(b"keep")
+    _seed_frames(svc, "busy", [inside, outside])
+
+    removed = svc.camera_remove("busy")
+
+    assert removed["frames_removed"] == 2 and removed["files_removed"] == 1
+    assert not inside.exists()
+    assert outside.exists()
+    assert svc.frames(camera_id="busy") == []

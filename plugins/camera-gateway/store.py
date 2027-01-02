@@ -202,20 +202,38 @@ class CameraStore:
         return self.camera_get(ident)
 
     def camera_remove(self, camera_id: str) -> dict[str, Any]:
-        frames = self.frames(camera_id=camera_id, limit=500)
+        # Collect/unlink every recorded frame path before deleting rows.
+        # frames() caps at 500, which previously orphaned older files.
+        frames_root = self.frames_dir.resolve()
+        frames_removed = 0
         removed_files = 0
-        for frame in frames:
-            try:
-                Path(frame["path"]).unlink()
-                removed_files += 1
-            except OSError:
-                pass
+        offset = 0
+        while True:
+            with self._open() as con:
+                rows = con.execute(
+                    "SELECT path FROM frames WHERE camera_id = ? ORDER BY id LIMIT ? OFFSET ?",
+                    (camera_id, 500, offset)).fetchall()
+            if not rows:
+                break
+            frames_removed += len(rows)
+            offset += len(rows)
+            for row in rows:
+                candidate = Path(row["path"])
+                try:
+                    if not candidate.resolve().is_relative_to(frames_root):
+                        continue
+                    candidate.unlink()
+                    removed_files += 1
+                except (OSError, RuntimeError):
+                    pass
+            if len(rows) < 500:
+                break
         with self._open() as con:
             cursor = con.execute("DELETE FROM cameras WHERE id = ?", (camera_id,))
             con.execute("DELETE FROM frames WHERE camera_id = ?", (camera_id,))
         if not cursor.rowcount:
             raise CameraError(f"no such camera {camera_id!r}", reason="not_found")
-        return {"ok": True, "removed": camera_id, "frames_removed": len(frames),
+        return {"ok": True, "removed": camera_id, "frames_removed": frames_removed,
                 "files_removed": removed_files}
 
     # -- capture -----------------------------------------------------------
