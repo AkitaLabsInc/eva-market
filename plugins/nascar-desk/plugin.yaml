@@ -1,0 +1,54 @@
+name: nascar-desk
+label: NASCAR Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/nascar-desk
+manifest_version: 2
+description: >
+  Keyless NASCAR national series schedules, race results and driver standings from
+  NASCAR's public cacher JSON on cf.nascar.com using only the Python standard library
+  (urllib). Four tools on the nascar-desk toolset (nascar_status, nascar_schedule,
+  nascar_race, nascar_standings) plus the `eva nascar status|schedule|race|standings`
+  CLI. Series keys: cup (series_id 1), xfinity (series_id 2, O'Reilly Auto Parts
+  Series) and trucks (series_id 3). nascar_schedule fetches
+  /cacher/{season}/{series_id}/race_list_basic.json and normalizes
+  {race_id, name, track?, date_scheduled?, tv?, radio?, laps?, distance?, status?}.
+  nascar_race fetches /cacher/{season}/{series_id}/{race_id}/weekend-feed.json for a
+  race_id or the latest completed race and normalizes results to {finish, driver,
+  number?, team?, manufacturer?, start?, laps_led?, status?, points?}.
+  nascar_standings fetches /cacher/{season}/{series_id}/points-feed.json (falling back
+  to /final/{series_id}-drivers-points.json) and normalizes driver standings; a
+  not-yet-started season falls back to the most recent completed season with a note.
+  Live-verified on 2027-01-02: 2027 Cup race 5697 Wheatley Vodka Clash at Daytona
+  (2027-02-13), 2026 race weekend feeds 5601/5639/5670, and 2026 final standings.
+  The public cacher endpoints are unofficial and may change without notice; results
+  can be provisional until NASCAR marks inspection complete; no live timing is
+  implemented; nascar_news is omitted because www.nascar.com/feed returned HTTP 403
+  on 2027-01-02. Read-only HTTPS GETs with a descriptive User-Agent, per-request
+  timeout and response size cap; no API key, telemetry, subprocesses, extra
+  dependencies or disk writes.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - nascar_race
+  - nascar_schedule
+  - nascar_standings
+  - nascar_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for cf.nascar.com calls, 5-120, default 20."
+tags:
+  - nascar
+  - motorsports
+  - racing
+  - schedule
+  - results
+  - standings
+  - research
+  - commands

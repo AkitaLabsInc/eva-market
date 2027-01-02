@@ -1,0 +1,53 @@
+name: fight-desk
+label: Fight Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/fight-desk
+manifest_version: 2
+description: >
+  Combat sports desk for UFC and pro wrestling (WWE, AEW, TNA): six tools on toolset
+  fight-desk (fight_status, fight_events, fight_card, fight_news, fight_wrestler,
+  fight_promotions) plus the `eva fight status|events|card|news|wrestler|promotions` CLI.
+  UFC data comes from keyless ESPN endpoints on https://site.web.api.espn.com
+  (/apis/site/v2/sports/mma/ufc/scoreboard?dates=YYYYMMDD-YYYYMMDD&limit=1000 and
+  /news?limit=N; the documented site.api.espn.com host returned HTTP 403 from this host
+  on 2027-01-02 while site.web.api.espn.com returned HTTP 200 for the same paths).
+  WWE/AEW/TNA events, wrestler profiles/stats and posts come from the keyless,
+  unofficial third-party smackdownonyou.com API (OpenAPI 3.1 at /api/openapi.json:
+  /api/v1/events, /events/{slug}, /wrestlers, /wrestlers/{slug}, /posts); it may
+  change without notice, and no official WWE/AEW/TNA public API was verified (official
+  promotion URLs are link-only). Wrestling event detail has no match card, so fight_card
+  returns an empty bouts list with matches_available=false rather than inventing one;
+  wrestler stats cover only the indexed match sample and the promotion filter matches
+  historic promotions. Cards change and results may be provisional. No API keys, cache,
+  database, telemetry, subprocesses, retries or background polling; read-only HTTPS GET
+  with stdlib urllib, timeout, urlencode and a descriptive User-Agent to
+  site.web.api.espn.com and smackdownonyou.com only; tool arguments never carry URLs.
+  Boxing is not covered (use boxing-desk).
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - fight_card
+  - fight_events
+  - fight_news
+  - fight_promotions
+  - fight_status
+  - fight_wrestler
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for ESPN and smackdownonyou calls (1-120, default 20)."
+tags:
+  - ufc
+  - mma
+  - wrestling
+  - wwe
+  - aew
+  - tna
+  - sports
+  - research

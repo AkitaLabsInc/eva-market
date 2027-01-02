@@ -1,0 +1,59 @@
+name: f1-desk
+label: F1 Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/f1-desk
+manifest_version: 2
+description: >
+  Formula 1 schedule, results, qualifying and standings from Jolpica F1
+  (Ergast-compatible API at https://api.jolpi.ca/ergast/f1/) plus OpenF1 session
+  listings and session data (https://api.openf1.org/v1/) for Eva. Toolset f1:
+  f1_status, f1_schedule, f1_standings, f1_race, f1_drivers, f1_session, plus the
+  `eva f1 status|schedule|standings|race|drivers|sessions|live` CLI. Jolpica calls:
+  /{season}/races.json, /{season}/driverStandings.json, /{season}/constructorStandings.json,
+  /{season}/{round}/results.json, /{season}/{round}/qualifying.json, /{season}/drivers.json
+  (limit=100; MRData envelope). OpenF1 calls: /sessions?year=&meeting_key=&session_key=,
+  /drivers, /position, /laps, /race_control and /weather by session_key. Keyless,
+  read-only HTTPS GETs with stdlib urllib only, descriptive User-Agent, per-request
+  timeout and 8 MiB response cap; no telemetry, subprocesses or disk writes. Jolpica
+  is rate-limited to 4 req/s burst and 500 req/hour unauthenticated, requires a custom
+  User-Agent, is volunteer-run and its data is CC BY-NC-SA 4.0 (non-commercial).
+  OpenF1 historical data (2023 onwards) is free without a key at 3 req/s and
+  30 req/min; real-time data (session in progress or ended <30 minutes ago) requires
+  a paid OpenF1 subscription and may return HTTP 401/403 on the free tier. Both are
+  third-party sources, not official FIA timing or classification; off-season tables
+  (2027 standings/drivers on 2027-01-02) are empty and reported with a note.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - f1_drivers
+  - f1_race
+  - f1_schedule
+  - f1_session
+  - f1_standings
+  - f1_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Jolpica F1 and OpenF1 calls, 5-120, default 20."
+  openf1_min_interval_seconds:
+    type: float
+    default: 0.35
+    label: "OpenF1 request spacing (seconds)"
+    description: "Minimum spacing between OpenF1 requests inside one tool call, 0-5, default 0.35, to respect the free tier 3 req/s limit."
+tags:
+  - formula-1
+  - f1
+  - motorsport
+  - jolpica
+  - openf1
+  - standings
+  - schedule
+  - results
+  - live-timing
+  - commands

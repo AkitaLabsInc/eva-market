@@ -1,0 +1,57 @@
+name: wrc-desk
+label: WRC Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/wrc-desk
+manifest_version: 2
+description: >
+  Keyless World Rally Championship calendar, standings and rally classifications from
+  the WRC Live Integration widget API at
+  https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api using only the Python
+  standard library (urllib). Four tools on the wrc-desk toolset (wrc_status, wrc_schedule,
+  wrc_standings, wrc_rally) plus the `eva wrc status|schedule|standings|rally` CLI.
+  wrc_schedule reads /seasons.json and /season-detail.json?seasonId= for WRC seasons
+  2018-2027 and normalizes rallies {round?, id, name, country?, location?, date_start,
+  date_end, status}. wrc_standings maps drivers|co-drivers|manufacturers to the WRC1
+  championship and joins /championship-detail.json with
+  /championship-overall-results.json, returning {position, name, points, ...}.
+  wrc_rally resolves an event by id, name or latest completed, then joins
+  /events/{id}.json, .../rallies/{rallyId}/entries.json and .../results.json into
+  {position, driver, co_driver, car?, team?, class?, time?, gap?}. Live-verified on
+  2027-01-02: 2027 calendar (15 rounds from Rallye Monte-Carlo 2027-01-21 to Rally
+  Saudi Arabia 2027-11-28), 2026 final standings (Elfyn Evans 243 points), and
+  2026 Rallye Monte-Carlo results (48 classified, Oliver Solberg 4:24:59.0).
+  The older api.wrc.com endpoints were dead on 2027-01-02 (CloudFront CNAME with no
+  A record) and www.wrc.com returned HTTP 403 to non-browser clients, so wrc_news is
+  omitted. Endpoints are unofficial and may change; results are post-stage/final
+  classifications (no live in-stage timing) and can be provisional during a rally;
+  a not-yet-started season's standings fall back to the previous completed season with
+  a note. Read-only HTTPS GETs with a descriptive User-Agent, per-request timeout and
+  response size cap; no API key, telemetry, subprocesses, extra dependencies or disk
+  writes.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - wrc_rally
+  - wrc_schedule
+  - wrc_standings
+  - wrc_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for WRC API calls, 5-120, default 20."
+tags:
+  - wrc
+  - rally
+  - motorsports
+  - racing
+  - schedule
+  - results
+  - standings
+  - research
+  - commands

@@ -1,0 +1,52 @@
+name: motogp-desk
+label: MotoGP Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/motogp-desk
+manifest_version: 2
+description: >
+  MotoGP, Moto2 and Moto3 schedule, results, classifications, standings and rider
+  directory for Eva via the public Pulselive JSON API used by motogp.com
+  (https://api.motogp.pulselive.com). Toolset motogp: motogp_status,
+  motogp_schedule, motogp_results, motogp_standings, motogp_riders, plus the
+  `eva motogp status|schedule|results|standings|riders` CLI. Endpoints:
+  /motogp/v1/results/seasons, /results/events?seasonUuid=, /results/categories?eventUuid=,
+  /results/sessions?eventUuid=&categoryUuid=, /results/session/{session_uuid}/classification?test=false|true,
+  /motogp/v2/results/world-standings?season=&category=&type=rider and
+  /motogp/v1/riders. Keyless, read-only HTTPS GETs with stdlib urllib only, a
+  descriptive User-Agent, per-request timeout and 4 MiB response cap; no
+  telemetry, subprocesses or disk writes. Caveats: Pulselive is an unofficial,
+  publicly reachable endpoint (not a supported MotoGP/Dorna contract) and may
+  change without notice; live lap timing is a paid MotoGP subscription and is
+  not bypassed. The v1 /results/standings endpoint is HTTP 410 Gone; the plugin
+  uses v2 world-standings with the `season` (not `seasonUuid`) parameter. The
+  riders directory only exposes each rider's current career step, so older
+  seasons fall back to world standings. Off-season standings (2027 on
+  2027-01-02) are empty and reported with a note.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - motogp_results
+  - motogp_riders
+  - motogp_schedule
+  - motogp_standings
+  - motogp_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Pulselive MotoGP calls, 5-120, default 20."
+tags:
+  - motogp
+  - moto2
+  - moto3
+  - motorsport
+  - pulselive
+  - standings
+  - schedule
+  - results
+  - commands

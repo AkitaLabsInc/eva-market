@@ -1,0 +1,51 @@
+name: ipsc-desk
+label: IPSC Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/ipsc-desk
+manifest_version: 2
+description: >
+  IPSC Desk for Eva: free IPSC practical shooting information (toolset ipsc-desk:
+  ipsc_status, ipsc_news, ipsc_page, ipsc_results, ipsc_calendar; CLI `eva ipsc
+  status|news|pages|results|calendar`). Keyless public pages/APIs parsed with the Python
+  standard library only (urllib over HTTPS, timeout, descriptive User-Agent, html.parser)
+  and low-volume lookups. ipsc_news calls the official ipsc.org WordPress REST API
+  (/wp-json/wp/v2/posts, limit 1-15) and normalizes {id, title, date, excerpt_short, url}.
+  ipsc_page searches official ipsc.org WordPress pages (/wp-json/wp/v2/pages?search=) for
+  rules/divisions/FAQ pages and normalizes {title, url, excerpt_short}. ipsc_results reads
+  the official match-results listing at legacy.ipscadmin.org/results/indexnew.php?year=YYYY
+  (embedded via iframe on ipsc.org/ipsc-match-results): server-rendered table of Level III+
+  matches submitted by organizers with matchResult.php?ref=... links; normalizes {title,
+  url, date, level}, defaults to the current year and falls back one year with a note when
+  no results are posted yet. ipsc_calendar parses server-rendered match cards from the
+  independent ipsc-calendar.com aggregator (not ipsc.org; filters query, country ISO code
+  or all, limit 1-25, at most 2 pages) and normalizes {name, date, location, url, level,
+  disciplines, status, ...}. Caveats: IPSC results are published by match organizers;
+  PractiScore has no documented public API and is not scraped; scoring.services is an
+  analysis/import platform, not an official federation API, and is not called; verify
+  official pages. No telemetry, files, subprocesses, credentials or extra dependencies.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - ipsc_calendar
+  - ipsc_news
+  - ipsc_page
+  - ipsc_results
+  - ipsc_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for ipsc.org, legacy.ipscadmin.org and ipsc-calendar.com requests (1-120, default 15)."
+tags:
+  - ipsc
+  - shooting
+  - sports
+  - results
+  - calendar
+  - news
+  - commands

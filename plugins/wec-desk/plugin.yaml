@@ -1,0 +1,56 @@
+name: wec-desk
+label: WEC Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/wec-desk
+manifest_version: 2
+description: >
+  WEC Desk for Eva: free FIA World Endurance Championship (WEC / Le Mans) information
+  from official fiawec.com pages (toolset wec-desk: wec_status, wec_news, wec_races,
+  wec_race, wec_standings, wec_results; CLI `eva wec status|news|races|race|standings|results`).
+  Keyless HTML parsing with the Python standard library only (urllib over HTTPS, timeout,
+  descriptive User-Agent, html.parser) and low-volume single-page lookups.
+  wec_news parses article links from https://www.fiawec.com/en/news/ (limit 1-15; page 2
+  fetched only when needed) and normalizes {title, url}; the index HTML has no dates or
+  summaries. wec_races parses the current-season race links (/en/race/<slug>, day/month,
+  country code) from the official site navigation because /en/calendar returns 404;
+  normalized {name, url, date, country_code, slug} (names slug-derived). wec_race fetches
+  an official race page (slug or URL) and parses title/h1/meta description and schema.org
+  SportsEvent JSON-LD into {name, url, date, end_date, date_text, circuit, address,
+  description_short, schedule, ...}. wec_standings parses the server-rendered standings HTML
+  tables (default season, four championships) and wec_results parses the default results
+  table; both pages use JavaScript live-component selectors that are not switchable, so
+  tools report only the default selection rendered in HTML. The OpenWEC API
+  (api.openwec.com) is proprietary ("all rights reserved, no use without agreement") and is
+  NOT called; no free official WEC timing/results JSON API was verified; live timing is a
+  paid FIAWEC+ / official app service and is not bypassed. Official HTML can change and
+  break parsers (errors say so). No telemetry, files, subprocesses, keys or extra
+  dependencies.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - wec_news
+  - wec_race
+  - wec_races
+  - wec_results
+  - wec_standings
+  - wec_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for fiawec.com HTML requests (1-120, default 15)."
+tags:
+  - wec
+  - motorsport
+  - le-mans
+  - endurance
+  - racing
+  - news
+  - standings
+  - results
+  - commands

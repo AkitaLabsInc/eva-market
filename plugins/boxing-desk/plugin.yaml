@@ -1,0 +1,60 @@
+name: boxing-desk
+label: Boxing Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/boxing-desk
+manifest_version: 2
+description: >
+  Professional boxing schedule, results and boxer profiles from the Boxerbook API
+  (https://boxerbook.com/v1, live-verified 2027-01-02; OpenAPI 3.1 at /v1/openapi.json).
+  Four tools on toolset boxing-desk (boxing_status, boxing_schedule, boxing_results,
+  boxing_boxer) plus the `eva boxing status|schedule|results|boxer` CLI. Keyless
+  endpoints: /v1/schedule?when=today|tonight|weekend|30d (UTC start times, broadcasters,
+  per-bout title/division/rounds), /v1/results?days=1..14 (winner/method/round/time,
+  sources, confirmation status), /v1/boxers/search?q= (basic name/record/division/
+  country/url), /v1/status and /v1/rankings/{division}; keyless limits are 60 requests
+  per minute and 50 per day (UTC) per IP, lists max 50 rows, and the schedule/results
+  window is capped at 400 bouts (truncated flag). Lookups of one boxer by id/slug
+  (GET /v1/boxers/{id}) require a free Boxerbook API key (free for personal/testing;
+  apps and websites need a paid plan per Boxerbook); without a key those calls return
+  key_required. Optional secret setting boxerbook_api_key / env BOXERBOOK_API_KEY is
+  sent only as an Authorization: Bearer header and redacted from errors. Schedule only
+  supports when=... (no arbitrary date range), results cover only the last 14 days,
+  sanctioning bodies vary, records may lag and results carry confirmation/sources; there
+  is no boxing_news tool (no verified keyless news feed); nothing here is betting
+  advice. Read-only HTTPS GET with stdlib urllib, timeout, urlencode and a descriptive
+  User-Agent to boxerbook.com only; no telemetry, cache, database, subprocesses, retries
+  or background polling; tool arguments never carry URLs.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: BOXERBOOK_API_KEY
+    description: "Optional Boxerbook API key for boxer lookups by id/slug (free for personal/testing at https://boxerbook.com/developers/account; used when boxerbook_api_key is empty); kept in the profile .env and never echoed or logged"
+    prompt: "Boxerbook API key (optional)"
+    password: true
+provides_tools:
+  - boxing_boxer
+  - boxing_results
+  - boxing_schedule
+  - boxing_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  boxerbook_api_key:
+    type: secret
+    env: BOXERBOOK_API_KEY
+    default: ""
+    label: "Boxerbook API key (optional)"
+    description: "Optional Boxerbook API key (stored in the profile .env as BOXERBOOK_API_KEY; a non-empty plugins.entries.boxing-desk.settings.boxerbook_api_key takes precedence). Required only for boxer lookups by id/slug and full boxer card fields; keyless schedule, results and name search work without it. Free key for personal/testing at https://boxerbook.com/developers/account. Sent only as Authorization: Bearer header; never echoed or logged."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Boxerbook calls (1-120, default 20)."
+tags:
+  - boxing
+  - sports
+  - schedule
+  - results
+  - research
