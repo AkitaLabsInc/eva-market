@@ -78,6 +78,8 @@ def ingest(services, *, roots: list[str] | None = None, include_archive: bool | 
         result.update(core.ingest_tree(
             store, root_paths, chunk_size=chunk_chars, max_bytes=max_mb * 1024 * 1024))
         result["hygiene"] = core.cleanup_entities(store)
+        result["merged_entities"] = core.merge_entities(store)
+        result["conflicts"] = len(core.find_conflicts(store))
         result["layout"] = core.layout(store)
         result["vectors"] = core.ensure_vectors(store)
         result["pagerank"] = core.compute_pagerank(store)
@@ -163,5 +165,21 @@ def viz(services, out: str = "", limit: int = 2000) -> dict[str, Any]:
     try:
         target = Path(out).expanduser() if out else profile_home(services) / "atlas-map.html"
         return core.render_map_html(store, target, limit=max(10, min(5000, limit)))
+    finally:
+        store.close()
+
+
+def merge_entities(services) -> dict[str, Any]:
+    store = open_store(services)
+    try:
+        return core.merge_entities(store)
+    finally:
+        store.close()
+
+
+def conflicts(services) -> dict[str, Any]:
+    store = open_store(services)
+    try:
+        return {"conflicts": core.find_conflicts(store)}
     finally:
         store.close()

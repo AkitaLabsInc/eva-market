@@ -8,9 +8,9 @@ that turns a shoebox of notes into an explorable memory palace.
 1. **Extract** — files become editable, copyable text:
    - markdown/text/CSV/JSON direct; HTML stripped to prose
    - `.docx`, `.odt`, `.xlsx`, `.pptx`, `.epub` unpacked from their zip XML
-   - `.pdf` via `pypdf`/`PyPDF2`/`pdfminer` when present, else a built-in stream extractor
+   - `.pdf` via `pypdf`/`PyPDF2`/`pdfminer` when present, else a built-in extractor that handles Flate streams, literal/hex strings, TJ arrays, Td/TD/T* line breaks and ToUnicode CMaps (bfchar/bfrange)
    - images via `tesseract` when installed — otherwise recorded honestly as `needs_ocr`
-2. **Chunk** — long texts split into ~1200-char overlapping chunks linked `part_of` their file.
+2. **Chunk** — long texts split into ~1200-char overlapping chunks linked `part_of` their file, with character spans (and PDF page numbers where present).
 3. **Link** — entity nodes from capitalized phrases, `[[wikilinks]]`, frontmatter tags and
    Eva Echo keywords (all aliased for recall); exact-content dedupe by sha; near-duplicate
    flagging by token Jaccard ≥ 0.85; rare-token co-occurrence edges weighted by rarity.
@@ -28,11 +28,11 @@ source files never modified.
 ## Upgrade features
 
 - **Incremental ingest** — unchanged files (mtime + size + sha) are skipped; files that vanish are purged with their chunks.
-- **Provenance** — every chunk stores its character span in the source file; search results carry `span` + `source_path`.
-- **Entity hygiene** — stopword/head-stripping at extraction plus `cleanup_entities` (drops zero-edge leftovers).
-- **Vector channel** — local hashed feature embeddings (no model, no network) join the fusion; weighted RRF (FTS dominant, chunks fold into parents by their best score, title-overlap boost).
+- **Provenance** — every chunk stores its character span in the source file; search results carry `span` + `source_path`. PDF text is annotated with `--- page N ---` markers so chunks also carry `page_start`/`page_end`.
+- **Entity hygiene** — stopword/head-stripping at extraction, `cleanup_entities` (drops zero-edge leftovers), and `eva atlas merge` (folds case/punctuation/plural variants into the most-connected spelling).
+- **Vector channel** — local TF-IDF hashed embeddings (corpus IDF, no model, no network) join the fusion; weighted RRF (FTS dominant, chunks fold into parents by their best score, title-overlap boost).
 - **Graph algorithms** — PageRank centrality stored per node; `eva atlas path A B` for shortest connections.
-- **Temporal facts** — Eva Echo's versioned slot facts are imported as notes with `supersedes` edges.
+- **Temporal facts** — Eva Echo's versioned slot facts are imported as notes with `supersedes` edges; versions whose content differs materially also get a `conflict` edge (`eva atlas conflicts`).
 - **Obsidian export** — `eva atlas export` writes the atlas as a markdown vault with wikilinks + index.
 - **Interactive map** — `eva atlas viz` writes a self-contained HTML page (canvas, drag to rotate, wheel zoom, search box) with no external dependencies.
 
@@ -48,6 +48,8 @@ eva atlas stats
 eva atlas path "Atlas Plan" "Eva Echo"    # how are they connected?
 eva atlas export --out ~/atlas-vault       # markdown vault with wikilinks
 eva atlas viz                              # interactive HTML map → <profile>/atlas-map.html
+eva atlas merge                            # fold entity name variants
+eva atlas conflicts                        # fact slots whose versions changed materially
 ```
 
 Settings (`plugins.entries.memory-atlas.settings`): `roots`, `chunk_chars`, `max_file_mb`,

@@ -204,28 +204,137 @@ def _zip_xml_text(data: bytes, suffix: str) -> str:
 
 
 def _pdf_streams_text(data: bytes) -> str:
-    """Best-effort PDF text: decompress FlateDecode streams, pull Tj/TJ strings."""
+    """Best-effort PDF text: decompress FlateDecode streams, parse content operators.
+
+    Handles literal and hex strings, Tj/TJ/'/\" showing operators, Td/TD/T* line breaks,
+    and ToUnicode CMaps (bfchar/bfrange) for subset fonts.
+    """
     import zlib
 
-    out: list[str] = []
+    streams: list[str] = []
     for match in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.DOTALL):
         raw = match.group(1)
         try:
             raw = zlib.decompress(raw)
         except zlib.error:
             pass  # uncompressed stream — parse as-is
-        text = raw.decode("latin-1", "replace")
-        for literal in re.findall(r"\((?:\\.|[^\\()])*\)\s*(?:Tj|')", text):
-            out.append(_pdf_unescape(literal[1:literal.rfind(")")]))
-        for array in re.findall(r"\[((?:[^\[\]]|\][^\]])*)\]\s*TJ", text):
-            for literal in re.findall(r"\((?:\\.|[^\\()])*\)", array):
-                out.append(_pdf_unescape(literal[1:-1]))
-    return " ".join(out)
+        streams.append(raw.decode("latin-1", "replace"))
+
+    cmap = _pdf_tounicode_map(streams)
+    out: list[str] = []
+    token_re = re.compile(
+        r"\((?:\\.|[^\\()])*\)|<([0-9A-Fa-f][0-9A-Fa-f\s]*)>|\b(Tj|TJ|Td|TD|T\*|'|\")\b"
+    )
+    for text in streams:
+        if "beginbfchar" in text or "beginbfrange" in text:
+            continue  # cmap definition stream, not page content
+        if not re.search(r"\bBT\b", text):
+            continue
+        pending: list[str] = []
+        for match in token_re.finditer(text):
+            token = match.group(0)
+            if match.group(2):
+                op = match.group(2)
+                if op in ("Tj", "TJ", "'", '"'):
+                    if op in ("'", '"'):
+                        out.append("\n")
+                    if pending:
+                        out.append("".join(pending))
+                        pending = []
+                elif op in ("Td", "TD", "T*"):
+                    if pending:
+                        out.append("".join(pending))
+                        pending = []
+                    out.append("\n")
+            elif token.startswith("<"):
+                pending.append(_pdf_hex_decode(match.group(1), cmap))
+            elif token.startswith("("):
+                pending.append(_pdf_unescape(token[1:-1]))
+        if pending:
+            out.append("".join(pending))
+    joined = " ".join(out)
+    joined = re.sub(r"[ \t]{2,}", " ", joined)
+    joined = re.sub(r" *\n *", "\n", joined)
+    return joined.strip()
+
+
+def _pdf_tounicode_map(streams: list[str]) -> dict[str, str]:
+    """Parse ToUnicode CMaps: bfchar pairs and bfrange ranges (hex keys)."""
+    mapping: dict[str, str] = {}
+    for text in streams:
+        for block in re.findall(r"beginbfchar(.*?)endbfchar", text, re.DOTALL):
+            for src, dst in re.findall(r"<([0-9A-Fa-f]+)>[ \t]*<([0-9A-Fa-f]+)>", block):
+                mapping[src.upper()] = _hex_to_unicode(dst)
+        for block in re.findall(r"beginbfrange(.*?)endbfrange", text, re.DOTALL):
+            for start, end, dst in re.findall(
+                r"<([0-9A-Fa-f]+)>[ \t]*<([0-9A-Fa-f]+)>[ \t]*<([0-9A-Fa-f]+)>", block
+            ):
+                try:
+                    lo, hi, base = int(start, 16), int(end, 16), int(dst, 16)
+                except ValueError:
+                    continue
+                for code in range(lo, hi + 1):
+                    if hi - lo > 4096:
+                        break
+                    mapping[format(code, "0{}X".format(len(start)))] = chr(base + (code - lo)) \
+                        if base + (code - lo) <= 0x10FFFF else ""
+    return {k: v for k, v in mapping.items() if v}
+
+
+def _hex_to_unicode(hex_digits: str) -> str:
+    cleaned = re.sub(r"\s+", "", hex_digits or "")
+    if not cleaned:
+        return ""
+    try:
+        raw = bytes.fromhex(cleaned)
+    except ValueError:
+        return ""
+    if len(raw) >= 2 and len(raw) % 2 == 0:
+        try:
+            return raw.decode("utf-16-be")
+        except UnicodeDecodeError:
+            pass
+    return raw.decode("latin-1", "replace")
+
+
+def _pdf_hex_decode(hex_digits: str, cmap: dict[str, str]) -> str:
+    cleaned = re.sub(r"\s+", "", hex_digits or "").upper()
+    if not cleaned:
+        return ""
+    if cmap:
+        # try the widest codes present in the map, then fall back to bytes
+        widths = sorted({len(k) for k in cmap}, reverse=True)
+        for width in widths:
+            if width and len(cleaned) % width == 0 and all(
+                cleaned[i:i + width] in cmap for i in range(0, len(cleaned), width)
+            ):
+                return "".join(cmap[cleaned[i:i + width]] for i in range(0, len(cleaned), width))
+    try:
+        raw = bytes.fromhex(cleaned)
+    except ValueError:
+        return ""
+    if raw.startswith(b"\xfe\xff"):
+        return raw[2:].decode("utf-16-be", "replace")
+    if b"\x00" in raw and len(raw) % 2 == 0:
+        try:
+            return raw.decode("utf-16-be")
+        except UnicodeDecodeError:
+            pass
+    return raw.decode("latin-1", "replace")
 
 
 def _pdf_unescape(text: str) -> str:
     text = text.replace("\\(", "(").replace("\\)", ")").replace("\\\\", "\\")
     return re.sub(r"\\([0-7]{1,3})", lambda m: chr(int(m.group(1), 8)), text)
+
+
+def _with_page_markers(pages: list[str]) -> str:
+    parts = []
+    for index, page in enumerate(pages, start=1):
+        text = (page or "").strip()
+        if text:
+            parts.append(f"--- page {index} ---\n{text}")
+    return "\n\n".join(parts)
 
 
 def _pdf_to_text(data: bytes) -> str:
@@ -236,9 +345,10 @@ def _pdf_to_text(data: bytes) -> str:
             continue
         try:
             if module_name == "pdfminer.high_level":
-                return module.extract_text(io.BytesIO(data)) or ""
+                raw = module.extract_text(io.BytesIO(data)) or ""
+                return _with_page_markers(raw.split("\x0c"))
             reader = module.PdfReader(io.BytesIO(data))
-            return "\n\n".join((page.extract_text() or "") for page in reader.pages)
+            return _with_page_markers([(page.extract_text() or "") for page in reader.pages])
         except Exception:
             continue
     return _pdf_streams_text(data)
@@ -372,6 +482,10 @@ class AtlasStore:
             "mtime": "REAL NOT NULL DEFAULT 0",
             "fsize": "INTEGER NOT NULL DEFAULT 0",
             "pagerank": "REAL NOT NULL DEFAULT 0",
+            "valid_from": "REAL NOT NULL DEFAULT 0",
+            "valid_to": "REAL NOT NULL DEFAULT 0",
+            "page_start": "INTEGER NOT NULL DEFAULT 0",
+            "page_end": "INTEGER NOT NULL DEFAULT 0",
         }
         for name, decl in wanted.items():
             if name not in cols:
@@ -385,7 +499,8 @@ class AtlasStore:
     def upsert_node(self, *, kind: str, title: str, body: str = "", source_path: str = "",
                     source_id: str = "", tags: Iterable[str] = (), trust: float = 0.5,
                     span_start: int = 0, span_end: int = 0, file_sha: str = "",
-                    mtime: float = 0.0, fsize: int = 0) -> str:
+                    mtime: float = 0.0, fsize: int = 0, valid_from: float = 0.0,
+                    valid_to: float = 0.0, page_start: int = 0, page_end: int = 0) -> str:
         digest = _sha((source_path or source_id or title) + "\0" + title)
         node_id = _node_id(kind, digest)
         now = _now()
@@ -395,16 +510,20 @@ class AtlasStore:
         if existing:
             self.conn.execute(
                 "UPDATE nodes SET title=?, body=?, sha=?, tags=?, trust=?, updated_at=?,"
-                " span_start=?, span_end=?, file_sha=?, mtime=?, fsize=? WHERE id=?",
+                " span_start=?, span_end=?, file_sha=?, mtime=?, fsize=?,"
+                " valid_from=?, valid_to=?, page_start=?, page_end=? WHERE id=?",
                 (title, body, content_sha, tag_text, trust, now,
-                 span_start, span_end, file_sha, mtime, fsize, node_id))
+                 span_start, span_end, file_sha, mtime, fsize,
+                 valid_from, valid_to, page_start, page_end, node_id))
         else:
             self.conn.execute(
                 "INSERT INTO nodes(id,kind,title,body,source_path,source_id,sha,tags,trust,"
-                "created_at,updated_at,span_start,span_end,file_sha,mtime,fsize)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "created_at,updated_at,span_start,span_end,file_sha,mtime,fsize,"
+                "valid_from,valid_to,page_start,page_end)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (node_id, kind, title, body, source_path, source_id, content_sha, tag_text,
-                 trust, now, now, span_start, span_end, file_sha, mtime, fsize))
+                 trust, now, now, span_start, span_end, file_sha, mtime, fsize,
+                 valid_from, valid_to, page_start, page_end))
         return node_id
 
     def add_edge(self, src: str, dst: str, kind: str, weight: float = 0.5) -> None:
@@ -595,10 +714,20 @@ def _entity_node(store: AtlasStore, name: str) -> str:
     return node_id
 
 
+def _page_at(text: str, offset: int) -> int:
+    """1-based page number for a character offset, from '--- page N ---' markers (0 = unknown)."""
+    if "--- page " not in text:
+        return 0
+    page = 0
+    for match in re.finditer(r"--- page (\d+) ---", text[:offset]):
+        page = int(match.group(1))
+    return page
+
+
 def ingest_text(store: AtlasStore, *, title: str, text: str, source_path: str = "",
                 source_id: str = "", kind: str = "file", tags: Iterable[str] = (),
                 chunk_size: int = 1200, file_sha: str = "", mtime: float = 0.0,
-                fsize: int = 0) -> dict[str, Any]:
+                fsize: int = 0, valid_from: float = 0.0, valid_to: float = 0.0) -> dict[str, Any]:
     """Insert one text as a node (chunked when long), link entities, flag near-duplicates.
 
     Chunks carry their (start, end) character span so recall can cite the source location.
@@ -608,7 +737,8 @@ def ingest_text(store: AtlasStore, *, title: str, text: str, source_path: str = 
     node_id = store.upsert_node(kind=kind, title=title, body=text[:20000],
                                 source_path=source_path, source_id=source_id, tags=tag_list,
                                 span_start=0, span_end=len(text), file_sha=file_sha,
-                                mtime=mtime, fsize=fsize)
+                                mtime=mtime, fsize=fsize,
+                                valid_from=valid_from, valid_to=valid_to)
     store.commit()
     spans = chunk_text_spans(text, size=chunk_size)
     chunk_ids: list[str] = []
@@ -618,7 +748,9 @@ def ingest_text(store: AtlasStore, *, title: str, text: str, source_path: str = 
                                     body=chunk, source_path=source_path,
                                     source_id=f"{source_id}#chunk{index}",
                                     span_start=start, span_end=end, file_sha=file_sha,
-                                    mtime=mtime, fsize=fsize)
+                                    mtime=mtime, fsize=fsize,
+                                    page_start=_page_at(text, start),
+                                    page_end=_page_at(text, max(start, end - 1)))
             store.add_edge(cid, node_id, "part_of", 0.9)
             chunk_ids.append(cid)
     search_target = chunk_ids[0] if chunk_ids else node_id
@@ -1083,24 +1215,52 @@ def find_path(store: AtlasStore, start_ref: str, end_ref: str, *, max_depth: int
     raise AtlasError(f"no path within {max_depth} hops between {start['title']!r} and {end['title']!r}")
 
 
-# ── vector channel (local hashed embeddings) ───────────────────────────────
+# ── vector channel (local TF-IDF hashed embeddings) ─────────────────────────
 
 VEC_DIM = 192
+VECTOR_MODEL = "tfidf-hash-v1"
 
 
-def embed_text(text: str) -> dict[str, float]:
-    """Deterministic local feature-hash embedding (tokens + bigrams), L2-normalised."""
-    toks = sorted(tokens(text))
-    if not toks:
+def _tf_tokens(text: str) -> dict[str, float]:
+    counts: dict[str, float] = {}
+    for raw in _TOKEN_RE.findall((text or "").lower()):
+        tok = raw.strip("-/'")
+        if len(tok) >= 3 and tok not in _STOP and not tok.isdigit():
+            counts[tok] = counts.get(tok, 0.0) + 1.0
+    return counts
+
+
+def compute_idf(store: AtlasStore) -> dict[str, float]:
+    """Corpus IDF over file/chunk/note nodes; cached under the 'idf' cache key."""
+    rows = store.conn.execute(
+        "SELECT title, body FROM nodes WHERE kind IN ('file','chunk','note')").fetchall()
+    total = len(rows) or 1
+    df: dict[str, int] = {}
+    for row in rows:
+        for tok in _tf_tokens((row["title"] or "") + " " + (row["body"] or "")[:4000]):
+            df[tok] = df.get(tok, 0) + 1
+    idf = {tok: round(math.log((total + 1) / (count + 1)) + 1.0, 4) for tok, count in df.items()}
+    store.set_cache("idf", idf)
+    store.commit()
+    return idf
+
+
+def embed_text(text: str, idf: dict[str, float] | None = None) -> dict[str, float]:
+    """Deterministic local TF-IDF feature-hash embedding (tokens + bigrams), L2-normalised."""
+    counts = _tf_tokens(text)
+    if not counts:
         return {}
     weights: dict[int, float] = {}
-    for tok in toks:
+    for tok, tf in counts.items():
+        weight = (1.0 + math.log(tf)) * (idf.get(tok, 1.0) if idf else 1.0)
         bucket = hash_token(tok) % VEC_DIM
-        weights[bucket] = weights.get(bucket, 0.0) + 1.0
+        weights[bucket] = weights.get(bucket, 0.0) + weight
+    toks = sorted(counts)
     for i in range(len(toks) - 1):
         bigram = toks[i] + "_" + toks[i + 1]
+        boost = (idf.get(toks[i], 1.0) + idf.get(toks[i + 1], 1.0)) / 2.0 if idf else 1.0
         bucket = hash_token(bigram) % VEC_DIM
-        weights[bucket] = weights.get(bucket, 0.0) + 0.6
+        weights[bucket] = weights.get(bucket, 0.0) + 0.6 * boost
     norm = math.sqrt(sum(v * v for v in weights.values())) or 1.0
     return {str(k): round(v / norm, 6) for k, v in weights.items()}
 
@@ -1118,7 +1278,23 @@ def cosine(left: dict[str, float], right: dict[str, float]) -> float:
     return sum(value * right.get(key, 0.0) for key, value in left.items())
 
 
-def ensure_vectors(store: AtlasStore, *, limit: int | None = None) -> int:
+def _vector_idf(store: AtlasStore) -> dict[str, float]:
+    cached = store.get_cache("idf")
+    if isinstance(cached, dict) and cached:
+        return cached
+    return compute_idf(store)
+
+
+def ensure_vectors(store: AtlasStore, *, limit: int | None = None, rebuild: bool = False) -> int:
+    """Build missing (or all) node vectors with the current model and corpus IDF."""
+    if rebuild or store.get_cache("vector_model") != VECTOR_MODEL:
+        store.conn.execute("DELETE FROM vectors")
+        store.conn.commit()
+        store.set_cache("vector_model", VECTOR_MODEL)
+        store.commit()
+        idf = compute_idf(store)
+    else:
+        idf = _vector_idf(store)
     rows = store.conn.execute(
         "SELECT n.id, n.title, n.body FROM nodes n"
         " LEFT JOIN vectors v ON v.node_id = n.id"
@@ -1127,7 +1303,7 @@ def ensure_vectors(store: AtlasStore, *, limit: int | None = None) -> int:
         ((limit,) if limit else ())).fetchall()
     built = 0
     for row in rows:
-        vec = embed_text((row["title"] or "") + "\n" + (row["body"] or ""))
+        vec = embed_text((row["title"] or "") + "\n" + (row["body"] or ""), idf)
         store.conn.execute(
             "INSERT INTO vectors(node_id,vec) VALUES (?,?) ON CONFLICT(node_id) DO UPDATE SET vec=excluded.vec",
             (row["id"], json.dumps(vec)))
@@ -1138,7 +1314,7 @@ def ensure_vectors(store: AtlasStore, *, limit: int | None = None) -> int:
 
 
 def vector_rank(store: AtlasStore, query: str, *, limit: int = 50) -> list[str]:
-    qvec = embed_text(query)
+    qvec = embed_text(query, _vector_idf(store))
     if not qvec:
         return []
     scored: list[tuple[float, str]] = []
@@ -1221,7 +1397,10 @@ def ingest_archive_facts(store: AtlasStore, db_path: Path) -> dict[str, Any]:
     finally:
         conn.close()
     imported = 0
+    conflicts = 0
     previous: dict[str, str] = {}
+    previous_body: dict[str, str] = {}
+    conflict_list: list[dict[str, Any]] = []
     for row in rows:
         slot = str(row["slot"] or "")
         version = row["version"]
@@ -1242,17 +1421,56 @@ def ingest_archive_facts(store: AtlasStore, db_path: Path) -> dict[str, Any]:
             trust = float(trust)
         except (TypeError, ValueError):
             trust = 0.5
+        try:
+            valid_from = float(row["valid_from"] or 0)
+        except (TypeError, ValueError):
+            valid_from = 0.0
+        try:
+            valid_to = float(row["valid_to"] or 0)
+        except (TypeError, ValueError):
+            valid_to = 0.0
         result = ingest_text(
             store, title=f"{title} (v{version})", text=body,
-            source_id=f"archive-fact:{slot}:{version}", kind="note", tags=tags)
+            source_id=f"archive-fact:{slot}:{version}", kind="note", tags=tags,
+            valid_from=valid_from, valid_to=valid_to)
         node_id = result["node_id"]
         if slot and slot in previous:
             store.add_edge(previous[slot], node_id, "supersedes", 0.9)
+            old_body = previous_body.get(slot, "")
+            new_tokens, old_tokens = tokens(body), tokens(old_body)
+            if old_tokens and new_tokens and jaccard(old_tokens, new_tokens) < 0.6:
+                store.add_edge(previous[slot], node_id, "conflict", 0.8)
+                conflicts += 1
+                conflict_list.append({
+                    "slot": slot, "from_version": version,
+                    "detail": "content changed materially between versions",
+                })
         if slot:
             previous[slot] = node_id
+            previous_body[slot] = body
         imported += 1
     store.commit()
-    return {"facts": imported}
+    return {"facts": imported, "conflicts": conflicts, "conflict_list": conflict_list}
+
+
+def find_conflicts(store: AtlasStore) -> list[dict[str, Any]]:
+    """Versioned fact slots whose successive versions differ materially (conflict edges)."""
+    rows = store.conn.execute(
+        "SELECT e.src, e.dst, e.weight FROM edges e WHERE e.kind = 'conflict' ORDER BY e.weight DESC"
+    ).fetchall()
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        older, newer = store.node(row["src"]), store.node(row["dst"])
+        if not older or not newer:
+            continue
+        slots = [t for t in (newer["tags"] or "").split() if t.startswith("slot:")]
+        out.append({
+            "slot": slots[0][5:] if slots else "",
+            "older": {"id": older["id"], "title": older["title"], "valid_from": older["valid_from"]},
+            "newer": {"id": newer["id"], "title": newer["title"], "valid_from": newer["valid_from"]},
+            "weight": row["weight"],
+        })
+    return out
 
 
 # ── interactive map export (self-contained HTML) ────────────────────────────
@@ -1386,3 +1604,66 @@ search.addEventListener('input', e => { filter = e.target.value.trim(); draw(); 
 draw();
 </script></body></html>
 """
+
+
+ # ── entity merging ──────────────────────────────────────────────────────────
+
+def _entity_key(title: str) -> str:
+    words = re.sub(r"[^a-z0-9 ]+", " ", (title or "").lower()).split()
+    out = []
+    for word in words:
+        if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
+        out.append(word)
+    return " ".join(out)
+
+
+def merge_entities(store: AtlasStore) -> dict[str, Any]:
+    """Merge entity nodes that differ only by case, punctuation or pluralisation.
+
+    The canonical node is the one with the most edges (ties: shortest title).
+    Edges, aliases and vectors of merged nodes move to the canonical node.
+    """
+    rows = store.conn.execute("SELECT id, title FROM nodes WHERE kind='entity'").fetchall()
+    groups: dict[str, list[dict]] = {}
+    for row in rows:
+        key = _entity_key(row["title"])
+        if not key:
+            continue
+        groups.setdefault(key, []).append({"id": row["id"], "title": row["title"]})
+    merged = 0
+    merges: list[dict[str, Any]] = []
+    for key, members in groups.items():
+        if len(members) < 2:
+            continue
+        def degree(member):
+            return store.conn.execute(
+                "SELECT COUNT(*) FROM edges WHERE src=? OR dst=?", (member["id"], member["id"])).fetchone()[0]
+        members.sort(key=lambda m: (-degree(m),
+                                    -sum(1 for ch in m["title"] if ch.isupper()),
+                                    len(m["title"]), m["title"]))
+        canonical = members[0]
+        for other in members[1:]:
+            for edge in store.conn.execute(
+                    "SELECT src, dst, kind, weight FROM edges WHERE src=? OR dst=?",
+                    (other["id"], other["id"])).fetchall():
+                new_src = canonical["id"] if edge["src"] == other["id"] else edge["src"]
+                new_dst = canonical["id"] if edge["dst"] == other["id"] else edge["dst"]
+                if new_src == new_dst:
+                    continue
+                store.conn.execute(
+                    "INSERT INTO edges(src,dst,kind,weight) VALUES (?,?,?,?)"
+                    " ON CONFLICT(src,dst,kind) DO UPDATE SET weight=MAX(weight, excluded.weight)",
+                    (new_src, new_dst, edge["kind"], edge["weight"]))
+            store.conn.execute("DELETE FROM edges WHERE src=? OR dst=?", (other["id"], other["id"]))
+            store.conn.execute("UPDATE aliases SET node_id=? WHERE node_id=?", (canonical["id"], other["id"]))
+            store.conn.execute("DELETE FROM vectors WHERE node_id=?", (other["id"],))
+            store.conn.execute("DELETE FROM nodes WHERE id=?", (other["id"],))
+            merged += 1
+        merges.append({"key": key, "canonical": canonical["title"],
+                       "merged_titles": [m["title"] for m in members[1:]]})
+    if merged:
+        store.commit()
+        layout(store)
+        store.invalidate_cache()
+    return {"merged": merged, "groups": merges}

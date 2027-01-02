@@ -219,3 +219,43 @@ def register(plugin) -> None:
         if args.get("json"):
             return CliResult(_json(row))
         return CliResult(f"✓ Wrote {row['path']} ({row['points']} nodes, {row['clusters']} clusters)")
+
+
+    @plugin.cli_command(
+        "atlas merge",
+        "Merge entity nodes that differ only by case, punctuation or pluralisation",
+        arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
+    )
+    def atlas_merge(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.merge_entities(ctx.services)
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        if not row["merged"]:
+            return CliResult("Nothing to merge — entity names are already canonical.")
+        lines = [f"✓ Merged {row['merged']} entity node(s)"]
+        for group in row["groups"]:
+            lines.append(f"  {group['canonical']} ← {', '.join(group['merged_titles'])}")
+        return CliResult("\n".join(lines))
+
+    @plugin.cli_command(
+        "atlas conflicts",
+        "Show versioned fact slots whose successive versions differ materially",
+        arguments=(CliArgument("--json", "Machine-readable output", flag=True),),
+    )
+    def atlas_conflicts(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            row = svc.conflicts(ctx.services)
+        except AtlasError as exc:
+            return _fail(exc)
+        if args.get("json"):
+            return CliResult(_json(row))
+        items = row["conflicts"]
+        if not items:
+            return CliResult("No conflicts: every versioned fact slot only changed in small ways.")
+        lines = [f"{len(items)} slot conflict(s):"]
+        for item in items:
+            lines.append(f"  {item['slot']}: {item['older']['title']} → {item['newer']['title']}")
+        return CliResult("\n".join(lines))

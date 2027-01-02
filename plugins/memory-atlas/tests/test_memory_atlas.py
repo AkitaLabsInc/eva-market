@@ -337,3 +337,58 @@ def test_viz_cli_and_service(monkeypatch, tmp_path):
         row = host.run_command("atlas viz", {"out": str(out), "json": True})
         payload = json.loads(row.text)
         assert payload["points"] >= 4 and out.is_file()
+
+
+def test_pdf_hex_strings_line_breaks_and_cmap(monkeypatch):
+    core = _sub("atlas_core")
+    data = (b"%PDF-1.4\n1 0 obj <<>>\nstream\nBT /F1 12 Tf <48656C6C6F> Tj 0 -14 Td (World) Tj ET\nendstream\nendobj\n")
+    text = core._pdf_streams_text(data)
+    assert "Hello" in text and "World" in text and "\n" in text
+    cmap_pdf = (
+        b"%PDF-1.4\n1 0 obj <<>>\nstream\n"
+        b"1 beginbfchar\n<0001> <0048>\n<0002> <0069>\nendbfchar\nendstream\n"
+        b"2 0 obj <<>>\nstream\nBT <000100020001> Tj ET\nendstream\n"
+    )
+    assert "HiH" in core._pdf_streams_text(cmap_pdf)
+    assert core._pdf_hex_decode("FEFF00480069", {}) == "Hi"
+    assert core._pdf_unescape(r"\(hi\) \101") == "(hi) A"
+
+
+def test_archive_fact_conflict_detection(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    db = tmp_path / "memories" / "archive.db"
+    db.parent.mkdir(parents=True)
+    conn = sqlite3.connect(str(db))
+    conn.execute("CREATE TABLE entries(title TEXT, body TEXT, tags TEXT, sha TEXT, created_at REAL, last_used REAL, uses INT)")
+    conn.execute("CREATE TABLE keywords(note TEXT, keyword TEXT, term TEXT)")
+    conn.execute("CREATE TABLE facts(slot TEXT, version INT, note INT, title TEXT, body TEXT, tags TEXT, sha TEXT, trust REAL, origin TEXT, valid_from REAL, valid_to REAL, created_at REAL)")
+    conn.execute("INSERT INTO facts VALUES ('deploy_target', 1, 1, 'Deploy target', 'We deploy to the staging cluster in Montreal.', 'ops', 'a', 0.6, 'user', 1700000000, 1701000000, 1700000000)")
+    conn.execute("INSERT INTO facts VALUES ('deploy_target', 2, 2, 'Deploy target', 'All production services now run on the Toronto bare metal.', 'ops', 'b', 0.7, 'user', 1701000000, NULL, 1701000000)")
+    conn.commit(); conn.close()
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    row = core.ingest_archive_facts(store, db)
+    assert row["facts"] == 2 and row["conflicts"] == 1
+    conflicts = core.find_conflicts(store)
+    assert len(conflicts) == 1 and conflicts[0]["slot"] == "deploy_target"
+    assert "v1" in conflicts[0]["older"]["title"] and "v2" in conflicts[0]["newer"]["title"]
+    v2 = store.resolve("Deploy target (v2)")
+    assert v2["valid_from"] == 1701000000
+    store.close()
+
+
+def test_merge_entities_folds_variants(monkeypatch, tmp_path):
+    core = _sub("atlas_core")
+    store = core.AtlasStore(tmp_path / "memories" / "atlas.db")
+    canonical = store.upsert_node(kind="entity", title="Atlas Plans", source_id="entity:a")
+    variant = store.upsert_node(kind="entity", title="atlas plan", source_id="entity:b")
+    note = store.upsert_node(kind="note", title="Note", body="x", source_id="n1")
+    store.add_edge(note, canonical, "mentions", 0.6)
+    store.add_edge(note, variant, "mentions", 0.7)
+    store.add_alias("atlas plan", variant)
+    store.commit()
+    row = core.merge_entities(store)
+    assert row["merged"] == 1 and row["groups"][0]["canonical"] == "Atlas Plans"
+    assert store.node(variant) is None and store.node(canonical) is not None
+    assert any(e["id"] == canonical for e in store.neighbours(note))
+    assert store.resolve("atlas plan")["id"] == canonical
+    store.close()
