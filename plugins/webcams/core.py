@@ -14,11 +14,12 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-DEFAULTS = {"ffmpeg_path": "ffmpeg", "capture_timeout_seconds": 20}
+DEFAULTS = {"ffmpeg_path": "ffmpeg", "capture_timeout_seconds": 20, "sources": []}
 MAX_CLIP_SECONDS = 60
 
 
@@ -218,10 +219,29 @@ _DSHOW_PREFIX = re.compile(r"^video=([A-Za-z0-9][A-Za-z0-9 _.\-()]{0,79})$")
 _SIZE = re.compile(r"^(\d{3,5})x(\d{3,5})$")
 
 
+_DEVICE_URL = re.compile(
+    r"^url:https?://[A-Za-z0-9.\-]+(?::\d{1,5})?(?:/[A-Za-z0-9._~%\-]*)?(?:\?[A-Za-z0-9._~%&=+\-]*)?$"
+)
+
+
 def validate_device(device: str) -> str:
     dev = str(device or "").strip()
     if not dev:
         raise WebcamError("device is required", reason="bad_device")
+    if dev.startswith("url:"):
+        # Explicit network-stream source (opt-in form, e.g. a host-side MJPEG
+        # stream like ustreamer's http://10.0.2.2:8080/stream over QEMU NAT).
+        # Raw scheme URLs stay rejected below; only this prefixed form passes.
+        if len(dev) > 320 or not _DEVICE_URL.match(dev):
+            raise WebcamError(f"unsafe network device string: {device!r}", reason="bad_device")
+        parsed = urllib.parse.urlsplit(dev[4:])
+        try:
+            port = parsed.port
+        except ValueError:
+            raise WebcamError(f"unsafe network device string: {device!r}", reason="bad_device") from None
+        if parsed.username or parsed.password or not parsed.hostname or (port is not None and not (1 <= port <= 65535)):
+            raise WebcamError(f"unsafe network device string: {device!r}", reason="bad_device")
+        return dev
     if dev.startswith("-") or any(c in dev for c in "\n\r\t;|&$`\"'<>*?~") or "://" in dev:
         raise WebcamError(f"unsafe device string: {device!r}", reason="bad_device")
     if _DEVICE_PATH.match(dev) or _DEVICE_INDEX.match(dev):
@@ -294,6 +314,10 @@ def input_args(device: str, size: str | None = None, *,
                platform_str: str | None = None) -> list[str]:
     """ffmpeg input argv for one device on this platform family."""
     dev = validate_device(device)
+    if dev.startswith("url:"):
+        # Network stream (e.g. ustreamer MJPEG over QEMU NAT): ffmpeg probes
+        # the container itself; size is the stream's native resolution.
+        return ["-i", dev[4:]]
     fam = platform_family(platform_str)
     backend = fam["backend"]
     opts: list[str] = []
@@ -456,6 +480,20 @@ class WebcamService:
             for node, entry in named.items():
                 if entry not in devices:
                     devices.append(entry)
+        # Configured network streams (e.g. ustreamer on the QEMU host at
+        # 10.0.2.2:8080) appear alongside local nodes; each entry is a full
+        # `url:` device string usable directly with info/snapshot/clip.
+        configured = self._setting("sources") or []
+        if isinstance(configured, list):
+            for source in configured:
+                try:
+                    validated = validate_device(str(source))
+                except WebcamError:
+                    notes.append(f"ignored invalid sources setting entry: {source!r}")
+                    continue
+                if validated.startswith("url:"):
+                    devices.append({"device": validated, "name": "network stream",
+                                    "kind": "video", "backend": "network"})
         return {"ok": True, "ffmpeg_present": bool(ffmpeg_bin), "ffmpeg_path": ffmpeg,
                 "platform": fam["os"], "backend": fam["backend"],
                 "backend_available": any(b["name"] == fam["backend"] and b["demuxing"]
@@ -471,7 +509,7 @@ class WebcamService:
         if not _which(ffmpeg):
             raise WebcamError(f"ffmpeg not found: {ffmpeg!r}", reason="ffmpeg_missing")
         result: dict[str, Any] = {"ok": True, "device": dev, "platform": self.family["os"],
-                                  "backend": self.family["backend"]}
+                                  "backend": "network" if dev.startswith("url:") else self.family["backend"]}
         v4l2 = _which("v4l2-ctl")
         if v4l2 and _DEVICE_PATH.match(dev):
             proc = self._exec([v4l2, "--all", "-d", dev], timeout=10)

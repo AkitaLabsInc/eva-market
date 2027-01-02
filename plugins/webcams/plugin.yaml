@@ -40,6 +40,11 @@ config_schema:
     default: 20
     label: "Capture timeout (seconds)"
     description: "Timeout for a snapshot capture (clips add their duration; 1-300, default 20)."
+  sources:
+    type: list
+    default: []
+    label: "Network stream sources"
+    description: "Optional network camera device strings in url: form, e.g. 'url:http://192.168.1.50:8080/stream' (a host-side MJPEG stream such as ustreamer; under QEMU user networking the host is typically at 10.0.2.2). They appear in webcam_list alongside local nodes and work directly with webcam_info/snapshot/clip at the stream's native resolution."
 tags:
   - webcam
   - camera

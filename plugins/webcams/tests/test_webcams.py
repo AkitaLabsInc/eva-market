@@ -420,3 +420,67 @@ def test_cli_list_status_and_snapshot(monkeypatch, tmp_path):
         assert bad.status == 1
         root = host.run_command("webcam", {})
         assert "eva webcam clip" in root.text
+
+
+@pytest.mark.parametrize("good", [
+    "url:http://192.168.1.50:8080/stream",
+    "url:https://camera.example.com/feed",
+    "url:http://10.0.2.2:8080/stream?width=1280",
+])
+def test_validate_device_accepts_network_url(good):
+    core = submodule("core")
+    assert core.validate_device(good) == good
+
+
+@pytest.mark.parametrize("bad", [
+    "url:http://user:pass@192.168.1.50/stream",
+    "url:ftp://192.168.1.50/stream",
+    "url:http://192.168.1.50:99999/stream",
+    "url:http://192.168.1.50/stream;rm",
+    "url:",
+    "http://192.168.1.50/stream",
+])
+def test_validate_device_rejects_bad_network_url(bad):
+    core = submodule("core")
+    with pytest.raises(core.WebcamError):
+        core.validate_device(bad)
+
+
+def test_input_args_network_url():
+    core = submodule("core")
+    assert core.input_args("url:http://192.168.1.50:8080/stream", platform_str="linux") == \
+        ["-i", "http://192.168.1.50:8080/stream"]
+    # size is ignored for network streams (native resolution)
+    assert core.input_args("url:http://192.168.1.50:8080/stream", "1280x720",
+                           platform_str="netbsd11") == ["-i", "http://192.168.1.50:8080/stream"]
+
+
+def test_snapshot_from_network_url(monkeypatch, tmp_path):
+    core, runner, services = _fake_env(monkeypatch, tmp_path)
+    result = submodule("tools").snapshot(
+        services, submodule("tools").WebcamSnapshotParams(
+            device="url:http://192.168.1.50:8080/stream"))
+    assert result["kind"] == "snapshot"
+    assert result["device"] == "url:http://192.168.1.50:8080/stream"
+    joined = [" ".join(call) for call in runner.calls]
+    assert any("http://192.168.1.50:8080/stream" in call for call in joined)
+    assert not any("-video_size" in call for call in joined)
+
+
+def test_list_includes_configured_network_sources(monkeypatch, tmp_path):
+    from hermes_sdk.testing import FakeServices
+    core = submodule("core")
+    runner = FakeRunner()
+    monkeypatch.setattr(core, "run", runner)
+    monkeypatch.setattr(core, "_which",
+                        lambda name: f"/usr/bin/{name}" if name in ("ffmpeg", "v4l2-ctl") else None)
+    monkeypatch.setattr(core, "_video_nodes", lambda: ["/dev/video0"])
+    services = FakeServices(
+        profile_home=tmp_path,
+        settings={"sources": ["url:http://192.168.1.50:8080/stream", "bogus device!!"]},
+    ).to_services()
+    result = submodule("tools").list_devices(services)
+    devices = {d["device"]: d for d in result["devices"]}
+    entry = devices.get("url:http://192.168.1.50:8080/stream")
+    assert entry is not None and entry["backend"] == "network" and entry["name"] == "network stream"
+    assert any("invalid sources setting" in note for note in result["notes"])

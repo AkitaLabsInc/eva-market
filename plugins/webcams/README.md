@@ -90,6 +90,34 @@ the resulting node. Until both exist, `webcam_list` reports the raw nodes and
 `webcam_status` reports `backend_available` from the build; captures fail with a
 clear ffmpeg error instead of fabricated frames.
 
+## Network camera sources (host-side webcam → guest VM)
+
+When the camera lives on another machine — the classic case is a desktop Linux
+host running a QEMU/BSD guest with no USB passthrough — stream it from the host
+and reference it here in the explicit `url:` device form:
+
+```bash
+# on the host (e.g. CachyOS with the webcam on /dev/video0):
+sudo pacman -S ustreamer
+sudo ustreamer --device=/dev/video0 --resolution=1280x720 --quality=80 \
+               --host=0.0.0.0 --port=8080
+```
+
+```bash
+# in Eva (settings.sources, or inline as a device string):
+eva config set --force plugins.entries.webcams.settings.sources '["url:http://<host>:8080/stream"]'
+eva webcam list                                   # the stream appears as "network stream"
+eva webcam snapshot 'url:http://<host>:8080/stream'
+```
+
+Under QEMU user networking the host is reachable from the guest at its default
+gateway address (10.0.2.2). Raw scheme URLs without the `url:` prefix stay
+rejected; only the explicit form validates (http/https, no credentials, sane
+port). Network sources capture at the stream's native resolution — the `size`
+option is a local-device hint and is ignored for them. Bind the host streamer to
+an interface your firewall allows only from the VM segment; it serves anyone who
+can reach the port.
+
 ## Feeding camera-gateway (the frame pipeline)
 
 `webcams` does not edit camera-gateway. The clean handoff is its existing **`file`**
