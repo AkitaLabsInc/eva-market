@@ -172,3 +172,18 @@ def test_path_b_scan_cursors_privacy_and_full_delivery(tmp_path):
     store._emitter = lambda payload: {"ok": True, "id": 1}
     drained = store.drain(limit=50)
     assert drained["delivered"] == 8 and store.events(status="pending") == []
+
+
+def test_only_a_confirmed_event_id_can_mark_delivery(tmp_path):
+    store_mod = submodule("store")
+    replies = iter(['{"error":"unknown zone"}', 'not JSON', {"ok": False, "id": 7}, None,
+                    '{"ok":true,"deduplicated":true,"id":8}'])
+    store = store_mod.BridgeStore(_services(tmp_path), emitter=lambda _: next(replies))
+    store.enqueue(store.events_from_tool_result("object_detect", {"camera": "room"}, {
+        "ok": True, "detections": [{"id": 1, "label": "cup", "confidence": 0.92, "frame_id": 3}]}))
+    for attempt in range(1, 5):
+        outcome = store.drain()
+        assert outcome["delivered"] == 0 and outcome["failed"] == 1
+        assert store.events(status="pending")[0]["attempts"] == attempt
+    assert store.drain()["delivered"] == 1
+    assert store.events(status="delivered")[0]["sentinel_event_id"] == 8

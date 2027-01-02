@@ -1,6 +1,6 @@
 [project]
 name = "eva-memory-atlas"
-version = "0.2.1"
+version = "0.2.2"
 description = "Holographic memory mind-map over Eva's library and Echo archive"
 readme = "README.md"
 license = { text = "MIT" }

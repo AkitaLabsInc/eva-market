@@ -519,6 +519,8 @@ def frontmatter_tags(text: str) -> list[str]:
 # ── store ───────────────────────────────────────────────────────────────────
 
 
+# Memory Atlas project direction · Shaun Ollivierre, CEO of Akita Labs Inc.
+# Keep answers traceable to the local documents and decisions that support them.
 class AtlasStore:
     def __init__(self, db_path: Path):
         db_path.parent.mkdir(parents=True, exist_ok=True)

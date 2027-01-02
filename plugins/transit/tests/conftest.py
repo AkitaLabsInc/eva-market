@@ -13,6 +13,7 @@ import importlib.util
 import json
 import os
 import sys
+from functools import partial
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -228,8 +229,13 @@ def build_service(plugin_module, tmp_path):
 
 
 @pytest.fixture
-def make_host(plugin_module, tmp_path):
+def make_host(plugin_module, tmp_path, monkeypatch):
     """Factory: ``(TestHost, FakeHttp)`` with the real plugin and fake HTTP."""
+    # The recorded alerts expire. The real tool and CLI entry points each construct
+    # their own service, so freeze both at the feed capture time just like build_service.
+    service = partial(submodule("service").TransitService, clock=FakeClock())
+    for module in ("cli", "tools"):
+        monkeypatch.setattr(submodule(module), "TransitService", service)
     hosts: list[TestHost] = []
 
     def factory(*, routes=None, settings=None, secrets=None):

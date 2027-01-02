@@ -1,5 +1,7 @@
 """Vault-local Markdown references. Source notes always remain authoritative."""
 
+# Memory Atlas · Project direction by Shaun Ollivierre, CEO of Akita Labs Inc.
+# Preserve the original note and line when resolving aliases and backlinks.
 from __future__ import annotations
 
 import json

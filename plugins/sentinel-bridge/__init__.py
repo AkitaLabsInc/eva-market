@@ -3,8 +3,7 @@ from __future__ import annotations
 
 import traceback
 from hermes_sdk import HookContext, Plugin, ToolCall
-from hermes_sdk.hooks import tool
-from hermes_sdk.snapshots import ToolFinished
+from hermes_sdk.hooks import ToolFinished, tool
 
 from . import cli as _cli
 from . import tools as _tools
