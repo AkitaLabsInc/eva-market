@@ -1,15 +1,7 @@
-"""Memory Atlas for Eva — a holographic mind-map over the library and Eva Echo.
+"""Memory Atlas for Eva maps a profile’s library and optional Echo archive.
 
-Files (markdown, text, HTML, Office/OpenDocument, EPUB, PDF, images via OCR
-when tesseract exists) are extracted to editable text, chunked, and linked
-into a graph with entity nodes, exact dedupe and near-duplicate flagging.
-Clusters get stable 3D coordinates on a sphere. Recall fuses four channels
-— FTS5 keyword, entity/alias, graph-walk neighbours, recency — with
-reciprocal-rank fusion, behind a precache layer that ingest invalidates.
-
-Tools (toolset ``memory_atlas``): atlas_search, atlas_node, atlas_ingest,
-atlas_stats, atlas_map, atlas_precache.  CLI: ``eva atlas ...``.
-Complements Eva Echo (``archive_*``): Echo stores; Atlas maps and recalls.
+The memory_atlas toolset exposes ingest, search, node, map, stats, precache,
+path and export. The CLI also supports viz, merge and conflicts.
 """
 
 from __future__ import annotations
@@ -32,7 +24,7 @@ def _available(services: Services) -> bool:
 
 @plugin.tool(toolset=TOOLSET, available=_available, emoji="🗺️", summary="Atlas recall")
 def atlas_search(ctx: ToolCall, args: _t.SearchParams) -> object:
-    """Recall from the holographic memory map: FTS + entity + graph-walk + recency channels, fused."""
+    """Find current evidence using keywords, TF-IDF similarity, aliases, graph neighbours and recency."""
     return _t.search(ctx.services, args.model_dump(exclude_none=True))
 
 
@@ -44,10 +36,10 @@ def atlas_node(ctx: ToolCall, args: _t.NodeParams) -> object:
 
 @plugin.tool(toolset=TOOLSET, available=_available, emoji="🗺️", summary="Ingest library into atlas")
 def atlas_ingest(ctx: ToolCall, args: _t.IngestParams) -> object:
-    """Extract library files to text, chunk, link entities, dedupe, lay out clusters and precache.
+    """Refresh files, chunks, entity links, clusters and caches for the selected roots.
 
-    Imports Eva Echo archive notes by default (settings.include_archive);
-    extra roots extend the configured library roots for this run.
+    Imports Eva Echo notes and version history by default (settings.include_archive).
+    Extra roots extend the configured library roots for this run.
     """
     return _t.ingest(ctx.services, args.model_dump(exclude_none=True))
 

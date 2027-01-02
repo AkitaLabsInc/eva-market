@@ -43,10 +43,10 @@ def _roots(services, extra: list[str] | None) -> list[Path]:
     raw = _get(services, "roots", [])
     if isinstance(raw, str):
         raw = [raw]
-    for item in raw or []:
-        roots.append(Path(str(item)).expanduser())
-    for item in extra or []:
-        roots.append(Path(str(item)).expanduser())
+    for item in [*(raw or []), *(extra or [])]:
+        if not isinstance(item, str) or not item.strip():
+            raise AtlasError("Each library root must be a nonempty path")
+        roots.append(Path(item).expanduser().absolute())
     if not roots:
         home = profile_home(services)
         for candidate in (home / "memories", home / "library", Path("/root/Documents")):
@@ -71,20 +71,25 @@ def ingest(services, *, roots: list[str] | None = None, include_archive: bool | 
         root_paths = _roots(services, roots)
         result: dict[str, Any] = {"roots": [str(p) for p in root_paths]}
         if do_archive:
-            result["archive"] = core.ingest_archive_db(
-                store, profile_home(services) / "memories" / "archive.db")
-            result["facts"] = core.ingest_archive_facts(
-                store, profile_home(services) / "memories" / "archive.db")
+            snapshot = core.sync_archive(store, store.db_path.with_name("archive.db"), finalize=False)
+            result.update(archive=snapshot["archive"], facts=snapshot["facts"])
         result.update(core.ingest_tree(
-            store, root_paths, chunk_size=chunk_chars, max_bytes=max_mb * 1024 * 1024))
-        result["hygiene"] = core.cleanup_entities(store)
-        result["merged_entities"] = core.merge_entities(store)
-        result["conflicts"] = len(core.find_conflicts(store))
-        result["layout"] = core.layout(store)
+            store, root_paths, chunk_size=chunk_chars, max_bytes=max_mb * 1024 * 1024, finalize=False))
+        summary = store.get_cache("graph_summary")
+        if summary is None:
+            with store.batch():
+                result["hygiene"] = core.cleanup_entities(store, finalize=False)
+                result["merged_entities"] = core.merge_entities(store, finalize=False)
+                result["token_edges"] = core.link_shared_tokens(store)
+                summary = {"layout": core.layout(store), "pagerank": core.compute_pagerank(store),
+                           "conflicts": len(core.find_conflicts(store))}
+                store.set_cache("graph_summary", summary)
+        else:
+            result.update(hygiene={"removed": 0}, merged_entities={"merged": 0, "groups": []})
+        result.update(summary)
         result["vectors"] = core.ensure_vectors(store)
-        result["pagerank"] = core.compute_pagerank(store)
         if precache_after:
-            result["precache"] = core.precache(store)
+            result["precache"] = store.get_cache("pack_summary") or core.precache(store)
         result["stats"] = store.stats()
         return result
     finally:
@@ -110,6 +115,10 @@ def node(services, ref: str) -> dict[str, Any]:
             "id": found["id"], "kind": found["kind"], "title": found["title"],
             "tags": found["tags"], "source_path": found["source_path"],
             "cluster": found["cluster"], "position": [found["x"], found["y"], found["z"]],
+            "span": [found["span_start"], found["span_end"]],
+            "page_start": found["page_start"], "page_end": found["page_end"],
+            "historical": bool(found["historical"]), "trust": found["trust"], "origin": found["origin"],
+            "valid_from": found["valid_from"], "valid_to": found["valid_to"],
             "body_excerpt": " ".join(body[:1500].split()),
             "neighbours": store.neighbours(found["id"], limit=25),
         }

@@ -24,6 +24,7 @@ def register(plugin) -> None:
     def atlas_root(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         return CliResult(
             "Use: eva atlas ingest [--root PATH ...] | search <query> | node <ref> | map | stats | precache\n"
+            "     eva atlas path <start> <end> | export | viz | merge | conflicts\n"
             "Settings: plugins.entries.memory-atlas.settings (roots, chunk_chars, max_file_mb, include_archive)"
         )
 
@@ -31,14 +32,15 @@ def register(plugin) -> None:
         "atlas ingest",
         "Extract text from library files, link entities/tokens, lay out clusters, precache",
         arguments=(
-            CliArgument("--root", "Extra file or directory root (comma-separated for several)"),
+            CliArgument("--root", "Extra file or directory root (repeat or use commas)", repeat=True),
             CliArgument("--no-archive", "Skip importing Eva Echo archive notes", flag=True),
             CliArgument("--json", "Machine-readable output", flag=True),
         ),
     )
     def atlas_ingest(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         roots: list[str] = []
-        for item in args.get("root") or []:
+        supplied = args.get("root") or ()
+        for item in (supplied,) if isinstance(supplied, str) else supplied:
             roots.extend(p.strip() for p in str(item).split(",") if p.strip())
         try:
             row = svc.ingest(ctx.services, roots=roots or None,
@@ -53,14 +55,14 @@ def register(plugin) -> None:
             f"{st.get('entities', 0)} entities), {st.get('edges', 0)} edges, {st.get('clusters', 0)} clusters",
         ]
         if row.get("needs_ocr"):
-            lines.append(f"  needs OCR (no tesseract): {len(row['needs_ocr'])} file(s)")
+            lines.append(f"  needs OCR (no text extracted): {len(row['needs_ocr'])} file(s)")
         if row.get("errors"):
             lines.append(f"  errors: {len(row['errors'])} (see --json)")
         return CliResult("\n".join(lines))
 
     @plugin.cli_command(
         "atlas search",
-        "Multichannel recall: FTS + entity + graph-walk + recency, fused",
+        "Multichannel recall: FTS + vector + entity + graph-walk + recency, fused",
         arguments=(
             CliArgument("query", "What to recall"),
             CliArgument("--limit", "Maximum results", kind=int),

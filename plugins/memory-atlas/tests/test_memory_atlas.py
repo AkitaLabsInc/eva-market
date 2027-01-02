@@ -6,8 +6,10 @@ import importlib
 import importlib.util
 import json
 import sqlite3
+import subprocess
 import sys
 import zipfile
+from contextlib import closing
 from pathlib import Path
 
 from hermes_sdk.testing import FakeServices, TestHost
@@ -203,6 +205,12 @@ def test_service_cli_and_tools(monkeypatch, tmp_path):
         assert tool["stats"]["clusters"] >= 1
         precached = host.call_tool("atlas_precache", {})
         assert precached["packed"] >= 6
+        assert host.call_tool("atlas_ingest", {})["unchanged"] == 6
+        assert host.call_tool("atlas_search", {"query": "precache", "limit": 1})["results"][0]["id"]
+        assert host.call_tool("atlas_node", {"ref": "atlas-plan"})["kind"] == "file"
+        assert len(host.call_tool("atlas_map", {"limit": 2})["points"]) == 2
+        assert host.call_tool("atlas_path", {"start": "atlas-plan", "end": "echo-notes"})["length"] > 0
+        assert Path(host.call_tool("atlas_export", {})["index"]).exists()
 
 
 def test_incremental_ingest_and_purge(monkeypatch, tmp_path):
@@ -394,18 +402,262 @@ def test_merge_entities_folds_variants(monkeypatch, tmp_path):
     store.close()
 
 
-def test_ocr_fallback_reads_text_from_image(tmp_path):
+def test_ocr_fallback_reads_text_from_image(tmp_path, monkeypatch):
+    import pytest
+
     core = _sub("atlas_core")
     which = core.shutil.which
-    if not (which("gocr") and which("pbmtext") and which("pnmtopng") and which("anytopnm")):
-        import pytest
-        pytest.skip("netpbm/gocr not installed")
-    import subprocess
+    if not all(which(name) for name in ("pbmtext", "pnmtopng", "anytopnm")):
+        pytest.skip("netpbm not installed")
+    if which("gocr"):
+        font = "fixed"
+    elif which("ocrad") and which("pamenlarge"):
+        font = "bdf"
+    else:
+        pytest.skip("install gocr or ocrad with pamenlarge")
+    # Exercise the portable fallback even on hosts that already have Tesseract.
+    monkeypatch.setattr(core.shutil, "which", lambda name: None if name == "tesseract" else which(name))
+    bitmap = subprocess.check_output(["pbmtext", "-builtin", font, "-space", "4", "ATLAS OCR 2027"])
+    if font == "bdf":
+        bitmap = subprocess.check_output(["pamenlarge", "3"], input=bitmap)
     png = tmp_path / "sample.png"
-    with open(png, "wb") as out:
-        subprocess.run("pbmtext -builtin fixed -space 4 'ATLAS OCR 2027' | pnmtopng", shell=True,
-                       stdout=out, check=True)
+    png.write_bytes(subprocess.check_output(["pnmtopng"], input=bitmap))
     text, status = core.extract_text(png)
     assert status == "ok"
     assert "ATLAS" in text.upper() and "2027" in text
     assert len(text.split()) >= 2
+
+
+def test_cache_honors_limit_and_query_and_does_not_recall_noise(tmp_path):
+    core = _sub("atlas_core")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        for index in range(4):
+            core.ingest_text(store, title=f"Gate {index}", text=f"boarding pass {index}")
+        assert len(core.search(store, "boarding", limit=1)["results"]) == 1
+        assert len(core.search(store, "boarding", limit=3)["results"]) == 3
+        assert core.search(store, "BOARDING", limit=3)["query"] == "BOARDING"
+        for query in ("   ", "??", "the and"):
+            assert core.search(store, query)["results"] == []
+
+
+def test_incremental_replaces_all_evidence_and_handles_empty_roots(tmp_path):
+    core = _sub("atlas_core")
+    lib = tmp_path / "library"
+    lib.mkdir()
+    source = lib / "guide.md"
+    source.write_text("[[Amber City]] " + "airport " * 500 + "retiredphrase")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_tree(store, [lib])
+        assert core.search(store, "retiredphrase")["results"]
+        source.write_text("new material")
+        core.ingest_tree(store, [lib])
+        assert not core.search(store, "retiredphrase")["results"]
+        assert store.stats()["chunks"] == 0
+        assert not store.resolve("Amber City")
+        source.unlink()
+        assert core.ingest_tree(store, [lib])["purged"] > 0
+        assert store.stats()["files"] == 0
+
+
+def test_index_uses_actual_entity_ids_and_rechecks_sha(tmp_path):
+    import os
+
+    core = _sub("atlas_core")
+    lib = tmp_path / "library"
+    lib.mkdir()
+    source = lib / "guide.md"
+    source.write_text("see [[Amber City]] in summer")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_tree(store, [lib])
+        entity = store.resolve("amber city")
+        assert entity["title"] == "Amber City"
+        assert store.stats()["entities"] == 1
+        assert store.neighbours(entity["id"])[0]["title"] == "guide"
+        before = source.stat()
+        source.write_text("see [[Amber City]] in winter")
+        os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert core.ingest_tree(store, [lib])["ingested"] == 1
+        assert "winter" in store.resolve("guide")["body"]
+
+
+def test_ocr_retry_and_scope_of_purge(tmp_path, monkeypatch):
+    core = _sub("atlas_core")
+    first, other = tmp_path / "first", tmp_path / "other"
+    first.mkdir()
+    other.mkdir()
+    photo = first / "photo.png"
+    photo.write_bytes(b"placeholder")
+    book = other / "book.md"
+    book.write_text("keep this book")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        monkeypatch.setattr(core, "_ocr_image", lambda path: ("", "needs_ocr"))
+        assert core.ingest_tree(store, [first, other])["needs_ocr"] == [str(photo)]
+        book.unlink()
+        monkeypatch.setattr(core, "_ocr_image", lambda path: ("fruit basket", "ok"))
+        core.ingest_tree(store, [first])
+        assert store.resolve("photo")["body"] == "fruit basket"
+        assert store.resolve("book")
+
+
+def test_echo_rowids_aliases_independent_slots_and_closed_versions(tmp_path):
+    core = _sub("atlas_core")
+    svc = _sub("atlas_service")
+    home = tmp_path / "Eva #1"
+    db = home / "memories" / "archive.db"
+    db.parent.mkdir(parents=True)
+    services = _services(home, include_archive=True, roots=[str(home / "library")])
+    with closing(sqlite3.connect(db)) as conn:
+        conn.executescript("""
+            CREATE TABLE entries(title TEXT,body TEXT,tags TEXT,sha TEXT);
+            CREATE TABLE keywords(note INTEGER,keyword TEXT,term TEXT);
+            CREATE TABLE slots(slot TEXT PRIMARY KEY,note INTEGER);
+            CREATE TABLE facts(slot TEXT, version INT, note INT, title TEXT, body TEXT, tags TEXT,
+                               sha TEXT, trust REAL, origin TEXT, valid_from INT, valid_to INT);
+            INSERT INTO entries VALUES ('Launch', 'We fly Wednesday', 'travel', 'same');
+            INSERT INTO entries VALUES ('Launch', 'We fly Wednesday', 'travel', 'same');
+            INSERT INTO keywords VALUES (1,'itinerary','itinerary'), (1,'schedule','schedule');
+            INSERT INTO slots VALUES ('north',1), ('south',2);
+            INSERT INTO facts VALUES ('north',1,1,'Launch','We fly Wednesday','travel','same',0.9,'said',10,NULL);
+            INSERT INTO facts VALUES ('south',1,2,'Launch','We fly Wednesday','travel','same',0.4,'said',10,NULL);
+        """)
+        svc.ingest(services)
+        with closing(svc.open_store(services)) as store:
+            assert store.stats()["notes"] == 2
+            assert store.resolve("schedule") and store.resolve("itinerary")
+            assert sorted(row[0] for row in store.conn.execute(
+                "SELECT trust FROM nodes WHERE kind='note'")) == [0.4, 0.9]
+        with closing(svc.open_store(services)) as store:
+            core.ingest_archive_db(store, db)
+            core.ingest_archive_facts(store, db)
+            assert store.stats()["notes"] == 2
+        conn.executescript("""
+            DELETE FROM entries;
+            DELETE FROM keywords;
+            DELETE FROM slots;
+            UPDATE facts SET valid_to=11;
+        """)
+        svc.ingest(services)
+        assert not svc.search(services, "Wednesday")["results"]
+        with closing(svc.open_store(services)) as store:
+            assert store.stats()["notes"] == 2
+            assert not store.resolve("itinerary")
+
+
+def test_exact_spans_preserve_whitespace_and_search_page_provenance(tmp_path):
+    core = _sub("atlas_core")
+    body = "--- page 1 ---\n" + ("part one.  " * 45) + "\n\n\n\n--- page 2 ---\n" + "zodiac " * 75
+    spans = core.chunk_text_spans(body, size=300)
+    assert all(body[start:end] == chunk for chunk, start, end in spans)
+    assert len(spans) < 12
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_text(store, title="slides", text=body, chunk_size=300)
+        hit = next(r for r in core.search(store, "zodiac")["results"] if r["kind"] == "chunk")
+        assert hit["page_end"] == 2
+        assert "zodiac" in hit["snippet"]
+
+
+def test_cli_keeps_complete_roots_and_supports_repetition(tmp_path, monkeypatch):
+    svc = _sub("atlas_service")
+    received = []
+    monkeypatch.setattr(svc, "ingest", lambda services, **kw: received.append(kw) or {})
+    with TestHost(_plugin().plugin, services=_services(tmp_path), plugin_id=PLUGIN_ID) as host:
+        host.run_command("atlas ingest", ["--root", "/one path", "--root", "/two,/three", "--no-archive"])
+    assert received == [{"roots": ["/one path", "/two", "/three"], "include_archive": False}]
+
+
+def test_same_name_files_and_index_survive_vault_export(tmp_path):
+    core = _sub("atlas_core")
+    out = tmp_path / "vault"
+    out.mkdir()
+    original = out / "index.md"
+    original.write_text("important index")
+    for sub in ("north", "south"):
+        (tmp_path / sub).mkdir()
+        (tmp_path / sub / "plan.md").write_text(f"route to {sub}")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_tree(store, [tmp_path])
+        export = core.export_obsidian(store, out)
+        assert original.read_text() == "important index"
+        files = sorted(out.glob("*.md"))
+        assert len(files) == export["exported"] + 2
+        index = Path(export["index"]).read_text()
+        assert all(f"[[{p.stem}]]" in index for p in files if "atlas_id:" in p.read_text())
+        core.export_obsidian(store, out)
+        assert files == sorted(out.glob("*.md"))
+
+
+def test_spreadsheet_values_and_nested_document_text(tmp_path):
+    core = _sub("atlas_core")
+    cases = [
+        ("book.xlsx", {
+            "xl/sharedStrings.xml": "<sst><si><t>London</t></si><si><t>Paris</t></si></sst>",
+            "xl/worksheets/sheet1.xml": '<worksheet><row><c t="s"><v>1</v></c><c><v>12500</v></c></row></worksheet>',
+        }, ["Paris", "12500"]),
+        ("file.odt", {"content.xml": "<doc><p>Review <span>Thursday</span> morning</p></doc>"},
+         ["Thursday", "morning"]),
+        ("novel.epub", {"text.xhtml": "<html><body><h1>Harbour</h1><p>Visit <b>Dover</b> first</p></body></html>"},
+         ["Harbour", "Dover", "first"]),
+    ]
+    for filename, members, words in cases:
+        path = tmp_path / filename
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, xml in members.items():
+                archive.writestr(name, xml)
+        text, status = core.extract_text(path)
+        assert status == "ok" and all(w in text for w in words), (filename, text)
+
+
+def test_failed_replacement_keeps_previous_document_and_cache(tmp_path, monkeypatch):
+    core = _sub("atlas_core")
+    source = tmp_path / "guide.md"
+    source.write_text("original itinerary")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_tree(store, [source])
+        previous = core.search(store, "itinerary")
+        assert previous["results"]
+        source.write_text("replacement " * 200)
+
+        def fail(*args):
+            raise core.AtlasError("interrupted during graph update")
+
+        monkeypatch.setattr(store, "add_edge", fail)
+        assert core.ingest_tree(store, [source])["errors"]
+        assert previous == core.search(store, "itinerary")
+        assert store.resolve("guide")["body"] == "original itinerary"
+
+
+def test_search_handles_short_labels_and_unicode_and_weights_each_channel_once(tmp_path):
+    core = _sub("atlas_core")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_text(store, title="route", text="Q2 conference in 東京")
+        for query in ("Q2", "東京", "conference"):
+            hit = core.search(store, query)["results"][0]
+            assert hit["title"] == "route" and "fts" in hit["channels"]
+        assert hit["channels"] == ["fts", "vector", "recent"]
+        assert hit["score"] == round((3 + 0.5 + 0.25) / 61, 6)
+
+
+def test_default_scan_excludes_echo_working_files_even_after_upgrade(tmp_path):
+    svc = _sub("atlas_service")
+    core = _sub("atlas_core")
+    mem = tmp_path / "memories"
+    mem.mkdir()
+    reports = ["archive-curator.md", "memory-eval.md", ".distill-state.json"]
+    for name in [*reports, "travel.md"]:
+        (mem / name).write_text("draftproposal" if name in reports else "itinerary")
+    services = _services(tmp_path, roots=[str(mem)])
+    with closing(svc.open_store(services)) as store:
+        core.ingest_file(store, mem / reports[0])
+        assert core.search(store, "draftproposal")["results"]
+    assert svc.ingest(services)["stats"]["files"] == 1
+    assert not svc.search(services, "draftproposal")["results"]
+    assert svc.search(services, "itinerary")["results"]
+
+
+def test_unrelated_vector_cannot_resurrect_a_removed_query(tmp_path):
+    core = _sub("atlas_core")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_text(store, title="Orion (v2)", text="launch date June 15")
+        # Regression from a real upgrade. This unrelated word shares a vector bucket.
+        assert not core.search(store, "earlierterm")["results"]
+        assert "vector" in core.search(store, "launch date")["results"][0]["channels"]

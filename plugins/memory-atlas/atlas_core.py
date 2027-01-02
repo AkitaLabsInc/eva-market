@@ -1,33 +1,15 @@
-"""Memory Atlas core: a holographic graph layer over Eva's library and archive.
+"""Local extraction, graph storage and recall for Memory Atlas.
 
-Layers, bottom to top:
-
-1. **Extract** — files become editable text: plain/markdown direct, HTML
-   stripped, Office/OpenDocument/EPUB documents unpacked from their zip XML,
-   PDFs through a best-effort stream extractor (real libraries preferred when
-   present), images through ``tesseract`` when available (otherwise recorded
-   as needing OCR, never silently dropped).
-2. **Chunk** — long texts split into overlapping chunks linked to their file.
-3. **Link** — entity nodes (capitalized phrases, [[wikilinks]], frontmatter
-   tags, archive keywords), exact-content dedupe, near-duplicate flagging via
-   token Jaccard, and rare-token co-occurrence edges between documents.
-4. **Layout** — union-find clusters placed deterministically on a sphere
-   (golden-angle spiral); every node gets stable x/y/z "holographic"
-   coordinates, so the map is explorable and diffs cleanly between runs.
-5. **Recall** — multichannel search: FTS5 keyword channel, entity/alias
-   channel, graph-walk channel (neighbours of the best seeds, decayed), and a
-   recency channel, fused with reciprocal-rank fusion.
-6. **Cache** — adjacency rebuilt at ingest; query results and per-node
-   context packs (title + neighbour titles) precached in sqlite and
-   invalidated whenever the graph changes.
-
-Storage is one sqlite file (``memories/atlas.db`` under the profile) using
-only the standard library.
+SQLite FTS5, hashed TF-IDF, entity aliases, graph neighbours and recency
+contribute to search. The active view excludes historical Echo evidence.
+The full graph remains available for explicit version and source inspection.
 """
 
 from __future__ import annotations
 
 import hashlib
+from bisect import bisect_right
+from contextlib import closing, contextmanager
 import html as html_lib
 import io
 import json
@@ -62,6 +44,8 @@ CREATE TABLE IF NOT EXISTS nodes (
 );
 CREATE INDEX IF NOT EXISTS nodes_sha ON nodes(sha);
 CREATE INDEX IF NOT EXISTS nodes_kind ON nodes(kind);
+CREATE INDEX IF NOT EXISTS nodes_source_path ON nodes(source_path);
+CREATE INDEX IF NOT EXISTS nodes_source_id ON nodes(source_id);
 CREATE TABLE IF NOT EXISTS edges (
   src TEXT NOT NULL, dst TEXT NOT NULL, kind TEXT NOT NULL,
   weight REAL NOT NULL DEFAULT 0.5,
@@ -72,6 +56,7 @@ CREATE INDEX IF NOT EXISTS edges_dst ON edges(dst);
 CREATE TABLE IF NOT EXISTS aliases (
   alias TEXT PRIMARY KEY, node_id TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS aliases_node ON aliases(node_id);
 CREATE TABLE IF NOT EXISTS cache (
   key TEXT PRIMARY KEY, payload TEXT NOT NULL, created_at REAL NOT NULL DEFAULT 0
 );
@@ -101,6 +86,9 @@ _STOP = set(
     "then than them they been also its it's not but all any each other more most such only "
     "when where which while about after before between through during without within".split()
 )
+# Generated Echo reports contain unreviewed suggestions and historical examples.
+_ECHO_REPORTS = {"archive-curator.md", "archive-inbox.jsonl", "memory-eval.md",
+                 "memory-eval-history.jsonl", ".distill-state.json"}
 _TEXT_SUFFIXES = {".txt", ".md", ".markdown", ".rst", ".json", ".csv", ".html", ".htm", ".log", ".text"}
 _ZIP_SUFFIXES = {".docx", ".odt", ".xlsx", ".pptx", ".epub"}
 _IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff"}
@@ -172,35 +160,59 @@ def _html_to_text(raw: str) -> str:
     return text
 
 
-def _zip_xml_text(data: bytes, suffix: str) -> str:
-    parts: list[str] = []
-    try:
-        archive = zipfile.ZipFile(io.BytesIO(data))
-    except zipfile.BadZipFile as exc:
-        raise AtlasError(f"corrupt zip-based document: {exc}") from exc
-    names = archive.namelist()
-    wanted = {
-        ".docx": [n for n in names if n.startswith("word/") and n.endswith(".xml") and "document" in n],
-        ".xlsx": [n for n in names if n.startswith("xl/sharedStrings") or (n.startswith("xl/worksheets/") and n.endswith(".xml"))],
-        ".pptx": [n for n in names if n.startswith("ppt/slides/slide") and n.endswith(".xml")],
-        ".odt": ["content.xml"] if "content.xml" in names else [],
-        ".epub": [n for n in names if n.endswith((".xhtml", ".html", ".htm"))],
-    }.get(suffix, [])
-    for name in wanted:
-        try:
-            root = ElementTree.fromstring(archive.read(name))
-        except Exception:
+def _sheet_text(archive: zipfile.ZipFile) -> str:
+    """Resolve cells through sharedStrings and retain inline text and cached numeric values."""
+    shared = []
+    if "xl/sharedStrings.xml" in archive.namelist():
+        table = ElementTree.fromstring(archive.read("xl/sharedStrings.xml"))
+        shared = ["".join(si.itertext()) for si in table.findall("{*}si")]
+    rows = []
+    for name in archive.namelist():
+        if not name.startswith("xl/worksheets/") or not name.endswith(".xml"):
             continue
-        chunks = []
-        for elem in root.iter():
-            if elem.tag.rsplit("}", 1)[-1] in ("t", "p") and elem.text:
-                chunks.append(elem.text)
-        text = " ".join(chunks)
-        if suffix in (".epub",):
-            text = _html_to_text(text)
-        if text.strip():
-            parts.append(text)
-    return "\n\n".join(parts)
+        sheet = ElementTree.fromstring(archive.read(name))
+        for row in sheet.iterfind(".//{*}row"):
+            values = []
+            for cell in row.findall("{*}c"):
+                value = cell.findtext("{*}v", default="")
+                if cell.get("t") == "s" and value.isdecimal():
+                    index = int(value)
+                    value = shared[index] if index < len(shared) else ""
+                elif cell.get("t") == "inlineStr":
+                    value = "".join(t.text or "" for t in cell.iterfind(".//{*}t"))
+                values.append(value)
+            if any(values):
+                rows.append("\t".join(values))
+    return "\n".join(rows)
+
+
+def _zip_xml_text(data: bytes, suffix: str) -> str:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            if suffix == ".xlsx":
+                return _sheet_text(archive)
+            names = archive.namelist()
+            wanted = {
+                ".docx": [n for n in names if n == "word/document.xml"],
+                ".pptx": [n for n in names if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)],
+                ".odt": ["content.xml"] if "content.xml" in names else [],
+                ".epub": [n for n in names if n.lower().endswith((".xhtml", ".html", ".htm"))],
+            }[suffix]
+            if suffix == ".pptx":
+                wanted.sort(key=lambda n: int(re.search(r"\d+", n)[0]))
+            parts = []
+            for name in wanted:
+                raw = archive.read(name)
+                if suffix == ".epub":
+                    parts.append(_html_to_text(raw.decode("utf-8", "replace")))
+                    continue
+                root = ElementTree.fromstring(raw)
+                for element in root.iter():
+                    if element.tag.rsplit("}", 1)[-1] in ("p", "h"):
+                        parts.append("".join(element.itertext()).strip())
+            return "\n".join(part for part in parts if part)
+    except (zipfile.BadZipFile, ElementTree.ParseError, RuntimeError) as exc:
+        raise AtlasError(f"cannot read {suffix} document: {exc}") from exc
 
 
 def _pdf_streams_text(data: bytes) -> str:
@@ -410,7 +422,10 @@ def extract_text(path: Path, *, max_bytes: int = 20 * 1024 * 1024) -> tuple[str,
         raise AtlasError(f"cannot stat {path}: {exc}") from exc
     if size > max_bytes:
         raise AtlasError(f"{path.name} is {size} bytes, over the {max_bytes}-byte ingest limit")
-    data = path.read_bytes()
+    return _extract(path, suffix, path.read_bytes())
+
+
+def _extract(path: Path, suffix: str, data: bytes) -> tuple[str, str]:
     if suffix in _TEXT_SUFFIXES:
         text = data.decode("utf-8", "replace")
         if suffix in (".html", ".htm"):
@@ -427,11 +442,11 @@ def extract_text(path: Path, *, max_bytes: int = 20 * 1024 * 1024) -> tuple[str,
 
 def chunk_text_spans(text: str, *, size: int = 1200, overlap: int = 200) -> list[tuple[str, int, int]]:
     """Chunk like :func:`chunk_text` but keep (start, end) character provenance."""
-    text = re.sub(r"\n{3,}", "\n\n", text).strip()
-    if not text:
+    if size < 1:
+        raise AtlasError("chunk size must be positive")
+    overlap = min(max(0, overlap), size // 3)
+    if not text.strip():
         return []
-    if len(text) <= size:
-        return [(text, 0, len(text))]
     chunks: list[tuple[str, int, int]] = []
     start = 0
     while start < len(text):
@@ -440,11 +455,15 @@ def chunk_text_spans(text: str, *, size: int = 1200, overlap: int = 200) -> list
             break_at = max(text.rfind("\n\n", start, end), text.rfind(". ", start, end))
             if break_at > start + size // 3:
                 end = break_at + 1
-        chunks.append((text[start:end].strip(), start, end))
+        raw = text[start:end]
+        chunk = raw.strip()
+        if chunk:
+            left = start + len(raw) - len(raw.lstrip())
+            chunks.append((chunk, left, left + len(chunk)))
         if end >= len(text):
             break
-        start = max(start + 1, end - overlap)
-    return [(c, s, e) for c, s, e in chunks if c]
+        start = end - min(overlap, (end - start) // 2)
+    return chunks
 
 
 def chunk_text(text: str, *, size: int = 1200, overlap: int = 200) -> list[str]:
@@ -511,8 +530,17 @@ class AtlasStore:
         self.db_path = db_path
         self.conn = sqlite3.connect(str(db_path))
         self.conn.row_factory = sqlite3.Row
+        self._batch_depth = 0
         self.conn.executescript(SCHEMA)
         self._migrate()
+        # Historical nodes are still inspectable by id, on the map and in conflict reports.
+        self.conn.execute("""
+            CREATE TEMP VIEW current_nodes AS
+            SELECT rowid AS rid, * FROM nodes n WHERE n.historical=0 AND
+              (n.kind!='entity' OR EXISTS (
+                 SELECT 1 FROM edges e JOIN nodes owner ON owner.id=e.src
+                 WHERE e.dst=n.id AND owner.historical=0 AND owner.kind!='entity'))
+        """)
         self.conn.commit()
 
     def _migrate(self) -> None:
@@ -528,10 +556,42 @@ class AtlasStore:
             "valid_to": "REAL NOT NULL DEFAULT 0",
             "page_start": "INTEGER NOT NULL DEFAULT 0",
             "page_end": "INTEGER NOT NULL DEFAULT 0",
+            "chunk_chars": "INTEGER NOT NULL DEFAULT 0",
+            "extraction": "TEXT NOT NULL DEFAULT ''",
+            "historical": "INTEGER NOT NULL DEFAULT 0",
+            "origin": "TEXT NOT NULL DEFAULT ''",
         }
         for name, decl in wanted.items():
             if name not in cols:
                 self.conn.execute(f"ALTER TABLE nodes ADD COLUMN {name} {decl}")
+
+        if "historical" not in cols:
+            self.conn.execute("UPDATE nodes SET historical=1 WHERE valid_to != 0")
+            self.conn.execute("DELETE FROM cache")
+
+    @contextmanager
+    def batch(self):
+        """Persist a whole document or Echo snapshot together, including cache invalidation."""
+        self.conn.execute("SAVEPOINT atlas_update")
+        self._batch_depth += 1
+        try:
+            yield
+        except BaseException:
+            self.conn.execute("ROLLBACK TO atlas_update")
+            raise
+        finally:
+            self._batch_depth -= 1
+            self.conn.execute("RELEASE atlas_update")
+
+    def remove_nodes(self, ids: Iterable[str]) -> int:
+        targets = [(node_id,) for node_id in ids]
+        if targets:
+            self.conn.executemany("DELETE FROM edges WHERE src=? OR dst=?", [(n, n) for n, in targets])
+            self.conn.executemany("DELETE FROM aliases WHERE node_id=?", targets)
+            self.conn.executemany("DELETE FROM vectors WHERE node_id=?", targets)
+            self.conn.executemany("DELETE FROM nodes WHERE id=?", targets)
+            self.invalidate_cache()
+        return len(targets)
 
     def close(self) -> None:
         self.conn.close()
@@ -572,14 +632,6 @@ class AtlasStore:
         if src == dst:
             return
         self.conn.execute(
-            "INSERT INTO nodes(id,kind,title) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING",
-            (src, "entity" if src.startswith("entity:") else "note", src.split(":", 1)[-1]),
-        )
-        self.conn.execute(
-            "INSERT INTO nodes(id,kind,title) VALUES (?,?,?) ON CONFLICT(id) DO NOTHING",
-            (dst, "entity" if dst.startswith("entity:") else "note", dst.split(":", 1)[-1]),
-        )
-        self.conn.execute(
             "INSERT INTO edges(src,dst,kind,weight) VALUES (?,?,?,?)"
             " ON CONFLICT(src,dst,kind) DO UPDATE SET weight=MAX(weight, excluded.weight)",
             (src, dst, kind, max(0.0, min(1.0, weight))))
@@ -592,11 +644,12 @@ class AtlasStore:
                 (alias, node_id))
 
     def commit(self) -> None:
-        self.conn.commit()
+        if not self._batch_depth:
+            self.conn.commit()
 
     def invalidate_cache(self) -> None:
         self.conn.execute("DELETE FROM cache")
-        self.conn.commit()
+        self.commit()
 
     def set_cache(self, key: str, payload: Any) -> None:
         self.conn.execute(
@@ -606,7 +659,12 @@ class AtlasStore:
 
     def get_cache(self, key: str) -> Any:
         row = self.conn.execute("SELECT payload FROM cache WHERE key = ?", (key,)).fetchone()
-        return json.loads(row["payload"]) if row else None
+        if row:
+            try:
+                return json.loads(row["payload"])
+            except (TypeError, ValueError):
+                return None
+        return None
 
     # -- reads ----------------------------------------------------------------
 
@@ -638,26 +696,22 @@ class AtlasStore:
             "SELECT * FROM nodes WHERE lower(title) LIKE ? LIMIT 5", (prefix + "%",)).fetchall()
         return dict(rows[0]) if len(rows) == 1 else None
 
-    def neighbours(self, node_id: str, *, limit: int = 50) -> list[dict[str, Any]]:
+    def neighbours(self, node_id: str, *, limit: int = 50, current: bool = False) -> list[dict[str, Any]]:
+        source = "current_nodes" if current else "nodes"
         rows = self.conn.execute(
-            "SELECT e.dst AS other, e.kind, e.weight, 'out' AS dir FROM edges e WHERE e.src=?"
-            " UNION ALL"
-            " SELECT e.src AS other, e.kind, e.weight, 'in' AS dir FROM edges e WHERE e.dst=?",
-            (node_id, node_id)).fetchall()
+            "SELECT n.id,n.title,n.kind AS node_kind,e.kind,e.weight,e.dir FROM ("
+            " SELECT dst AS other,kind,weight,'out' AS dir FROM edges WHERE src=? UNION ALL"
+            " SELECT src AS other,kind,weight,'in' AS dir FROM edges WHERE dst=?) AS e "
+            f"JOIN {source} n ON n.id=e.other ORDER BY e.weight DESC,n.id,e.kind",
+            (node_id, node_id))
         merged: dict[str, dict[str, Any]] = {}
         for row in rows:
-            entry = merged.setdefault(row["other"], {"id": row["other"], "edges": [], "weight": 0.0})
+            if len(merged) >= limit and row["id"] not in merged:
+                continue
+            entry = merged.setdefault(row["id"], {"id": row["id"], "title": row["title"],
+                                      "kind": row["node_kind"], "weight": row["weight"], "edges": []})
             entry["edges"].append({"kind": row["kind"], "dir": row["dir"], "weight": row["weight"]})
-            entry["weight"] = max(entry["weight"], row["weight"])
-        out = []
-        for node_id_, entry in merged.items():
-            node = self.node(node_id_)
-            if node:
-                entry["title"] = node["title"]
-                entry["kind"] = node["kind"]
-                out.append(entry)
-        out.sort(key=lambda e: -e["weight"])
-        return out[:limit]
+        return list(merged.values())
 
     def stats(self) -> dict[str, Any]:
         def count(sql):
@@ -736,10 +790,8 @@ def layout(store: AtlasStore) -> dict[str, Any]:
             store.conn.execute(
                 "UPDATE nodes SET cluster=?, x=?, y=?, z=?, updated_at=? WHERE id=?",
                 (cluster_idx, round(cx + ox, 4), round(cy + oy, 4), round(cz + oz, 4), now, node_id))
-    try:
-        store.conn.execute("INSERT INTO nodes_fts(nodes_fts) VALUES ('rebuild')")
-    except sqlite3.Error:
-        pass
+    # Title/body triggers maintain FTS. Coordinate-only writes need no index rebuild.
+    store.conn.execute("DELETE FROM cache WHERE key LIKE 'q:%' OR key LIKE 'ctx:%' OR key IN ('pack_summary','graph_summary')")
     store.commit()
     return {"clusters": len(ordered), "nodes": len(parent)}
 
@@ -749,86 +801,97 @@ def layout(store: AtlasStore) -> dict[str, Any]:
 
 def _entity_node(store: AtlasStore, name: str) -> str:
     key = name.strip().lower()
-    node_id = _node_id("entity", key)
-    if not store.node(node_id):
-        store.upsert_node(kind="entity", title=name.strip(), source_id=f"entity:{key}")
-        store.add_alias(key, node_id)
+    found = store.conn.execute(
+        "SELECT n.id,n.title,n.source_id FROM aliases a JOIN nodes n ON n.id=a.node_id WHERE a.alias=?",
+        (key,)).fetchone()
+    if found:
+        # Old builds linked a hash-shaped placeholder instead of the node they inserted.
+        if not found["source_id"] and found["title"] == found["id"].partition(":")[2]:
+            store.conn.execute("UPDATE nodes SET title=?,source_id=? WHERE id=?",
+                               (name.strip(), f"entity:{key}", found["id"]))
+        return found["id"]
+    node_id = store.upsert_node(kind="entity", title=name.strip(), source_id=f"entity:{key}")
+    store.add_alias(key, node_id)
     return node_id
 
 
-def _page_at(text: str, offset: int) -> int:
-    """1-based page number for a character offset, from '--- page N ---' markers (0 = unknown)."""
-    if "--- page " not in text:
-        return 0
-    page = 0
-    for match in re.finditer(r"--- page (\d+) ---", text[:offset]):
-        page = int(match.group(1))
-    return page
+def _add_mentions(store: AtlasStore, target: str, text: str) -> None:
+    for name in extract_entities(text):
+        store.add_edge(target, _entity_node(store, name), "mentions", 0.6)
 
 
 def ingest_text(store: AtlasStore, *, title: str, text: str, source_path: str = "",
                 source_id: str = "", kind: str = "file", tags: Iterable[str] = (),
                 chunk_size: int = 1200, file_sha: str = "", mtime: float = 0.0,
-                fsize: int = 0, valid_from: float = 0.0, valid_to: float = 0.0) -> dict[str, Any]:
-    """Insert one text as a node (chunked when long), link entities, flag near-duplicates.
-
-    Chunks carry their (start, end) character span so recall can cite the source location.
-    """
-    text = text.strip()
+                fsize: int = 0, valid_from: float = 0.0, valid_to: float = 0.0,
+                historical: bool = False, trust: float = 0.5, origin: str = "",
+                extraction: str = "ok") -> dict[str, Any]:
+    """Replace one document and its derived graph in a single SQLite transaction."""
     tag_list = list(tags) + frontmatter_tags(text)
-    node_id = store.upsert_node(kind=kind, title=title, body=text[:20000],
-                                source_path=source_path, source_id=source_id, tags=tag_list,
-                                span_start=0, span_end=len(text), file_sha=file_sha,
-                                mtime=mtime, fsize=fsize,
-                                valid_from=valid_from, valid_to=valid_to)
-    store.commit()
     spans = chunk_text_spans(text, size=chunk_size)
-    chunk_ids: list[str] = []
-    if len(spans) > 1:
-        for index, (chunk, start, end) in enumerate(spans):
-            cid = store.upsert_node(kind="chunk", title=f"{title} · part {index + 1}",
-                                    body=chunk, source_path=source_path,
-                                    source_id=f"{source_id}#chunk{index}",
-                                    span_start=start, span_end=end, file_sha=file_sha,
-                                    mtime=mtime, fsize=fsize,
-                                    page_start=_page_at(text, start),
-                                    page_end=_page_at(text, max(start, end - 1)))
-            store.add_edge(cid, node_id, "part_of", 0.9)
-            chunk_ids.append(cid)
-    search_target = chunk_ids[0] if chunk_ids else node_id
-    for name in extract_entities(text):
-        entity_id = _entity_node(store, name)
-        for target in (chunk_ids or [node_id]):
-            store.add_edge(target, entity_id, "mentions", 0.6)
-        store.add_alias(name, entity_id)
-    for tag in tag_list:
-        entity_id = _entity_node(store, tag)
-        store.add_edge(node_id, entity_id, "tagged", 0.7)
-    # Near-duplicate flag: high token overlap with another chunk/note.
-    mine = tokens(text)
-    if mine:
-        candidates = store.conn.execute(
-            "SELECT id,title,body FROM nodes WHERE kind IN ('chunk','note','file') AND id != ? LIMIT 400",
-            (node_id,)).fetchall()
-        for cand in candidates:
-            if jaccard(mine, tokens(cand["body"] or cand["title"])) >= 0.85:
-                store.add_edge(node_id, cand["id"], "near_duplicate", 0.85)
-    store.commit()
-    return {"node_id": node_id, "chunks": len(chunk_ids), "search_target": search_target,
+    pages = [(match.start(), int(match[1])) for match in re.finditer(r"--- page (\d+) ---", text)]
+
+    def page(offset: int) -> int:
+        index = bisect_right(pages, (offset, math.inf))
+        return pages[index - 1][1] if index else 0
+
+    def write(part_kind: str, label: str, body: str, sid: str, start: int, end: int) -> str:
+        nid = store.upsert_node(kind=part_kind, title=label, body=body, source_path=source_path,
+                                source_id=sid, tags=tag_list if part_kind != "chunk" else (),
+                                span_start=start, span_end=end, file_sha=file_sha,
+                                mtime=mtime, fsize=fsize, valid_from=valid_from,
+                                valid_to=valid_to, trust=trust, page_start=page(start),
+                                page_end=page(max(start, end - 1)))
+        store.conn.execute("UPDATE nodes SET historical=?,origin=?,chunk_chars=?,extraction=? WHERE id=?",
+                           (int(historical), origin, chunk_size, extraction, nid))
+        _add_mentions(store, nid, body)
+        return nid
+
+    with store.batch():
+        if source_path:
+            existing = store.conn.execute("SELECT id FROM nodes WHERE source_path=?", (source_path,))
+        elif source_id:
+            existing = store.conn.execute("SELECT id FROM nodes WHERE source_id=? OR "
+                                          "(kind='chunk' AND substr(source_id,1,?)=?)",
+                                          (source_id, len(source_id)+6, source_id+"#chunk"))
+        else:
+            existing = store.conn.execute("SELECT id FROM nodes WHERE title=? AND kind=? AND source_id='' "
+                                          "AND source_path=''", (title, kind))
+        store.remove_nodes(row[0] for row in existing)
+        node_id = write(kind, title, text[:20000], source_id, 0, len(text))
+        chunk_ids = []
+        if len(spans) > 1:
+            for index, (chunk, start, end) in enumerate(spans):
+                cid = write("chunk", f"{title} · part {index + 1}", chunk,
+                            f"{source_id}#chunk{index}", start, end)
+                store.add_edge(cid, node_id, "part_of", 0.9)
+                chunk_ids.append(cid)
+        for tag in tag_list:
+            if tag.strip():
+                store.add_edge(node_id, _entity_node(store, tag), "tagged", 0.7)
+        mine = tokens(text)
+        if mine and not historical:
+            for cand in store.conn.execute(
+                    "SELECT id,title,body FROM nodes WHERE kind IN ('note','file') AND id!=? "
+                    "AND historical=0 LIMIT 400", (node_id,)):
+                if jaccard(mine, tokens(cand["body"] or cand["title"])) >= 0.85:
+                    store.add_edge(node_id, cand["id"], "near_duplicate", 0.85)
+        store.invalidate_cache()
+    return {"node_id": node_id, "chunks": len(chunk_ids), "search_target": (chunk_ids or [node_id])[0],
             "chars": len(text)}
 
 
 def link_shared_tokens(store: AtlasStore, *, min_docs: int = 2, max_docs: int = 8,
                        per_node_cap: int = 12) -> int:
     """Edge documents that share rare tokens (2..8 documents), weighted by rarity."""
+    store.conn.execute("DELETE FROM edges WHERE kind='shares_token'")
     rows = store.conn.execute(
-        "SELECT id,title,body FROM nodes WHERE kind IN ('file','note','chunk')").fetchall()
-    doc_tokens: dict[str, set[str]] = {}
+        "SELECT id,substr(body,1,4000) AS body FROM nodes WHERE kind IN ('file','note','chunk') "
+        "AND historical=0 ORDER BY id")
     token_docs: dict[str, list[str]] = {}
     for row in rows:
         toks = tokens((row["body"] or "")[:4000])
-        doc_tokens[row["id"]] = toks
-        for tok in toks:
+        for tok in sorted(toks):
             token_docs.setdefault(tok, []).append(row["id"])
     edges_added = 0
     degree: dict[str, int] = {}
@@ -850,64 +913,86 @@ def link_shared_tokens(store: AtlasStore, *, min_docs: int = 2, max_docs: int = 
 
 def ingest_file(store: AtlasStore, path: Path, *, chunk_size: int = 1200,
                 max_bytes: int = 20 * 1024 * 1024, force: bool = False) -> dict[str, Any]:
-    stat = path.stat()
-    existing = store.conn.execute(
-        "SELECT id,file_sha,mtime,fsize FROM nodes WHERE kind='file' AND source_path=?",
-        (str(path),)).fetchone()
-    if (existing and not force and existing["mtime"] == stat.st_mtime
-            and existing["fsize"] == stat.st_size and existing["file_sha"]):
-        return {"path": str(path), "node_id": existing["id"], "status": "unchanged",
-                "skipped": True, "chunks": 0, "chars": 0, "search_target": existing["id"]}
-    raw_sha = hashlib.sha256()
     try:
-        with open(path, "rb") as handle:
-            for block in iter(lambda: handle.read(1 << 20), b""):
-                raw_sha.update(block)
+        stat = path.stat()
+        if stat.st_size > max_bytes:
+            raise AtlasError(f"{path.name} exceeds the {max_bytes}-byte ingest limit")
+        with path.open("rb") as stream:
+            data = stream.read(max_bytes + 1)
     except OSError as exc:
         raise AtlasError(f"cannot read {path}: {exc}") from exc
-    file_sha = raw_sha.hexdigest()
-    text, status = extract_text(path, max_bytes=max_bytes)
+    if len(data) > max_bytes:
+        raise AtlasError(f"{path.name} exceeds the {max_bytes}-byte ingest limit")
+    file_sha = hashlib.sha256(data).hexdigest()
+    existing = store.conn.execute(
+        "SELECT id,file_sha,chunk_chars,extraction FROM nodes WHERE kind='file' AND source_path=?",
+        (str(path),)).fetchone()
+    same = (existing and not force and existing["file_sha"] == file_sha
+            and existing["chunk_chars"] == chunk_size)
+    # An unavailable OCR engine may have been installed since the last run.
+    if same and existing["extraction"] != "needs_ocr":
+        status = existing["extraction"]
+        text = ""
+    else:
+        text, status = _extract(path, path.suffix.lower(), data)
+    if same and existing["extraction"] == status:
+        return {"path": str(path), "node_id": existing["id"], "status": status if status != "ok" else "unchanged",
+                "skipped": True, "chunks": 0, "chars": 0, "search_target": existing["id"]}
     result = ingest_text(store, title=path.stem or path.name, text=text,
                          source_path=str(path), source_id=str(path), kind="file",
-                         chunk_size=chunk_size, file_sha=file_sha,
+                         chunk_size=chunk_size, file_sha=file_sha, extraction=status,
                          mtime=stat.st_mtime, fsize=stat.st_size)
-    result.update({"path": str(path), "status": status})
+    result.update({"path": str(path), "status": status, "replaced": existing is not None})
     return result
 
 
-def purge_missing_files(store: AtlasStore, known_sources: Iterable[str]) -> int:
-    """Delete nodes (and their edges) for files that vanished from the library."""
-    keep = set(str(s) for s in known_sources)
-    rows = store.conn.execute(
-        "SELECT id,source_path FROM nodes WHERE kind IN ('file','chunk') AND source_path != ''").fetchall()
-    removed = 0
-    for row in rows:
-        source = row["source_path"]
-        if source and source not in keep and not os.path.exists(source):
-            node_id = row["id"]
-            store.conn.execute("DELETE FROM edges WHERE src=? OR dst=?", (node_id, node_id))
-            store.conn.execute("DELETE FROM aliases WHERE node_id=?", (node_id,))
-            store.conn.execute("DELETE FROM vectors WHERE node_id=?", (node_id,))
-            store.conn.execute("DELETE FROM nodes WHERE id=?", (node_id,))
-            removed += 1
-    if removed:
-        store.commit()
-    return removed
+def purge_missing_files(store: AtlasStore, known_sources: Iterable[str], *,
+                        roots: Iterable[Path] | None = None) -> int:
+    """Only purge confirmed deletions under roots scanned on this run."""
+    keep = set(known_sources)
+    reports = {str(store.db_path.absolute().parent / name) for name in _ECHO_REPORTS}
+    scope = None if roots is None else tuple(roots)
+    missing = []
+    for source, in store.conn.execute("SELECT DISTINCT source_path FROM nodes "
+                                      "WHERE kind IN ('file','chunk') AND source_path!=''"):
+        path = Path(source)
+        if source in keep or (scope is not None and not any(path.is_relative_to(r) for r in scope)):
+            continue
+        if source not in reports:
+            try:
+                path.stat()
+            except FileNotFoundError:
+                pass  # Confirmed deletion in the current scan.
+            except OSError:
+                continue
+            else:
+                continue
+        missing.extend(r[0] for r in store.conn.execute("SELECT id FROM nodes WHERE source_path=?", (source,)))
+    with store.batch():
+        return store.remove_nodes(missing)
 
 
 def ingest_tree(store: AtlasStore, roots: Iterable[Path], *, chunk_size: int = 1200,
                 max_bytes: int = 20 * 1024 * 1024, max_files: int = 2000,
-                incremental: bool = True) -> dict[str, Any]:
+                incremental: bool = True, finalize: bool = True) -> dict[str, Any]:
     files: list[Path] = []
     skipped: list[dict[str, str]] = []
+    scanned = []
+    reports = {store.db_path.absolute().parent / name for name in _ECHO_REPORTS}
+    seen = set()
     for root in roots:
+        root = root.absolute()
         if not root.exists():
             skipped.append({"path": str(root), "reason": "does not exist"})
             continue
+        scanned.append(root)
         candidates = [root] if root.is_file() else sorted(
             p for p in root.rglob("*") if p.is_file()
             and p.suffix.lower() in (_TEXT_SUFFIXES | _ZIP_SUFFIXES | _IMAGE_SUFFIXES | {".pdf"}))
         for candidate in candidates:
+            if candidate in seen or candidate in reports:
+                continue
+            seen.add(candidate)
             if len(files) >= max_files:
                 skipped.append({"path": str(candidate), "reason": "max_files reached"})
                 break
@@ -926,11 +1011,14 @@ def ingest_tree(store: AtlasStore, roots: Iterable[Path], *, chunk_size: int = 1
             errors.append({"path": str(path), "error": str(exc)})
         except Exception as exc:  # keep the sweep going
             errors.append({"path": str(path), "error": f"{type(exc).__name__}: {exc}"})
-    purged = purge_missing_files(store, [str(p) for p in files]) if files else 0
+    purged = purge_missing_files(store, map(str, files), roots=scanned)
     changed = [r for r in ingested if not r.get("skipped")]
-    linked = link_shared_tokens(store) if changed else 0
-    layout(store)
-    store.invalidate_cache()
+    linked = 0
+    if finalize and (changed or purged):
+        if purged or any(row.get("replaced") for row in changed):
+            cleanup_entities(store, finalize=False)
+        linked = link_shared_tokens(store)
+        layout(store)
     return {"files_seen": len(files), "ingested": len(changed), "unchanged": unchanged,
             "purged": purged, "token_edges": linked,
             "needs_ocr": [r["path"] for r in ingested if r.get("status") == "needs_ocr"],
@@ -938,34 +1026,127 @@ def ingest_tree(store: AtlasStore, roots: Iterable[Path], *, chunk_size: int = 1
             "skipped": skipped, "errors": errors}
 
 
-def ingest_archive_db(store: AtlasStore, db_path: Path) -> dict[str, Any]:
-    """Import Eva Echo's archive entries as note nodes (read-only on the archive)."""
+def _echo_rows(db_path: Path, entries: bool, facts: bool):
+    """Capture entries, keywords and version history from one read-only Echo snapshot."""
+    with closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.execute("BEGIN")
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        notes = conn.execute("SELECT rowid AS note,title,body,tags FROM entries ORDER BY rowid").fetchall() if entries else []
+        versions = None
+        if facts and "facts" in tables:
+            versions = conn.execute(
+                "SELECT slot,version,note,title,body,tags,trust,origin,valid_from,valid_to "
+                "FROM facts ORDER BY slot,version").fetchall()
+        keywords: dict[str, list[str]] = {}
+        if "keywords" in tables:
+            for note, word in conn.execute("SELECT DISTINCT note,keyword FROM keywords ORDER BY note,keyword"):
+                keywords.setdefault(str(note).casefold(), []).append(word)
+        return notes, versions, keywords
+
+
+def _echo_node(store: AtlasStore, row, keywords, *, versioned: bool) -> tuple[str, bool]:
+    title = str(row["title"] or "")
+    tags = re.split(r"[,;\s]+", (row["tags"] or "").strip())
+    fields: dict[str, Any] = {}
+    if versioned:
+        slot = row["slot"]
+        sid = f"archive-fact:{slot}:{row['version']}"
+        label = f"{title or slot} (v{row['version']})"
+        tags.append(f"slot:{slot}")
+        fields = dict(valid_from=float(row["valid_from"] or 0), valid_to=float(row["valid_to"] or 0),
+                      historical=row["valid_to"] is not None, origin=str(row["origin"] or ""),
+                      trust=0.5 if row["trust"] is None else float(row["trust"]))
+    else:
+        sid = f"archive:{row['note']}"
+        label = title
+    if not fields.get("historical"):
+        # Echo stores integer note ids. Older text-keyed archives used titles instead.
+        tags.extend(keywords.get(str(row["note"]), keywords.get(title.casefold(), [])))
+    body = str(row["body"] or "")
+    fingerprint = _sha(json.dumps([label, body, tags, fields], sort_keys=True))
+    existing = store.conn.execute(
+        "SELECT id FROM nodes WHERE kind='note' AND source_id=? AND file_sha=?", (sid, fingerprint)).fetchone()
+    if existing:
+        return existing[0], False
+    node = ingest_text(store, title=label, text=body, source_id=sid, kind="note", tags=tags,
+                       file_sha=fingerprint, **fields)
+    return node["node_id"], True
+
+
+def _material_change(before: str, after: str) -> bool:
+    # A changed number or negation can reverse an otherwise identical decision.
+    signals = r"[+-]?\d+(?:[.:/-]\d+)*|\b(?:no|not|never|without)\b|n['’]t\b"
+    if re.findall(signals, before.lower()) != re.findall(signals, after.lower()):
+        return True
+    left, right = tokens(before), tokens(after)
+    return bool(left and right and jaccard(left, right) < 0.6)
+
+
+def sync_archive(store: AtlasStore, db_path: Path, *, entries: bool = True,
+                 facts: bool = True, finalize: bool = True) -> dict[str, Any]:
+    """Mirror only Echo-owned rows. Keep closed facts for graph and history inspection."""
+    result: dict[str, Any] = {"archive": {"notes": 0}, "facts": {"facts": 0}, "changed": False}
     if not db_path.is_file():
-        return {"notes": 0, "reason": "archive.db not found"}
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
+        result["archive"]["reason"] = result["facts"]["reason"] = "archive.db not found"
+        return result
     try:
-        rows = conn.execute("SELECT title, body, tags, sha FROM entries").fetchall()
-        keyword_rows = []
-        try:
-            keyword_rows = conn.execute("SELECT note, keyword FROM keywords").fetchall()
-        except sqlite3.Error:
-            keyword_rows = []
-    finally:
-        conn.close()
-    by_title = {str(r["note"]).lower(): str(r["keyword"]) for r in keyword_rows}
-    count = 0
-    for row in rows:
-        tags = [t.strip() for t in str(row["tags"] or "").replace(";", ",").split(",") if t.strip()]
-        if by_title.get(str(row["title"]).lower()):
-            tags.append(by_title[str(row["title"]).lower()])
-        ingest_text(store, title=str(row["title"]), text=str(row["body"] or ""),
-                    source_id=f"archive:{row['sha'] or row['title']}", kind="note", tags=tags)
-        count += 1
-    link_shared_tokens(store)
-    layout(store)
-    store.invalidate_cache()
-    return {"notes": count}
+        notes, versions, keywords = _echo_rows(db_path, entries, facts)
+    except sqlite3.Error as exc:
+        raise AtlasError(f"Cannot read Echo archive: {exc}") from exc
+    if versions is None:
+        result["facts"]["reason"] = "no facts table"
+    active = {v["note"] for v in versions or [] if v["valid_to"] is None}
+    prefixes = tuple(key for key, enabled in (("archive:", entries), ("archive-fact:", versions is not None)) if enabled)
+    keep: set[str] = set()
+    previous = {}
+    conflicts = []
+    with store.batch():
+        for row in notes:
+            if row["note"] in active:
+                continue
+            nid, changed = _echo_node(store, row, keywords, versioned=False)
+            result["changed"] |= changed
+            keep.add(nid)
+            result["archive"]["notes"] += 1
+        for row in versions or []:
+            nid, changed = _echo_node(store, row, keywords, versioned=True)
+            result["changed"] |= changed
+            keep.add(nid)
+            slot = row["slot"]
+            if slot in previous:
+                older, old_id, old_changed = previous[slot]
+                conflict = _material_change(older["body"] or "", row["body"] or "")
+                if old_changed or changed:
+                    store.add_edge(old_id, nid, "supersedes", 0.9)
+                    if conflict:
+                        store.add_edge(old_id, nid, "conflict", 0.8)
+                if conflict:
+                    conflicts.append({"slot": slot, "from_version": older["version"],
+                                      "to_version": row["version"], "detail": "content changed materially between versions"})
+            previous[slot] = row, nid, changed
+        if versions is not None:
+            result["facts"] = {"facts": len(versions), "conflicts": len(conflicts), "conflict_list": conflicts}
+        # Earlier releases identified notes by content hash. Remove superseded copies and orphan chunks.
+        stale = {nid for nid, sid, kind in store.conn.execute(
+            "SELECT id,source_id,kind FROM nodes WHERE source_path='' AND kind IN ('note','chunk')")
+            if sid.startswith(prefixes) and nid not in keep and kind == "note"}
+        children = [src for src, dst in store.conn.execute("SELECT src,dst FROM edges WHERE kind='part_of'")
+                    if dst in stale] if stale else []
+        result["changed"] |= bool(store.remove_nodes([*stale, *children]))
+        if result["changed"] and finalize:
+            cleanup_entities(store, finalize=False)
+            link_shared_tokens(store)
+            layout(store)
+    return result
+
+
+def ingest_archive_db(store: AtlasStore, db_path: Path) -> dict[str, Any]:
+    return sync_archive(store, db_path)["archive"]
+
+
+def ingest_archive_facts(store: AtlasStore, db_path: Path) -> dict[str, Any]:
+    return sync_archive(store, db_path, entries=False)["facts"]
 
 
 # ── multichannel recall ─────────────────────────────────────────────────────
@@ -989,37 +1170,34 @@ _QUERY_STOP = _STOP | {
 
 
 def _fts_query(text: str) -> str:
-    raw = _TOKEN_RE.findall(text.lower())
+    raw = re.findall(r"[^\W_][\w'/-]+", text.lower())
     terms = [t for t in raw if len(t.strip("-'")) >= 2 and t not in _QUERY_STOP]
-    if not terms:  # every word was a stopword — fall back to the raw terms
-        terms = [t for t in raw if len(t.strip("-'")) >= 2]
     return " OR ".join(f'"{t.strip(chr(34))}"' for t in terms[:12]) if terms else ""
 
 
 def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
-    cache_key = "q:" + hashlib.sha1(query.lower().strip().encode()).hexdigest()
-    cached = store.get_cache(cache_key)
-    if cached is not None:
-        return cached
-    rankings: list[list[str]] = []
-    channel_hits: dict[str, list[str]] = {}
-
+    limit = max(1, min(50, limit))
     fts = _fts_query(query)
-    if fts:
-        try:
-            rows = store.conn.execute(
-                "SELECT rowid, bm25(nodes_fts, 10.0, 1.0) AS score FROM nodes_fts WHERE nodes_fts MATCH ?"
-                " ORDER BY score LIMIT 50", (fts,)).fetchall()
-            id_by_rowid = {r["rowid"]: r["id"] for r in store.conn.execute("SELECT rowid,id FROM nodes")}
-            hits = [id_by_rowid[r["rowid"]] for r in rows if r["rowid"] in id_by_rowid]
-        except sqlite3.Error:
-            hits = []
-        channel_hits["fts"] = hits
-        rankings.append(hits)
+    if not fts:
+        return {"query": query, "results": [], "channels": {}}
+    cache_key = f"q:v2:{limit}:{_sha(query)}"
+    cached = store.get_cache(cache_key)
+    if isinstance(cached, dict) and isinstance(cached.get("results"), list):
+        return cached
+    generation = store.conn.execute("PRAGMA data_version").fetchone()[0]
+    rows = store.conn.execute(
+        "SELECT n.id, bm25(nodes_fts, 10.0, 1.0) AS score, "
+        "snippet(nodes_fts,1,'','','…',32) AS excerpt FROM nodes_fts "
+        "JOIN current_nodes n ON n.rid=nodes_fts.rowid WHERE nodes_fts MATCH ? "
+        "ORDER BY score,n.id LIMIT 50", (fts,)).fetchall()
+    excerpts = {row["id"]: row["excerpt"] for row in rows}
+    hits = list(excerpts)
+    rankings: list[list[str]] = [hits]
+    channel_hits: dict[str, list[str]] = {"fts": hits}
 
     entity_hits: list[str] = []
     try:
-        ensure_vectors(store, limit=400)
+        ensure_vectors(store)
         vector_hits = vector_rank(store, query, limit=50)
     except sqlite3.Error:
         vector_hits = []
@@ -1028,17 +1206,18 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
 
     for phrase in [query.strip()] + extract_entities(query):
         row = store.conn.execute(
-            "SELECT node_id FROM aliases WHERE alias = ?", (phrase.strip().lower(),)).fetchone()
-        if row:
+            "SELECT a.node_id FROM aliases a JOIN current_nodes n ON n.id=a.node_id WHERE a.alias=?",
+            (phrase.strip().lower(),)).fetchone()
+        if row and row["node_id"] not in entity_hits:
             entity_hits.append(row["node_id"])
     for node_id in list(entity_hits):
-        for edge in store.neighbours(node_id, limit=20):
+        for edge in store.neighbours(node_id, limit=20, current=True):
             if edge["id"] not in entity_hits:
                 entity_hits.append(edge["id"])
     channel_hits["entity"] = entity_hits[:50]
     rankings.append(channel_hits["entity"])
 
-    # weights: fts 1.0 · vector 0.6 · entity 0.5 · graph 0.5 · recent 0.3
+    # FTS, vector, entity, graph, recency in channel order.
     fused = _rrf(rankings, weights=[3.0, 0.5, 0.6, 0.3, 0.25][:len(rankings)]) if rankings else {}
     graph_hits: list[str] = []
     seeds = [node_id for node_id, _ in sorted(fused.items(), key=lambda kv: -kv[1])[:5]]
@@ -1047,7 +1226,7 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
     for _depth in range(2):
         nxt: list[str] = []
         for node_id in frontier:
-            for edge in store.neighbours(node_id, limit=15):
+            for edge in store.neighbours(node_id, limit=15, current=True):
                 if edge["id"] not in seen:
                     seen.add(edge["id"])
                     graph_hits.append(edge["id"])
@@ -1058,20 +1237,21 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
 
     qtokens = tokens(query)
     recent_rows = store.conn.execute(
-        "SELECT id,title,body,created_at FROM nodes WHERE kind IN ('file','note','chunk')"
+        "SELECT id,title,substr(body,1,500) AS body,created_at FROM nodes WHERE historical=0 AND kind IN ('file','note','chunk')"
         " ORDER BY created_at DESC LIMIT 200").fetchall()
     recent_hits = [
         r["id"] for r in recent_rows
-        if not qtokens or (tokens(r["title"]) & qtokens) or (tokens((r["body"] or "")[:500]) & qtokens)
+        if (tokens(r["title"]) & qtokens) or (tokens((r["body"] or "")[:500]) & qtokens)
     ]
     channel_hits["recent"] = recent_hits[:50]
     rankings.append(recent_hits)
 
     fused = _rrf(rankings, weights=[3.0, 0.5, 0.6, 0.3, 0.25][:len(rankings)])
     # fold chunk scores into their parent note/file so the note wins when both match
-    parents: dict[str, str] = {}
-    for src, dst in store.conn.execute("SELECT src, dst FROM edges WHERE kind = 'part_of'"):
-        parents[src] = dst
+    chunks = [nid for nid in fused if nid.startswith("chunk:")]
+    placeholders = ",".join("?" for _ in chunks)
+    parents = dict(store.conn.execute(
+        f"SELECT src,dst FROM edges WHERE kind='part_of' AND src IN ({placeholders})", chunks)) if chunks else {}
     boosted: dict[str, float] = dict(fused)
     parent_best: dict[str, float] = {}
     for node_id, score in fused.items():
@@ -1081,7 +1261,7 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
     for parent, best in parent_best.items():
         boosted[parent] = boosted.get(parent, 0.0) + 0.45 * best
     kind_weight = {"note": 1.0, "file": 1.0, "chunk": 0.8, "entity": 0.55}
-    qnorm = tokens(query)
+    qnorm = qtokens
     ranked_pairs = []
     for node_id, score in boosted.items():
         node = store.node(node_id)
@@ -1101,14 +1281,18 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
             "id": node_id, "kind": node["kind"], "title": node["title"],
             "score": round(score, 6), "cluster": node["cluster"],
             "channels": [name for name, hits in channel_hits.items() if node_id in hits],
-            "snippet": " ".join((node["body"] or "")[:300].split()),
-            "source_path": node["source_path"],
+            "snippet": " ".join((excerpts.get(node_id) or node["body"] or "")[:300].split()),
+            "source_path": node["source_path"], "page_start": node["page_start"], "page_end": node["page_end"],
+            "trust": node["trust"], "origin": node["origin"],
             "span": [node["span_start"], node["span_end"]] if node["kind"] == "chunk" or node["span_end"] else None,
         })
     payload = {"query": query, "results": results,
                "channels": {name: len(hits) for name, hits in channel_hits.items()}}
-    store.set_cache(cache_key, payload)
-    store.commit()
+    # Do not put a pre-ingest result back into a concurrently refreshed index.
+    with store.batch():
+        store.conn.execute("DELETE FROM cache WHERE key=?", (cache_key,))
+        if store.conn.execute("PRAGMA data_version").fetchone()[0] == generation:
+            store.set_cache(cache_key, payload)
     return payload
 
 
@@ -1124,6 +1308,8 @@ def precache(store: AtlasStore, *, limit: int = 5000) -> dict[str, Any]:
             "neighbours": [{"id": n["id"], "title": n.get("title", ""), "weight": n["weight"]} for n in neighbours],
         })
         packed += 1
+    if limit == 5000:
+        store.set_cache("pack_summary", {"packed": packed})
     store.commit()
     return {"packed": packed}
 
@@ -1131,14 +1317,14 @@ def precache(store: AtlasStore, *, limit: int = 5000) -> dict[str, Any]:
 # ── entity hygiene ──────────────────────────────────────────────────────────
 
 
-def cleanup_entities(store: AtlasStore) -> dict[str, Any]:
+def cleanup_entities(store: AtlasStore, *, finalize: bool = True) -> dict[str, Any]:
     """Remove junk and orphan entity nodes (stopword phrases, zero-edge leftovers)."""
     rows = store.conn.execute("SELECT id,title FROM nodes WHERE kind='entity'").fetchall()
     removed = 0
     for row in rows:
         title = (row["title"] or "").strip()
         words = title.lower().split()
-        junk = (not words) or len(title) < 3 or all(w in _ENTITY_STOP for w in words)
+        junk = (not words) or len(title) < 2 or all(w in _ENTITY_STOP for w in words)
         if not junk:
             edges = store.conn.execute(
                 "SELECT COUNT(*) FROM edges WHERE src=? OR dst=?", (row["id"], row["id"])).fetchone()[0]
@@ -1152,8 +1338,8 @@ def cleanup_entities(store: AtlasStore) -> dict[str, Any]:
     # aliases that still point at missing nodes
     store.conn.execute(
         "DELETE FROM aliases WHERE node_id NOT IN (SELECT id FROM nodes)")
-    if removed:
-        store.commit()
+    store.commit()
+    if removed and finalize:
         layout(store)
         store.invalidate_cache()
     return {"removed": removed}
@@ -1275,7 +1461,7 @@ def _tf_tokens(text: str) -> dict[str, float]:
 def compute_idf(store: AtlasStore) -> dict[str, float]:
     """Corpus IDF over file/chunk/note nodes; cached under the 'idf' cache key."""
     rows = store.conn.execute(
-        "SELECT title, body FROM nodes WHERE kind IN ('file','chunk','note')").fetchall()
+        "SELECT title, substr(body,1,4000) AS body FROM nodes WHERE historical=0 AND kind IN ('file','chunk','note')").fetchall()
     total = len(rows) or 1
     df: dict[str, int] = {}
     for row in rows:
@@ -1322,7 +1508,7 @@ def cosine(left: dict[str, float], right: dict[str, float]) -> float:
 
 def _vector_idf(store: AtlasStore) -> dict[str, float]:
     cached = store.get_cache("idf")
-    if isinstance(cached, dict) and cached:
+    if isinstance(cached, dict):
         return cached
     return compute_idf(store)
 
@@ -1331,7 +1517,6 @@ def ensure_vectors(store: AtlasStore, *, limit: int | None = None, rebuild: bool
     """Build missing (or all) node vectors with the current model and corpus IDF."""
     if rebuild or store.get_cache("vector_model") != VECTOR_MODEL:
         store.conn.execute("DELETE FROM vectors")
-        store.conn.commit()
         store.set_cache("vector_model", VECTOR_MODEL)
         store.commit()
         idf = compute_idf(store)
@@ -1340,7 +1525,7 @@ def ensure_vectors(store: AtlasStore, *, limit: int | None = None, rebuild: bool
     rows = store.conn.execute(
         "SELECT n.id, n.title, n.body FROM nodes n"
         " LEFT JOIN vectors v ON v.node_id = n.id"
-        " WHERE v.node_id IS NULL AND n.kind IN ('file','chunk','note')"
+        " WHERE n.historical=0 AND v.node_id IS NULL AND n.kind IN ('file','chunk','note')"
         + (" LIMIT ?" if limit else ""),
         ((limit,) if limit else ())).fetchall()
     built = 0
@@ -1356,11 +1541,16 @@ def ensure_vectors(store: AtlasStore, *, limit: int | None = None, rebuild: bool
 
 
 def vector_rank(store: AtlasStore, query: str, *, limit: int = 50) -> list[str]:
+    fts = _fts_query(query)
     qvec = embed_text(query, _vector_idf(store))
-    if not qvec:
+    if not fts or not qvec:
         return []
+    # Feature hashing can give unrelated words the same bucket. Score the entire
+    # lexical match set (beyond the BM25 top 50) without scanning unrelated vectors.
     scored: list[tuple[float, str]] = []
-    for row in store.conn.execute("SELECT node_id, vec FROM vectors"):
+    for row in store.conn.execute(
+            "SELECT v.node_id,v.vec FROM nodes_fts f JOIN nodes n ON n.rowid=f.rowid "
+            "JOIN vectors v ON v.node_id=n.id WHERE nodes_fts MATCH ? AND n.historical=0", (fts,)):
         try:
             vec = json.loads(row["vec"])
         except (ValueError, TypeError):
@@ -1375,124 +1565,80 @@ def vector_rank(store: AtlasStore, query: str, *, limit: int = 50) -> list[str]:
 # ── obsidian export ─────────────────────────────────────────────────────────
 
 
+def _output_name(directory: Path, title: str, marker: str, reserved: set[str]) -> str:
+    # The vault can contain a user's own notes, earlier exports or case-insensitive names.
+    stem = re.sub(r"[^\w \-.()]", "_", title).strip(" .")[:60] or "untitled"
+    for n in range(1, 10001):
+        name = stem if n == 1 else f"{stem} ({n})"
+        path = directory / f"{name}.md"
+        if name.casefold() in reserved or path.is_symlink():
+            continue
+        if path.exists():
+            if not path.is_file():
+                continue
+            with path.open("rb") as stream:
+                if not stream.read(256).startswith(marker.encode()):
+                    continue
+        reserved.add(name.casefold())
+        return name
+    raise AtlasError(f"No available export filename for {title!r}")
+
+
+def _export_body(store: AtlasStore, row: sqlite3.Row) -> str:
+    """Include the tail of long documents past the indexed parent preview."""
+    body = row["body"] or ""
+    if row["span_end"] <= len(body):
+        return body
+    parts = [body]
+    offset = len(body)
+    for start, text in store.conn.execute(
+            "SELECT n.span_start,n.body FROM edges e JOIN nodes n ON n.id=e.src "
+            "WHERE e.dst=? AND e.kind='part_of' ORDER BY n.span_start", (row["id"],)):
+        if start + len(text) <= offset:
+            continue
+        if start > offset:
+            parts.append("\n")
+        parts.append(text[max(0, offset - start):])
+        offset = start + len(text)
+    return "".join(parts)
+
+
 def export_obsidian(store: AtlasStore, out_dir: Path, *, limit: int = 5000) -> dict[str, Any]:
-    """Write the atlas as a folder of markdown notes with wikilinks and frontmatter."""
+    """Write one Markdown file per document and a complete index of the exported titles."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = store.conn.execute(
-        "SELECT * FROM nodes WHERE kind IN ('file','note') ORDER BY cluster, title LIMIT ?",
+        "SELECT * FROM nodes WHERE kind IN ('file','note') ORDER BY cluster,title,id LIMIT ?",
         (limit,)).fetchall()
-    written = 0
+    reserved = {Path(row["source_path"]).stem.casefold() for row in rows
+                if row["source_path"] and Path(row["source_path"]).parent.resolve() == out_dir.resolve()}
+    index_marker = "<!-- memory-atlas-index -->\n"
+    index_path = out_dir / (_output_name(out_dir, "index", index_marker, reserved) + ".md")
+    names = {row["id"]: _output_name(out_dir, row["title"], f"---\natlas_id: {row['id']}\n", reserved)
+             for row in rows}
+    index = [index_marker.rstrip(), "# Memory Atlas", "", f"{len(rows)} notes exported.", ""]
+    last_cluster = None
     for row in rows:
-        safe = re.sub(r"[^\w \-.()]", "_", row["title"]).strip() or "untitled"
-        filename = f"{safe}.md"
-        neighbours = store.neighbours(row["id"], limit=30)
-        links = []
-        for edge in neighbours:
-            if edge.get("kind") in ("entity", "chunk"):
-                continue
-            target = re.sub(r"[^\w \-.()]", "_", edge.get("title", "")).strip()
-            if target:
-                links.append(f"- [[{target}]] ({edge['weight']:.2f})")
-        tags = [t for t in (row["tags"] or "").split() if t]
-        front = ["---", f"title: {row['title']}", f"kind: {row['kind']}",
-                 f"cluster: {row['cluster']}", f"source_path: {row['source_path']}",
-                 "tags: [" + ", ".join(tags) + "]", "---", ""]
-        body = [line for line in front]
-        body.append("# " + row["title"])
-        body.append("")
-        text = row["body"] or ""
-        body.append(text[:15000])
+        name = names[row["id"]]
+        front = [f"atlas_id: {row['id']}", "title: " + json.dumps(row["title"]), f"kind: {row['kind']}",
+                 f"cluster: {row['cluster']}", "source_path: " + json.dumps(row["source_path"]),
+                 "tags: " + json.dumps(row["tags"].split()),
+                 "historical: " + ("true" if row["historical"] else "false")]
+        body = ["---", *front, "---", "", "# " + row["title"], "", _export_body(store, row)]
+        links = [f"- [[{names[edge['id']]}]] ({edge['weight']:.2f})"
+                 for edge in store.neighbours(row["id"], limit=30) if edge["id"] in names]
         if links:
-            body.append("")
-            body.append("## Linked")
-            body.extend(links)
-        (out_dir / filename).write_text("\n".join(body) + "\n", encoding="utf-8")
-        written += 1
-    index = ["# Memory Atlas", "", f"{len(rows)} notes exported.", ""]
-    for cluster in store.clusters()[:60]:
-        index.append(f"## Cluster {cluster['cluster']} ({cluster['size']})")
-        for title in cluster["sample"]:
-            safe = re.sub(r"[^\w \-.()]", "_", title).strip()
-            index.append(f"- [[{safe}]]")
-        index.append("")
-    (out_dir / "index.md").write_text("\n".join(index), encoding="utf-8")
-    return {"exported": written, "dir": str(out_dir)}
+            body.extend(["", "## Linked", *links])
+        (out_dir / f"{name}.md").write_text("\n".join(body) + "\n", encoding="utf-8")
+        if row["cluster"] != last_cluster:
+            last_cluster = row["cluster"]
+            index.extend(["", f"## Cluster {last_cluster}"])
+        index.append(f"- [[{name}]]")
+    index_path.write_text("\n".join(index) + "\n", encoding="utf-8")
+    return {"exported": len(rows), "dir": str(out_dir), "index": str(index_path)}
 
 
 # ── Echo versioned facts (temporal history) ─────────────────────────────────
-
-
-def ingest_archive_facts(store: AtlasStore, db_path: Path) -> dict[str, Any]:
-    """Import Eva Echo's versioned slot facts as note nodes with supersession edges."""
-    if not db_path.is_file():
-        return {"facts": 0, "reason": "archive.db not found"}
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    try:
-        try:
-            rows = conn.execute(
-                "SELECT slot, version, title, body, tags, trust, origin, valid_from, valid_to"
-                " FROM facts ORDER BY slot, version").fetchall()
-        except sqlite3.Error:
-            return {"facts": 0, "reason": "no facts table"}
-    finally:
-        conn.close()
-    imported = 0
-    conflicts = 0
-    previous: dict[str, str] = {}
-    previous_body: dict[str, str] = {}
-    conflict_list: list[dict[str, Any]] = []
-    for row in rows:
-        slot = str(row["slot"] or "")
-        version = row["version"]
-        title = str(row["title"] or slot or "fact")
-        body = str(row["body"] or "")
-        window = []
-        if row["valid_from"]:
-            window.append(f"valid_from: {row['valid_from']}")
-        if row["valid_to"]:
-            window.append(f"valid_to: {row['valid_to']}")
-        if window:
-            body = body + "\n" + "\n".join(window)
-        tags = [t for t in str(row["tags"] or "").replace(",", " ").split() if t]
-        if slot:
-            tags.append(f"slot:{slot}")
-        trust = row["trust"] if row["trust"] is not None else 0.5
-        try:
-            trust = float(trust)
-        except (TypeError, ValueError):
-            trust = 0.5
-        try:
-            valid_from = float(row["valid_from"] or 0)
-        except (TypeError, ValueError):
-            valid_from = 0.0
-        try:
-            valid_to = float(row["valid_to"] or 0)
-        except (TypeError, ValueError):
-            valid_to = 0.0
-        result = ingest_text(
-            store, title=f"{title} (v{version})", text=body,
-            source_id=f"archive-fact:{slot}:{version}", kind="note", tags=tags,
-            valid_from=valid_from, valid_to=valid_to)
-        node_id = result["node_id"]
-        if slot and slot in previous:
-            store.add_edge(previous[slot], node_id, "supersedes", 0.9)
-            old_body = previous_body.get(slot, "")
-            new_tokens, old_tokens = tokens(body), tokens(old_body)
-            if old_tokens and new_tokens and jaccard(old_tokens, new_tokens) < 0.6:
-                store.add_edge(previous[slot], node_id, "conflict", 0.8)
-                conflicts += 1
-                conflict_list.append({
-                    "slot": slot, "from_version": version,
-                    "detail": "content changed materially between versions",
-                })
-        if slot:
-            previous[slot] = node_id
-            previous_body[slot] = body
-        imported += 1
-    store.commit()
-    return {"facts": imported, "conflicts": conflicts, "conflict_list": conflict_list}
 
 
 def find_conflicts(store: AtlasStore) -> list[dict[str, Any]]:
@@ -1542,9 +1688,15 @@ def render_map_html(store: AtlasStore, out_path: Path, *, limit: int = 2000) -> 
                for i, c in enumerate(clusters)}
     data = json.dumps({"points": payload, "colours": colours},
                       ensure_ascii=False, separators=(",", ":"))
-    html = _VIZ_TEMPLATE.replace("__DATA__", data).replace("__TITLE__", "Memory Atlas")
+    html = _VIZ_TEMPLATE.replace("__TITLE__", "Memory Atlas").replace("__DATA__", data.replace("<", "\\u003c"))
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.is_symlink() or out_path.exists():
+        if not out_path.is_file() or out_path.is_symlink():
+            raise AtlasError(f"Choose a new map output file: {out_path}")
+        with out_path.open("rb") as stream:
+            if not stream.read(256).startswith(_VIZ_TEMPLATE.split("<style>", 1)[0].replace("__TITLE__", "Memory Atlas").encode()):
+                raise AtlasError(f"Map output already exists: {out_path}")
     out_path.write_text(html, encoding="utf-8")
     return {"path": str(out_path), "points": len(payload), "clusters": len(clusters)}
 
@@ -1651,7 +1803,7 @@ draw();
  # ── entity merging ──────────────────────────────────────────────────────────
 
 def _entity_key(title: str) -> str:
-    words = re.sub(r"[^a-z0-9 ]+", " ", (title or "").lower()).split()
+    words = re.sub(r"[\W_]+", " ", (title or "").lower()).split()
     out = []
     for word in words:
         if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
@@ -1660,7 +1812,7 @@ def _entity_key(title: str) -> str:
     return " ".join(out)
 
 
-def merge_entities(store: AtlasStore) -> dict[str, Any]:
+def merge_entities(store: AtlasStore, *, finalize: bool = True) -> dict[str, Any]:
     """Merge entity nodes that differ only by case, punctuation or pluralisation.
 
     The canonical node is the one with the most edges (ties: shortest title).
@@ -1706,6 +1858,7 @@ def merge_entities(store: AtlasStore) -> dict[str, Any]:
                        "merged_titles": [m["title"] for m in members[1:]]})
     if merged:
         store.commit()
+    if merged and finalize:
         layout(store)
         store.invalidate_cache()
     return {"merged": merged, "groups": merges}

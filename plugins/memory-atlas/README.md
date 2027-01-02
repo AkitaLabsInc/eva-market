@@ -1,84 +1,96 @@
 # Memory Atlas
 
-A **holographic mind-map** over Eva's library and Eva Echo archive — the spatial, linked layer
-that turns a shoebox of notes into an explorable memory palace.
+**Which meeting changed the launch date, and where did we record the decision?** Memory Atlas connects files, people, projects and saved [Eva Echo](https://github.com/AkitaLabsInc/eva/blob/main/plugins/memory/memory-archive/README.md) facts in a searchable local map. Follow a link back to the source, compare versions or open an interactive 3D view in your browser.
 
-## How it works
+## Try it with two notes
 
-1. **Extract** — files become editable, copyable text:
-   - markdown/text/CSV/JSON direct; HTML stripped to prose
-   - `.docx`, `.odt`, `.xlsx`, `.pptx`, `.epub` unpacked from their zip XML
-   - `.pdf` via `pypdf`/`PyPDF2`/`pdfminer` when present, else a built-in extractor that handles Flate streams, literal/hex strings, TJ arrays, Td/TD/T* line breaks and ToUnicode CMaps (bfchar/bfrange)
-   - images via OCR: `tesseract` when installed, else `gocr`/`ocrad` over a netpbm conversion (small pkgsrc installs: gocr adds ~10 MB, ocrad <1 MB) — otherwise recorded honestly as `needs_ocr`
-2. **Chunk** — long texts split into ~1200-char overlapping chunks linked `part_of` their file, with character spans (and PDF page numbers where present).
-3. **Link** — entity nodes from capitalized phrases, `[[wikilinks]]`, frontmatter tags and
-   Eva Echo keywords (all aliased for recall); exact-content dedupe by sha; near-duplicate
-   flagging by token Jaccard ≥ 0.85; rare-token co-occurrence edges weighted by rarity.
-4. **Layout** — union-find clusters over strong edges, placed deterministically on a
-   golden-angle sphere. Every node has stable `x/y/z` + cluster coordinates.
-5. **Recall** — four channels fused with reciprocal-rank fusion:
-   FTS5 keyword · entity/alias expansion · graph-walk neighbours of the best seeds ·
-   recency. Results say which channels found them.
-6. **Cache** — query results and per-node context packs (self + neighbour titles) precached
-   in sqlite; any ingest/layout invalidates and rebuilds.
+Install from Eva Market. Atlas works with or without Echo.
 
-Storage: one stdlib sqlite file at `<profile>/memories/atlas.db`. No network, no telemetry,
-source files never modified.
+```sh
+eva plugins install memory-atlas --enable
+library=$(mktemp -d)
+printf '%s\n' '[[Project Aurora]] moved its launch to June 4.' > "$library/Minutes.md"
+printf '%s\n' 'The [[Project Aurora]] team approved the release checklist.' > "$library/Checklist.md"
+eva atlas ingest --root "$library" --no-archive
+eva atlas search "launch" --limit 3
+eva atlas node "Project Aurora"
+eva atlas path "Minutes" "Checklist"
+eva atlas viz
+```
 
-## Upgrade features
+Open the reported HTML file to rotate the map, zoom and search. The sample adds two files to the active profile’s index. To remove them, delete the two sample files and scan the empty directory again before removing it.
 
-- **Incremental ingest** — unchanged files (mtime + size + sha) are skipped; files that vanish are purged with their chunks.
-- **Provenance** — every chunk stores its character span in the source file; search results carry `span` + `source_path`. PDF text is annotated with `--- page N ---` markers so chunks also carry `page_start`/`page_end`.
-- **Entity hygiene** — stopword/head-stripping at extraction, `cleanup_entities` (drops zero-edge leftovers), and `eva atlas merge` (folds case/punctuation/plural variants into the most-connected spelling).
-- **Vector channel** — local TF-IDF hashed embeddings (corpus IDF, no model, no network) join the fusion; weighted RRF (FTS dominant, chunks fold into parents by their best score, title-overlap boost).
-- **Graph algorithms** — PageRank centrality stored per node; `eva atlas path A B` for shortest connections.
-- **Temporal facts** — Eva Echo's versioned slot facts are imported as notes with `supersedes` edges; versions whose content differs materially also get a `conflict` edge (`eva atlas conflicts`).
-- **Obsidian export** — `eva atlas export` writes the atlas as a markdown vault with wikilinks + index.
-- **Interactive map** — `eva atlas viz` writes a self-contained HTML page (canvas, drag to rotate, wheel zoom, search box) with no external dependencies.
+**Upgrading from 0.1.0** — run `eva plugins update memory-atlas`, then `eva atlas ingest` with your usual roots. The first scan refreshes older file records, aliases, chunks and imported Echo versions. Start a new Eva session to load updated tools.
 
-## Setup
+## Choose what to index
 
-```bash
-eva atlas ingest                                   # default roots: memories/, library/, /root/Documents
-eva atlas ingest --root /path/to/notes --root ~/papers
-eva atlas search "precache graph neighbours"
-eva atlas node "Atlas Plan"
-eva atlas map
+Set defaults under `plugins.entries.memory-atlas.settings` in the profile’s `config.yaml`. Merge these keys into your existing configuration.
+
+```yaml
+plugins:
+  entries:
+    memory-atlas:
+      settings:
+        roots: ["~/Documents/Project Aurora", "~/papers"]
+        chunk_chars: 1200
+        max_file_mb: 20
+        include_archive: true
+```
+
+- `--root` accepts a file or directory. Repeat it for multiple paths. Command-line roots supplement configured roots. If neither is supplied, Atlas scans existing `memories/` and `library/` directories in the profile and `/root/Documents` when present.
+- Each run considers up to 2,000 files. Text, Markdown, CSV, JSON, HTML, DOCX, ODT, XLSX, PPTX, EPUB and text PDFs have local extractors. PDF page ranges depend on the extractor and available text. Image-only PDFs may need external preprocessing.
+- For image files, Atlas tries Tesseract, then GOCR or GNU Ocrad with Netpbm. Images without usable text appear under `needs_ocr` and are retried on subsequent scans. Use `eva atlas ingest --json` to see skipped files, errors and counts.
+- Atlas checks each source’s SHA-256 and chunk size. Unchanged documents reuse their graph and vectors when the corpus is unchanged. Paths stay distinct, including identical copies. Shortening a file replaces its old chunks. Atlas removes confirmed deletions under scanned roots, including empty directories. It preserves other roots and inaccessible sources.
+- `--no-archive` skips an Echo refresh for that run. `include_archive: false` changes the default. Both leave previously indexed records in place. Atlas skips Echo’s generated reports, inbox and distillation state in the profile’s memory directory.
+
+## Find evidence and compare decisions
+
+Search combines SQLite FTS5 keywords, local TF-IDF similarity on matching documents, entity aliases, graph neighbours and recency. Tags, `[[wikilinks]]`, capitalised names, Echo keywords and uncommon shared terms connect sources. Near-duplicate links compare a sample of up to 400 other files and notes. Links are clues to review against the original text.
+
+```sh
+eva atlas ingest --root "$HOME/Project Notes" --root "$HOME/papers" --json
+eva atlas search "rollout" --limit 5 --json
+eva atlas conflicts
 eva atlas stats
-eva atlas path "Atlas Plan" "Eva Echo"    # how are they connected?
-eva atlas export --out ~/atlas-vault       # markdown vault with wikilinks
-eva atlas viz                              # interactive HTML map → <profile>/atlas-map.html
-eva atlas merge                            # fold entity name variants
-eva atlas conflicts                        # fact slots whose versions changed materially
+eva atlas map --json
+eva atlas precache
+eva atlas merge
+eva atlas export --out "$HOME/atlas-vault"
 ```
 
-Settings (`plugins.entries.memory-atlas.settings`): `roots`, `chunk_chars`, `max_file_mb`,
-`include_archive` (import Eva Echo notes on ingest — on by default).
+- Search results include the source path, matching channels and excerpt. Chunk spans are character offsets in extracted text, with an exclusive end. Page numbers are available when the extractor identifies pages. Use a node ID to disambiguate identical titles.
+- Atlas reads Echo’s `memories/archive.db` as a snapshot. Run ingest after changing a fact. Search excludes closed and superseded versions. Node inspection, paths, the map and exports can include history. `conflicts` flags changes such as differing dates or negations for review. Ask Echo for `archive_get(slot="atlas.launch", as_of="2026-03-03")` to check the plan in force on a date.
+- With Echo active and Atlas installed and enabled in the same profile, automatic recall gives current Echo matches priority. Matching library excerpts can fill the remaining space within three excerpts and 900 characters total. Set `plugins.entries.memory-archive.settings.atlas_recall` to `false` to keep Atlas available only on request. Start a new session after changing settings.
 
-## Tools (toolset `memory_atlas`)
+## Commands and tools
 
-| Tool | Purpose |
-|---|---|
-| `atlas_search` | Multichannel recall with channel attribution |
-| `atlas_node` | One node by id/title/alias/prefix + position + neighbours |
-| `atlas_ingest` | Full extract→link→layout→precache sweep |
-| `atlas_stats` | Nodes by kind, edges, clusters, cache size |
-| `atlas_map` | Holographic points (x/y/z, cluster) for visualization |
-| `atlas_precache` | Rebuild per-node context packs |
-| `atlas_path` | Shortest path between two nodes with edge kinds |
-| `atlas_export` | Markdown vault export (Obsidian-style wikilinks) |
+All commands below accept `--json`. The eight tools use the `memory_atlas` toolset.
 
-Eva Echo `archive_*` tools remain the store for notes/facts — Atlas maps the library and
-files *around* them and recalls across both.
+| `eva atlas` command | Tool | Result |
+| --- | --- | --- |
+| `ingest` | `atlas_ingest` | Refresh the index and rebuild affected caches |
+| `search "query"` | `atlas_search` | Ranked results, up to 50 |
+| `node "ref"` | `atlas_node` | Excerpt, neighbours, version information and coordinates |
+| `path "A" "B"` | `atlas_path` | Shortest connection within the requested depth |
+| `stats` | `atlas_stats` | Index location, counts and clusters |
+| `map` | `atlas_map` | Cluster membership and 3D coordinates |
+| `precache` | `atlas_precache` | Rebuild up to 5,000 neighbourhood summaries |
+| `export` | `atlas_export` | Write up to 5,000 Markdown notes with an index and wikilinks |
+| `viz` | CLI | Write a self-contained HTML map |
+| `merge` | CLI | Combine spelling, case and plural variants of entities |
+| `conflicts` | CLI | Review material changes between successive fact versions |
 
-## Tests
+## Local data and exports
 
-```bash
-uv run --python "$(command -v python3.14)" --with pytest pytest -q tests
+Atlas stores extracted text, paths, graph data and cached search results under `memories/atlas.db` in the active profile. Its indexing and ranking run locally without a network service. Excerpts returned to Eva can reach the selected chat model.
+
+The default outputs are `atlas-map.html` and `atlas-vault/` in the profile. Use `--out` to choose a separate destination outside your library. The Markdown exporter distinguishes repeated titles, preserves unrelated files and refreshes its own generated files. It leaves older exports on disk. Review output for private information and older decisions before sharing.
+
+## Test from an Eva checkout
+
+```sh
+scripts/run_tests.sh /path/to/eva-market/plugins/memory-atlas/tests/test_memory_atlas.py
+eva plugins validate /path/to/eva-market/plugins/memory-atlas --require-sdk
 ```
 
-Twelve offline tests (tmp library + fake archive.db): extraction across md/html/docx/pdf/png,
-tree ingest with dedupe + entity aliases + layout coordinates, multichannel search firing
-the FTS channel, precache + query cache, archive.db import, incremental ingest + purge,
-span provenance, entity hygiene, pagerank/path, vector channel, Obsidian export, fact
-history, map HTML export, and the CLI + tools.
+The offline tests use temporary libraries and archives. The image fallback integration test needs Netpbm and either GOCR or GNU Ocrad.
