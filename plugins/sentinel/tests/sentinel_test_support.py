@@ -11,18 +11,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = {
-    "sentinel": "eva_sentinel_plugin",
-    "meshtastic": "eva_meshtastic_plugin",
-    "reticulum": "eva_reticulum_plugin",
-    "camera-gateway": "eva_camera_gateway_plugin",
-    "object-recognizer": "eva_object_recognizer_plugin",
-    "tracker": "eva_tracker_plugin",
-    "plate-reader": "eva_plate_reader_plugin",
-    "face-recognizer": "eva_face_recognizer_plugin",
-    "mavlink": "eva_mavlink_plugin",
-    "sentinel-bridge": "eva_sentinel_bridge_plugin",
-}
 
 
 def _add_site() -> None:
@@ -41,7 +29,9 @@ _add_site()
 
 
 def load_package():
-    name = PACKAGES[ROOT.name]
+    # The catalog installs plugins/sentinel as eva-sentinel. Its package identity
+    # stays the same in either directory, including in a staged release.
+    name = "eva_sentinel_plugin"
     if name not in sys.modules:
         spec = importlib.util.spec_from_file_location(
             name, ROOT / "__init__.py", submodule_search_locations=[str(ROOT)])
