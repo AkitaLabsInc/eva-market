@@ -1,0 +1,56 @@
+name: tide-watch
+label: Tide Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tide-watch
+manifest_version: 2
+description: >
+  Coastal water level, tide prediction and marine conditions for Eva (toolset
+  tide-watch: tide_status, tide_stations, tide_predictions, tide_current,
+  marine_forecast) plus the `eva tide status|stations|predictions|now|marine` CLI.
+  NOAA Tides & Currents CO-OPS provides US tide predictions and observed water
+  levels referenced to MLLW (GET https://api.tidesandcurrents.noaa.gov/api/prod/datagetter
+  with product=predictions|water_level, datum=MLLW, units=english, time_zone=lst_ldt;
+  meters derived) and the tide prediction station catalog with name/state/id
+  search and nearest-station haversine distance
+  (GET https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions).
+  NOAA stations are primarily US coasts and US territories (including Puerto Rico
+  and the US Virgin Islands), with a few non-US subordinate TEC prediction
+  stations; most other Caribbean islands have no NOAA tide stations. Open-Meteo
+  Marine is keyless and global including the Caribbean, returning significant
+  wave height, wave period, wave direction and sea surface temperature from a
+  3-day hourly forecast
+  (GET https://marine-api.open-meteo.com/v1/marine) with current conditions and the
+  next 24 hours summarized. Predictions are capped at 7 calendar days and station
+  searches at 20 results. Keyless public APIs; read-only HTTPS GETs from production
+  stdlib urllib with explicit timeout and response size cap; no telemetry, no
+  subprocesses, no background jobs, nothing written to disk. Informational only —
+  not for navigation or safety decisions; official Coast Guard and agency notices
+  prevail.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - marine_forecast
+  - tide_current
+  - tide_predictions
+  - tide_stations
+  - tide_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for NOAA and Open-Meteo calls, 5-120, default 20."
+tags:
+  - tides
+  - water-levels
+  - coastal
+  - marine
+  - waves
+  - noaa
+  - open-meteo
+  - weather
+  - commands
