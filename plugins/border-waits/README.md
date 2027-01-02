@@ -200,6 +200,20 @@ public-address guard), cache behaviour (hit/TTL/refresh/stale fallback/errors), 
 Pure Python standard library; no OS-specific code. Works on Linux, macOS, Windows, FreeBSD,
 NetBSD and Adamantium. Tested on NetBSD with Python 3.14.
 
+## Troubleshooting: CBSA `ConnectTimeout` while CBP works
+
+Some networks get **no SYN reply at all** from Shared Services Canada's range
+(198.103.0.0/16) — packets vanish mid-route on both 443 and 80, while CBP and Akamai-fronted
+`canada.ca` answer instantly. That is a blackholed range, not a plugin timeout/TLS/DNS issue:
+raising `request_timeout_seconds` alone cannot fix it (no SYN-ACK ever arrives).
+
+Confirm with a bare TCP connect test to the resolved CBSA IP vs a known-good host, then route
+around it: set `socks_proxy` to a local SOCKS5 listener (e.g. the Tor plugin:
+`eva tor start`, then `eva config set --force plugins.entries.border-waits.settings.socks_proxy 127.0.0.1:9050`).
+The transport retries network errors once and floors each proxied operation at 60 s (cold
+Tor→CBSA TLS took ~52 s once, then seconds). Live-verified: Peace Bridge into-Canada returns
+2 minutes through the proxy while direct connects time out.
+
 ## Files
 
 | File | Role |
