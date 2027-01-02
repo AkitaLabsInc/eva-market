@@ -34,8 +34,34 @@ characters, `seendate` (`20270102T080000Z`) becomes `2027-01-02T08:00:00Z` when
 parseable, and `socialimage` is included only when it is a valid http/https URL.
 `sourcecountry` is GDELT's outlet-country label (e.g. `Turkey`), not a code.
 
-HTTP 429 becomes a `ToolError` with reason `rate_limited`; other upstream, network and
-JSON problems become `ToolError`s with a reason. Nothing is fabricated or cached.
+HTTP 429 becomes a `ToolError` with reason `rate_limited` and `details.retry_after_seconds`;
+other upstream, network and JSON problems become `ToolError`s with a reason. Nothing is
+fabricated or cached.
+
+## Pacing and 429 cooldown (0.1.1)
+
+GDELT limits by IP to roughly one request every 5 seconds. On 2027-01-02 a short burst
+from this host kept GDELT answering HTTP 429 for 25+ minutes, so the plugin protects
+itself:
+
+- **Pacing** — outbound real-HTTP calls wait until `min_interval_seconds` (default 5)
+  have passed since the last recorded request. State lives in `rate-limit.json` under
+  the plugin data dir, so pacing is shared across sessions and CLI invocations.
+- **Cooldown** — after an HTTP 429 the plugin stops calling GDELT for
+  `rate_limit_cooldown_seconds` (default 60), doubling on each consecutive 429
+  (`60 → 120 → 240 …`) up to 3600 s. During the cooldown `gdelt_search` returns
+  `rate_limited` immediately (with `retry_after_seconds`) and makes no network call.
+- **Reset** — a successful response clears the strike count and cooldown.
+- During a cooldown use `osint_news` (Google News RSS, e.g. `query="<topic> when:1h"`)
+  or `web_search` instead — they are separate endpoints.
+
+## Settings
+
+| Setting | Default | Range | Purpose |
+| --- | --- | --- | --- |
+| `request_timeout_seconds` | 15 | 1–120 | Per-request HTTP timeout |
+| `min_interval_seconds` | 5 | 0–60 | Minimum gap between GDELT requests (0 disables pacing) |
+| `rate_limit_cooldown_seconds` | 60 | 0–3600 | First 429 cooldown in seconds, doubling per consecutive 429 (0 disables) |
 
 CLI: `eva gdelt status | search` (both support `--json`; CLI errors print `✗ …` and exit
 1). `search` takes `--query`, `--timespan`, `--max-records`, `--sort`, `--country`.
@@ -51,7 +77,9 @@ sources.
 
 Read-only HTTPS GET requests with stdlib `urllib`, timeout, `urlencode` and a
 descriptive User-Agent to the single fixed GDELT DOC host; tool arguments never carry
-URLs. No API keys, cache, database, telemetry, subprocesses or background polling.
+URLs. No API keys, response cache, database, telemetry, subprocesses or background
+polling; only a small `rate-limit.json` (`last_request_at`, `strikes`,
+`cooldown_until`) is kept under the plugin data dir for pacing.
 
 ## Tests
 

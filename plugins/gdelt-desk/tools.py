@@ -57,7 +57,10 @@ def _store(services: Services) -> GdeltStore:
 
 
 def _error(exc: GdeltError) -> ToolError:
-    return ToolError(str(exc), {"reason": exc.reason})
+    details: dict[str, object] = {"reason": exc.reason}
+    if getattr(exc, "retry_after", None):
+        details["retry_after_seconds"] = exc.retry_after
+    return ToolError(str(exc), details)
 
 
 def status(services: Services) -> object:

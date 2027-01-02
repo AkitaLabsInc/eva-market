@@ -1,7 +1,7 @@
 name: gdelt-desk
 label: GDELT Desk
 kind: standalone
-version: 0.1.0
+version: 0.1.1
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/gdelt-desk
@@ -21,13 +21,18 @@ description: >
   300-character-capped titles, seendate converted to ISO 8601 UTC when parseable, and
   socialimage only when it is a valid http/https URL. GDELT asks for at most one
   request every 5 seconds; HTTP 429 becomes a ToolError with reason rate_limited. The
+  plugin paces outbound calls (min_interval_seconds, default 5) and after a 429 enters
+  an exponential cooldown (rate_limit_cooldown_seconds default 60, doubling per
+  consecutive 429 up to 3600s) kept in a small rate-limit.json in the plugin data
+  dir; during a cooldown gdelt_search fails fast (details.retry_after_seconds) without
+  a network call and points at osint_news (Google News RSS) or web_search. The
   GDELT GEO 2.0 endpoint (https://api.gdeltproject.org/api/v2/geo/geo) returned HTTP
   404 on 2027-01-02 and gdelt_geo is intentionally omitted. Disclosure: read-only HTTPS
   GET with stdlib urllib, timeout, urlencode and a descriptive User-Agent to the single
-  fixed DOC 2.0 host; tool arguments never carry URLs; no API keys, cache, database,
-  telemetry, subprocesses or background polling. GDELT is a public news index, not
-  fact-checked: duplicates, paywalls, machine translations and sensational coverage
-  are possible; verify claims independently.
+  fixed DOC 2.0 host; tool arguments never carry URLs; no API keys, response cache,
+  database, telemetry, subprocesses or background polling. GDELT is a public news
+  index, not fact-checked: duplicates, paywalls, machine translations and sensational
+  coverage are possible; verify claims independently.
 requires_hermes: ">=1.1.0"
 provides_tools:
   - gdelt_search
@@ -40,6 +45,16 @@ config_schema:
     default: 15
     label: "HTTP timeout (seconds)"
     description: "Per-request timeout for GDELT DOC calls (1-120, default 15)."
+  min_interval_seconds:
+    type: float
+    default: 5
+    label: "Minimum request spacing (seconds)"
+    description: "Wait at least this long between GDELT requests (0-60, default 5; GDELT allows about one request every 5 seconds per IP)."
+  rate_limit_cooldown_seconds:
+    type: float
+    default: 60
+    label: "429 cooldown base (seconds)"
+    description: "After HTTP 429 stop calling GDELT for this long, doubling on each consecutive 429 (default 60; 0 disables the cooldown; capped at 3600)."
 tags:
   - gdelt
   - news

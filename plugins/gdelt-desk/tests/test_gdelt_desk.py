@@ -145,13 +145,24 @@ def test_status_no_network(tmp_path):
     status = store.status()
     assert status["ok"] is True
     assert status["plugin"] == "gdelt-desk"
-    assert status["version"] == "0.1.0"
+    assert status["version"] == "0.1.1"
     assert status["checked_at"] == "2027-01-02T16:00:00Z"
     assert status["source"] == "GDELT DOC 2.0 API"
     assert status["verified"] is True
     assert status["verified_at"] == "2027-01-02"
     assert status["endpoint"] == "https://api.gdeltproject.org/api/v2/doc/doc"
     assert status["timeout_seconds"] == 9.0
+    assert status["settings"] == {
+        "request_timeout_seconds": 9.0,
+        "min_interval_seconds": 5.0,
+        "rate_limit_cooldown_seconds": 60.0,
+    }
+    assert status["rate_limit_state"] == {
+        "min_interval_seconds": 5.0,
+        "cooldown_seconds": 60.0,
+        "strikes": 0,
+        "cooldown_remaining_seconds": 0,
+    }
     assert status["settings_errors"] == []
     assert status["timespans"] == ["15min", "1h", "24h", "7d"]
     assert status["default_timespan"] == "24h"
@@ -387,12 +398,14 @@ def test_tool_handlers_toolerror_and_params_validation(tmp_path, monkeypatch):
         raise store_mod.GdeltError(
             "GDELT DOC API: rate limited (HTTP 429) — wait at least 5 seconds.",
             reason="rate_limited",
+            retry_after=60,
         )
 
     monkeypatch.setattr(store_mod.GdeltStore, "search", limited)
     result = tools_mod.search(services, tools_mod.SearchParams(query="earthquake"))
     assert isinstance(result, ToolError)
     assert result.details["reason"] == "rate_limited"
+    assert result.details["retry_after_seconds"] == 60
     assert "5 seconds" in str(result.message)
 
     def kaboom(self, *args, **kwargs):
@@ -440,6 +453,8 @@ def test_default_urllib_path_offline(tmp_path, monkeypatch):
     store_mod = submodule("store")
     state = {"payload": GDELT_PAYLOAD}
     captured = {}
+    clock = {"now": NOW}
+    slept = []
 
     def fake_urlopen(request, timeout=None):
         captured["url"] = request.full_url
@@ -453,7 +468,7 @@ def test_default_urllib_path_offline(tmp_path, monkeypatch):
 
     monkeypatch.setattr(store_mod.urllib.request, "urlopen", fake_urlopen)
     services = _services(tmp_path, request_timeout_seconds=9)
-    store = store_mod.GdeltStore(services, clock=lambda: NOW)
+    store = store_mod.GdeltStore(services, clock=lambda: clock["now"], sleeper=slept.append)
     result = store.search("earthquake", country="CAN", maxrecords=5)
     assert result["count"] == 3
     assert captured["url"].startswith("https://api.gdeltproject.org/api/v2/doc/doc?")
@@ -465,6 +480,9 @@ def test_default_urllib_path_offline(tmp_path, monkeypatch):
     assert captured["headers"]["accept"] == "application/json"
     assert captured["timeout"] == 9.0
     assert captured["method"] == "GET"
+    assert slept == []
+
+    clock["now"] += 30  # leave the 5 s pacing window
 
     def rate_limited(request, timeout=None):
         raise store_mod.urllib.error.HTTPError(
@@ -480,6 +498,18 @@ def test_default_urllib_path_offline(tmp_path, monkeypatch):
         store.search("earthquake")
     assert info.value.reason == "rate_limited"
     assert "5 seconds" in str(info.value)
+    assert info.value.retry_after == 60
+
+    # The 429 starts a cooldown: the next call fails fast without a network request.
+    monkeypatch.setattr(store_mod.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(store_mod.GdeltError) as info:
+        store.search("earthquake")
+    assert info.value.reason == "rate_limited"
+    assert "cooling down" in str(info.value).lower()
+    assert info.value.retry_after == 60
+    assert captured["url"].startswith("https://api.gdeltproject.org/api/v2/doc/doc?")  # unchanged: no call
+
+    clock["now"] += 61  # cooldown expired
 
     def http_error(request, timeout=None):
         raise store_mod.urllib.error.HTTPError(
@@ -527,6 +557,106 @@ def test_default_urllib_path_offline(tmp_path, monkeypatch):
     with pytest.raises(store_mod.GdeltError) as info:
         store.search("earthquake")
     assert info.value.reason == "too_large"
+
+
+def test_pacing_waits_min_interval_between_requests(tmp_path, monkeypatch):
+    store_mod = submodule("store")
+    clock = {"now": NOW}
+    slept = []
+    calls = []
+
+    def fake_urlopen(request, timeout=None):
+        calls.append(request.full_url)
+        return _FakeResponse(GDELT_PAYLOAD)
+
+    monkeypatch.setattr(store_mod.urllib.request, "urlopen", fake_urlopen)
+    services = _services(tmp_path)
+    store = store_mod.GdeltStore(services, clock=lambda: clock["now"], sleeper=slept.append)
+
+    store.search("earthquake")
+    assert slept == [] and len(calls) == 1
+
+    # A second call right away waits the remaining part of the 5 s window.
+    clock["now"] += 2
+    store.search("earthquake")
+    assert slept == [pytest.approx(3.0)] and len(calls) == 2
+
+    # After the window nothing is slept.
+    clock["now"] += 10
+    store.search("earthquake")
+    assert len(slept) == 1 and len(calls) == 3
+
+    # min_interval_seconds=0 disables the pacing sleep entirely.
+    other = store_mod.GdeltStore(
+        _services(tmp_path, min_interval_seconds=0, rate_limit_cooldown_seconds=0),
+        clock=lambda: clock["now"],
+        sleeper=slept.append,
+    )
+    other.search("earthquake")
+    other.search("earthquake")
+    assert len(slept) == 1 and len(calls) == 5
+
+
+def test_rate_limit_cooldown_backs_off_and_resets_on_success(tmp_path, monkeypatch):
+    store_mod = submodule("store")
+    clock = {"now": NOW}
+    slept = []
+    calls = {"n": 0}
+
+    def rate_limited(request, timeout=None):
+        calls["n"] += 1
+        raise store_mod.urllib.error.HTTPError(
+            request.full_url,
+            429,
+            "Too Many Requests",
+            {},
+            io.BytesIO(b"Please limit requests to one every 5 seconds."),
+        )
+
+    monkeypatch.setattr(store_mod.urllib.request, "urlopen", rate_limited)
+    services = _services(tmp_path)
+    store = store_mod.GdeltStore(services, clock=lambda: clock["now"], sleeper=slept.append)
+
+    with pytest.raises(store_mod.GdeltError) as first:
+        store.search("earthquake")
+    assert first.value.reason == "rate_limited"
+    assert first.value.retry_after == 60
+    assert "Upstream: Please limit requests" in str(first.value)
+
+    # During the cooldown nothing reaches the network, however the clock advances inside it.
+    clock["now"] += 30
+    with pytest.raises(store_mod.GdeltError) as second:
+        store.search("earthquake")
+    assert second.value.reason == "rate_limited"
+    assert second.value.retry_after == 30
+    assert calls["n"] == 1
+
+    # After expiry a new 429 doubles the cooldown (strike 2 -> 120 s).
+    clock["now"] += 31
+    with pytest.raises(store_mod.GdeltError) as third:
+        store.search("earthquake")
+    assert third.value.reason == "rate_limited"
+    assert third.value.retry_after == 120
+    assert calls["n"] == 2
+
+    status = store.status()
+    assert status["version"] == "0.1.1"
+    assert status["settings"]["min_interval_seconds"] == 5.0
+    assert status["settings"]["rate_limit_cooldown_seconds"] == 60.0
+    assert status["rate_limit_state"]["strikes"] == 2
+    assert status["rate_limit_state"]["cooldown_remaining_seconds"] == 120
+
+    # A success clears strikes and cooldown.
+    clock["now"] += 121
+    monkeypatch.setattr(
+        store_mod.urllib.request,
+        "urlopen",
+        lambda request, timeout=None: _FakeResponse(GDELT_PAYLOAD),
+    )
+    ok = store.search("earthquake")
+    assert ok["count"] == 3
+    assert store.rate_limit_state()["strikes"] == 0
+    assert store.rate_limit_state()["cooldown_remaining_seconds"] == 0
 
 
 def test_title_and_seendate_helpers():

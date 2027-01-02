@@ -9,28 +9,34 @@ Endpoint live-verified on 2027-01-02:
 
 GDELT asks for at most one request every 5 seconds and answers HTTP 429 with a
 "Please limit requests to one every 5 seconds" message when called faster; that is
-surfaced as a ``rate_limited`` ToolError. The GEO 2.0 endpoint
+surfaced as a ``rate_limited`` ToolError. On 2027-01-02 a short burst from this host
+tripped HTTP 429 for 25+ minutes, so the store paces outbound requests (default
+``min_interval_seconds`` = 5) and, after a 429, refuses further calls during an
+exponential cooldown (``rate_limit_cooldown_seconds`` × 2^(strikes-1), capped at 3600s)
+recorded in a small ``rate-limit.json`` under the plugin data dir. The GEO 2.0 endpoint
 (``https://api.gdeltproject.org/api/v2/geo/geo``) returned HTTP 404 on 2027-01-02 and
 is intentionally not implemented.
 
 Queries are read-only HTTPS GETs with stdlib ``urllib``, timeouts, ``urlencode`` and a
 descriptive User-Agent. Tool arguments never carry URLs or credentials. No API key,
-cache, database, telemetry or subprocesses.
+response cache, database, telemetry or subprocesses.
 """
 from __future__ import annotations
 
 import html
 import json
+import math
 import re
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Callable
 
-VERSION = "0.1.0"
-USER_AGENT = "EvaGdeltDesk/0.1 (+https://github.com/AkitaLabsInc/eva-market; Akita Labs)"
+VERSION = "0.1.1"
+USER_AGENT = "EvaGdeltDesk/0.1.1 (+https://github.com/AkitaLabsInc/eva-market; Akita Labs)"
 MAX_BODY_BYTES = 4 * 1024 * 1024
 VERIFIED_AT = "2027-01-02"
 DOC_ENDPOINT = "https://api.gdeltproject.org/api/v2/doc/doc"
@@ -43,16 +49,23 @@ DEFAULT_MAXRECORDS = 20
 MAX_MAXRECORDS = 50
 MAX_QUERY_LENGTH = 1000
 MAX_TITLE_LENGTH = 300
+DEFAULT_MIN_INTERVAL = 5.0
+DEFAULT_COOLDOWN = 60.0
+MAX_COOLDOWN = 3600.0
 
-DEFAULTS: dict[str, Any] = {"request_timeout_seconds": 15}
+DEFAULTS: dict[str, Any] = {
+    "request_timeout_seconds": 15,
+    "min_interval_seconds": 5,
+    "rate_limit_cooldown_seconds": 60,
+}
 
 CAVEATS = [
     "GDELT is a public news index, not a fact-checker: titles, outlet country, language and theme metadata are GDELT's own classifications — verify claims against the linked article and independent sources.",
     "Duplicates, syndicated copies, paywalls, machine translations and sensational coverage are possible; links may be unreachable or change after indexing.",
     "seendate is GDELT's first-seen UTC timestamp, not necessarily the article's publication time.",
     "Results are capped by maxrecords and ordered by the selected sort (hybridrel is GDELT's relevance/popularity blend; datedesc is newest first); many matching articles are omitted.",
-    "GDELT asks for at most one request every 5 seconds; faster calls get HTTP 429, surfaced as a ToolError with reason rate_limited. Wait at least 5 seconds before retrying.",
-    "No cache or background polling: each search is a live GDELT query and availability depends on the upstream service.",
+    "GDELT asks for at most one request every 5 seconds; faster calls get HTTP 429, surfaced as a ToolError with reason rate_limited. The plugin paces calls (min_interval_seconds, default 5) and after a 429 sets an exponential cooldown (rate_limit_cooldown_seconds default 60, doubling per consecutive 429 up to 3600s) recorded in rate-limit.json. Real-world observation 2027-01-02: after a short burst GDELT kept returning 429 for 25+ minutes from this host's shared egress IP — during a cooldown use osint_news (Google News RSS) or web_search instead of retrying.",
+    "No response cache or background polling: each search is a live GDELT query and availability depends on the upstream service.",
 ]
 
 QUERY_SYNTAX: dict[str, str] = {
@@ -74,9 +87,10 @@ Fetcher = Callable[[str, dict[str, str]], Any]
 class GdeltError(RuntimeError):
     """An expected failure returned to the model as a ToolError."""
 
-    def __init__(self, message: str, *, reason: str = "error") -> None:
+    def __init__(self, message: str, *, reason: str = "error", retry_after: int | None = None) -> None:
         super().__init__(message)
         self.reason = reason
+        self.retry_after = retry_after
 
 
 def iso_utc(ts: float) -> str:
@@ -174,10 +188,12 @@ class GdeltStore:
         *,
         fetcher: Fetcher | None = None,
         clock: Callable[[], float] = time.time,
+        sleeper: Callable[[float], None] | None = None,
     ) -> None:
         self._services = services
         self._fetcher = fetcher
         self._clock = clock
+        self._sleeper = sleeper or time.sleep
         self._settings = self._read_settings()
 
     # -- settings -------------------------------------------------------------
@@ -208,6 +224,128 @@ class GdeltStore:
         except (TypeError, ValueError):
             number = 15
         return float(max(1, min(number, 120)))
+
+    def _bounded_setting(self, key: str, default: float, low: float, high: float) -> float:
+        value = self._setting(key)
+        try:
+            if isinstance(value, bool):
+                raise ValueError
+            number = float(value)
+        except (TypeError, ValueError):
+            number = default
+        return max(low, min(number, high))
+
+    def _min_interval(self) -> float:
+        return self._bounded_setting("min_interval_seconds", DEFAULT_MIN_INTERVAL, 0.0, 60.0)
+
+    def _cooldown_base(self) -> float:
+        return self._bounded_setting("rate_limit_cooldown_seconds", DEFAULT_COOLDOWN, 0.0, MAX_COOLDOWN)
+
+    # -- rate-limit pacing state ----------------------------------------------
+
+    def _state_path(self) -> Path | None:
+        try:
+            data_dir = getattr(self._services, "data_dir", None)
+        except Exception:  # noqa: BLE001 - services without storage
+            return None
+        if data_dir is None:
+            return None
+        try:
+            return Path(data_dir) / "rate-limit.json"
+        except TypeError:
+            return None
+
+    def _read_state(self) -> dict[str, Any]:
+        path = self._state_path()
+        if path is None:
+            return {}
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return raw if isinstance(raw, dict) else {}
+
+    def _write_state(self, state: dict[str, Any]) -> None:
+        path = self._state_path()
+        if path is None:
+            return
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(path.name + ".tmp")
+            tmp.write_text(json.dumps(state), encoding="utf-8")
+            tmp.replace(path)
+        except OSError:
+            pass
+
+    def _begin_request(self) -> float:
+        """Pace outbound calls and hold the post-429 cooldown.
+
+        Returns the timestamp recorded as ``last_request_at``. Raises a ``rate_limited``
+        GdeltError without touching the network while a cooldown is active.
+        """
+        now = float(self._clock())
+        state = self._read_state()
+        cooldown_until = float(state.get("cooldown_until") or 0)
+        if cooldown_until > now:
+            remaining = max(1, int(math.ceil(cooldown_until - now)))
+            raise GdeltError(
+                f"GDELT DOC API: cooling down after HTTP 429 — retry in {remaining}s "
+                f"(at {iso_utc(cooldown_until)}). GDELT limits about one request every 5 seconds "
+                "per IP and can keep a host limited for minutes after a burst; use osint_news "
+                "(Google News RSS) or web_search meanwhile.",
+                reason="rate_limited",
+                retry_after=remaining,
+            )
+        interval = self._min_interval()
+        last = float(state.get("last_request_at") or 0)
+        if interval > 0 and last and now - last < interval:
+            wait = interval - (now - last)
+            if wait > 0.05:
+                self._sleeper(wait)
+        state["last_request_at"] = now
+        self._write_state(state)
+        return now
+
+    def _note_rate_limited(self, detail: str = "") -> GdeltError:
+        now = float(self._clock())
+        state = self._read_state()
+        strikes = int(state.get("strikes") or 0) + 1
+        base = self._cooldown_base()
+        cooldown = min(base * (2 ** min(strikes - 1, 6)), MAX_COOLDOWN) if base > 0 else 0.0
+        until = now + cooldown
+        state.update({"last_request_at": now, "strikes": strikes, "cooldown_until": until})
+        self._write_state(state)
+        if cooldown > 0:
+            message = (
+                "GDELT DOC API: rate limited (HTTP 429) — GDELT allows about one request every "
+                f"5 seconds; cooling down for {int(cooldown)}s (until {iso_utc(until)}). "
+                "Use osint_news (Google News RSS) or web_search meanwhile."
+            )
+        else:
+            message = (
+                "GDELT DOC API: rate limited (HTTP 429) — GDELT asks for at most one request "
+                "every 5 seconds; wait at least 5 seconds before retrying."
+            )
+        if detail:
+            message += f" Upstream: {detail}"
+        return GdeltError(message, reason="rate_limited", retry_after=int(cooldown) if cooldown > 0 else None)
+
+    def _note_success(self) -> None:
+        state = self._read_state()
+        if state.get("strikes") or state.get("cooldown_until"):
+            state.update({"strikes": 0, "cooldown_until": 0.0})
+            self._write_state(state)
+
+    def rate_limit_state(self) -> dict[str, Any]:
+        now = float(self._clock())
+        state = self._read_state()
+        until = float(state.get("cooldown_until") or 0)
+        return {
+            "min_interval_seconds": self._min_interval(),
+            "cooldown_seconds": self._cooldown_base(),
+            "strikes": int(state.get("strikes") or 0),
+            "cooldown_remaining_seconds": max(0, int(math.ceil(until - now))) if until > now else 0,
+        }
 
     # -- HTTP -----------------------------------------------------------------
 
@@ -240,6 +378,7 @@ class GdeltStore:
                     ) from exc
             return payload
         request = urllib.request.Request(url, headers=headers, method="GET")
+        self._begin_request()
         try:
             with urllib.request.urlopen(request, timeout=self._timeout()) as response:
                 body = response.read(MAX_BODY_BYTES + 1)
@@ -248,19 +387,19 @@ class GdeltStore:
                 text = body.decode("utf-8", "replace")
                 if not text.strip():
                     if allow_empty:
+                        self._note_success()
                         return None
                     raise GdeltError(f"{source}: empty response.", reason="bad_upstream_response")
-                return json.loads(text)
+                payload = json.loads(text)
+                self._note_success()
+                return payload
         except GdeltError:
             raise
         except urllib.error.HTTPError as exc:
             code = int(getattr(exc, "code", 0) or 0)
             if code == 429:
-                raise GdeltError(
-                    "GDELT DOC API: rate limited (HTTP 429) — GDELT asks for at most one "
-                    "request every 5 seconds; wait at least 5 seconds before retrying.",
-                    reason="rate_limited",
-                ) from exc
+                detail = _http_error_detail(exc)
+                raise self._note_rate_limited(detail) from exc
             detail = _http_error_detail(exc)
             message = f"{source}: HTTP {code}."
             if detail:
@@ -470,8 +609,13 @@ class GdeltStore:
                 "(e.g. CAN). Not validated against GDELT's country list."
             ),
             "rate_limit": (
-                "GDELT asks for at most one request every 5 seconds. HTTP 429 is returned as "
-                "a ToolError with reason rate_limited; wait at least 5 seconds and retry."
+                "GDELT asks for at most one request every 5 seconds. The plugin paces calls "
+                "(min_interval_seconds, default 5; state in rate-limit.json under the plugin "
+                "data dir) and after an HTTP 429 enters an exponential cooldown "
+                "(rate_limit_cooldown_seconds default 60, doubling per consecutive 429, max "
+                "3600s) during which gdelt_search returns rate_limited without a network call. "
+                "A 2027-01-02 burst kept GDELT returning 429 to this host for 25+ minutes; "
+                "use osint_news (Google News RSS) or web_search during a cooldown."
             ),
             "geo_api": {
                 "available": False,
@@ -483,12 +627,17 @@ class GdeltStore:
                 ),
             },
             "timeout_seconds": self._timeout(),
-            "settings": {"request_timeout_seconds": self._timeout()},
+            "settings": {
+                "request_timeout_seconds": self._timeout(),
+                "min_interval_seconds": self._min_interval(),
+                "rate_limit_cooldown_seconds": self._cooldown_base(),
+            },
+            "rate_limit_state": self.rate_limit_state(),
             "settings_errors": [],
             "caveats": list(CAVEATS),
             "notes": [
                 "No network request is made by gdelt_status; gdelt_search fetches live from the GDELT DOC 2.0 endpoint only.",
-                "Read-only HTTPS GET with stdlib urllib, timeout, urlencode and a descriptive User-Agent. No API keys, cache, database, telemetry, subprocesses or background polling.",
+                "Read-only HTTPS GET with stdlib urllib, timeout, urlencode and a descriptive User-Agent. No API keys, response cache, database, telemetry, subprocesses or background polling; only a small rate-limit.json (last_request_at, strikes, cooldown_until) is kept under the plugin data dir for pacing.",
                 "Always passes mode=artlist, format=json, timespan (default 24h), sort (default hybridrel) and maxrecords (default 20, capped at 50) explicitly.",
             ],
         }
