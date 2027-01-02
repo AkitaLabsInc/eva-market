@@ -1,0 +1,71 @@
+name: hue-local
+label: Hue Local
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/hue-local
+manifest_version: 2
+description: >
+  Local-network control of Philips Hue lights through a Hue bridge's legacy v1 LAN
+  API (HTTP only, no cloud, no telemetry, no subprocesses; Python standard library
+  urllib only). Four tools (toolset hue-local: hue_status, hue_lights, hue_control,
+  hue_groups) and `eva hue status|lights|control|groups`. Settings: hue_bridge_ip
+  (required for bridge calls; must be a private/local IPv4 literal in 10.0.0.0/8,
+  172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8 or 169.254.0.0/16, or
+  localhost/.local/.localhost; public IPs, IPv6 and URL-shaped values are
+  rejected), hue_username (legacy v1 API username from link-button pairing;
+  secret, stored in the profile .env as HUE_LOCAL_HUE_USERNAME or in settings,
+  never echoed), request_timeout_seconds (default 10) and dry_run (default false).
+  Control maps brightness 0-100 to bri 0-254, rgb [r,g,b] to CIE xy (sRGB D65) and
+  color_temp_kelvin to ct mireds (153-500, 2000-6535 K), PUTs
+  /api/<username>/lights/<id>/state, checks the [{success:...}]/[{error:...}]
+  response and re-reads the light. Cloud discovery
+  (https://discovery.meethue.com/) is never called, trusted or used. Redirects
+  refused, 256 KiB response cap; errors never include the username or request URL.
+  Checked 2027-01-02: discovery.meethue.com reachable (HTTP 200, empty list) and
+  developers.meethue.com HTTP 200; no Hue bridge was available on this host, so
+  bridge calls are verified with offline tests only.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: HUE_LOCAL_HUE_USERNAME
+    description: "Philips Hue legacy v1 API username created by link-button pairing, sent only in local bridge API paths; kept in the profile .env and never echoed or logged"
+    prompt: "Hue API username"
+    password: true
+provides_tools:
+  - hue_control
+  - hue_groups
+  - hue_lights
+  - hue_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  hue_bridge_ip:
+    type: str
+    default: ""
+    required: true
+    label: "Hue bridge IP or host"
+    description: "Required for any bridge call: private/local IPv4 literal (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16) or localhost / *.localhost / *.local hostname. Public IPs, IPv6 literals, URLs and host:port forms are rejected; there is no override."
+  hue_username:
+    type: secret
+    env: HUE_LOCAL_HUE_USERNAME
+    default: ""
+    label: "Hue API username (legacy v1)"
+    description: "Legacy v1 API username from link-button pairing (stored in the profile .env as HUE_LOCAL_HUE_USERNAME; a non-empty hue_username plugin setting takes precedence). Sent only in http://<hue_bridge_ip>/api/<username>/... paths and never echoed in results, status or errors."
+  request_timeout_seconds:
+    type: int
+    default: 10
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for bridge calls (1-30, default 10)."
+  dry_run:
+    type: bool
+    default: false
+    label: "Dry run"
+    description: "When true, hue_control validates and previews the state change without sending anything to the bridge (default false). Read-only tools still contact the bridge."
+tags:
+  - hue
+  - philips-hue
+  - lighting
+  - smart-home
+  - local-network
+  - automation

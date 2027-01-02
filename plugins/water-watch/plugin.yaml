@@ -1,0 +1,52 @@
+name: water-watch
+label: Water Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/water-watch
+manifest_version: 2
+description: >
+  Keyless water levels, streamflow and marine observations from public HTTPS
+  sources using the Python standard library urllib only (no API keys, no
+  telemetry, no subprocesses, no files). Four tools (toolset water-watch:
+  water_status, water_gauge, water_nearby, water_marine) and
+  `eva water status|gauge|nearby|marine`. Sources: USGS Water Services NWIS
+  instantaneous values (00060 discharge ft3/s, 00065 gage height ft, plus
+  00010/00300/63680/00045) and the NWIS site service for site metadata and
+  nearby lookup; ECCC MSC GeoMet OGC API hydrometric collections
+  (hydrometric-realtime LEVEL m / DISCHARGE m3/s, hydrometric-stations,
+  hydrometric-daily-mean only as a labelled lagged fallback); NOAA NDBC
+  realtime2 fixed-width buoy reports (m/s converted to knots, MM omitted).
+  Nearby search takes lat/lon with radius_km<=100 (default 25), limit<=15,
+  bbox conversion, and caps requests (USGS at most 2; ECCC 1 station-list
+  request plus at most 15 per-station detail requests). Checked 2027-01-02:
+  USGS NWIS iv and site services verified live; NDBC realtime2 44025 and 41009
+  verified live; ECCC MSC GeoMet collection shapes and sortby parameters
+  verified from docs/endpoint responses but api.weather.gc.ca timed out from
+  this host (calls return an honest unreachable error here). Data are
+  provisional / often not quality-controlled; official warnings always
+  prevail. Response cap 2 MiB, timeout 5-60 s (default 15).
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - water_gauge
+  - water_marine
+  - water_nearby
+  - water_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for public data services (5-60, default 15)."
+tags:
+  - water
+  - hydrology
+  - streamflow
+  - usgs
+  - eccc
+  - ndbc
+  - marine
+  - public-data

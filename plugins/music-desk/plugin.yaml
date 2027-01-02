@@ -1,0 +1,50 @@
+name: music-desk
+label: Music Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/music-desk
+manifest_version: 2
+description: >
+  Music metadata and discovery for Eva via MusicBrainz Web Service v2 and Cover Art Archive
+  URL construction (toolset music-desk: music_status, music_search, music_artist,
+  music_releases; CLI `eva music status|search|artist|releases`). music_search queries
+  /ws/2/artist, /ws/2/release (inc=artists) or /ws/2/recording with fmt=json and limit<=25;
+  music_artist looks up /ws/2/artist/{mbid}?inc=release-groups+url-rels and returns up to 25
+  release groups; music_releases searches /ws/2/release-group. Cover URLs are constructed as
+  https://coverartarchive.org/release-group/{mbid}/front-500 and never fetched (they may 404
+  when no art exists). MusicBrainz requires a meaningful User-Agent (default
+  "Eva Music Desk/0.1 (contact@example.invalid)", configurable) and clients should average at
+  most one request/second: requests are paced >=1.1s apart with a 15s timeout and bounded
+  retries on HTTP 429/502/503/504 honouring Retry-After. MusicBrainz core data is CC0
+  (supplementary data CC BY-NC-SA 3.0); Cover Art Archive images are copyrighted by their
+  respective owners. Disclosure: keyless read-only HTTPS GET requests from production stdlib
+  urllib only; no telemetry, no subprocesses, no image downloads, nothing written to disk.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - music_artist
+  - music_releases
+  - music_search
+  - music_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for MusicBrainz calls, 5-60, default 15."
+  user_agent:
+    type: str
+    default: "Eva Music Desk/0.1 (contact@example.invalid)"
+    label: "MusicBrainz User-Agent"
+    description: "Meaningful User-Agent sent to MusicBrainz; include a real contact URL or email per their terms (default Eva Music Desk/0.1 (contact@example.invalid))."
+tags:
+  - music
+  - musicbrainz
+  - cover-art-archive
+  - metadata
+  - discovery
+  - search
+  - commands

@@ -1,0 +1,54 @@
+name: safety-feed
+label: Safety Feed
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/safety-feed
+manifest_version: 2
+description: >
+  Public-safety incident feeds from verified open city data. Three tools (toolset
+  safety-feed: safety_status, safety_sources, safety_incidents) plus `eva safety
+  status|sources|incidents`. Sources are fixed, keyless Socrata datasets, both
+  live-verified on 2027-01-02: Seattle Fire Department Real-Time Fire 911 Dispatch
+  (dataset kzjm-xkqj, https://data.seattle.gov/resource/kzjm-xkqj.json) and San
+  Francisco Police Department Incident Reports: 2018 to Present (dataset wg3w-h783,
+  https://data.sfgov.org/resource/wg3w-h783.json, redirects to data.sf.gov). Only
+  'seattle' and 'sf' are supported; no other city is guessed or fetched. Incidents are
+  queried with Socrata SoQL ($where on datetime + since_hours<=48 default 6, optional
+  case-insensitive type/category substring filter, $order DESC, $limit<=25 default 20,
+  extra rows fetched and deduplicated by incident id for SF's multiple offense rows)
+  and normalized to {city, id, type, address, datetime, lat, lon, status, source,
+  source_url}; missing coordinates are null. Both feeds publish naive local Pacific
+  wall-clock timestamps (America/Los_Angeles, no UTC offset); the look-back window is
+  computed in UTC and converted to Pacific for the filter. Empty windows trigger one
+  follow-up one-row query to report the feed's newest matching item so lag is stated
+  honestly (SFPD's incident feed lagged by a day or more when checked; Seattle Fire
+  updates about every 5 minutes). Public open data only: no scanner audio, no
+  credentials, no personal identification and no PII amplification; data is delayed
+  and redacted (SFPD maps locations to nearby intersections). Not live emergency
+  dispatch and not for emergencies — call 911. Read-only HTTPS GET with stdlib urllib,
+  timeout, urlencode and a descriptive User-Agent; tool arguments never carry URLs; no
+  API keys, cache, database, telemetry, subprocesses or background polling.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - safety_incidents
+  - safety_sources
+  - safety_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Socrata calls (1-120, default 15)."
+tags:
+  - safety
+  - 911
+  - incidents
+  - open-data
+  - seattle
+  - san-francisco
+  - research
+  - keyless

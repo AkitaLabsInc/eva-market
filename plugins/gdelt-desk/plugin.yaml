@@ -1,0 +1,48 @@
+name: gdelt-desk
+label: GDELT Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/gdelt-desk
+manifest_version: 2
+description: >
+  Global news discovery through the keyless GDELT DOC 2.0 API. Two tools (toolset
+  gdelt-desk: gdelt_status, gdelt_search) plus `eva gdelt status|search`. The artlist
+  endpoint https://api.gdeltproject.org/api/v2/doc/doc?query=&mode=artlist&format=json
+  &maxrecords=&timespan=&sort=hybridrel was live-verified on 2027-01-02 and returns
+  {"articles": [{url, url_mobile, title, seendate, socialimage, domain, language,
+  sourcecountry}, ...]}. gdelt_search sends query, mode=artlist, format=json,
+  maxrecords (default 20, capped locally at 50), timespan (15min/1h/24h/7d, default
+  24h) and sort (hybridrel|datedesc, default hybridrel) via urlencode; optional
+  country is validated as a 3-letter code and appended as ' sourcecountry:CODE'.
+  Articles are normalized to {title, url, domain, seendate, language, sourcecountry,
+  socialimage?}: http/https URLs only, deduplicated by URL, HTML-stripped and
+  300-character-capped titles, seendate converted to ISO 8601 UTC when parseable, and
+  socialimage only when it is a valid http/https URL. GDELT asks for at most one
+  request every 5 seconds; HTTP 429 becomes a ToolError with reason rate_limited. The
+  GDELT GEO 2.0 endpoint (https://api.gdeltproject.org/api/v2/geo/geo) returned HTTP
+  404 on 2027-01-02 and gdelt_geo is intentionally omitted. Disclosure: read-only HTTPS
+  GET with stdlib urllib, timeout, urlencode and a descriptive User-Agent to the single
+  fixed DOC 2.0 host; tool arguments never carry URLs; no API keys, cache, database,
+  telemetry, subprocesses or background polling. GDELT is a public news index, not
+  fact-checked: duplicates, paywalls, machine translations and sensational coverage
+  are possible; verify claims independently.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - gdelt_search
+  - gdelt_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for GDELT DOC calls (1-120, default 15)."
+tags:
+  - gdelt
+  - news
+  - research
+  - global
+  - keyless

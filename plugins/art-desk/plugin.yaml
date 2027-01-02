@@ -1,0 +1,47 @@
+name: art-desk
+label: Art Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/art-desk
+manifest_version: 2
+description: >
+  Museum collection discovery for Eva across three keyless open-access APIs (toolset art-desk:
+  art_status, art_search, art_detail; CLI `eva art status|search|detail`). The Met Collection
+  API uses the paginated /public/collection/v1.1/search endpoint (the legacy v1 search was
+  retired 2026-10-01 and now returns HTTP 410) and fetches /v1/objects/{objectID} details for
+  at most the top 8 hits per call because search returns IDs only; Art Institute of Chicago
+  Artworks API search/detail with IIIF image URLs (config.iiif_url/{image_id}/full/400,/0/default.jpg);
+  Cleveland Museum of Art Open Access API search/detail (has_image=1, share_license_status).
+  art_search normalizes {source, id, title, artist, date, medium, department, classification,
+  public_domain, image_url, object_url} and trims to limit (1-25); source failures return
+  partial results with per-source errors and notes. art_detail adds credit_line, dimensions,
+  classification, accession number and license_note. Licensing varies per object: Met
+  isPublicDomain, AIC is_public_domain and Cleveland share_license_status are surfaced and
+  every result carries its object_url. Disclosure: keyless read-only HTTPS GET requests from
+  production stdlib urllib only, with a descriptive User-Agent, per-request timeout and
+  response size cap; no telemetry, no subprocesses, no image downloads, nothing written to disk.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - art_detail
+  - art_search
+  - art_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for museum API calls, 5-60, default 15."
+tags:
+  - art
+  - museums
+  - collections
+  - open-access
+  - met
+  - aic
+  - cleveland
+  - search
+  - commands
