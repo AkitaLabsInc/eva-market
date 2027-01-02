@@ -1,141 +1,137 @@
 ---
 name: obsidian-cli
-description: Interact with Obsidian vaults using the Obsidian CLI to read, create, search, and manage notes, tasks, properties, and more. Also supports plugin and theme development with commands to reload plugins, run JavaScript, capture errors, take screenshots, and inspect the DOM. Use when the user asks to interact with their Obsidian vault, manage notes, search vault content, perform vault operations from the command line, or develop and debug Obsidian plugins and themes.
+description: Operate a running Obsidian desktop instance through its `obsidian` command — reading, creating, searching, renaming, moving and deleting notes, tasks, properties, tags, backlinks, daily notes, and a develop/reload/debug loop for plugins and themes. Use it when the job is to act on a vault via the live app.
 ---
 
-# Obsidian CLI
+# The Obsidian CLI
 
-Use the `obsidian` CLI to interact with a running Obsidian instance. Requires Obsidian to be open.
+The `obsidian` command talks to the desktop app that is already open; most
+operations need that app running. Full documentation lives at
+https://help.obsidian.md/cli and `obsidian help` prints the current
+command list, so treat the help output — not memory — as the catalogue.
 
-## Before using the CLI
+## Getting started
 
-Run `obsidian help` to check availability. If the command is missing, explain how to turn on the CLI using https://help.obsidian.md/cli. The `obsidian` command ships with the Obsidian installer; don't install the unrelated npm package `obsidian-cli`. If it can't find Obsidian, ask the user to open the desktop app, then retry. In a sandboxed shell the same message can mean the sandbox blocked the CLI's local socket.
+- `obsidian help` returning output proves the command is on PATH. If it is
+  missing, point the user at the CLI setup page above. The binary ships
+  with the Obsidian installer; there is an unrelated npm package also
+  called `obsidian-cli` — installing that does not provide this command.
+- "Cannot find Obsidian" usually means the app is closed. Ask for it to be
+  opened, then retry. Inside a sandbox the same message can instead mean
+  the sandbox refused the CLI's local socket.
+- On WSL the working entry point is `Obsidian.com` from the Windows
+  install directory. `Obsidian.exe` launches but swallows output, so
+  commands appear to do nothing.
+- The CLI reports failure in its **output text**, still exiting 0. Read
+  every result before telling the user something succeeded.
+- Quote arguments for your shell, and always pass note bodies as literal
+  argument values — never interpolated shell syntax the user did not
+  intend as code.
 
-On WSL, run `Obsidian.com` from the Windows install folder, not `Obsidian.exe`. `Obsidian.com` is the console wrapper that prints the output; `Obsidian.exe` exits without printing anything.
+## Argument grammar
 
-The CLI exits with status 0 even when a command fails, so read its output before reporting that a command succeeded.
-
-Quote parameters for the current shell, and pass note text as literal argument data, never as executable shell syntax.
-
-## Command reference
-
-Run `obsidian help` to see all available commands. This is always up to date. Full docs: https://help.obsidian.md/cli
-
-## Syntax
-
-**Parameters** take a value with `=`. Quote values with spaces:
+Two shapes:
 
 ```bash
-obsidian create name="My Note" content="Hello world"
+obsidian create name="Week 12 notes" content="# Week 12" open overwrite
 ```
 
-**Flags** are boolean switches with no value:
+- `key=value` parameters carry values; quote anything containing spaces.
+- Bare words are boolean flags: `open` shows the file afterwards,
+  `newtab` opens it in a fresh tab instead of reusing one, `overwrite`
+  permits replacing an existing file. There is no `silent` flag; opening
+  only happens when `open` is given.
+- Output switches (`--copy`, `--json`, `--md`, `--tsv`, `--csv`) are only
+  honoured **after** the command name. Leading theline with one makes the
+  CLI treat the switch itself as the command (`Command "--copy" not
+  found`). The safe order is: optional `vault=` first, command, its
+  parameters, then any `--` switch last. Several list commands also
+  accept a `format=` parameter.
+
+### Choosing the vault and the file
+
+Most commands accept two selectors for the target file:
+
+- `file=<name>` resolves the way wikilinks do — by note name, extension
+  optional for Markdown, required otherwise (for example
+  `file="Field Experiments.base"`). Aliases do not resolve here either.
+- `path=<vault-relative/path.md>` is exact.
+
+With neither, the active file is targeted. With no `vault=`, the vault
+containing the current directory wins, then the most recently focused
+vault. `vault=<name>` only registers as the **first** parameter — placed
+later it is ignored:
 
 ```bash
-obsidian create name="My Note" open overwrite
+obsidian vault="Field Vault" search query="germination"
 ```
 
-Use `overwrite` only when replacing an existing file is intended.
+If the user works in several vaults and the target is ambiguous, ask
+which one before writing anything.
 
-Opening is opt-in: pass `open` to open the file, and add `newtab` to open it in a new tab. There is no `silent` flag.
+### Two content traps
 
-In `content=`, `\n` becomes a newline and `\t` a tab. Every `\n` and `\t` is converted and there's no escape, so text such as the LaTeX `\theta` or the path `C:\notes` is corrupted. Write content that contains backslashes, or is longer than about 4 KB, directly to the note's file instead.
+1. In `content=`, the sequences `\n` and `\t` become a newline and a tab.
+   Every occurrence is converted with no escape hatch, so LaTeX such as
+   `\theta` or a Windows path like `C:\notes` arrives corrupted. For
+   bodies containing backslashes — or longer than roughly 4 KB — write
+   the file directly instead of using `content=`.
+2. A dot in a `name=` is read as the start of the extension. Names that
+   legitimately contain dots need the extension spelled out:
+   `create name="Harvest 2027.01.09.md"`, `move to="Archive 2027.01/Note.md"`.
 
-A dot in a file name is read as the start of an extension. When a name contains a dot, include the extension: `create name="Meeting 2026.11.06.md"`, `rename name="v1.2 notes.md"`, `move to="Archive 2026.10/Note.md"`.
-
-## File targeting
-
-Many commands accept `file` or `path` to target a file. Without either, the active file is used.
-
-- `file=<name>` — resolves like a wikilink (name only, no path needed). `.md` is optional; other file types need their extension, e.g. `file="Projects.base"`. Aliases don't resolve.
-- `path=<path>` — exact path from vault root, e.g. `folder/note.md`
-
-## Vault targeting
-
-Without `vault=`, commands target the vault that contains the current directory, then the most recently focused vault. `vault=<name>` only works as the first parameter; anywhere else it's ignored:
+## Everyday operations
 
 ```bash
-obsidian vault="My Vault" search query="test"
-```
-
-Use `vault=` when the user has selected a vault. If the target is unclear and the user has several vaults, ask which one before changing files.
-
-## Common patterns
-
-```bash
-obsidian read file="My Note"
-obsidian create name="New Note" template="Template"   # a template replaces content=
-obsidian create name="New Note" content="# Hello" open  # also open in Obsidian
-obsidian append file="My Note" content="New line"
-obsidian rename path="folder/note.md" name="New name"
-obsidian move path="folder/note.md" to="archive/"
-obsidian delete path="folder/note.md"
-obsidian search query="search term" limit=10
+obsidian read file="Field Journal"
+obsidian create name="Week 13 notes" template="Journal entry"
+obsidian create name="Week 13 notes" content="# Week 13" open
+obsidian append file="Field Journal" content="Bench three watered."
+obsidian search query="germination" limit=10
 obsidian daily:read
-obsidian daily:append content="- [ ] New task"
-obsidian property:set name="status" value="done" file="My Note"
+obsidian daily:append content="- [ ] Order pump seals"
 obsidian tasks daily todo
+obsidian property:set name="status" value="ongoing" file="Field Journal"
 obsidian tags sort=count counts
-obsidian backlinks file="My Note"
+obsidian backlinks file="Field Journal"
 ```
 
-Use `rename` and `move`, not filesystem `mv` or `obsidian eval`, so Obsidian can update links to the file. If other notes link to it and Settings → Files and links → Automatically update internal links is off, Obsidian asks in a dialog and the command waits until someone answers. `delete` moves the file to the trash; don't pass `permanent` unless the user asks for it. Prefer `create` and `append` over `eval` for writing note bodies.
+Working notes:
 
-Use `total` on list commands to get a count.
+- `create … template=…` fills the note from a vault template and takes
+  the place of `content=`.
+- Add `total` to list-style commands when a count is all you need.
+- Rename and move through `obsidian rename` / `obsidian move`, never
+  `mv`: the app updates internal links to the file. If the vault setting
+  "Automatically update internal links" is off, Obsidian shows a dialog
+  and the command blocks until someone answers it — expect the pause.
+- `delete` sends the file to the trash. Add `permanent` only when the
+  user explicitly asked for irreversible removal.
+- Prefer `create`/`append` for writing note text. Reserve `eval` (below)
+  for inspection, not mutation.
 
-**Output options placement:** `--copy`, `--json`, `--md`, `--tsv`, and `--csv` only work **after** the command name. Putting them before the command (or before `vault=`) fails — often as `Command "--copy" not found` — because the first token is treated as the command. Prefer `vault=` first when used; put double-dash options last:
+## Plugin and theme development loop
+
+Capture console output once with `obsidian dev:debug on`, then iterate:
+
+1. Reload the plugin under development:
+   `obsidian plugin:reload id=my-plugin`
+2. Read any captured errors and fix before continuing:
+   `obsidian dev:errors`
+3. Look at the result — a screenshot (saved to a temp file whose path is
+   printed, or into the vault with a relative `path=`), or the DOM:
+   `obsidian dev:screenshot`
+   `obsidian dev:dom selector=".workspace-leaf" text`
+4. Sweep the console for warnings: `obsidian dev:console level=error`
+
+Supporting developer commands, all discoverable via `obsidian help`:
 
 ```bash
-obsidian tasks todo total --copy
-obsidian vault="My Vault" search query="TODO" --copy
-obsidian tasks todo format=json   # many list commands also accept format=
-# Wrong: obsidian --copy vault="My Vault" tasks todo
+obsidian eval code="app.vault.getFiles().length"                 # run JS in the app
+obsidian dev:css selector=".status-bar" prop=background-color
+obsidian dev:mobile on                                          # mobile emulation toggle
 ```
 
-## Plugin development
-
-### Develop/test cycle
-
-Turn on console capture once with `obsidian dev:debug on`, so messages from the reload are kept. After making code changes to a plugin or theme, follow this workflow:
-
-1. **Reload** the plugin to pick up changes:
-   ```bash
-   obsidian plugin:reload id=my-plugin
-   ```
-2. **Check for errors** — if errors appear, fix and repeat from step 1:
-   ```bash
-   obsidian dev:errors
-   ```
-3. **Verify visually** with a screenshot or DOM inspection:
-   ```bash
-   obsidian dev:screenshot
-   obsidian dev:dom selector=".workspace-leaf" text
-   ```
-4. **Check console output** for warnings or unexpected logs:
-   ```bash
-   obsidian dev:console level=error
-   ```
-
-`dev:screenshot` saves to a temporary file and prints its path. A relative `path=` saves inside the vault.
-
-### Additional developer commands
-
-Run JavaScript in the app context (prefer dedicated commands like `rename`, `move`, `create`, and `append` for vault mutations):
-
-```bash
-obsidian eval code="app.vault.getFiles().length"
-```
-
-Inspect CSS values:
-
-```bash
-obsidian dev:css selector=".workspace-leaf" prop=background-color
-```
-
-Toggle mobile emulation:
-
-```bash
-obsidian dev:mobile on
-```
-
-Run `obsidian help` to see additional developer commands including CDP and debugger controls.
+`eval` runs arbitrary JavaScript with the app's privileges. Reach for it
+to inspect state; use the dedicated commands above for anything that
+changes files, so link maintenance and prompts keep working.

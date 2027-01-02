@@ -1,70 +1,76 @@
-# Embeds Reference
+# Embeds — pulling vault content into a note
 
-## Embed Notes
+An embed reuses the wikilink target syntax with a `!` in front. The content
+stays in its original file; the embedding note shows a live rendering.
 
-```markdown
-![[Note Name]]
-![[Note Name#Heading]]
-![[Note Name#^block-id]]
-```
-
-## Embed Images
+## Notes and parts of notes
 
 ```markdown
-![[image.png]]
-![[image.png|640x480]]    Width x Height
-![[image.png|300]]        Width only (maintains aspect ratio)
+![[Field Journal]]                  the whole note
+![[Field Journal#Harvest]]          one heading's section
+![[Field Journal#^bench-one]]       one block identifier
+![[Harvest Log#^watering-list]]     a whole list, via its block id
 ```
 
-## External Images
+For the block form, the list in the source note carries the identifier on
+the line after it:
 
 ```markdown
-![Alt text](https://example.com/image.png)
-![Alt text|300](https://example.com/image.png)
+- bench one — watered
+- bench two — watered
+
+^watering-list
 ```
 
-## Embed Audio
+## Images
 
 ```markdown
-![[audio.mp3]]
-![[audio.ogg]]
+![[greenhouse-bench-three.jpg]]          natural size
+![[greenhouse-bench-three.jpg|640]]      width 640, height follows
+![[greenhouse-bench-three.jpg|640x480]]  width and height
 ```
 
-## Embed PDF
+Images that live outside the vault use ordinary Markdown image syntax, and
+the same size suffix works after the alt text:
 
 ```markdown
-![[document.pdf]]
-![[document.pdf#page=3]]
-![[document.pdf#height=400]]
+![Bench three|320](https://example.invalid/bench.jpg)
 ```
 
-## Embed Bases
+## Audio and video
 
 ```markdown
-![[BaseFile.base]]
-![[BaseFile.base#View Name]]
+![[pump-recording.mp3]]
+![[timelapse.ogg]]
 ```
 
-## Embed Lists
+Obsidian renders a player for the formats it can decode; no sizing syntax
+is needed.
+
+## Documents
 
 ```markdown
-![[Note#^list-id]]
+![[soil-survey.pdf]]              first page
+![[soil-survey.pdf#page=4]]       a chosen page
+![[soil-survey.pdf#height=500]]   taller viewport
 ```
 
-Where the list has a block ID:
+## A saved view from Bases
 
 ```markdown
-- Item 1
-- Item 2
-- Item 3
-
-^list-id
+![[Field Experiments.base]]                  every view, in file order
+![[Field Experiments.base#By bench]]         the named view only
 ```
 
-## Embed Search Results
+## Search results, live
+
+A `query` fence embeds the results of a search instead of a single file:
 
 ````markdown
 ```query
-tag:#project status:done
+tag:#fieldwork status:ongoing
 ```
 ````
+
+The block re-runs as the vault changes, which makes it handy for standing
+dashboards inside a project note.

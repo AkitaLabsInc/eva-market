@@ -1,24 +1,24 @@
 name: agenda
 label: Agenda
 kind: standalone
-version: 1.1.0
-author: "Akita Labs (adapted from zzzubair/hermes-agenda by Zubair Shaik)"
+version: 1.1.1
+author: "Akita Labs"
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/agenda
 license: MIT
 description: >
   Agenda for Eva: the agent's own running todo list, brought up in conversation when items
   are due. One `agenda` tool (list/add/done/drop/snooze/edit/search) plus a per-turn
   pre_llm_call hook that adds open items due within 24h (at most 5, capped by
-  settings.max_tokens) to the turn; nothing due adds nothing. Closed items move to an
-  append-only searchable archive. Adapted from zzzubair/hermes-agenda (MIT).
+  settings.max_tokens) to the turn; nothing due adds nothing. The same actions are
+  available as `eva agenda ...` CLI commands. Closed items move to an
+  append-only searchable archive.
   Disclosure: stores open items, the archive and the per-chat seen cache in plaintext
   JSON/JSONL under the profile's plugin data dir (open.json, archive.jsonl, seen.json);
   injects due items into each turn; makes no network calls and uses no credentials,
   telemetry or subprocesses. Hard-deadline reminders (`remind_at`) schedule one-shot jobs
   through Eva's SDK cron service (services.cron.create; inside a cron run this requires
-  cron.allow_agent_scheduling). The original's `hermes wake` and `hermes cron create`
-  subprocess calls were replaced: reminders "wake" schedules a one-shot Eva cron job
-  delivered to the chat where the item was set, and "cron" delivers to cron_deliver.
+  cron.allow_agent_scheduling): reminders "wake" delivers to the chat where the item was
+  set, "cron" delivers to cron_deliver, and "off" schedules nothing.
 requires_hermes: ">=1.1.0"
 config_schema:
   timezone:

@@ -1,28 +1,35 @@
-# Callouts Reference
+# Callouts — highlighted blocks in reading view
 
-## Basic Callout
+A callout is a blockquote whose first line carries a bracketed type token.
+Obsidian restyles that blockquote with an icon, a colour, and a heading.
 
-```markdown
-> [!note]
-> This is a note callout.
-
-> [!info] Custom Title
-> This callout has a custom title.
-
-> [!tip] Title Only
-```
-
-## Foldable Callouts
+## Anatomy
 
 ```markdown
-> [!faq]- Collapsed by default
-> This content is hidden until expanded.
-
-> [!faq]+ Expanded by default
-> This content is visible but can be collapsed.
+> [!warning] Water pressure dropping
+> The north line lost pressure at noon.
 ```
 
-## Nested Callouts
+- `[!warning]` picks the kind.
+- Text after the token replaces the default heading.
+- Omit the heading text for a title-only callout with no body lines.
+
+## Foldable callouts
+
+Append `-` to start folded, `+` to start expanded; the reader can toggle
+either way afterwards.
+
+```markdown
+> [!question]- Open question — folded
+> Did the second bed get the same feed mix?
+
+> [!question]+ Open question — expanded
+> Did the second bed get the same feed mix?
+```
+
+## Nesting
+
+Quote a callout inside another by adding one more `>` level:
 
 ```markdown
 > [!question] Outer callout
@@ -30,29 +37,38 @@
 > > Nested content
 ```
 
-## Supported Callout Types
+## Built-in kinds
 
-| Type | Aliases | Color / Icon |
-|------|---------|-------------|
-| `note` | - | Blue, pencil |
-| `abstract` | `summary`, `tldr` | Teal, clipboard |
-| `info` | - | Blue, info |
-| `todo` | - | Blue, checkbox |
-| `tip` | `hint`, `important` | Cyan, flame |
-| `success` | `check`, `done` | Green, checkmark |
-| `question` | `help`, `faq` | Yellow, question mark |
-| `warning` | `caution`, `attention` | Orange, warning |
-| `failure` | `fail`, `missing` | Red, X |
-| `danger` | `error` | Red, zap |
-| `bug` | - | Red, bug |
-| `example` | - | Purple, list |
-| `quote` | `cite` | Gray, quote |
+The type token also accepts the aliases in the middle column; Obsidian
+normalises them to the canonical kind.
 
-## Custom Callouts (CSS)
+| Kind | Also accepted | Look |
+|---|---|---|
+| `note` | — | blue, pencil |
+| `abstract` | `summary`, `tldr` | teal, clipboard |
+| `info` | — | blue, info mark |
+| `todo` | — | blue, checkbox |
+| `tip` | `hint`, `important` | cyan, flame |
+| `success` | `check`, `done` | green, tick |
+| `question` | `help`, `faq` | yellow, question mark |
+| `warning` | `caution`, `attention` | orange, warning sign |
+| `failure` | `fail`, `missing` | red, cross |
+| `danger` | `error` | red, bolt |
+| `bug` | — | red, bug |
+| `example` | — | purple, list |
+| `quote` | `cite` | grey, quotation mark |
+
+## Registering your own kind
+
+Custom kinds are a CSS concern. A snippet (in the vault's snippets folder,
+then enabled) keys off the `data-callout` attribute Obsidian stamps on the
+block:
 
 ```css
-.callout[data-callout="custom-type"] {
-  --callout-color: 255, 0, 0;
-  --callout-icon: lucide-alert-circle;
+.callout[data-callout="fieldnote"] {
+  --callout-color: 74, 222, 128;
+  --callout-icon: lucide-sprout;
 }
 ```
+
+With that in place, `[!fieldnote]` works anywhere a built-in kind would.

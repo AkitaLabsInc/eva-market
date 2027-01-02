@@ -1,6 +1,6 @@
 # Agenda
 
-Agenda gives your Eva agent its own running todo list. Open items due within 24 hours are brought up in conversation each turn; everything else is one `agenda list` away. Adapted from [zzzubair/hermes-agenda](https://github.com/zzzubair/hermes-agenda) (MIT) for Eva's Python plugin SDK — see [Credits](#credits).
+Agenda gives your Eva agent its own running todo list. Open items due within 24 hours are brought up in conversation each turn; everything else is one `agenda list` away — via the tool or the `eva agenda` CLI.
 
 ## Install
 
@@ -26,7 +26,7 @@ Snooze and the per-turn list work with none of these set.
 
 ## What it does
 
-- One `agenda` tool with the actions `list`, `add`, `done`, `drop`, `snooze`, `edit` and `search` (toolset `agenda`).
+- One `agenda` tool with the actions `list`, `add`, `done`, `drop`, `snooze`, `edit` and `search` (toolset `agenda`), mirrored by the CLI below.
 - Every item has a `when` (today, tomorrow, this week, next week, a date or a time) and a `context` line saying why it matters, where it came from and the next step.
 - Each turn, the `pre_llm_call` hook (`turn.before_start`) adds only items due within 24 hours to the turn as context: at most 5, one line each, capped by `max_tokens`. Overdue items also get their context line. When nothing is due — or items are only in the future, snoozed, or already done — it adds nothing. `agenda list` shows the rest.
 - Snooze hides an item until a time. It then comes back into the list and the agent raises it the next time you talk, so no alarm is needed.
@@ -35,12 +35,29 @@ Snooze and the per-turn list work with none of these set.
 - `max_tokens` (default 300) caps what gets added per turn. Item text is limited to 120 characters and context to 300.
 - The full list is re-shown on the first turn of a chat, when it changes, or at most hourly; between those the hook sends a short "unchanged since last shown" line instead of repeating everything. Subagent turns get nothing.
 
+## CLI
+
+The same actions are available without the model:
+
+```bash
+eva agenda list
+eva agenda add "File the report" +1h --context "Boss asked; attach the annexes."
+eva agenda add "Flight check-in" 2027-03-01 --context "Opens 24h before departure" --remind-at "2027-02-28 09:00"
+eva agenda snooze <id> --until +2h
+eva agenda edit <id> --when tomorrow --context "Updated: annexes attached"
+eva agenda done <id> --note "filed"
+eva agenda drop <id> --note "no longer needed"
+eva agenda search filed
+```
+
+`eva agenda` with no subcommand prints usage. CLI failures (a missing item, an invalid add) print the same message the tool returns and exit non-zero.
+
 ## Reminders
 
-The original Hermes plugin ran `hermes wake` / `hermes cron create` as subprocesses. A plugin cannot call those host CLIs in Eva, and the SDK has no separate wake service, so this port uses Eva's SDK cron service (`services.cron.create` / `services.cron.remove`):
+Hard-deadline reminders are one-shot jobs in Eva's own cron store, created through the SDK cron service (`services.cron.create` / `services.cron.remove`) under the name `agenda-reminder`:
 
-- `reminders: wake` (default) — a one-shot Eva cron job named `agenda-reminder` with no explicit delivery target, so Eva's own cron default applies: it reports back to the chat where the item was set when that chat can receive it (a messaging platform chat, or the Desktop/Web inbox). A local CLI/TUI session has no live-delivery channel, so a job created there runs and saves its output only. This is the native replacement for the old wake plugin.
-- `reminders: cron` — a one-shot Eva cron job delivered to `cron_deliver` (default `local`, which saves the output only).
+- `reminders: wake` (default) — delivered to the chat where the item was set, when that chat can receive it (a messaging platform chat, or the Desktop/Web inbox). A local CLI/TUI session has no live-delivery channel, so a job created there runs and saves its output only.
+- `reminders: cron` — delivered to `cron_deliver` (default `local`, which saves the output only).
 - `reminders: off` — no reminder is scheduled.
 
 Inside a cron run, creating a job needs `cron.allow_agent_scheduling`; without it the tool says the reminder was not set and the item is still saved (the due-item injection still brings it up next time you talk). Cancelling a reminder (done, drop, snooze, or a new `remind_at` on edit) removes the plugin's own job from Eva's cron list. No shell subprocess is started at all.
@@ -58,23 +75,14 @@ Inside a cron run, creating a job needs `cron.allow_agent_scheduling`; without i
 
 Stdlib only (plus the SDK's own `pydantic`), no platform gates: works on NetBSD, FreeBSD and Linux. Time handling uses timezone-aware datetimes via stdlib `zoneinfo`.
 
-Offline tests use `hermes_sdk.testing.TestHost` / `FakeServices` and a small fake cron service; run them from an Eva checkout:
+Offline tests use `hermes_sdk.testing.TestHost` / `FakeServices` and a small fake cron service; run them from an Eva checkout with the populated runtime venv:
 
 ```bash
+VPY=$(for v in /srv/eva-home/installs/*/environments/*/venv; do "$v/bin/python3.14" -c 'import pydantic' 2>/dev/null && { echo "$v/bin/python3.14"; break; }; done)
 cd /srv/eva-agent
-uv run --with pytest --no-project python -m pytest /srv/eva-market/plugins/agenda/tests -q
+UV_CACHE_DIR=/srv/eva-home/cache/uv uv run --no-project --with pytest --python "$VPY" python -m pytest /srv/eva-market/plugins/agenda/tests -q
 ```
 
-On NetBSD, where `uv run --with pytest` cannot add pydantic (Rust build), use the install venv's site-packages via `PYTHONPATH`:
+## Implementation
 
-```bash
-SP=$(ls -d /srv/eva-home/installs/*/environments/*/venv/lib/python3.14/site-packages | head -1)
-cd /srv/eva-market/plugins/agenda
-PYTHONPATH=/srv/eva-agent:$SP uv run --python /usr/pkg/bin/python3.14 --with pytest pytest -q tests
-```
-
-## Credits
-
-Adapted from [zzzubair/hermes-agenda](https://github.com/zzzubair/hermes-agenda) by Zubair Shaik, MIT licensed. The original `LICENSE` is kept unchanged in this directory.
-
-Rewritten for Eva's SDK: the legacy `register(ctx)` entry point became `Plugin()` declarations, `gateway` / `hermes_cli` / `hermes_constants` imports were replaced by SDK services, storage moved to `services.data_dir`, and the `hermes wake` / `hermes cron` subprocesses were replaced by `services.cron`.
+Original Eva-first implementation: a typed entry record with a small file store (open list, append-only archive, per-chat seen cache), shared action handlers behind both the model tool and the `eva agenda` CLI, a due-digest renderer for the turn hook, and reminder scheduling through `services.cron`. The persisted row keys are kept stable so agendas written by earlier builds keep loading.

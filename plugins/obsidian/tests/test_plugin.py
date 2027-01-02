@@ -99,7 +99,7 @@ def test_manifest_matches_sdk_declarations():
     declarations = plugin_module.plugin.declarations()
     assert manifest["name"] == "obsidian"
     assert manifest["label"] == "Obsidian"
-    assert str(manifest["version"]) == "1.3.0"
+    assert str(manifest["version"]) == "1.3.1"
     assert manifest["author"] == "Akita Labs"
     assert manifest["license"] == "MIT"
     assert manifest["homepage"] == (
@@ -112,7 +112,7 @@ def test_manifest_matches_sdk_declarations():
     assert not manifest.get("optional_env")
     description = manifest["description"]
     assert description.startswith(
-        "Work with notes, linked pages, and canvases in your Obsidian vault"
+        "Notes, linked pages, and canvases in a local Obsidian vault"
     )
     for phrase in (
         "Obsidian Flavored Markdown",
@@ -121,8 +121,8 @@ def test_manifest_matches_sdk_declarations():
         "Obsidian Headless",
         "Defuddle",
         "Knap",
-        "obsidianmd/obsidian-skills",
-        "Steph Ango",
+        "re-authored for Eva",
+        "no upstream skill text or scripts are included",
         "controls the running Obsidian desktop app",
         "read, write, move and delete notes",
         "signs in to the Obsidian account",
@@ -132,6 +132,14 @@ def test_manifest_matches_sdk_declarations():
         "ask before installing them from npm",
     ):
         assert phrase in description, phrase
+    # Clean-room rewrite: no adapted-from attribution remains in shipped text.
+    assert "obsidianmd/obsidian-skills" not in description
+    assert "Steph Ango" not in description
+    for rel in [*(f"skills/{name}/SKILL.md" for name in EXPECTED_SKILLS), *REFERENCE_FILES, "README.md"]:
+        shipped = (ROOT / rel).read_text(encoding="utf-8")
+        assert "obsidianmd/obsidian-skills" not in shipped, rel
+        assert "Steph Ango" not in shipped, rel
+        assert "kepano" not in shipped, rel
 
 
 def test_license_is_the_original_mit_license():

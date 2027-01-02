@@ -1,13 +1,12 @@
 ---
 name: json-canvas
-description: Create and edit JSON Canvas files (.canvas) with nodes, edges, groups, and connections. Use when working with .canvas files, creating visual canvases, mind maps, flowcharts, or when the user mentions Canvas files in Obsidian.
+description: Create and edit JSON Canvas files (.canvas) — text, file, link, and group nodes, connecting edges, colour presets, layout, and post-write validation. Use it for mind maps, boards, flowcharts, and any visual arrangement of notes.
 ---
 
-# JSON Canvas Skill
+# JSON Canvas files
 
-## File Structure
-
-A canvas file (`.canvas`) contains two top-level arrays following the [JSON Canvas Spec 1.0](https://jsoncanvas.org/spec/1.0/):
+A `.canvas` file is plain JSON with two collections, spec version 1.0
+(https://jsoncanvas.org/spec/1.0/):
 
 ```json
 {
@@ -16,238 +15,134 @@ A canvas file (`.canvas`) contains two top-level arrays following the [JSON Canv
 }
 ```
 
-- `nodes` (optional): Array of node objects
-- `edges` (optional): Array of edge objects connecting nodes
+Either collection may be omitted when empty. Everything else — placement,
+styling, connections — hangs off the objects inside them.
 
-## Common Workflows
+## Generating a canvas
 
-### 1. Create a New Canvas
+Build the document as data and serialise it; never assemble JSON by hand
+with string concatenation. A serializer escapes quotes and newlines for
+you, which removes the two most common ways a canvas file breaks. In
+Python the whole job is:
 
-1. Create a `.canvas` file with the base structure `{"nodes": [], "edges": []}`
-2. Generate unique 16-character hex IDs for each node (e.g., `"6f0ad84f44ce9c17"`)
-3. Add nodes with required fields: `id`, `type`, `x`, `y`, `width`, `height`
-4. Add edges referencing valid node IDs via `fromNode` and `toNode`
-5. **Validate**: Parse the JSON to confirm it is valid. Verify all `fromNode`/`toNode` values exist in the nodes array
+```python
+import json, secrets, pathlib
 
-### 2. Add a Node to an Existing Canvas
+def nid():
+    return secrets.token_hex(8)   # 16 lowercase hex characters
 
-1. Read and parse the existing `.canvas` file
-2. Generate a unique ID that does not collide with existing node or edge IDs
-3. Choose position (`x`, `y`) that avoids overlapping existing nodes (leave 50-100px spacing)
-4. Append the new node object to the `nodes` array
-5. Optionally add edges connecting the new node to existing nodes
-6. **Validate**: Confirm all IDs are unique and all edge references resolve to existing nodes
+doc = {"nodes": [], "edges": []}
+pathlib.Path("board.canvas").write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+```
 
-### 3. Connect Two Nodes
+`token_hex(8)` is the right id shape: 16 hex characters, collision chance
+negligible, and it keeps every id the same length. Check your generated
+ids against the ids already in a file before appending.
 
-1. Identify the source and target node IDs
-2. Generate a unique edge ID
-3. Set `fromNode` and `toNode` to the source and target IDs
-4. Optionally set `fromSide`/`toSide` (top, right, bottom, left) for anchor points
-5. Optionally set `label` for descriptive text on the edge
-6. Append the edge to the `edges` array
-7. **Validate**: Confirm both `fromNode` and `toNode` reference existing node IDs
-
-### 4. Edit an Existing Canvas
-
-1. Read and parse the `.canvas` file as JSON
-2. Locate the target node or edge by `id`
-3. Modify the desired attributes (text, position, color, etc.)
-4. Write the updated JSON back to the file
-5. **Validate**: Re-check all ID uniqueness and edge reference integrity after editing
+Write `.canvas` files directly to disk. Routing the JSON through a note
+creation command that interprets `\n` escapes turns those escapes into
+real newlines inside strings and corrupts the file.
 
 ## Nodes
 
-Nodes are objects placed on the canvas. Array order determines z-index: first node = bottom layer, last node = top layer.
+Array order is stacking order: earlier nodes sit below later ones. Every
+node carries `id`, `type`, integer `x`/`y`/`width`/`height` (the top-left
+corner and box size, in pixels), and optionally `color`.
 
-### Generic Node Attributes
-
-| Attribute | Required | Type | Description |
-|-----------|----------|------|-------------|
-| `id` | Yes | string | Unique 16-char hex identifier |
-| `type` | Yes | string | `text`, `file`, `link`, or `group` |
-| `x` | Yes | integer | X position in pixels |
-| `y` | Yes | integer | Y position in pixels |
-| `width` | Yes | integer | Width in pixels |
-| `height` | Yes | integer | Height in pixels |
-| `color` | No | canvasColor | Preset `"1"`-`"6"` or hex (e.g., `"#FF0000"`) |
-
-### Text Nodes
-
-| Attribute | Required | Type | Description |
-|-----------|----------|------|-------------|
-| `text` | Yes | string | Plain text with Markdown syntax |
+| `type` | Extra required field | What it shows |
+|---|---|---|
+| `text` | `text` | Markdown text |
+| `file` | `file` | a vault file; optional `subpath` for a heading/block (`#Heading`) |
+| `link` | `url` | an external URL preview |
+| `group` | — | a labelled container; optional `label`, `background` (image path), `backgroundStyle` (`cover`, `ratio`, `repeat`) |
 
 ```json
-{
-  "id": "6f0ad84f44ce9c17",
-  "type": "text",
-  "x": 0,
-  "y": 0,
-  "width": 400,
-  "height": 200,
-  "text": "# Hello World\n\nThis is **Markdown** content."
-}
+{"id": "9d2c41aa07e35b18", "type": "text", "x": 0, "y": 0,
+ "width": 380, "height": 170,
+ "text": "# Kickoff\n\nAgree the **scope** before Friday."}
+
+{"id": "51be88f0c2a947d3", "type": "file", "x": 460, "y": 0,
+ "width": 380, "height": 260,
+ "file": "Projects/Atlas/Brief.md", "subpath": "#Scope"}
+
+{"id": "c4071d9e83b25a64", "type": "link", "x": 460, "y": 320,
+ "width": 320, "height": 160,
+ "url": "https://example.invalid/atlas-brief"}
+
+{"id": "77aa10d53f6c902e", "type": "group", "x": -40, "y": -60,
+ "width": 920, "height": 560, "label": "Atlas kickoff", "color": "4"}
 ```
 
-**Newline pitfall**: Use `\n` for line breaks in JSON strings. Do **not** use the literal `\\n` -- Obsidian renders that as the characters `\` and `n`.
+Notes on the fields:
 
-**Quote escaping pitfall**: Double quotes inside `text` content must be escaped as `\"`. For example, the text `公司的"外交官"` must be stored as `"text": "公司的\"外交官\""`. Unescaped quotes break the JSON parse and the canvas will fail to render. When generating canvas JSON programmatically, always use a JSON serializer rather than manual string concatenation.
-
-Write `.canvas` files directly. Don't create them with `obsidian create content=`, which turns every `\n` into a raw newline and breaks the JSON.
-
-### File Nodes
-
-| Attribute | Required | Type | Description |
-|-----------|----------|------|-------------|
-| `file` | Yes | string | Path to file within the system |
-| `subpath` | No | string | Link to heading or block (starts with `#`) |
-
-**File path escaping**: If a file name contains double quotes, they must be escaped as `\"` in the JSON string. For example, a file named `My "Notes".md` should be referenced as `"file": "My \"Notes\".md"`.
-
-```json
-{
-  "id": "a1b2c3d4e5f67890",
-  "type": "file",
-  "x": 500,
-  "y": 0,
-  "width": 400,
-  "height": 300,
-  "file": "Attachments/diagram.png"
-}
-```
-
-### Link Nodes
-
-| Attribute | Required | Type | Description |
-|-----------|----------|------|-------------|
-| `url` | Yes | string | External URL |
-
-```json
-{
-  "id": "c3d4e5f678901234",
-  "type": "link",
-  "x": 1000,
-  "y": 0,
-  "width": 400,
-  "height": 200,
-  "url": "https://obsidian.md"
-}
-```
-
-### Group Nodes
-
-Groups are visual containers for organizing other nodes. Position child nodes inside the group's bounds.
-
-| Attribute | Required | Type | Description |
-|-----------|----------|------|-------------|
-| `label` | No | string | Text label for the group |
-| `background` | No | string | Path to background image |
-| `backgroundStyle` | No | string | `cover`, `ratio`, or `repeat` |
-
-```json
-{
-  "id": "d4e5f6789012345a",
-  "type": "group",
-  "x": -50,
-  "y": -50,
-  "width": 1000,
-  "height": 600,
-  "label": "Project Overview",
-  "color": "4"
-}
-```
+- Group children are just nodes whose boxes fall inside the group's box;
+  there is no parent field. Keep children fully inside the bounds.
+- `color` accepts a preset `"1"`…`"6"` or any hex string such as
+  `"#3FA34D"`. Presets map to red, orange, yellow, green, cyan, purple in
+  Obsidian's rendering, but the spec leaves the actual hues to the app.
+- Text is Markdown. Line breaks inside the JSON string are `\n` escapes —
+  a literal backslash-n in the rendered card means the string was
+  double-escaped somewhere.
 
 ## Edges
 
-Edges connect nodes via `fromNode` and `toNode` IDs.
-
-| Attribute | Required | Type | Default | Description |
-|-----------|----------|------|---------|-------------|
-| `id` | Yes | string | - | Unique identifier |
-| `fromNode` | Yes | string | - | Source node ID |
-| `fromSide` | No | string | - | `top`, `right`, `bottom`, or `left` |
-| `fromEnd` | No | string | `none` | `none` or `arrow` |
-| `toNode` | Yes | string | - | Target node ID |
-| `toSide` | No | string | - | `top`, `right`, `bottom`, or `left` |
-| `toEnd` | No | string | `arrow` | `none` or `arrow` |
-| `color` | No | canvasColor | - | Line color |
-| `label` | No | string | - | Text label |
+Edges join node ids. `fromSide`/`toSide` choose the anchor (`top`,
+`right`, `bottom`, `left`); `fromEnd` defaults to `none`, `toEnd` to
+`arrow`, and each accepts `none` or `arrow`. `color` and `label` are
+optional decoration.
 
 ```json
-{
-  "id": "0123456789abcdef",
-  "fromNode": "6f0ad84f44ce9c17",
-  "fromSide": "right",
-  "toNode": "a1b2c3d4e5f67890",
-  "toSide": "left",
-  "toEnd": "arrow",
-  "label": "leads to"
-}
+{"id": "2e8b5507d194ac63", "fromNode": "9d2c41aa07e35b18",
+ "fromSide": "right", "toNode": "51be88f0c2a947d3", "toSide": "left",
+ "label": "sourced from"}
 ```
 
-## Colors
+## Common operations
 
-The `canvasColor` type accepts either a hex string or a preset number:
+- **New canvas** — start from the empty two-array document, add nodes with
+  fresh ids, then edges, then validate (below).
+- **Add a node** — parse the file, mint an id that collides with nothing
+  present, place the box clear of its neighbours, append, and add any
+  edges. Groups first: a group must appear earlier in the array than the
+  nodes it should sit behind.
+- **Connect two nodes** — an edge needs a fresh id plus both endpoint ids
+  and, for tidy routing, explicit sides. A label is worth adding whenever
+  the relationship is not "contains" or "leads to".
+- **Edit or remove** — find the object by `id`, change the fields in
+  place, and write the whole document back. Removing a node also means
+  removing (or re-pointing) every edge that referenced it.
 
-| Preset | Color |
-|--------|-------|
-| `"1"` | Red |
-| `"2"` | Orange |
-| `"3"` | Yellow |
-| `"4"` | Green |
-| `"5"` | Cyan |
-| `"6"` | Purple |
+## Layout habits
 
-Preset color values are intentionally undefined -- applications use their own brand colors.
+- The surface is unbounded and coordinates may be negative; `x` grows
+  rightward, `y` downward.
+- Keep neighbouring boxes 50–100 px apart, and give group children
+  20–50 px of clearance from the group border.
+- Snap positions to multiples of 10 or 20; ragged coordinates read as
+  carelessness at a glance.
+- Widen boxes for CJK-heavy text by roughly half again the Latin sizing —
+  those glyphs take more horizontal room per character.
+- Rough sizes that work: small text 200–300 × 80–150, medium text
+  300–450 × 150–300, large text 400–600 × 300–500, file previews
+  300–500 × 200–400, link previews 250–400 × 100–200.
 
-## ID Generation
+## Validate before you hand it over
 
-Generate 16-character lowercase hexadecimal strings (64-bit random value):
+Run through this list (a JSON parse plus these checks is a five-line
+script):
 
-```
-"6f0ad84f44ce9c17"
-"a3b2c1d0e9f8a7b6"
-```
+1. The file parses as JSON.
+2. No `id` appears twice across nodes and edges combined.
+3. Every edge's `fromNode` and `toNode` exists in the node list.
+4. Each node has its type's required field (`text`, `file`, `url`, or
+   none for groups) and a `type` from the allowed four.
+5. Side fields use only `top`/`right`/`bottom`/`left`; end fields only
+   `none`/`arrow`.
+6. Colours are presets `"1"`–`"6"` or valid hex.
 
-## Layout Guidelines
+Failures are almost always one of: a duplicated id, a dangling edge
+endpoint, or a hand-edited string with an unescaped quote or newline.
+Regenerate from data rather than patching characters.
 
-- Coordinates can be negative (canvas extends infinitely)
-- `x` increases right, `y` increases down; position is the top-left corner
-- Space nodes 50-100px apart; leave 20-50px padding inside groups
-- Align to grid (multiples of 10 or 20) for cleaner layouts
-
-| Node Type | Suggested Width | Suggested Height | CJK Width (1.5x) |
-|-----------|-----------------|------------------|-------------------|
-| Small text | 200-300 | 80-150 | 300-450 |
-| Medium text | 300-450 | 150-300 | 450-675 |
-| Large text | 400-600 | 300-500 | 600-900 |
-| File preview | 300-500 | 200-400 | 450-750 |
-| Link preview | 250-400 | 100-200 | 375-600 |
-
-**CJK text sizing**: CJK characters (Chinese, Japanese, Korean) are wider than Latin characters. For content primarily in CJK languages, multiply the suggested width by ~1.5× to avoid cramped layouts and awkward line breaks.
-
-## Validation Checklist
-
-After creating or editing a canvas file, verify:
-
-1. All `id` values are unique across both nodes and edges
-2. Every `fromNode` and `toNode` references an existing node ID
-3. Required fields are present for each node type (`text` for text nodes, `file` for file nodes, `url` for link nodes)
-4. `type` is one of: `text`, `file`, `link`, `group`
-5. `fromSide`/`toSide` values are one of: `top`, `right`, `bottom`, `left`
-6. `fromEnd`/`toEnd` values are one of: `none`, `arrow`
-7. Color presets are `"1"` through `"6"` or valid hex (e.g., `"#FF0000"`)
-8. Double quotes in `text` and `file` values are properly escaped as `\"`
-9. JSON is valid and parseable
-
-If validation fails, check for duplicate IDs, dangling edge references, or malformed JSON strings (especially unescaped newlines in text content).
-
-## Complete Examples
-
-See [references/EXAMPLES.md](references/EXAMPLES.md) for full canvas examples including mind maps, project boards, research canvases, and flowcharts.
-
-## References
-
-- [JSON Canvas Spec 1.0](https://jsoncanvas.org/spec/1.0/)
-- [JSON Canvas GitHub](https://github.com/obsidianmd/jsoncanvas)
+Full worked boards are in [references/EXAMPLES.md](references/EXAMPLES.md).
+Specification: https://jsoncanvas.org/spec/1.0/

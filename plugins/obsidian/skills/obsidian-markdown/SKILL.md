@@ -1,202 +1,210 @@
 ---
 name: obsidian-markdown
-description: Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax. Use when working with .md files in Obsidian, or when the user mentions wikilinks, callouts, frontmatter, tags, embeds, or Obsidian notes.
+description: Author and revise Obsidian Flavored Markdown notes — internal wikilinks, embeds, callouts, YAML properties, tags, comments, highlights, mathematics, diagrams, and footnotes. Load it whenever editing a vault .md file.
 ---
 
-# Obsidian Flavored Markdown Skill
+# Writing notes in Obsidian Flavored Markdown
 
-Create and edit valid Obsidian Flavored Markdown. Obsidian extends CommonMark and GFM with wikilinks, embeds, callouts, properties, comments, and other syntax. This skill covers only Obsidian-specific extensions -- standard Markdown (headings, bold, italic, lists, quotes, code blocks, tables) is assumed knowledge.
+Ordinary Markdown carries most of a note. This skill covers only the extra
+vocabulary Obsidian adds on top of it. Before writing, open a neighbouring
+note or two and follow the vault's existing habits for property names, folder
+layout, and link style; consistency beats inventing a parallel system.
 
-## Workflow: Creating an Obsidian Note
+## A note, from the outside in
 
-1. **Add frontmatter** with properties (title, tags, aliases) at the top of the file. See [PROPERTIES.md](references/PROPERTIES.md) for all property types.
-2. **Write content** using standard Markdown for structure, plus Obsidian-specific syntax below.
-3. **Link related notes** using wikilinks (`[[Note]]`) for internal vault connections, or standard Markdown links for external URLs.
-4. **Embed content** from other notes, images, or PDFs using the `![[embed]]` syntax. See [EMBEDS.md](references/EMBEDS.md) for all embed types.
-5. **Add callouts** for highlighted information using `> [!type]` syntax. See [CALLOUTS.md](references/CALLOUTS.md) for all callout types.
-6. **Verify** the note renders correctly in Obsidian's reading view.
+1. Put YAML properties first when the note needs searchable metadata.
+   [PROPERTIES.md](references/PROPERTIES.md) lists the recognized property
+   kinds and the defaults Obsidian treats specially.
+2. Write the body in plain Markdown, then connect related material with
+   wikilinks (below) rather than filesystem paths or web URLs.
+3. Pull in material from elsewhere with embeds where a live copy is better
+   than a paraphrase. [EMBEDS.md](references/EMBEDS.md) covers notes,
+   attachments, Bases, and search-result embeds.
+4. Use callouts for asides the reader should notice at a glance;
+   [CALLOUTS.md](references/CALLOUTS.md) has the built-in type names and
+   how to define custom ones.
+5. Re-read the finished note in reading view and follow every link you
+   added; an unresolved link is a typo, not a feature.
 
-> When choosing between wikilinks and Markdown links: use `[[wikilinks]]` for notes within the vault (Obsidian tracks renames automatically) and `[text](url)` for external URLs only.
+## Connecting notes together
 
-## Internal Links (Wikilinks)
-
-```markdown
-[[Note Name]]                          Link to note
-[[Note Name|Display Text]]             Custom display text
-[[Note Name#Heading]]                  Link to heading
-[[Note Name#^block-id]]                Link to block
-[[#Heading in same note]]              Same-note heading link
-```
-Inside Markdown tables, escape wikilink alias pipes as `[[Note\|Alias]]` so the alias separator is not parsed as a table cell delimiter. When a table follows a paragraph, leave a blank line above it, or it renders as plain text.
-
-Links resolve by file name, not by the `aliases` property. A bare `[[Alias]]` stays unresolved; write `[[Note|Alias]]` to show an alias.
-
-Define a block ID by appending `^block-id` to any paragraph:
+A double-bracket link names a note by its file name:
 
 ```markdown
-This paragraph can be linked to. ^my-block-id
+[[Field Journal]]                       whole note
+[[Field Journal|week twelve]]           same note, your own wording
+[[Field Journal#Harvest]]               one heading inside it
+[[Field Journal#^harvest-count]]        one identifiable block
+[[#Next steps]]                         a heading in this note
 ```
 
-For lists and quotes, place the block ID on a separate line after the block:
+Two details catch people out:
+
+- **Aliases are display text, not addresses.** A note may declare alternate
+  names in its `aliases` property and the link suggester will offer them,
+  but resolution still targets the file name. `[[Week 12]]` will not find a
+  file called *Field Journal.md* merely because *Week 12* is listed as an
+  alias — write `[[Field Journal|Week 12]]` instead.
+- **Pipes inside tables need escaping.** In a Markdown table the `|` of
+  `[[Note|Label]]` reads as a cell boundary, so write `[[Note\|Label]]`.
+  Also leave a blank line before a table that follows a paragraph, or the
+  table may render as ordinary text.
+
+### Addressing a single block
+
+Append `^some-id` to a paragraph to give it a stable handle:
 
 ```markdown
-> A quote block
-
-^quote-id
+The germination count doubled after the second watering. ^germination-count
 ```
 
-## Embeds
-
-Prefix any wikilink with `!` to embed its content inline:
+Lists and blockquotes span several lines, so put the identifier on its own
+line immediately after the block:
 
 ```markdown
-![[Note Name]]                         Embed full note
-![[Note Name#Heading]]                 Embed section
-![[image.png]]                         Embed image
-![[image.png|300]]                     Embed image with width
-![[document.pdf#page=3]]               Embed PDF page
+> Rain held off until Thursday.
+
+^rain-note
 ```
 
-See [EMBEDS.md](references/EMBEDS.md) for audio, video, search embeds, and external images.
+## Bringing other content in
 
-## Callouts
+Prefixing a link with `!` embeds instead of linking:
 
 ```markdown
-> [!note]
-> Basic callout.
-
-> [!warning] Custom Title
-> Callout with a custom title.
-
-> [!faq]- Collapsed by default
-> Foldable callout (- collapsed, + expanded).
+![[Field Journal#Harvest]]              a section, live
+![[greenhouse-schematic.png|640]]       an image, 640px wide
+![[soil-survey.pdf#page=2]]             one page of a PDF
 ```
 
-Common types: `note`, `tip`, `warning`, `info`, `example`, `quote`, `bug`, `danger`, `success`, `failure`, `question`, `abstract`, `todo`.
+See [EMBEDS.md](references/EMBEDS.md) for sizing syntax, audio/video,
+external images, embedding a `.base` view, and `query` blocks.
 
-See [CALLOUTS.md](references/CALLOUTS.md) for the full list with aliases, nesting, and custom CSS callouts.
-
-## Properties (Frontmatter)
+## Properties, tags, and comments
 
 ```yaml
 ---
-title: My Note
-date: 2024-01-15
+title: Week twelve field journal
+date: 2027-01-02
 tags:
-  - project
-  - active
+  - fieldwork
+  - greenhouse
 aliases:
-  - Alternative Name
+  - Week 12
 cssclasses:
-  - custom-class
+  - journal
+status: ongoing
 ---
 ```
 
-Default properties: `tags` (searchable labels), `aliases` (alternative names offered in link suggestions; links still use the file name), `cssclasses` (CSS classes for styling).
+`aliases` and `cssclasses` are honored by Obsidian itself; `tags` feeds
+search and the graph. Full property kinds (text, number, checkbox, date,
+date-time, list) and the tag character rules are in
+[PROPERTIES.md](references/PROPERTIES.md). In short: a tag like
+`#fieldwork/greenhouse` may contain letters, digits, `_`, `-`, and `/`, must
+hold at least one non-digit, and ends at the first space.
 
-See [PROPERTIES.md](references/PROPERTIES.md) for all property types, tag syntax rules, and advanced usage.
-
-## Tags
+Material that should stay in the file but out of sight goes between double
+percents:
 
 ```markdown
-#tag                    Inline tag
-#nested/tag             Nested tag with hierarchy
+Draft due Friday. %%confirm the count with the lab first%%
 ```
 
-Tags can contain letters, numbers, underscores, hyphens, and forward slashes, but must include at least one non-numerical character (`#1984` is invalid, `#1984book` is valid). A space ends a tag, so `#my tag` is the tag `#my`. Tags can also be defined in frontmatter under the `tags` property.
+Longer asides can wrap whole paragraphs the same way.
 
-## Comments
+## Callouts and highlights
 
 ```markdown
-This is visible %%but this is hidden%% text.
+> [!warning] Water pressure dropping
+> The north line lost pressure at noon; check the pump before reseeding.
 
-%%
-This entire block is hidden in reading view.
-%%
+> [!question]- Open question (folded)
+> Did the second bed get the same feed mix?
 ```
 
-## Obsidian-Specific Formatting
+The token after `!` selects the kind, bracketed text after it replaces the
+heading, and a `-` (collapsed) or `+` (expanded) suffix makes the callout
+foldable. [CALLOUTS.md](references/CALLOUTS.md) tabs the built-in kinds and
+their colour/icon conventions, plus nesting and CSS-registered kinds.
+
+Highlighting uses double equals: `==measure twice==`. Since Obsidian 1.14.1
+a colour emoji directly inside the opening marker tints the highlight —
+`==🟢sprouted==`, `==🟡watch==`, and so on for red, orange, yellow, green,
+blue, purple. Any other emoji is just text.
+
+## Mathematics and diagrams
+
+Inline maths sits between single dollar signs, displayed maths between
+double ones:
 
 ```markdown
-==Highlighted text==                   Highlight syntax
-==🔴Highlighted text==                 Colored highlight (Obsidian 1.14.1 and later)
-```
+Each bed holds $3 \times 1.2$ metres; the trial mean was $\bar{x} = 4.6$.
 
-A colored highlight starts with 🔴, 🟠, 🟡, 🟢, 🔵 or 🟣 (or the matching square) right after `==`. Other emoji stay as text.
-
-## Math (LaTeX)
-
-```markdown
-Inline: $e^{i\pi} + 1 = 0$
-
-Block:
 $$
-\frac{a}{b} = c
+\text{area} = \int_{a}^{b} f(x)\,dx
 $$
 ```
 
-## Diagrams (Mermaid)
+Mermaid fences render diagrams, and a node can be made clickable back into
+the vault:
 
 ````markdown
 ```mermaid
-graph TD
-    A[Start] --> B{Decision}
-    B -->|Yes| C[Do this]
-    B -->|No| D[Do that]
+flowchart TD
+    sow[Sow] --> germ{Germination}
+    germ -->|yes| thin[Thin seedlings]
+    germ -->|no| resow[Resow bed]
+    thin -.-> journal
+    class thin internal-link;
 ```
 ````
 
-To link Mermaid nodes to Obsidian notes, add `class NodeName internal-link;`.
+The `class … internal-link;` line is what turns a Mermaid node into a
+wikilink-style jump (here it targets a note named after the node).
 
 ## Footnotes
 
+Standard paired form, plus Obsidian's inline variant:
+
 ```markdown
-Text with a footnote[^1].
+The probe read high[^probe], probably a calibration drift.^[Or a loose
+contact — worth rechecking in person.]
 
-[^1]: Footnote content.
-
-Inline footnote.^[This is inline.]
+[^probe]: Average of three readings taken at noon.
 ```
 
-## Complete Example
+## A complete short note
 
 ````markdown
 ---
-title: Project Alpha
-date: 2024-01-15
-tags:
-  - project
-  - active
-status: in-progress
+title: Week twelve field journal
+date: 2027-01-02
+tags: [fieldwork, greenhouse]
+status: ongoing
 ---
 
-# Project Alpha
+# Week twelve
 
-This project aims to [[improve workflow]] using modern techniques.
+Bench three doubled after the second watering. ^bench-one
+See [[Field Journal#Harvest]] for the earlier counts.
 
-> [!important] Key Deadline
-> The first milestone is due on ==January 30th==.
+> [!tip] Next visit
+> Bring the spare pump seal.
 
-## Tasks
+- [x] Water both beds
+- [ ] Re-measure bench three
+  - [ ] Photograph the seedlings
 
-- [x] Initial planning
-- [ ] Development phase
-  - [ ] Backend implementation
-  - [ ] Frontend design
+![[greenhouse-bench-three.jpg|600]]
 
-## Notes
-
-The algorithm uses $O(n \log n)$ sorting. See [[Algorithm Notes#Sorting]] for details.
-
-![[Architecture Diagram.png|600]]
-
-Reviewed in [[Meeting Notes 2024-01-10#Decisions]].
+Compared against [[Soil Survey|the survey]] and the ==January 30== target.
 ````
 
-## References
+## Documentation
 
-- [Obsidian Flavored Markdown](https://help.obsidian.md/obsidian-flavored-markdown)
-- [Internal links](https://help.obsidian.md/links)
-- [Embed files](https://help.obsidian.md/embeds)
-- [Callouts](https://help.obsidian.md/callouts)
-- [Properties](https://help.obsidian.md/properties)
+- Flavoured Markdown overview: https://help.obsidian.md/obsidian-flavored-markdown
+- Internal links: https://help.obsidian.md/links
+- Embedding files: https://help.obsidian.md/embeds
+- Callouts: https://help.obsidian.md/callouts
+- Properties: https://help.obsidian.md/properties

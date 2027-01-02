@@ -1,6 +1,6 @@
 [project]
 name = "eva-agenda"
-version = "1.1.0"
+version = "1.1.1"
 description = "Agenda for Eva: the agent's own running todo list, brought up when items are due"
 readme = "README.md"
 license = { text = "MIT" }

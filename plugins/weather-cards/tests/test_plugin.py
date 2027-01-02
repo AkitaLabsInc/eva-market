@@ -12,9 +12,23 @@ from hermes_sdk.testing import FakeServices, TestHost
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "weather-cards" / "SKILL.md"
-SCRIPT = ROOT / "skills" / "weather-cards" / "scripts" / "weather_card.py"
-TEMPLATE = ROOT / "skills" / "weather-cards" / "scripts" / "card.html"
-STDLIB_IMPORTS = {"argparse", "datetime", "html", "json", "math", "pathlib", "sys", "urllib"}
+SCRIPTS = ROOT / "skills" / "weather-cards" / "scripts"
+SCRIPT = SCRIPTS / "weather_card.py"
+TEMPLATE = SCRIPTS / "card.html"
+SCRIPT_MODULES = {"weather_card.py", "open_meteo_client.py", "forecast_model.py", "card_renderer.py"}
+STDLIB_IMPORTS = {
+    "__future__",
+    "argparse",
+    "dataclasses",
+    "datetime",
+    "html",
+    "json",
+    "math",
+    "pathlib",
+    "sys",
+    "urllib",
+}
+SIBLING_IMPORTS = {"card_renderer", "forecast_model", "open_meteo_client"}
 
 
 def _manifest_text() -> str:
@@ -62,6 +76,8 @@ def test_skill_registered_with_expected_name_path_and_files(plugin_module):
     assert SKILL.is_file()
     assert SCRIPT.is_file()
     assert TEMPLATE.is_file()
+    for module_name in SCRIPT_MODULES:
+        assert (SCRIPTS / module_name).is_file()
 
 
 def test_skill_md_is_rebranded_for_eva_and_keeps_the_procedure():
@@ -76,26 +92,30 @@ def test_skill_md_is_rebranded_for_eva_and_keeps_the_procedure():
     assert "Do not remove Open-Meteo attribution." in text
 
 
-def test_script_is_plain_python3_stdlib_with_eva_wording():
-    source = SCRIPT.read_text(encoding="utf-8")
-    tree = ast.parse(source)
+def test_scripts_are_plain_python3_stdlib_with_eva_wording():
     imported = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            imported.update(alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            imported.add(node.module.split(".")[0])
-    assert imported <= STDLIB_IMPORTS, f"unexpected imports: {sorted(imported - STDLIB_IMPORTS)}"
-    assert "eva-weather-cards/1.1" in source
-    assert "hermes" not in source.lower()
-    compile(source, str(SCRIPT), "exec")
+    for module_name in sorted(SCRIPT_MODULES):
+        source = (SCRIPTS / module_name).read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                imported.add(node.module.split(".")[0])
+        assert "hermes" not in source.lower(), module_name
+        compile(source, str(SCRIPTS / module_name), "exec")
+    assert imported <= STDLIB_IMPORTS | SIBLING_IMPORTS, (
+        f"unexpected imports: {sorted(imported - STDLIB_IMPORTS - SIBLING_IMPORTS)}"
+    )
+    client_source = (SCRIPTS / "open_meteo_client.py").read_text(encoding="utf-8")
+    assert "eva-weather-cards/1.1.1" in client_source
 
 
 def test_manifest_matches_plugin_declarations_and_disclosure():
     text = _manifest_text()
     assert _field("name") == "weather-cards"
     assert _field("label") == "Weather Cards"
-    assert _field("version") == "1.1.0"
+    assert _field("version") == "1.1.1"
     assert _field("author") == "Akita Labs"
     assert _field("license") == "MIT"
     assert _field("homepage") == "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/weather-cards"

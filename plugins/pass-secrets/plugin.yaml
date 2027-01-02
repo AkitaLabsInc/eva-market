@@ -1,24 +1,27 @@
 name: pass-secrets
 label: pass Secrets
 kind: standalone
-version: 1.4.0
+version: 1.4.1
 author: Akita Labs
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/pass-secrets
 license: MIT
 description: >
-  pass (password-store) secret source for Eva: resolves secrets from a local
-  GPG-encrypted, git-tracked password store into environment variables at
-  startup and stores new secrets with the /secret slash command. The read half
-  registers a SecretSource with Eva's orchestrator: it walks the configured
-  subdirectories and runs `pass show` per entry (argv lists, 10 s timeout) and
+  pass (password-store) secret source for Eva: at startup it resolves entries
+  from a local GPG-encrypted, git-tracked password store into environment
+  variables, and the /secret slash command stores new entries from chat. The
+  read half registers a bulk SecretSource named pass with Eva's orchestrator:
+  it walks the configured subdirectories and runs `pass show -- <path>` per
+  entry as an argv list (10 s per-entry timeout, allowlisted child env,
+  PASSWORD_STORE_DIR pinned to the configured store, stdin /dev/null) and
   returns {ENV_VAR: value}; the orchestrator applies precedence and writes the
-  process environment — the plugin itself never sets a variable there. The
-  write half is /secret <name> <value>, which pipes the value to
-  `pass insert -m -f` on stdin and never echoes it back. Disclosure: shells
-  out to the local pass/bash/gpg binaries; appends one audit.log line per fetch
-  attempt in the plugin data directory with env-var NAMES only, never values;
-  injecting env vars overrides .env values (override_existing defaults true);
-  no network, no telemetry.
+  process environment — this plugin never sets a variable there, never
+  prompts and never raises. The write half, /secret <name> <value>, pipes the
+  value to `pass insert -m -f` on stdin (never argv, never echoed back, never
+  sent to the model) under a 20 s timeout. Disclosure: shells out only to the
+  local pass/bash/gpg binaries; appends one audit.log line per fetch in the
+  plugin data directory carrying env-var NAMES only, never values; fetched
+  values override .env values by default (override_existing: true); no
+  network, no telemetry.
 requires_hermes: ">=1.1.0"
 platforms:
   - linux

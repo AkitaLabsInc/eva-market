@@ -1,63 +1,84 @@
-# Properties (Frontmatter) Reference
+# Properties — the YAML block at the top of a note
 
-Properties use YAML frontmatter at the start of a note:
+Properties live between the opening and closing `---` fences, before any
+body text. Obsidian parses that block as YAML, so ordinary YAML rules apply
+(and YAML surprises apply too).
 
 ```yaml
 ---
-title: My Note Title
-date: 2024-01-15
+title: Week twelve field journal
+date: 2027-01-02
 tags:
-  - project
-  - important
+  - fieldwork
+  - greenhouse
 aliases:
-  - My Note
-  - Alternative Name
+  - Week 12
 cssclasses:
-  - custom-class
-status: in-progress
-rating: 4.5
-completed: false
-due: 2024-02-01T14:30:00
+  - journal
+status: ongoing
+yield_kg: 4.5
+seeded: true
+harvested_at: 2027-01-09T08:15:00
+related: "[[Soil Survey]]"
 ---
 ```
 
-## Property Types
+## Value kinds you can declare
 
-| Type | Example |
-|------|---------|
-| Text | `title: My Title` |
-| Number | `rating: 4.5` |
-| Checkbox | `completed: true` |
-| Date | `date: 2024-01-15` |
-| Date & Time | `due: 2024-01-15T14:30:00` |
-| List | `tags: [one, two]` or YAML list |
-| Tags | Only for the `tags` property |
+| Kind | Writing it | Reading it back |
+|---|---|---|
+| Text | `status: ongoing` | plain string |
+| Number | `yield_kg: 4.5` | numeric property, sortable and summable in Bases |
+| Checkbox | `seeded: true` | boolean shown as a tick box |
+| Date | `date: 2027-01-02` | calendar date, no time |
+| Date & time | `harvested_at: 2027-01-09T08:15:00` | timestamp |
+| List | `tags: [one, two]` or a YAML block list | multi-value property |
+| Tags | only meaningful under the `tags` key | feed tag panes, search, and graph |
 
-Links go in Text or List properties: `related: "[[Other Note]]"`. Always quote wikilinks in YAML, because an unquoted `[[Other Note]]` is read as a nested list, not a link.
+## Quotes matter for links
 
-## Default Properties
+A property can hold a link to another note, but only as quoted text:
 
-- `tags` - Note tags (searchable, shown in graph view)
-- `aliases` - Alternative names for the note, offered in link suggestions. A bare `[[Alias]]` doesn't resolve; write `[[Note|Alias]]`
-- `cssclasses` - CSS classes applied to the note in reading/editing view
-
-## Tags
-
-```markdown
-#tag
-#nested/tag
-#tag-with-dashes
-#tag_with_underscores
+```yaml
+related: "[[Soil Survey]]"     # a link
+related: [[Soil Survey]]       # YAML reads this as nested lists — wrong
 ```
 
-Tags can contain: letters (any language), numbers, underscores `_`, hyphens `-`, forward slashes `/` (for nesting). A tag needs at least one non-numerical character (`#1984book`, not `#1984`), and a space ends it.
+That second form is the classic accident: unquoted `[[...]]` is YAML's
+flow-sequence syntax. Whenever a wikilink appears inside the property block,
+wrap it in quotes. The same care applies to any text value containing
+`: `, leading `[`, or other YAML punctuation.
 
-In frontmatter:
+## The three names Obsidian itself understands
+
+- **`tags`** — the note's tags. They appear in the tag pane and graph view
+  and are matched by `tag:` search terms.
+- **`aliases`** — alternate titles. Obsidian offers them when you type a
+  link, but a finished `[[Alias]]` does **not** resolve through them;
+  resolution uses the file name. To display an alias while linking
+  correctly, use the file name with display text: `[[Field Journal|Week 12]]`.
+- **`cssclasses`** — class names added to the note's container in reading
+  and editing views, for vault-wide CSS snippets to target.
+
+Every other key is your own metadata, surfaced in the properties panel and
+available to Bases, templates, and queries.
+
+## Tag spelling
+
+Inline tags (`#greenhouse/north-bench`) and frontmatter tags share one
+grammar:
+
+- allowed characters: letters in any script, digits, `_`, `-`, and `/` for
+  hierarchy;
+- at least one character must be non-numeric — `#2027` alone is not a tag,
+  but `#2027-harvest` is;
+- whitespace terminates a tag, so `#north bench` tags the note only with
+  `#north`.
 
 ```yaml
 ---
 tags:
-  - tag1
-  - nested/tag2
+  - fieldwork
+  - greenhouse/north-bench
 ---
 ```
