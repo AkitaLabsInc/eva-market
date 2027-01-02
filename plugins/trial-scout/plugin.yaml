@@ -1,0 +1,70 @@
+name: trial-scout
+label: Trial Scout
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/trial-scout
+manifest_version: 2
+description: >
+  ClinicalTrials.gov study search and detail for Eva (toolset trial-scout:
+  trial_status, trial_search, trial_detail; CLI `eva trial status|search|detail`).
+  Keyless: uses the public ClinicalTrials.gov API v2 with no API key or account.
+  trial_search calls GET https://clinicaltrials.gov/api/v2/studies with query.cond
+  (condition), optional query.locn (location), optional query.term, optional
+  filter.overallStatus (status; default RECRUITING; comma-separated list or ALL,
+  which omits the filter because the API rejects ALL), pageSize (limit 1-25,
+  default 10) and countTotal=true plus a fields projection
+  (NCTId,BriefTitle,OverallStatus,Phase,LeadSponsorName,EnrollmentCount,Condition,
+  InterventionName,StartDate,CompletionDate,StudyType,LocationCity,LocationState,
+  LocationCountry,LocationFacility,PrimaryCompletionDate), returning {ok, condition,
+  location, term, status, limit, count, returned, results, attribution, disclaimer}
+  where count is the registry totalCount and each result is normalized to {nct_id,
+  title, status, phase, study_type, sponsor, enrollment, conditions, interventions,
+  start_date, completion_date, primary_completion_date, locations_top,
+  locations_count, url}. trial_detail calls GET https://clinicaltrials.gov/api/v2/
+  studies/{nct_id} (nct_id must be NCT followed by 8 digits; unknown ids answer
+  HTTP 404 -> ToolError reason not_found) and returns normalized {nct_id, title,
+  official_title, status, status_verified_date, phase, study_type, sponsor,
+  collaborators, enrollment, enrollment_type, conditions, interventions, design,
+  start_date, primary_completion_date, completion_date, first_posted_date,
+  last_update_posted_date, brief_summary, brief_summary_truncated, brief_summary_chars,
+  eligibility {sex, minimum_age, maximum_age, healthy_volunteers, std_ages, criteria,
+  criteria_truncated, criteria_chars}, primary_outcomes (max 5, total and truncated
+  flags), locations_top (max 10) with locations_count, contacts_top (max 3),
+  has_results, source_url, attribution, disclaimer}. Long text is truncated with
+  explicit flags: brief_summary 1200 chars, eligibility criteria 4000 chars.
+  trial_detail calls GET https://clinicaltrials.gov/api/v2/studies/{nct_id} (nct_id
+  must be NCT followed by 8 digits; unknown ids answer HTTP 404 -> ToolError reason
+  not_found). trial_status reports endpoints, limits, timeout, disclaimer and caveats
+  without network access. Production transport is stdlib urllib only: HTTPS GET to
+  clinicaltrials.gov with User-Agent "Eva Trial Scout/0.1 (contact@example.invalid)",
+  a per-request timeout and an 8 MiB response cap. No telemetry, subprocesses, extra
+  dependencies, local files or API keys. ClinicalTrials.gov is a registry of
+  self-reported study information: records can lag, be incomplete or change status;
+  recruiting status and eligibility must be confirmed with the study team.
+  Not medical advice — consult a qualified clinician.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - trial_detail
+  - trial_search
+  - trial_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for ClinicalTrials.gov requests (1-120, default 15)."
+  default_search_limit:
+    type: int
+    default: 10
+    label: "Default search limit"
+    description: "Studies returned by trial_search when limit is omitted (1-25, default 10)."
+tags:
+  - clinical-trials
+  - health
+  - research
+  - clinicaltrials
+  - medical

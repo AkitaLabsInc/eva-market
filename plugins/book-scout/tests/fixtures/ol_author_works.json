@@ -1,0 +1,60 @@
+{
+  "entries": [
+    {
+      "key": "/works/OL893421W",
+      "title": "Dune Messiah"
+    },
+    {
+      "key": "/works/OL893422W",
+      "title": "Children of Dune"
+    },
+    {
+      "key": "/works/OL900010W",
+      "title": "Work 10"
+    },
+    {
+      "key": "/works/OL900011W",
+      "title": "Work 11"
+    },
+    {
+      "key": "/works/OL900012W",
+      "title": "Work 12"
+    },
+    {
+      "key": "/works/OL900013W",
+      "title": "Work 13"
+    },
+    {
+      "key": "/works/OL900014W",
+      "title": "Work 14"
+    },
+    {
+      "key": "/works/OL900015W",
+      "title": "Work 15"
+    },
+    {
+      "key": "/works/OL900016W",
+      "title": "Work 16"
+    },
+    {
+      "key": "/works/OL900017W",
+      "title": "Work 17"
+    },
+    {
+      "key": "/works/OL900018W",
+      "title": "Work 18"
+    },
+    {
+      "key": "/works/OL900019W",
+      "title": "Work 19"
+    },
+    {
+      "key": "/works/OL900020W",
+      "title": "Work 20"
+    }
+  ],
+  "size": 149,
+  "links": {
+    "next": "/authors/OL79034A/works.json?limit=10&offset=10"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "status": "true",
+  "feeds": [
+    {
+      "id": 75075,
+      "podcastGuid": "856cd618-7f34-57ea-9b84-3600f1f65e7f",
+      "title": "The Rest Is History",
+      "url": "https://feeds.megaphone.fm/GLT4787413333/",
+      "originalUrl": "https://feeds.megaphone.fm/GLT4787413333",
+      "link": "https://podcastindex.org/podcast/75075",
+      "description": "A history podcast.",
+      "author": "Goalhanger",
+      "ownerName": "Goalhanger Podcasts",
+      "image": "https://example.com/history.jpg",
+      "artwork": "https://example.com/history-art.jpg",
+      "episodeCount": 1042,
+      "itunesId": 1537788786,
+      "categories": {"1487": "History", "26": "Podcasts"},
+      "dead": 0
+    },
+    {
+      "id": 99101,
+      "podcastGuid": "11111111-2222-3333-4444-555555555555",
+      "title": "Podcast Index Only Show",
+      "url": "https://feeds.example.org/index-only.rss",
+      "author": "",
+      "ownerName": "Independent Publisher",
+      "image": "https://example.org/cover.png",
+      "episodeCount": "17",
+      "categories": ["Science", "Nature", "Science"]
+    }
+  ],
+  "count": 2,
+  "query": "history",
+  "description": "Found 2 feeds"
+}

@@ -1,0 +1,18 @@
+{
+  "resultCount": 1,
+  "results": [
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "collectionId": 1291579828,
+      "trackId": 1291579828,
+      "artistName": "Prof. Greg Jackson",
+      "collectionName": "History That Doesn't Suck",
+      "trackName": "History That Doesn't Suck",
+      "feedUrl": "https://rss.amperwave.net/v2/feed/audacynetwork/e69da14a26973f1dc761432876205254",
+      "artworkUrl600": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/73/50/1f/73501fd7-de66-cdfe-d316-334eae92b855/mza_17847109988024788034.jpg/600x600bb.jpg",
+      "trackCount": 242,
+      "genres": ["History", "Podcasts", "Education"]
+    }
+  ]
+}

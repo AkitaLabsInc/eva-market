@@ -1,0 +1,71 @@
+name: book-scout
+label: Book Scout
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/book-scout
+manifest_version: 2
+description: >
+  Book discovery for Eva across Open Library and Project Gutenberg (toolset
+  book-scout: book_status, book_search, book_detail, book_author; CLI `eva book
+  status|search|detail|author`). Keyless: no API key or account. Open Library
+  calls the public APIs: search at GET https://openlibrary.org/search.json?q=&limit=&fields=key,title,author_name,first_publish_year,isbn,cover_i,publisher,subject,language,edition_count,ia;
+  works at GET https://openlibrary.org{key}.json; editions at
+  https://openlibrary.org{key}/editions.json?limit=; authors at
+  https://openlibrary.org/authors/{id}.json and
+  https://openlibrary.org/search/authors.json?q=&limit=; covers are image URLs at
+  https://covers.openlibrary.org/b/id/{cover_i}-M.jpg and
+  https://covers.openlibrary.org/a/olid/{author_id}-M.jpg. book_search returns
+  {ok, query, source, limit, count, counts, returned, results, partial, errors,
+  attribution} where source is all (default), openlibrary or gutenberg; each
+  result is {source, id, key, title, authors, year, isbn, isbn_total, subjects,
+  subjects_total, language, languages, cover_url, read_url, editions, source_url}.
+  Under source=all, results from the two sources are interleaved round-robin and
+  a failing source is disclosed in errors with partial=true. book_detail takes an
+  Open Library work key (/works/OL893414W) or Project Gutenberg number (e.g. 1342);
+  Open Library detail reads the work, up to 10 editions and resolves up to 3 author
+  records (best effort), returning normalized description (1200-char cap with
+  flags), subjects, publishers, isbn, edition_count, top editions, links and cover.
+  Gutendex is the third-party Project Gutenberg JSON API: search at GET
+  https://gutendex.com/books/?search=&languages=en&page= (32 results per page) and
+  one book at GET https://gutendex.com/books/{id}/, returning {id, title, authors,
+  summaries, subjects, bookshelves, languages, copyright, media_type, formats,
+  download_count}; Gutendex records carry no publish year, ISBN or edition count.
+  book_author looks up an Open Library author key (/authors/OL79034A) with top
+  works, or searches authors by name at https://openlibrary.org/search/authors.json.
+  Production transport is stdlib urllib only: HTTPS GET to openlibrary.org,
+  covers.openlibrary.org and gutendex.com with User-Agent "Eva Book Scout/0.1
+  (contact@example.invalid)", a per-request timeout and an 8 MiB response cap. No
+  telemetry, subprocesses, extra dependencies, local files or API keys. Open
+  Library is a community-edited catalogue whose records can be incomplete,
+  duplicated or wrong, and asks clients to identify themselves with a descriptive
+  User-Agent and keep request rates modest. Project Gutenberg ebooks are public domain
+  in the United States only (copyright laws vary by country). Cover and read
+  URLs (covers.openlibrary.org, archive.org, gutenberg.org) are third-party links
+  returned as data and never fetched by the plugin.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - book_author
+  - book_detail
+  - book_search
+  - book_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Open Library and Gutendex requests (1-120, default 15)."
+  default_search_limit:
+    type: int
+    default: 10
+    label: "Default search limit"
+    description: "Results returned by book_search / author search when limit is omitted (1-25, default 10)."
+tags:
+  - books
+  - open-library
+  - project-gutenberg
+  - reading
+  - research

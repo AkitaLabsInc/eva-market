@@ -1,0 +1,79 @@
+name: movie-desk
+label: Movie Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/movie-desk
+manifest_version: 2
+description: >
+  Movie Desk for Eva: movie and TV metadata from the TMDB v3 API, plus optional
+  OMDb ratings (toolset movie-desk: movie_status, movie_search, movie_detail,
+  movie_trending, movie_ratings; CLI `eva movie status|search|detail|trending|ratings`).
+  movie_search queries GET https://api.themoviedb.org/3/search/movie or /search/tv
+  with query, optional year (sent as year for movies, first_air_date_year for TV),
+  media (movie|tv, default movie) and limit (1-20, default 10), returning normalized
+  {tmdb_id, media_type, title, original_title, year, overview_short, poster_url,
+  vote_average, popularity}. movie_detail fetches GET /movie/{id} or /tv/{id} with
+  append_to_response=credits,external_ids,recommendations and returns normalized
+  title, tagline, overview, genres, runtime, release_date/first_air_date, status,
+  ratings, artwork URLs, imdb_id, cast_top, directors or creators, and TV seasons.
+  movie_trending queries GET /trending/{media}/{window} for media movie|tv|all and
+  window day|week (limit 1-20) and skips person entries when media=all.
+  movie_ratings queries GET https://www.omdbapi.com/?apikey=...&t=<title> or
+  &i=<imdb_id>&plot=short and returns normalized title, year, rated, runtime, genres,
+  director, actors, imdb_rating, imdb_votes, rotten_tomatoes, metacritic, plot and awards;
+  an OMDb key is required for this tool only.
+  Keys are read from the tmdb_api_key / omdb_api_key settings or the TMDB_API_KEY /
+  OMDB_API_KEY environment variables, sent only as query parameters to
+  api.themoviedb.org and www.omdbapi.com, and never logged or echoed; both keys are
+  redacted from error messages. Artwork is returned as image URLs only
+  (image.tmdb.org) and never downloaded. Production uses only the Python standard
+  library (HTTPS, urlencode, timeouts); no telemetry, subprocesses, extra
+  dependencies, files, cache or personal data. TMDB attribution: "This product uses
+  the TMDB API but is not endorsed or certified by TMDB." TMDB and OMDb terms apply.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: TMDB_API_KEY
+    description: "TMDB API v3 key used when tmdb_api_key is empty; kept in the profile .env and never echoed or logged"
+    prompt: "TMDB API key"
+    password: true
+  - name: OMDB_API_KEY
+    description: "OMDb API key used when omdb_api_key is empty; kept in the profile .env and never echoed or logged"
+    prompt: "OMDb API key"
+    password: true
+provides_tools:
+  - movie_detail
+  - movie_ratings
+  - movie_search
+  - movie_status
+  - movie_trending
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  tmdb_api_key:
+    type: secret
+    env: TMDB_API_KEY
+    default: ""
+    label: "TMDB API key"
+    description: "TMDB API v3 key (request one at https://www.themoviedb.org/settings/api; stored in the profile .env as TMDB_API_KEY; a non-empty plugins.entries.movie-desk.settings.tmdb_api_key value takes precedence). Required for movie_search, movie_detail and movie_trending. Sent only as the api_key query parameter to api.themoviedb.org; never echoed or logged."
+  omdb_api_key:
+    type: secret
+    env: OMDB_API_KEY
+    default: ""
+    label: "OMDb API key"
+    description: "Optional OMDb API key (request one at https://www.omdbapi.com/apikey.aspx; stored in the profile .env as OMDB_API_KEY; a non-empty plugins.entries.movie-desk.settings.omdb_api_key value takes precedence). Required only for movie_ratings. Sent only as the apikey query parameter to www.omdbapi.com; never echoed or logged."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for TMDB and OMDb requests (1-120, default 15)."
+tags:
+  - movies
+  - tv
+  - tmdb
+  - omdb
+  - metadata
+  - ratings
+  - media
+  - commands

@@ -1,0 +1,79 @@
+{
+  "key": "/works/OL893414W",
+  "title": "Dune",
+  "type": {
+    "key": "/type/work"
+  },
+  "description": "Paragraph 1: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 2: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 3: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 4: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 5: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 6: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 7: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 8: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 9: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 10: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 11: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 12: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 13: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 14: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 15: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 16: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 17: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 18: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 19: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 20: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 21: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 22: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 23: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 24: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 25: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 26: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 27: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 28: Dune is set on the desert planet Arrakis and follows Paul Atreides. Paragraph 29: Dune is set on the desert planet Arrakis and follows Paul Atreides.",
+  "authors": [
+    {
+      "author": {
+        "key": "/authors/OL79034A"
+      },
+      "type": {
+        "key": "/type/author_role"
+      }
+    },
+    {
+      "author": {
+        "key": "/authors/OL79035A"
+      }
+    }
+  ],
+  "covers": [
+    11481354,
+    12375564
+  ],
+  "subjects": [
+    "Work subject 1",
+    "Work subject 2",
+    "Work subject 3",
+    "Work subject 4",
+    "Work subject 5",
+    "Work subject 6",
+    "Work subject 7",
+    "Work subject 8",
+    "Work subject 9",
+    "Work subject 10",
+    "Work subject 11",
+    "Work subject 12",
+    "Work subject 13",
+    "Work subject 14",
+    "Work subject 15",
+    "Work subject 16",
+    "Work subject 17",
+    "Work subject 18",
+    "Work subject 19",
+    "Work subject 20"
+  ],
+  "links": [
+    {
+      "title": "Link 1",
+      "url": "https://example.org/link/1"
+    },
+    {
+      "title": "Link 2",
+      "url": "https://example.org/link/2"
+    },
+    {
+      "title": "Link 3",
+      "url": "https://example.org/link/3"
+    },
+    {
+      "title": "Link 4",
+      "url": "https://example.org/link/4"
+    },
+    {
+      "title": "Link 5",
+      "url": "https://example.org/link/5"
+    },
+    {
+      "title": "Link 6",
+      "url": "https://example.org/link/6"
+    },
+    {
+      "title": "Link 7",
+      "url": "https://example.org/link/7"
+    }
+  ]
+}

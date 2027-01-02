@@ -1,0 +1,60 @@
+{
+  "id": 1342,
+  "title": "Pride and Prejudice",
+  "authors": [
+    {
+      "name": "Austen, Jane",
+      "birth_year": 1775,
+      "death_year": 1817
+    }
+  ],
+  "summaries": [
+    "Pride and Prejudice is a novel by Jane Austen published in 1813. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. It follows Elizabeth Bennet. ",
+    "Second summary."
+  ],
+  "editors": [],
+  "translators": [
+    {
+      "name": "Translator One",
+      "birth_year": 1900,
+      "death_year": 1980
+    }
+  ],
+  "subjects": [
+    "Subject 1",
+    "Subject 2",
+    "Subject 3",
+    "Subject 4",
+    "Subject 5",
+    "Subject 6",
+    "Subject 7",
+    "Subject 8"
+  ],
+  "bookshelves": [
+    "Shelf 1",
+    "Shelf 2",
+    "Shelf 3",
+    "Shelf 4",
+    "Shelf 5",
+    "Shelf 6",
+    "Shelf 7",
+    "Shelf 8",
+    "Shelf 9",
+    "Shelf 10",
+    "Shelf 11",
+    "Shelf 12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "copyright": false,
+  "media_type": "Text",
+  "formats": {
+    "text/html": "https://www.gutenberg.org/ebooks/1342.html.images",
+    "application/epub+zip": "https://www.gutenberg.org/ebooks/1342.epub3.images",
+    "text/plain; charset=utf-8": "https://www.gutenberg.org/ebooks/1342.txt.utf-8",
+    "image/jpeg": "https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg",
+    "application/octet-stream": "https://www.gutenberg.org/cache/epub/1342/pg1342-h.zip"
+  },
+  "download_count": 208430
+}

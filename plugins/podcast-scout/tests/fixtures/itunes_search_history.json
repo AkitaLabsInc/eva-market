@@ -1,0 +1,57 @@
+{
+  "resultCount": 3,
+  "results": [
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "collectionId": 1291579828,
+      "trackId": 1291579828,
+      "artistName": "Prof. Greg Jackson",
+      "collectionName": "History That Doesn't Suck",
+      "trackName": "History That Doesn't Suck",
+      "collectionViewUrl": "https://podcasts.apple.com/us/podcast/history-that-doesnt-suck/id1291579828?uo=4",
+      "feedUrl": "https://rss.amperwave.net/v2/feed/audacynetwork/e69da14a26973f1dc761432876205254",
+      "trackViewUrl": "https://podcasts.apple.com/us/podcast/history-that-doesnt-suck/id1291579828?uo=4",
+      "artworkUrl30": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/73/50/1f/73501fd7-de66-cdfe-d316-334eae92b855/mza_17847109988024788034.jpg/30x30bb.jpg",
+      "artworkUrl60": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/73/50/1f/73501fd7-de66-cdfe-d316-334eae92b855/mza_17847109988024788034.jpg/60x60bb.jpg",
+      "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/73/50/1f/73501fd7-de66-cdfe-d316-334eae92b855/mza_17847109988024788034.jpg/100x100bb.jpg",
+      "artworkUrl600": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/73/50/1f/73501fd7-de66-cdfe-d316-334eae92b855/mza_17847109988024788034.jpg/600x600bb.jpg",
+      "releaseDate": "2026-12-28T04:00:00Z",
+      "trackCount": 242,
+      "country": "USA",
+      "primaryGenreName": "History",
+      "genres": ["History", "Podcasts", "Education"]
+    },
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "collectionId": 1537788786,
+      "trackId": 1537788786,
+      "artistName": "Goalhanger",
+      "collectionName": "The Rest Is History",
+      "trackName": "The Rest Is History",
+      "collectionViewUrl": "https://podcasts.apple.com/us/podcast/the-rest-is-history/id1537788786?uo=4",
+      "feedUrl": "https://feeds.megaphone.fm/GLT4787413333",
+      "trackViewUrl": "https://podcasts.apple.com/us/podcast/the-rest-is-history/id1537788786?uo=4",
+      "artworkUrl600": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/be/b8/99/beb899d8-b21c-c781-8bb1-945147196363/mza_2848137437180951071.jpg/600x600bb.jpg",
+      "releaseDate": "2027-01-28T00:00:00Z",
+      "trackCount": 1042,
+      "country": "USA",
+      "primaryGenreName": "History",
+      "genres": ["History", "Podcasts"]
+    },
+    {
+      "wrapperType": "track",
+      "kind": "podcast",
+      "collectionId": 283605519,
+      "trackId": 283605519,
+      "artistName": "iHeartPodcasts",
+      "collectionName": "Stuff You Missed in History Class",
+      "trackName": "Stuff You Missed in History Class",
+      "feedUrl": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/cfb428ef-eafc-44d0-9d09-ae2701747e6f/fb626e1f-112c-4246-a40d-ae2701747e7d/podcast.rss",
+      "artworkUrl600": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/91/6b/89/916b8925-278d-0d3f-4968-ce8112e372be/mza_11125061227071811319.jpg/600x600bb.jpg",
+      "trackCount": 2010,
+      "genres": ["History", "Podcasts", "Education"]
+    }
+  ]
+}

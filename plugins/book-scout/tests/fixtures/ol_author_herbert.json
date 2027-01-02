@@ -1,0 +1,57 @@
+{
+  "key": "/authors/OL79034A",
+  "name": "Frank Herbert",
+  "personal_name": "Franklin Patrick Herbert Jr.",
+  "title": "novelist",
+  "bio": "Frank Herbert was an American science-fiction author known for Dune (1). Frank Herbert was an American science-fiction author known for Dune (2). Frank Herbert was an American science-fiction author known for Dune (3). Frank Herbert was an American science-fiction author known for Dune (4). Frank Herbert was an American science-fiction author known for Dune (5). Frank Herbert was an American science-fiction author known for Dune (6). Frank Herbert was an American science-fiction author known for Dune (7). Frank Herbert was an American science-fiction author known for Dune (8). Frank Herbert was an American science-fiction author known for Dune (9). Frank Herbert was an American science-fiction author known for Dune (10). Frank Herbert was an American science-fiction author known for Dune (11). Frank Herbert was an American science-fiction author known for Dune (12). Frank Herbert was an American science-fiction author known for Dune (13). Frank Herbert was an American science-fiction author known for Dune (14). Frank Herbert was an American science-fiction author known for Dune (15). Frank Herbert was an American science-fiction author known for Dune (16). Frank Herbert was an American science-fiction author known for Dune (17). Frank Herbert was an American science-fiction author known for Dune (18). Frank Herbert was an American science-fiction author known for Dune (19). Frank Herbert was an American science-fiction author known for Dune (20). Frank Herbert was an American science-fiction author known for Dune (21). Frank Herbert was an American science-fiction author known for Dune (22). Frank Herbert was an American science-fiction author known for Dune (23). Frank Herbert was an American science-fiction author known for Dune (24).",
+  "birth_date": "8 October 1920",
+  "death_date": "11 February 1986",
+  "alternate_names": [
+    "Alt Name 1",
+    "Alt Name 2",
+    "Alt Name 3",
+    "Alt Name 4",
+    "Alt Name 5",
+    "Alt Name 6",
+    "Alt Name 7",
+    "Alt Name 8",
+    "Alt Name 9",
+    "Alt Name 10",
+    "Alt Name 11",
+    "Alt Name 12",
+    "Alt Name 13",
+    "Alt Name 14"
+  ],
+  "photos": [
+    12345
+  ],
+  "links": [
+    {
+      "title": "Author link 1",
+      "url": "https://example.org/author/1"
+    },
+    {
+      "title": "Author link 2",
+      "url": "https://example.org/author/2"
+    },
+    {
+      "title": "Author link 3",
+      "url": "https://example.org/author/3"
+    },
+    {
+      "title": "Author link 4",
+      "url": "https://example.org/author/4"
+    },
+    {
+      "title": "Author link 5",
+      "url": "https://example.org/author/5"
+    },
+    {
+      "title": "Author link 6",
+      "url": "https://example.org/author/6"
+    }
+  ],
+  "remote_ids": {
+    "wikidata": "Q188093"
+  }
+}

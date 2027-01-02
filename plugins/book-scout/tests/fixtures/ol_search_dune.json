@@ -1,0 +1,85 @@
+{
+  "numFound": 131,
+  "num_found": 131,
+  "start": 0,
+  "q": "dune frank herbert",
+  "docs": [
+    {
+      "key": "/works/OL893414W",
+      "title": "Dune",
+      "author_name": [
+        "Frank Herbert"
+      ],
+      "first_publish_year": 1965,
+      "isbn": [
+        "0575068566",
+        "9780340960196",
+        "059309932X",
+        "0441010628",
+        "9606232239",
+        "9782221249482",
+        "0426038916",
+        "9780441176205"
+      ],
+      "cover_i": 11481354,
+      "publisher": [
+        "Berkley",
+        "Penguin Publishing Group",
+        "Heyne Verlag",
+        "Presse Poket",
+        "Dom wydawniczy",
+        "Raig Verd Editorial"
+      ],
+      "subject": [
+        "Dune (Imaginary place)",
+        "Fiction",
+        "Science fiction",
+        "Subject 1",
+        "Subject 2",
+        "Subject 3",
+        "Subject 4",
+        "Subject 5",
+        "Subject 6",
+        "Subject 7",
+        "Subject 8",
+        "Subject 9",
+        "Subject 10",
+        "Subject 11",
+        "Subject 12",
+        "Subject 13",
+        "Subject 14",
+        "Subject 15",
+        "Subject 16",
+        "Subject 17",
+        "Subject 18"
+      ],
+      "language": [
+        "eng",
+        "fre",
+        "ger"
+      ],
+      "edition_count": 156,
+      "ia": [
+        "isbn_9780340765906",
+        "dune0000herb",
+        "dunefran00fran"
+      ]
+    },
+    {
+      "key": "/works/OL0000002W",
+      "title": "Sparse Record",
+      "author_name": [
+        "A. Author",
+        "a. author"
+      ],
+      "first_publish_year": "1999",
+      "isbn": [],
+      "cover_i": null,
+      "publisher": [],
+      "subject": [],
+      "language": [],
+      "edition_count": "12",
+      "ia": []
+    }
+  ]
+}

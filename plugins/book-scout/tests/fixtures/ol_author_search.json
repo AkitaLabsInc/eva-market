@@ -1,0 +1,45 @@
+{
+  "numFound": 104,
+  "numFoundExact": true,
+  "start": 0,
+  "docs": [
+    {
+      "key": "OL79034A",
+      "name": "Frank Herbert",
+      "birth_date": "8 October 1920",
+      "death_date": "11 February 1986",
+      "top_subjects": [
+        "Subject 1",
+        "Subject 2",
+        "Subject 3",
+        "Subject 4",
+        "Subject 5",
+        "Subject 6",
+        "Subject 7",
+        "Subject 8"
+      ],
+      "top_work": "Dune",
+      "work_count": 149,
+      "alternate_names": [
+        "Herbert, Frank",
+        "herbert-frank",
+        "F Herbert"
+      ],
+      "ratings_average": 4.5,
+      "_root_": "/authors/OL79034A"
+    },
+    {
+      "key": "OL1758387A",
+      "name": "Frank Herbert Hayward",
+      "birth_date": "1872",
+      "death_date": "16.02.1954",
+      "top_subjects": [
+        "Education"
+      ],
+      "top_work": "The lesson in appreciation",
+      "work_count": 21,
+      "alternate_names": [],
+      "_root_": "/authors/OL1758387A"
+    }
+  ]
+}

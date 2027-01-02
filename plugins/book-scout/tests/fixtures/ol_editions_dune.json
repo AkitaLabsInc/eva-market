@@ -1,0 +1,320 @@
+{
+  "entries": [
+    {
+      "key": "/books/OL1001M",
+      "title": "Edition 1 of Dune",
+      "publishers": [
+        "Publisher 1A",
+        "Publisher 1B",
+        "Publisher 1C",
+        "Publisher 1D"
+      ],
+      "publish_date": "1990",
+      "number_of_pages": 401,
+      "isbn_13": [
+        "9780000000001"
+      ],
+      "isbn_10": [
+        "0000000001X"
+      ],
+      "covers": [
+        11481355
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1002M",
+      "title": "Edition 2 of Dune",
+      "publishers": [
+        "Publisher 2A",
+        "Publisher 2B",
+        "Publisher 2C",
+        "Publisher 2D"
+      ],
+      "publish_date": "2002",
+      "number_of_pages": 402,
+      "isbn_13": [
+        "9780000000002"
+      ],
+      "isbn_10": [
+        "0000000002X"
+      ],
+      "covers": [
+        11481356
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1003M",
+      "title": "Edition 3 of Dune",
+      "publishers": [
+        "Publisher 3A",
+        "Publisher 3B",
+        "Publisher 3C",
+        "Publisher 3D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 403,
+      "isbn_13": [
+        "9780000000003"
+      ],
+      "isbn_10": [
+        "0000000003X"
+      ],
+      "covers": [
+        11481357
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1004M",
+      "title": "Edition 4 of Dune",
+      "publishers": [
+        "Publisher 4A",
+        "Publisher 4B",
+        "Publisher 4C",
+        "Publisher 4D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 404,
+      "isbn_13": [
+        "9780000000004"
+      ],
+      "isbn_10": [
+        "0000000004X"
+      ],
+      "covers": [
+        11481358
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1005M",
+      "title": "Edition 5 of Dune",
+      "publishers": [
+        "Publisher 5A",
+        "Publisher 5B",
+        "Publisher 5C",
+        "Publisher 5D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 405,
+      "isbn_13": [
+        "9780000000005"
+      ],
+      "isbn_10": [
+        "0000000005X"
+      ],
+      "covers": [
+        11481359
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1006M",
+      "title": "Edition 6 of Dune",
+      "publishers": [
+        "Publisher 6A",
+        "Publisher 6B",
+        "Publisher 6C",
+        "Publisher 6D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 406,
+      "isbn_13": [
+        "9780000000006"
+      ],
+      "isbn_10": [
+        "0000000006X"
+      ],
+      "covers": [
+        11481360
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1007M",
+      "title": "Edition 7 of Dune",
+      "publishers": [
+        "Publisher 7A",
+        "Publisher 7B",
+        "Publisher 7C",
+        "Publisher 7D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 407,
+      "isbn_13": [
+        "9780000000007"
+      ],
+      "isbn_10": [
+        "0000000007X"
+      ],
+      "covers": [
+        11481361
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1008M",
+      "title": "Edition 8 of Dune",
+      "publishers": [
+        "Publisher 8A",
+        "Publisher 8B",
+        "Publisher 8C",
+        "Publisher 8D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 408,
+      "isbn_13": [
+        "9780000000008"
+      ],
+      "isbn_10": [
+        "0000000008X"
+      ],
+      "covers": [
+        11481362
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1009M",
+      "title": "Edition 9 of Dune",
+      "publishers": [
+        "Publisher 9A",
+        "Publisher 9B",
+        "Publisher 9C",
+        "Publisher 9D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 409,
+      "isbn_13": [
+        "9780000000009"
+      ],
+      "isbn_10": [
+        "0000000009X"
+      ],
+      "covers": [
+        11481363
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1010M",
+      "title": "Edition 10 of Dune",
+      "publishers": [
+        "Publisher 10A",
+        "Publisher 10B",
+        "Publisher 10C",
+        "Publisher 10D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 410,
+      "isbn_13": [
+        "9780000000010"
+      ],
+      "isbn_10": [
+        "0000000010X"
+      ],
+      "covers": [
+        11481364
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1011M",
+      "title": "Edition 11 of Dune",
+      "publishers": [
+        "Publisher 11A",
+        "Publisher 11B",
+        "Publisher 11C",
+        "Publisher 11D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 411,
+      "isbn_13": [
+        "9780000000011"
+      ],
+      "isbn_10": [
+        "0000000011X"
+      ],
+      "covers": [
+        11481365
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    },
+    {
+      "key": "/books/OL1012M",
+      "title": "Edition 12 of Dune",
+      "publishers": [
+        "Publisher 12A",
+        "Publisher 12B",
+        "Publisher 12C",
+        "Publisher 12D"
+      ],
+      "publish_date": "30.03.2002",
+      "number_of_pages": 412,
+      "isbn_13": [
+        "9780000000012"
+      ],
+      "isbn_10": [
+        "0000000012X"
+      ],
+      "covers": [
+        11481366
+      ],
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ]
+    }
+  ],
+  "size": 156,
+  "links": {
+    "next": "/works/OL893414W/editions.json?limit=10&offset=10"
+  }
+}

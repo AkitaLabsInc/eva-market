@@ -1,0 +1,155 @@
+{
+  "totalCount": 52,
+  "nextPageToken": "opaque-token",
+  "studies": [
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT07754461",
+          "briefTitle": "A Study of Survodutide in Type 2 Diabetes"
+        },
+        "statusModule": {
+          "overallStatus": "RECRUITING",
+          "startDateStruct": {
+            "date": "2026-08-24",
+            "type": "ACTUAL"
+          },
+          "primaryCompletionDateStruct": {
+            "date": "2028-01-17",
+            "type": "ESTIMATED"
+          },
+          "completionDateStruct": {
+            "date": "2028-05-01",
+            "type": "ESTIMATED"
+          }
+        },
+        "sponsorCollaboratorsModule": {
+          "leadSponsor": {
+            "name": "Boehringer Ingelheim"
+          }
+        },
+        "conditionsModule": {
+          "conditions": [
+            "Type 2 Diabetes"
+          ]
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": [
+            "PHASE3"
+          ],
+          "enrollmentInfo": {
+            "count": 600
+          }
+        },
+        "armsInterventionsModule": {
+          "interventions": [
+            {
+              "name": "Placebo"
+            },
+            {
+              "name": "Survodutide"
+            },
+            {
+              "name": "placebo"
+            }
+          ]
+        },
+        "contactsLocationsModule": {
+          "locations": [
+            {
+              "facility": "Site A",
+              "city": "Toronto",
+              "state": "Ontario",
+              "country": "Canada"
+            },
+            {
+              "facility": "Site B",
+              "city": "Ottawa",
+              "state": "Ontario",
+              "country": "Canada"
+            },
+            {
+              "facility": "Site C",
+              "city": "Montreal",
+              "state": "Quebec",
+              "country": "Canada"
+            },
+            {
+              "facility": "Site D",
+              "city": "Vancouver",
+              "state": "British Columbia",
+              "country": "Canada"
+            },
+            {
+              "facility": "Site E",
+              "city": "Calgary",
+              "state": "Alberta",
+              "country": "Canada"
+            },
+            {
+              "facility": "Site F",
+              "city": "Halifax",
+              "state": "Nova Scotia",
+              "country": "Canada"
+            },
+            {
+              "facility": "Site G",
+              "city": "Winnipeg",
+              "state": "Manitoba",
+              "country": "Canada"
+            },
+            {
+              "facility": "Site A",
+              "city": "Toronto",
+              "state": "Ontario",
+              "country": "Canada"
+            },
+            {
+              "city": "Boston",
+              "state": "Massachusetts",
+              "country": "United States"
+            },
+            {}
+          ]
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT00000002",
+          "briefTitle": "Sparse Observational Study"
+        },
+        "statusModule": {
+          "overallStatus": "ACTIVE_NOT_RECRUITING"
+        },
+        "designModule": {
+          "studyType": "OBSERVATIONAL",
+          "phases": []
+        }
+      }
+    },
+    {
+      "protocolSection": {
+        "identificationModule": {
+          "nctId": "NCT00000003",
+          "briefTitle": "Two-phase Trial"
+        },
+        "statusModule": {
+          "overallStatus": "NOT_YET_RECRUITING"
+        },
+        "designModule": {
+          "studyType": "INTERVENTIONAL",
+          "phases": [
+            "PHASE1",
+            "PHASE2"
+          ],
+          "enrollmentInfo": {
+            "count": "45"
+          }
+        }
+      }
+    }
+  ]
+}

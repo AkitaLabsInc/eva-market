@@ -1,0 +1,245 @@
+{
+  "hasResults": false,
+  "derivedSection": {
+    "miscInfoModule": {}
+  },
+  "protocolSection": {
+    "identificationModule": {
+      "nctId": "NCT07754461",
+      "briefTitle": "A Study of Survodutide in Type 2 Diabetes",
+      "officialTitle": "A Phase III, Randomised, Double-blind Study of Survodutide in Adults With Type 2 Diabetes",
+      "organization": "Boehringer Ingelheim"
+    },
+    "statusModule": {
+      "statusVerifiedDate": "2026-12",
+      "overallStatus": "RECRUITING",
+      "startDateStruct": {
+        "date": "2026-08-24",
+        "type": "ACTUAL"
+      },
+      "primaryCompletionDateStruct": {
+        "date": "2028-01-17",
+        "type": "ESTIMATED"
+      },
+      "completionDateStruct": {
+        "date": "2028-05-01",
+        "type": "ESTIMATED"
+      },
+      "studyFirstPostDateStruct": {
+        "date": "2026-08-10",
+        "type": "ACTUAL"
+      },
+      "lastUpdatePostDateStruct": {
+        "date": "2026-12-22",
+        "type": "ACTUAL"
+      }
+    },
+    "sponsorCollaboratorsModule": {
+      "leadSponsor": {
+        "name": "Boehringer Ingelheim"
+      },
+      "collaborators": [
+        {
+          "name": "Partner University"
+        },
+        {
+          "name": "Site Foundation"
+        }
+      ]
+    },
+    "descriptionModule": {
+      "briefSummary": "Long summary sentence number 1 explains the study design, visits and procedures. Long summary sentence number 2 explains the study design, visits and procedures. Long summary sentence number 3 explains the study design, visits and procedures. Long summary sentence number 4 explains the study design, visits and procedures. Long summary sentence number 5 explains the study design, visits and procedures. Long summary sentence number 6 explains the study design, visits and procedures. Long summary sentence number 7 explains the study design, visits and procedures. Long summary sentence number 8 explains the study design, visits and procedures. Long summary sentence number 9 explains the study design, visits and procedures. Long summary sentence number 10 explains the study design, visits and procedures. Long summary sentence number 11 explains the study design, visits and procedures. Long summary sentence number 12 explains the study design, visits and procedures. Long summary sentence number 13 explains the study design, visits and procedures. Long summary sentence number 14 explains the study design, visits and procedures. Long summary sentence number 15 explains the study design, visits and procedures. Long summary sentence number 16 explains the study design, visits and procedures. Long summary sentence number 17 explains the study design, visits and procedures. Long summary sentence number 18 explains the study design, visits and procedures. Long summary sentence number 19 explains the study design, visits and procedures. Long summary sentence number 20 explains the study design, visits and procedures. Long summary sentence number 21 explains the study design, visits and procedures. Long summary sentence number 22 explains the study design, visits and procedures. Long summary sentence number 23 explains the study design, visits and procedures. Long summary sentence number 24 explains the study design, visits and procedures. Long summary sentence number 25 explains the study design, visits and procedures. Long summary sentence number 26 explains the study design, visits and procedures. Long summary sentence number 27 explains the study design, visits and procedures. Long summary sentence number 28 explains the study design, visits and procedures. Long summary sentence number 29 explains the study design, visits and procedures."
+    },
+    "conditionsModule": {
+      "conditions": [
+        "Type 2 Diabetes",
+        "Obesity"
+      ]
+    },
+    "designModule": {
+      "studyType": "INTERVENTIONAL",
+      "phases": [
+        "PHASE3"
+      ],
+      "designInfo": {
+        "allocation": "RANDOMIZED",
+        "interventionModel": "PARALLEL",
+        "primaryPurpose": "TREATMENT",
+        "maskingInfo": {
+          "masking": "QUADRUPLE",
+          "whoMasked": [
+            "PARTICIPANT"
+          ]
+        }
+      },
+      "enrollmentInfo": {
+        "count": 600,
+        "type": "ESTIMATED"
+      }
+    },
+    "armsInterventionsModule": {
+      "interventions": [
+        {
+          "name": "Placebo",
+          "type": "DRUG"
+        },
+        {
+          "name": "Survodutide",
+          "type": "DRUG"
+        }
+      ]
+    },
+    "outcomesModule": {
+      "primaryOutcomes": [
+        {
+          "measure": "Primary endpoint 1: change in HbA1c (%) from baseline to Week 8",
+          "description": null,
+          "timeFrame": "Baseline and Week 8"
+        },
+        {
+          "measure": "Primary endpoint 2: change in HbA1c (%) from baseline to Week 16",
+          "description": "Endpoint description 2",
+          "timeFrame": "Baseline and Week 16"
+        },
+        {
+          "measure": "Primary endpoint 3: change in HbA1c (%) from baseline to Week 24",
+          "description": null,
+          "timeFrame": "Baseline and Week 24"
+        },
+        {
+          "measure": "Primary endpoint 4: change in HbA1c (%) from baseline to Week 32",
+          "description": "Endpoint description 4",
+          "timeFrame": "Baseline and Week 32"
+        },
+        {
+          "measure": "Primary endpoint 5: change in HbA1c (%) from baseline to Week 40",
+          "description": null,
+          "timeFrame": "Baseline and Week 40"
+        },
+        {
+          "measure": "Primary endpoint 6: change in HbA1c (%) from baseline to Week 48",
+          "description": "Endpoint description 6",
+          "timeFrame": "Baseline and Week 48"
+        }
+      ],
+      "secondaryOutcomes": [
+        {
+          "measure": "Secondary endpoint",
+          "timeFrame": "Week 53"
+        }
+      ]
+    },
+    "eligibilityModule": {
+      "sex": "ALL",
+      "minimumAge": "18 Years",
+      "healthyVolunteers": false,
+      "stdAges": [
+        "ADULT",
+        "OLDER_ADULT"
+      ],
+      "eligibilityCriteria": "Inclusion Criteria:\n\n1. Participant criterion 1: confirmed diagnosis and stable therapy for at least 90 days.\n2. Participant criterion 2: confirmed diagnosis and stable therapy for at least 90 days.\n3. Participant criterion 3: confirmed diagnosis and stable therapy for at least 90 days.\n4. Participant criterion 4: confirmed diagnosis and stable therapy for at least 90 days.\n5. Participant criterion 5: confirmed diagnosis and stable therapy for at least 90 days.\n6. Participant criterion 6: confirmed diagnosis and stable therapy for at least 90 days.\n7. Participant criterion 7: confirmed diagnosis and stable therapy for at least 90 days.\n8. Participant criterion 8: confirmed diagnosis and stable therapy for at least 90 days.\n9. Participant criterion 9: confirmed diagnosis and stable therapy for at least 90 days.\n10. Participant criterion 10: confirmed diagnosis and stable therapy for at least 90 days.\n11. Participant criterion 11: confirmed diagnosis and stable therapy for at least 90 days.\n12. Participant criterion 12: confirmed diagnosis and stable therapy for at least 90 days.\n13. Participant criterion 13: confirmed diagnosis and stable therapy for at least 90 days.\n14. Participant criterion 14: confirmed diagnosis and stable therapy for at least 90 days.\n15. Participant criterion 15: confirmed diagnosis and stable therapy for at least 90 days.\n16. Participant criterion 16: confirmed diagnosis and stable therapy for at least 90 days.\n17. Participant criterion 17: confirmed diagnosis and stable therapy for at least 90 days.\n18. Participant criterion 18: confirmed diagnosis and stable therapy for at least 90 days.\n19. Participant criterion 19: confirmed diagnosis and stable therapy for at least 90 days.\n20. Participant criterion 20: confirmed diagnosis and stable therapy for at least 90 days.\n21. Participant criterion 21: confirmed diagnosis and stable therapy for at least 90 days.\n22. Participant criterion 22: confirmed diagnosis and stable therapy for at least 90 days.\n23. Participant criterion 23: confirmed diagnosis and stable therapy for at least 90 days.\n24. Participant criterion 24: confirmed diagnosis and stable therapy for at least 90 days.\n25. Participant criterion 25: confirmed diagnosis and stable therapy for at least 90 days.\n26. Participant criterion 26: confirmed diagnosis and stable therapy for at least 90 days.\n27. Participant criterion 27: confirmed diagnosis and stable therapy for at least 90 days.\n28. Participant criterion 28: confirmed diagnosis and stable therapy for at least 90 days.\n29. Participant criterion 29: confirmed diagnosis and stable therapy for at least 90 days.\n30. Participant criterion 30: confirmed diagnosis and stable therapy for at least 90 days.\n31. Participant criterion 31: confirmed diagnosis and stable therapy for at least 90 days.\n32. Participant criterion 32: confirmed diagnosis and stable therapy for at least 90 days.\n33. Participant criterion 33: confirmed diagnosis and stable therapy for at least 90 days.\n34. Participant criterion 34: confirmed diagnosis and stable therapy for at least 90 days.\n35. Participant criterion 35: confirmed diagnosis and stable therapy for at least 90 days.\n36. Participant criterion 36: confirmed diagnosis and stable therapy for at least 90 days.\n37. Participant criterion 37: confirmed diagnosis and stable therapy for at least 90 days.\n38. Participant criterion 38: confirmed diagnosis and stable therapy for at least 90 days.\n39. Participant criterion 39: confirmed diagnosis and stable therapy for at least 90 days.\n40. Participant criterion 40: confirmed diagnosis and stable therapy for at least 90 days.\n41. Participant criterion 41: confirmed diagnosis and stable therapy for at least 90 days.\n42. Participant criterion 42: confirmed diagnosis and stable therapy for at least 90 days.\n43. Participant criterion 43: confirmed diagnosis and stable therapy for at least 90 days.\n44. Participant criterion 44: confirmed diagnosis and stable therapy for at least 90 days.\n45. Participant criterion 45: confirmed diagnosis and stable therapy for at least 90 days.\n46. Participant criterion 46: confirmed diagnosis and stable therapy for at least 90 days.\n47. Participant criterion 47: confirmed diagnosis and stable therapy for at least 90 days.\n48. Participant criterion 48: confirmed diagnosis and stable therapy for at least 90 days.\n49. Participant criterion 49: confirmed diagnosis and stable therapy for at least 90 days.\n50. Participant criterion 50: confirmed diagnosis and stable therapy for at least 90 days.\n51. Participant criterion 51: confirmed diagnosis and stable therapy for at least 90 days.\n52. Participant criterion 52: confirmed diagnosis and stable therapy for at least 90 days.\n53. Participant criterion 53: confirmed diagnosis and stable therapy for at least 90 days.\n54. Participant criterion 54: confirmed diagnosis and stable therapy for at least 90 days.\n55. Participant criterion 55: confirmed diagnosis and stable therapy for at least 90 days.\n56. Participant criterion 56: confirmed diagnosis and stable therapy for at least 90 days.\n57. Participant criterion 57: confirmed diagnosis and stable therapy for at least 90 days.\n58. Participant criterion 58: confirmed diagnosis and stable therapy for at least 90 days.\n59. Participant criterion 59: confirmed diagnosis and stable therapy for at least 90 days.\n60. Participant criterion 60: confirmed diagnosis and stable therapy for at least 90 days.\n61. Participant criterion 61: confirmed diagnosis and stable therapy for at least 90 days.\n62. Participant criterion 62: confirmed diagnosis and stable therapy for at least 90 days.\n63. Participant criterion 63: confirmed diagnosis and stable therapy for at least 90 days.\n64. Participant criterion 64: confirmed diagnosis and stable therapy for at least 90 days.\n65. Participant criterion 65: confirmed diagnosis and stable therapy for at least 90 days.\n66. Participant criterion 66: confirmed diagnosis and stable therapy for at least 90 days.\n67. Participant criterion 67: confirmed diagnosis and stable therapy for at least 90 days.\n68. Participant criterion 68: confirmed diagnosis and stable therapy for at least 90 days.\n69. Participant criterion 69: confirmed diagnosis and stable therapy for at least 90 days.\n\nExclusion Criteria:\n\n1. Exclusion criterion 1: clinically significant condition.\n2. Exclusion criterion 2: clinically significant condition.\n3. Exclusion criterion 3: clinically significant condition.\n4. Exclusion criterion 4: clinically significant condition.\n5. Exclusion criterion 5: clinically significant condition.\n6. Exclusion criterion 6: clinically significant condition.\n7. Exclusion criterion 7: clinically significant condition.\n8. Exclusion criterion 8: clinically significant condition.\n9. Exclusion criterion 9: clinically significant condition.\n10. Exclusion criterion 10: clinically significant condition.\n11. Exclusion criterion 11: clinically significant condition.\n12. Exclusion criterion 12: clinically significant condition.\n13. Exclusion criterion 13: clinically significant condition.\n14. Exclusion criterion 14: clinically significant condition.\n15. Exclusion criterion 15: clinically significant condition.\n16. Exclusion criterion 16: clinically significant condition.\n17. Exclusion criterion 17: clinically significant condition.\n18. Exclusion criterion 18: clinically significant condition.\n19. Exclusion criterion 19: clinically significant condition.\n20. Exclusion criterion 20: clinically significant condition.\n21. Exclusion criterion 21: clinically significant condition.\n22. Exclusion criterion 22: clinically significant condition.\n23. Exclusion criterion 23: clinically significant condition.\n24. Exclusion criterion 24: clinically significant condition.\n25. Exclusion criterion 25: clinically significant condition.\n26. Exclusion criterion 26: clinically significant condition.\n27. Exclusion criterion 27: clinically significant condition.\n28. Exclusion criterion 28: clinically significant condition.\n29. Exclusion criterion 29: clinically significant condition.\n30. Exclusion criterion 30: clinically significant condition.\n31. Exclusion criterion 31: clinically significant condition.\n32. Exclusion criterion 32: clinically significant condition.\n33. Exclusion criterion 33: clinically significant condition.\n34. Exclusion criterion 34: clinically significant condition.\n35. Exclusion criterion 35: clinically significant condition.\n36. Exclusion criterion 36: clinically significant condition.\n37. Exclusion criterion 37: clinically significant condition.\n38. Exclusion criterion 38: clinically significant condition.\n39. Exclusion criterion 39: clinically significant condition."
+    },
+    "contactsLocationsModule": {
+      "centralContacts": [
+        {
+          "name": "Boehringer Ingelheim",
+          "role": "CONTACT",
+          "phone": "1-800-243-0127",
+          "email": "triage@example.org"
+        },
+        {
+          "name": "Dr. Ada Lovelace",
+          "role": "PRINCIPAL_INVESTIGATOR",
+          "phone": "555-0101",
+          "email": "ada@example.org"
+        },
+        {
+          "name": "Study Coordinator",
+          "role": "CONTACT",
+          "phone": "555-0102",
+          "email": "coord@example.org"
+        },
+        {
+          "name": "Extra Contact",
+          "role": "CONTACT",
+          "phone": "555-0103",
+          "email": "extra@example.org"
+        }
+      ],
+      "locations": [
+        {
+          "facility": "Research Site 01",
+          "city": "City01",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 02",
+          "city": "City02",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 03",
+          "city": "City03",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 04",
+          "city": "City04",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 05",
+          "city": "City05",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 06",
+          "city": "City06",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 07",
+          "city": "City07",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 08",
+          "city": "City08",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 09",
+          "city": "City09",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 10",
+          "city": "City10",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 11",
+          "city": "City11",
+          "state": "Ontario",
+          "country": "Canada"
+        },
+        {
+          "facility": "Research Site 12",
+          "city": "City12",
+          "state": "Ontario",
+          "country": "Canada"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,107 @@
+name: podcast-scout
+label: Podcast Scout
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/podcast-scout
+manifest_version: 2
+description: >
+  Podcast discovery for Eva: keyless Apple iTunes Search (https://itunes.apple.com)
+  plus RSS episode parsing, with optional Podcast Index (https://api.podcastindex.org)
+  merging and trending. Four tools (toolset podcast-scout: podcast_status,
+  podcast_search, podcast_episodes, podcast_trending) and the
+  `eva podcast status|search|episodes|trending` CLI. podcast_search queries
+  GET https://itunes.apple.com/search?media=podcast&entity=podcast&term=&limit=
+  (limit <= 25) and normalizes {id, title, artist, feed_url, artwork, genres,
+  episode_count, source}; when both Podcast Index credentials are configured it
+  also queries GET /api/1.0/search/byterm?q=&max=, signs requests with X-Auth-Key,
+  X-Auth-Date and Authorization = sha1(api_key + api_secret + date), and merges
+  results deduped by canonical feed URL (source apple|podcastindex|apple+podcastindex).
+  podcast_episodes accepts feed_url from a result or a numeric Apple podcast_id
+  (resolved with GET https://itunes.apple.com/lookup?id=&entity=podcast), requires
+  an absolute http/https feed URL with no embedded credentials, fetches the
+  publisher RSS feed with a 4 MiB cap and timeout, and parses <rss><channel><item>
+  with stdlib xml.etree.ElementTree into {title, published, duration_seconds,
+  episode_url, audio_url, description_short} for the latest <= 25 episodes.
+  podcast_trending queries Podcast Index GET /api/1.0/podcasts/trending?max= and
+  returns reason missing_key with guidance when key/secret are absent.
+  podcast_status reports providers, credential presence (never values), limits
+  and attribution without network access. Live checks on 2027-01-02: Apple
+  search with entity=podcast returned podcast rows with feedUrl/artwork/genres/
+  trackCount; entity=podcastEpisode search and lookup also answered HTTP 200 on
+  that date but Apple has not always supported episode search, so episodes come
+  from RSS; live feeds were 1.6-3.5 MB with itunes:duration seconds or HH:MM:SS
+  and HTML descriptions. Live Podcast Index probes without credentials returned
+  HTTP 403 for a vague User-Agent and HTTP 401 for a descriptive one (auth
+  headers absent); authenticated 200 responses were not live-probed without a
+  key, so normalization follows the OpenAPI 1.12.1 spec fetched on 2027-01-02.
+  Production transport is stdlib urllib only: HTTPS, urlencode, per-request
+  timeout, descriptive User-Agent "EvaPodcastScout/0.1
+  (+https://github.com/AkitaLabsInc/eva-market)" and response size caps; no
+  API key for Apple, optional Podcast Index key/secret from settings or
+  PODCASTINDEX_API_KEY/PODCASTINDEX_API_SECRET, no telemetry, subprocesses,
+  cache, audio downloads or extra dependencies. Artwork, feed and audio URLs are
+  metadata only; private/404 feeds surface as honest errors. Apple Search API
+  promotional-content terms (https://performance-partners.apple.com/search-api)
+  and Podcast Index Terms of Service v2.0
+  (https://api.podcastindex.org/tos_v2.0.html) apply; attribute Apple Podcasts
+  and/or Podcast Index when presenting results.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: PODCASTINDEX_API_KEY
+    description: "Optional Podcast Index API key; kept in the profile .env and sent only in X-Auth-Key to api.podcastindex.org (never echoed or logged)"
+    prompt: "Podcast Index API key"
+    password: true
+  - name: PODCASTINDEX_API_SECRET
+    description: "Optional Podcast Index API secret; used locally to compute Authorization = sha1(key + secret + date) and never echoed or logged"
+    prompt: "Podcast Index API secret"
+    password: true
+provides_tools:
+  - podcast_episodes
+  - podcast_search
+  - podcast_status
+  - podcast_trending
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Apple, Podcast Index and feed requests (1-120, default 15)."
+  default_search_limit:
+    type: int
+    default: 10
+    label: "Default search results"
+    description: "Results used by podcast_search when limit is omitted (1-25, default 10)."
+  default_episodes_limit:
+    type: int
+    default: 10
+    label: "Default episode results"
+    description: "Episodes used by podcast_episodes when limit is omitted (1-25, default 10)."
+  default_trending_limit:
+    type: int
+    default: 10
+    label: "Default trending results"
+    description: "Results used by podcast_trending when limit is omitted (1-25, default 10)."
+  podcast_index_api_key:
+    type: secret
+    env: PODCASTINDEX_API_KEY
+    default: ""
+    label: "Podcast Index API key"
+    description: "Optional Podcast Index API key (register at https://api.podcastindex.org/). Enables merged search results and podcast_trending when both key and secret are set; sent only as X-Auth-Key to api.podcastindex.org and never echoed."
+  podcast_index_api_secret:
+    type: secret
+    env: PODCASTINDEX_API_SECRET
+    default: ""
+    label: "Podcast Index API secret"
+    description: "Optional Podcast Index API secret; used locally to compute Authorization = sha1(api_key + api_secret + date). Kept in config/env and never echoed or logged."
+tags:
+  - podcast
+  - discovery
+  - rss
+  - apple
+  - itunes
+  - podcast-index
+  - media

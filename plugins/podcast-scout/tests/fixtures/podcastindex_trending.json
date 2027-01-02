@@ -1,0 +1,30 @@
+{
+  "status": "true",
+  "feeds": [
+    {
+      "id": 5001,
+      "title": "Trending Show",
+      "url": "https://trending.example.com/feed.xml",
+      "author": "Trend Author",
+      "ownerName": "Trend Owner",
+      "image": "https://trending.example.com/image.jpg",
+      "artwork": "https://trending.example.com/artwork.jpg",
+      "categories": {"104": "Tv", "105": "Film"},
+      "newestItemPublishTime": 1798776000,
+      "itunesId": 123456789,
+      "trendScore": 1
+    },
+    {
+      "id": 5002,
+      "title": "Second Trending Show",
+      "url": "https://trending.example.com/two.xml",
+      "author": "Author Two",
+      "categories": [{"name": "News"}],
+      "trendScore": "2"
+    }
+  ],
+  "count": 2,
+  "max": 2,
+  "since": 0,
+  "description": "Found 2 feeds"
+}
