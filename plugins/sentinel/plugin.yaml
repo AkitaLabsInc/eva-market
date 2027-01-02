@@ -1,0 +1,56 @@
+name: sentinel
+label: Sentinel
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/sentinel
+manifest_version: 2
+description: >
+  General-purpose event, zone, rule, incident and notification control plane for Eva (toolset
+  sentinel: sentinel_emit, sentinel_events, sentinel_zones, sentinel_rules, sentinel_incidents,
+  sentinel_notifications, sentinel_status, plus the `eva sentinel` CLI). It is deliberately
+  source-agnostic: any app or command can record an event (camera or vision detections, plate
+  reads, face/object recognisers, object trackers, Meshtastic/Reticulum radio traffic, sensors,
+  webhooks or a manual note), and rules turn matching events into incidents and queued
+  notifications. Zones can be circles, polygons or plain tags, with optional latitude/longitude
+  point lookup using haversine distance and ray casting. Rules match on source, kind globs,
+  severity, zone, text and details, honour a per-rule cooldown and can raise an incident and
+  queue notifications (channel + recipient + templated subject/body) for delivery by any
+  transport app. Disclosure: all state is one local SQLite database sentinel.db under the
+  plugin data directory; no network, no subprocesses, no model calls, no telemetry. It never
+  notifies anyone by itself and never deletes events linked to an incident during pruning.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - sentinel_emit
+  - sentinel_events
+  - sentinel_incidents
+  - sentinel_notifications
+  - sentinel_rules
+  - sentinel_status
+  - sentinel_zones
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  retention_days:
+    type: int
+    default: 30
+    label: "Event retention (days)"
+    description: "Events older than this many days are removed by prune unless linked to an incident (1-3650, default 30)."
+  dedupe_window_seconds:
+    type: int
+    default: 60
+    label: "Dedupe window (seconds)"
+    description: "Events with the same source, kind and dedupe_key inside this window collapse into the first event (0-3600, default 60)."
+  default_limit:
+    type: int
+    default: 50
+    label: "Default query limit"
+    description: "Default number of events/incidents returned by list calls (1-500, default 50)."
+tags:
+  - events
+  - zones
+  - rules
+  - incidents
+  - automation
+  - security

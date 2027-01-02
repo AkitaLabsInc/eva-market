@@ -1,0 +1,56 @@
+name: reticulum
+label: Reticulum
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/reticulum
+manifest_version: 2
+description: >
+  Reticulum/LXMF messaging for Eva (toolset reticulum: rns_send, rns_messages, rns_identities,
+  rns_announce, rns_status, plus `eva reticulum` CLI). A general store-and-forward message
+  and identity layer that works in a local simulator by default (transport: sim) and can use
+  the optional Reticulum (`rns`) and LXMF Python packages when installed (transport: rns):
+  identity file, destination registration, opportunistic LXMF delivery and an interactive
+  `eva reticulum listen --seconds N` receiver. Messages and identities live in one local
+  SQLite database reticulum.db under the plugin data directory. In sim mode there is no
+  network and no radio; with transport=rns only the local Reticulum interfaces you configure
+  are used. No subprocesses, no telemetry.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - rns_announce
+  - rns_identities
+  - rns_messages
+  - rns_send
+  - rns_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  transport:
+    type: str
+    default: sim
+    choices: [sim, rns]
+    label: "Transport"
+    description: "sim (local simulator, default) or rns (optional Reticulum + LXMF Python packages)."
+  identity_name:
+    type: str
+    default: "eva"
+    label: "Identity display name"
+    description: "Display name announced for the local identity."
+  rns_config_dir:
+    type: str
+    default: ""
+    label: "Reticulum config directory"
+    description: "Optional RNS configdir (empty uses the library default)."
+  storage_subdir:
+    type: str
+    default: "lxmf"
+    label: "LXMF storage folder"
+    description: "Folder under plugin data used for LXMF router storage with transport=rns."
+tags:
+  - reticulum
+  - rns
+  - lxmf
+  - radio
+  - messages
+  - offgrid

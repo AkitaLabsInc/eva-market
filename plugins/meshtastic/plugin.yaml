@@ -1,0 +1,79 @@
+name: meshtastic
+label: Meshtastic Radio
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/meshtastic
+manifest_version: 2
+description: >
+  Meshtastic messaging and swarm control for Eva (toolset mesh: mesh_send, mesh_messages,
+  mesh_nodes, mesh_channels, mesh_swarm, mesh_status, plus `eva meshtastic` CLI). It is a
+  general message/control layer that works in a local simulator by default (transport: sim)
+  and can talk to a real radio through the optional `meshtastic` Python package over serial
+  (transport: serial, serial_port) or TCP (transport: tcp, tcp_host/tcp_port); incoming
+  packets can be pulled with `eva meshtastic listen --seconds N`. Messages, nodes, channels
+  and swarm envelopes (msg, task, ack, status, alert, pos, telemetry, cmd, file) are stored
+  in one local SQLite database meshtastic.db under the plugin data directory, with
+  priorities (emergency/high/normal/low), acknowledgements and deduplication by packet uid.
+  No network is used in sim mode; network is used only for the configured TCP radio target
+  and only when the meshtastic package is installed. No subprocesses, no telemetry.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - mesh_channels
+  - mesh_messages
+  - mesh_nodes
+  - mesh_send
+  - mesh_status
+  - mesh_swarm
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  transport:
+    type: str
+    default: sim
+    choices: [sim, serial, tcp]
+    label: "Radio transport"
+    description: "sim (local simulator, default), serial (USB radio via meshtastic package + serial_port), or tcp (TCPInterface to meshtasticd/host + tcp_host/tcp_port)."
+  serial_port:
+    type: str
+    default: ""
+    label: "Serial device"
+    description: "Serial device path for transport=serial (e.g. /dev/ttyU0 or /dev/cuaU0); empty means auto-detect is not attempted."
+  tcp_host:
+    type: str
+    default: "127.0.0.1"
+    label: "TCP host"
+    description: "Host for transport=tcp (Meshtastic TCP API, default port 4403)."
+  tcp_port:
+    type: int
+    default: 4403
+    label: "TCP port"
+    description: "TCP port for transport=tcp (default 4403)."
+  default_channel:
+    type: str
+    default: "primary"
+    label: "Default channel"
+    description: "Channel name used when a send omits a channel."
+  channels:
+    type: str
+    default: "primary"
+    label: "Channel names"
+    description: "Comma-separated channel names advertised by mesh_channels (local bookkeeping; channel index mapping is handled by the radio)."
+  node_name:
+    type: str
+    default: "eva-node"
+    label: "Local node name"
+    description: "Sender id written into stored messages and swarm envelopes."
+  listen_channel_index:
+    type: int
+    default: 0
+    label: "TX channel index"
+    description: "Meshtastic channel index used when sending through the optional library transport (0 = primary, default 0)."
+tags:
+  - meshtastic
+  - lora
+  - radio
+  - messages
+  - swarm
+  - field
