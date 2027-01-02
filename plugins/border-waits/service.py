@@ -185,7 +185,11 @@ class BorderService:
         self._services = services
         self._clock = clock
         timeout = self._positive_setting("request_timeout_seconds", DEFAULT_TIMEOUT)
-        self._transport = transport or HttpTransport(services, timeout=timeout)
+        socks_proxy = self._setting("socks_proxy", "") or ""
+        self._transport = transport or HttpTransport(
+            services, timeout=timeout,
+            socks_proxy=str(socks_proxy).strip() or None,
+        )
 
     # ── settings and cache plumbing ──────────────────────────────────────────
 

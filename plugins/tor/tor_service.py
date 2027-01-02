@@ -28,6 +28,7 @@ _COOKIE_CANDIDATES = (
     "/run/tor/control_auth_cookie",
     "/var/lib/tor/control_auth_cookie",
     "/var/tor/control_auth_cookie",
+    "/var/chroot/tor/control_auth_cookie",  # NetBSD pkgsrc chroot layout
 )
 _COUNTRY_RE = re.compile(r"^[A-Za-z]{2}$")
 

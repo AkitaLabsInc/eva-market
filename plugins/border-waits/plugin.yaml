@@ -18,7 +18,9 @@ description: >
   delays (No Delay / N minutes / 1 hour 10 minutes / Not Applicable / --) — travel into Canada;
   it has no pedestrian lanes and its U.S.-bound columns are not used. Disclosure: read-only GET
   requests to those two hosts only, through Eva's HTTP service (or a public-address-guarded
-  urllib fallback when no services object is present). No API key, account or credential is
+  urllib fallback when no services object is present); an optional socks_proxy setting
+  (e.g. 127.0.0.1:9050) routes fetches through a local SOCKS5 proxy instead, for networks
+  where a feed range is unreachable directly. No API key, account or credential is
   needed or sent, and no personal data leaves the machine. Parsed results are cached in the
   profile's plugin state for cache_ttl_seconds (default 120 s, 0 disables) so repeat calls do
   not re-fetch the feeds; a failed refresh serves the last cached reading labelled stale=true
@@ -44,7 +46,12 @@ config_schema:
     type: int
     default: 15
     label: "HTTP timeout (seconds)"
-    description: "Per-request timeout for each feed GET, 1-120, default 15."
+    description: "Per-request timeout for each feed GET, 1-120, default 15. With socks_proxy set, each operation allows at least 60 seconds (Tor exits handshake slowly)."
+  socks_proxy:
+    type: str
+    default: ""
+    label: "SOCKS5 proxy host:port"
+    description: "Optional SOCKS5 proxy (e.g. 127.0.0.1:9050 for a local Tor listener) used for feed GETs instead of the direct SDK path. Needed where a feed's range is unreachable directly (e.g. CBSA's Shared Services Canada range drops SYNs from some networks). Empty = direct."
 tags:
   - border
   - travel

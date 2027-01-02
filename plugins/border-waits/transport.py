@@ -5,14 +5,21 @@ policy and checks every resolved address at connect time. When no ``Services`` o
 available (offline unit use), a stdlib urllib fallback applies the same public-address guard
 (``ensure_public_http_url``) before opening a connection.
 
-The transport adds bounded retries on 429/502/503/504, follows at most two redirects to an
-allow-listed https host, caps the body size and never puts the request URL in an error message.
+With ``socks_proxy`` set (``host:port``, e.g. a local Tor SOCKS listener), requests go through
+a minimal SOCKS5 client instead — needed on networks where a feed's address range is
+unreachable directly (some government ranges drop SYNs from datacenter egress).
+
+The transport adds bounded retries on network errors and 429/502/503/504, follows at most two
+redirects to an allow-listed https host, caps the body size and never puts the request URL in
+an error message.
 """
 
 from __future__ import annotations
 
 import ipaddress
 import socket
+import ssl
+import struct
 import time
 import urllib.error
 import urllib.parse
@@ -119,15 +126,19 @@ class HttpTransport:
         *,
         timeout: float = DEFAULT_TIMEOUT,
         sleep: Callable[[float], None] = time.sleep,
+        socks_proxy: str | None = None,
     ) -> None:
         self._services = services
         self._timeout = float(timeout)
         self._sleep = sleep
+        self._socks_proxy = _parse_socks_proxy(socks_proxy)
         self._opener = urllib.request.build_opener(_GuardedRedirectHandler())
 
     @property
     def uses_sdk(self) -> bool:
         """Whether requests go through Eva's services.http (the normal case)."""
+        if self._socks_proxy:
+            return False
         return getattr(self._services, "http", None) is not None
 
     def get(
@@ -191,10 +202,19 @@ class HttpTransport:
         attempt = 0
         while True:
             attempt += 1
-            if self.uses_sdk:
-                status, resp_headers, body = self._sdk_once(url, source=source, headers=headers)
-            else:
-                status, resp_headers, body = self._urllib_once(url, source=source, headers=headers)
+            try:
+                if self._socks_proxy:
+                    status, resp_headers, body = self._socks_once(
+                        url, source=source, headers=headers)
+                elif self.uses_sdk:
+                    status, resp_headers, body = self._sdk_once(url, source=source, headers=headers)
+                else:
+                    status, resp_headers, body = self._urllib_once(url, source=source, headers=headers)
+            except FetchError as exc:
+                if exc.kind == "network" and attempt < MAX_ATTEMPTS:
+                    self._sleep(BASE_BACKOFF_SECONDS * attempt)
+                    continue
+                raise
             if status in RETRY_STATUSES and attempt < MAX_ATTEMPTS:
                 self._sleep(BASE_BACKOFF_SECONDS * attempt)
                 continue
@@ -271,6 +291,170 @@ class HttpTransport:
         except (urllib.error.URLError, OSError, TimeoutError, ValueError) as exc:
             raise FetchError(f"{source}: network error ({type(exc).__name__})",
                              source=source, kind="network") from exc
+
+
+    def _socks_once(
+        self,
+        url: str,
+        *,
+        source: str,
+        headers: Mapping[str, str] | None,
+    ) -> tuple[int, dict[str, str], bytes]:
+        """One GET through a SOCKS5 proxy (no-auth, remote DNS), minimal HTTP/1.1 client."""
+        try:
+            ensure_public_http_url(url)
+        except ValueError as exc:
+            raise FetchError(f"{source}: {exc}", source=source, kind="refused") from exc
+        parsed = urllib.parse.urlsplit(url)
+        host = (parsed.hostname or "").lower()
+        is_https = parsed.scheme == "https"
+        port = parsed.port or (443 if is_https else 80)
+        path = parsed.path or "/"
+        if parsed.query:
+            path += "?" + parsed.query
+        timeout = max(self._timeout, 60.0)  # Tor exits can be slow to handshake
+        raw_sock = None
+        try:
+            raw_sock = socket.create_connection(self._socks_proxy, timeout=timeout)  # type: ignore[arg-type]
+            raw_sock.settimeout(timeout)
+            raw_sock.sendall(b"\x05\x01\x00")  # VER, NMETHODS=1, NO-AUTH
+            greeting = _recv_exact(raw_sock, 2)
+            if greeting != b"\x05\x00":
+                raise FetchError(f"{source}: SOCKS proxy refused no-auth", source=source, kind="network")
+            host_bytes = host.encode("idna")
+            request = (
+                b"\x05\x01\x00\x03" + bytes([len(host_bytes)]) + host_bytes + struct.pack("!H", port)
+            )
+            raw_sock.sendall(request)
+            reply = _recv_exact(raw_sock, 4)
+            if reply[1] != 0x00:
+                raise FetchError(
+                    f"{source}: SOCKS CONNECT failed (code {reply[1]})", source=source, kind="network")
+            atyp = reply[3]
+            if atyp == 0x01:
+                _recv_exact(raw_sock, 4)
+            elif atyp == 0x03:
+                _recv_exact(raw_sock, _recv_exact(raw_sock, 1)[0])
+            elif atyp == 0x04:
+                _recv_exact(raw_sock, 16)
+            _recv_exact(raw_sock, 2)
+            sock: Any = raw_sock
+            if is_https:
+                context = ssl.create_default_context()
+                sock = context.wrap_socket(raw_sock, server_hostname=host)
+            merged = self._merge_headers(headers)
+            lines = [f"GET {path} HTTP/1.1", f"Host: {host}"]
+            for key, value in merged.items():
+                if key.lower() != "host":
+                    lines.append(f"{key}: {value}")
+            lines.append("Connection: close")
+            sock.sendall(("\r\n".join(lines) + "\r\n\r\n").encode("utf-8", "replace"))
+            chunks: list[bytes] = []
+            total = 0
+            while True:
+                block = sock.recv(65536)
+                if not block:
+                    break
+                chunks.append(block)
+                total += len(block)
+                if total > MAX_BODY_BYTES + 65536:
+                    raise FetchError(
+                        f"{source}: response exceeds {MAX_BODY_BYTES} bytes",
+                        source=source, kind="too_large")
+            raw = b"".join(chunks)
+            try:
+                sock.close()
+            except OSError:
+                pass
+            return _parse_http_response(raw, source=source)
+        except FetchError:
+            raise
+        except (OSError, TimeoutError, ssl.SSLError) as exc:
+            raise FetchError(f"{source}: network error ({type(exc).__name__})",
+                             source=source, kind="network") from exc
+        finally:
+            if raw_sock is not None:
+                try:
+                    raw_sock.close()
+                except OSError:
+                    pass
+
+
+def _parse_socks_proxy(value: str | None) -> tuple[str, int] | None:
+    """Parse ``host:port`` / ``socks5://host:port`` (loopback/private proxies allowed)."""
+    if not value or not str(value).strip():
+        return None
+    text = str(value).strip()
+    if "://" in text:
+        parsed = urllib.parse.urlsplit(text)
+        host, port = parsed.hostname, parsed.port
+        if parsed.scheme not in {"socks5", "socks5h", "socks4", "socks4a"} or not host or not port:
+            return None
+        return host, int(port)
+    host, sep, port = text.rpartition(":")
+    if not sep or not host:
+        return None
+    try:
+        return host.strip().lower(), int(port)
+    except ValueError:
+        return None
+
+
+def _recv_exact(sock: Any, count: int) -> bytes:
+    data = b""
+    while len(data) < count:
+        block = sock.recv(count - len(data))
+        if not block:
+            raise ConnectionError("connection closed early")
+        data += block
+    return data
+
+
+def _parse_http_response(raw: bytes, *, source: str) -> tuple[int, dict[str, str], bytes]:
+    head, separator, body = raw.partition(b"\r\n\r\n")
+    if not separator:
+        head, separator, body = raw.partition(b"\n\n")
+    if not separator:
+        raise FetchError(f"{source}: malformed HTTP response", source=source, kind="network")
+    lines = head.decode("iso-8859-1", "replace").splitlines()
+    if not lines:
+        raise FetchError(f"{source}: empty HTTP response", source=source, kind="network")
+    parts = lines[0].split(" ", 2)
+    try:
+        status = int(parts[1])
+    except (IndexError, ValueError) as exc:
+        raise FetchError(f"{source}: malformed HTTP status line", source=source, kind="network") from exc
+    headers: dict[str, str] = {}
+    for line in lines[1:]:
+        if ":" in line:
+            key, value = line.split(":", 1)
+            headers[key.strip().lower()] = value.strip()
+    if headers.get("transfer-encoding", "").lower().count("chunked"):
+        body = _decode_chunked(body)
+    if len(body) > MAX_BODY_BYTES:
+        raise FetchError(f"{source}: response exceeds {MAX_BODY_BYTES} bytes",
+                         source=source, status=status, kind="too_large")
+    return status, headers, body
+
+
+def _decode_chunked(body: bytes) -> bytes:
+    out = bytearray()
+    pos = 0
+    while pos < len(body):
+        end = body.find(b"\r\n", pos)
+        if end == -1:
+            break
+        size_text = body[pos:end].split(b";", 1)[0].strip()
+        try:
+            size = int(size_text, 16)
+        except ValueError:
+            break
+        if size == 0:
+            break
+        start = end + 2
+        out += body[start:start + size]
+        pos = start + size + 2
+    return bytes(out)
 
 
 def _header(headers: Mapping[str, str], name: str) -> str:
