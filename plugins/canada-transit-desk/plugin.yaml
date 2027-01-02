@@ -1,0 +1,113 @@
+name: canada-transit-desk
+label: Canada Transit Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/canada-transit-desk
+manifest_version: 2
+description: >
+  Canada Transit Desk for Eva: Canadian public transit in one toolset
+  (canada-transit: transit_status, transit_routes, transit_stops_near,
+  transit_next, transit_route_detail, transit_realtime) plus the
+  `eva canada-transit status|routes|stops|next|route|realtime` CLI (every
+  subcommand supports --json). 17 agencies generalize the niagara-region-desk
+  GTFS engine (stdlib csv/zipfile static parsing, calendar.txt +
+  calendar_dates.txt service-day evaluation in each feed's own timezone,
+  haversine stops-near, next-departures incl. previous service day for 24:00+
+  trips, minimal GTFS-RT protobuf vehicle decode) with per-agency configs
+  cached in profile plugin state for cache_ttl_seconds (86400; stop_times.txt
+  per agency under the plugin data dir). Live-verified 2027-01-02 (bytes /
+  parsed rows / decoded vehicles recorded per agency in service.py and the
+  README): ttc static via Toronto Open Data CKAN (230 routes / 9354 stops)
+  + keyless bustime.ttc.ca RT (1392 vehicles decoded; bus/streetcar only, no
+  subway RT); stm static public zip (207 / 8843; 74 MB) + RT v2 requiring a
+  free apiKey header (stm_api_key/STM_API_KEY; key-missing labelled result
+  when unset, never echoed); miway static + keyless RT (182 decoded);
+  brampton static via its ArcGIS GeoHub item + keyless merged RT (166);
+  translink static public (238 / 8952) + RT v3 requiring a free apikey param
+  (translink_api_key/TRANSLINK_API_KEY); calgary static + RT via Open Calgary
+  Socrata downloads (302 to presigned S3; vehiclepositions header-only/empty
+  at probe, tripupdates 1133 entities health-only); ets static (240 / 6848,
+  regional multi-agency zip) + keyless RT (299 decoded); rtc static
+  (150 / 8380, calendar_dates-only services) RT not yet published (health
+  only); bctransit-victoria (op 48) and bctransit-kamloops (op 46) static +
+  RT via BC Transit open-data tmix links (vehicle feeds header-only/empty at
+  probe, tripupdates/alerts health-only); london static + RT over plain http
+  only (gtfs.ltconline.ca https resets; 100 decoded); regina static + alerts
+  -only RT health (vehicle/trip guesses 404); barrie licence-gated behind the
+  City of Barrie acceptance form (direct zip/RT probed — 14 routes, 29
+  vehicles — but not auto-fetched around the gate; tools return
+  licence_gated); sarnia static + RT (88 decoded at vehicleupdates.pb; the
+  Transitland-listed tripupdates.pb URL is really trip updates); milton
+  static + RT health-only (its gtfs-realtime-milton vehicleupdates.pb serves
+  Sarnia positions near 42.97/-82.36, so no Milton vehicles are claimed);
+  yellowknife static via Passio vendor feed (2 / 92; old cityexplorer URL
+  timed out) RT none; whitehorse static direct (11 / 192; frequencies.txt
+  flagged, feed tz America/Los_Angeles) RT TransLoc-JSON only (health-only).
+  Fallback documented but unused: Statistics Canada Canadian Public Transit
+  Network Database zip (403 Cloudflare challenge when probed 2027-01-02; not
+  needed since every agency has a direct feed or licence/status handling).
+  Disclosure: read-only GETs to the fixed per-agency allow-listed hosts only
+  (ckan0.cf.opendata.inter.prod-toronto.ca, bustime.ttc.ca, www.stm.info,
+  api.stm.info, www.miapp.ca, www.arcgis.com,
+  gtfs-rt-merge.prod.bt-cadavl.com, gtfs-static.translink.ca,
+  gtfsapi.translink.ca, data.calgary.ca, gtfs.edmonton.ca, cdn.rtcquebec.ca,
+  bct.tmix.se, www.londontransit.ca, gtfs.ltconline.ca, opengis.regina.ca,
+  transitlive.com, metrolinx.tmix.se, passio3.com, data.whitehorse.ca;
+  Calgary redirects may land on *.amazonaws.com) through Eva's HTTP service
+  or a public-address-guarded urllib fallback; plain http only for
+  gtfs.ltconline.ca (London RT); STM/TransLink keys sent only to their own
+  APIs and never echoed; no POSTs, subprocesses, telemetry or background
+  polling. Public transit information only; schedules/positions can lag or
+  be wrong and are not for safety-critical use.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - transit_next
+  - transit_realtime
+  - transit_route_detail
+  - transit_routes
+  - transit_status
+  - transit_stops_near
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 86400
+    label: "Static GTFS cache TTL (seconds)"
+    description: "Seconds the parsed static GTFS feeds stay cached in profile plugin state + data dir, per agency (0-604800, default 86400 = 24 h; 0 disables caching)."
+  request_timeout_seconds:
+    type: int
+    default: 30
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for every upstream request including the GTFS zip downloads (1-120, default 30)."
+  stm_api_key:
+    type: secret
+    env: STM_API_KEY
+    default: ""
+    label: "STM GTFS-Realtime API key (optional)"
+    description: "Free apiKey for STM GTFS-Realtime v2 (api.stm.info), from the STM developer portal. Stored as the stm_api_key setting or the STM_API_KEY environment variable; settings take precedence. Sent only as the apiKey header to api.stm.info; never echoed, logged or included in errors/source_url. Without it, transit_realtime(stm) returns a labelled key-missing result."
+  translink_api_key:
+    type: secret
+    env: TRANSLINK_API_KEY
+    default: ""
+    label: "TransLink GTFS-Realtime API key (optional)"
+    description: "Free apikey for TransLink GTFS-Realtime v3 (gtfsapi.translink.ca), from TransLink's developer resources. Stored as the translink_api_key setting or the TRANSLINK_API_KEY environment variable; settings take precedence. Sent only as the apikey query parameter to gtfsapi.translink.ca; never echoed (endpoint URLs are shown with apikey=***). Without it, transit_realtime(translink) returns a labelled key-missing result."
+tags:
+  - canada
+  - transit
+  - gtfs
+  - gtfs-rt
+  - ttc
+  - stm
+  - translink
+  - calgary
+  - edmonton
+  - ontario
+  - quebec
+  - british-columbia
+  - alberta
+  - saskatchewan
+  - yukon
+  - northwest-territories

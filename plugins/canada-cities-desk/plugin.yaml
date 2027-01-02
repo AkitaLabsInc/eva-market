@@ -1,0 +1,109 @@
+name: canada-cities-desk
+label: Canada Cities Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/canada-cities-desk
+manifest_version: 2
+description: >
+  Canada Cities Desk for Eva: a read-only reader for 19 Canadian cities
+  (toronto, montreal, mississauga, calgary, edmonton, quebec-city,
+  yellowknife, whitehorse, brampton, caledon, milton, regina, vancouver,
+  victoria, kamloops, halton-hills, london, sarnia, barrie). Seven tools
+  (toolset canada-cities: canada_status, city_info, city_news,
+  city_recreation, city_permits, city_opendata, canada_digest) plus the
+  `eva canada-cities status|info|news|recreation|permits|opendata|digest`
+  CLI, with --json on every subcommand. City `city` arguments accept
+  canonical slugs plus forgiving aliases ('Québec', Georgetown for Halton
+  Hills, 'city of toronto', toronto.ca); unknown cities return a clean
+  error listing the supported slugs. city_info parses city-hall
+  address/phone/fax/email/hours live from each city's contact page
+  (homepage/footer as fallback; unknown fields null, never guessed; no
+  personal data hardcoded). city_news parses each city's news listing
+  (RSS/Atom when served or linked; Calgary via newsroom.calgary.ca).
+  city_opendata searches each city's verified portal with a uniform
+  normalizer (title, organization, resources/formats, url, updated):
+  CKAN for Toronto (ckan0.cf.opendata.inter.prod-toronto.ca behind
+  open.toronto.ca), Montreal (donnees.montreal.ca) and Regina
+  (openregina.ca); Socrata catalog + SODA for Calgary (data.calgary.ca)
+  and Edmonton (data.edmonton.ca); Huwise ODS explore v2.1 for Vancouver
+  (opendata.vancouver.ca); ArcGIS Hub records search for Mississauga,
+  Brampton, London, Barrie, Milton and Victoria; Whitehorse's
+  data.whitehorse.ca download directory; Kamloops via the BC Transit
+  open-data page. Quebec City, Yellowknife, Caledon, Halton Hills and
+  Sarnia had no verifiable searchable API on 2027-01-02 and degrade
+  honestly to contact/news plus deep links with explicit empty dataset
+  lists. city_recreation returns registration-portal deep links
+  (ActiveNet/Active Communities, PerfectMind/Xplor and RecDesk-style
+  portals are NEVER logged into or booked through) and, for ArcGIS Hub
+  cities, facility highlights from a bounded Hub records search.
+  city_permits deep-links each city's permit pages and returns live open
+  permit data where it exists: bounded SODA records queries for Calgary
+  (c2es-76ed) and Edmonton (24uj-dj8v) with an optional address $where
+  filter, CKAN permit datasets for Toronto/Montreal/Regina, and
+  permit-named Hub/ODS items elsewhere. canada_digest combines the
+  latest news across all 19 cities with per-city errors tolerated and
+  labelled. Disclosure: read-only HTTPS GETs to the 19 city hosts
+  (toronto.ca, montreal.ca, mississauga.ca, calgary.ca, edmonton.ca,
+  ville.quebec.qc.ca, yellowknife.ca, whitehorse.ca, brampton.ca,
+  caledon.ca, milton.ca, regina.ca, vancouver.ca, victoria.ca,
+  kamloops.ca, haltonhills.ca, london.ca, sarnia.ca, barrie.ca, plus
+  www variants) and the per-city open-data hosts
+  (open.toronto.ca, ckan0.cf.opendata.inter.prod-toronto.ca,
+  donnees.montreal.ca, data.calgary.ca, data.edmonton.ca,
+  api.us.socrata.com, opendata.vancouver.ca, openregina.ca,
+  opendata-mississauga.hub.arcgis.com, data.mississauga.ca,
+  geohub-brampton.opendata.arcgis.com, discover-milton.hub.arcgis.com,
+  opendata.london.ca, opendata.barrie.ca, opendata.victoria.ca,
+  data.whitehorse.ca, www.bctransit.com, newsroom.calgary.ca) only —
+  allowed_hosts enforced before every request; tool arguments never
+  carry URLs; the optional socrata_app_token setting is sent only as an
+  X-App-Token header and never echoed; no accounts, credentials,
+  telemetry, subprocesses or background polling. Parsed results are
+  cached in profile plugin state for cache_ttl_seconds (default 300, 0
+  disables); a failed refresh serves the last cached reading labelled
+  stale=true with cache_error. Missing data is reported as null/empty
+  with a note, never invented.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - canada_digest
+  - canada_status
+  - city_info
+  - city_news
+  - city_opendata
+  - city_permits
+  - city_recreation
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 300
+    label: "Cache TTL (seconds)"
+    description: "Seconds a parsed city page/dataset reading stays cached in profile state before it is fetched again. 0 disables caching; 0-86400, default 300."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for city page, CKAN, Socrata, Hub, ODS and directory GETs (1-120, default 20)."
+  socrata_app_token:
+    type: str
+    default: ""
+    label: "Socrata app token (optional)"
+    description: "Optional Socrata app token sent as the X-App-Token header for Calgary/Edmonton SODA requests (raises throttling limits). Never echoed in tool output, logs, or URLs."
+tags:
+  - canada
+  - cities
+  - toronto
+  - montreal
+  - calgary
+  - edmonton
+  - vancouver
+  - open-data
+  - ckan
+  - socrata
+  - arcgis
+  - recreation
+  - permits
+  - news

@@ -1,0 +1,12 @@
+[project]
+name = "eva-canada-transit-desk"
+version = "0.1.0"
+description = "Canada Transit Desk for Eva: 17 Canadian agencies' static GTFS + GTFS-Realtime (TTC, STM, MiWay, Brampton, TransLink, Calgary, Edmonton, RTC, BC Transit, London, Regina, Barrie, Sarnia, Milton, Yellowknife, Whitehorse)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/canada-transit-desk"

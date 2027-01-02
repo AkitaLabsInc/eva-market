@@ -1,0 +1,12 @@
+[project]
+name = "eva-canada-cities-desk"
+version = "0.1.0"
+description = "Canada Cities Desk for Eva: 19 Canadian cities — live contact/news parsing, CKAN/Socrata/ArcGIS Hub/ODS open-data search, recreation/permit deep links (read-only)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/canada-cities-desk"
