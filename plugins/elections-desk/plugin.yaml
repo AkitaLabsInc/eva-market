@@ -1,0 +1,58 @@
+name: elections-desk
+label: Elections Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/elections-desk
+manifest_version: 2
+description: >
+  U.S. voter information and election lookup through the Google Civic Information API v2
+  (toolset elections-desk: elections_status, elections_list, elections_voter_info,
+  elections_representatives) plus the `eva elections status|list|voter-info|representatives`
+  CLI. Endpoints: GET https://www.googleapis.com/civicinfo/v2/elections?key=,
+  GET /voterinfo?address=&electionId=&key= and GET /representatives?address=&key=. API key
+  from the optional google_civic_api_key setting or GOOGLE_CIVIC_API_KEY env/secret (required;
+  keyless calls returned HTTP 403 "Permission denied on the service." and invalid keys HTTP 400
+  API_KEY_INVALID in live checks on 2027-01-02). Normalizes election lists, polling / early /
+  drop-off locations, contests (candidates, referenda), election administration officials and
+  (legacy) representatives with phones/urls; Google turned down the Representatives API on
+  2025-04-30, so elections_representatives is best-effort legacy and reports upstream errors
+  honestly. Elections Canada has no clean keyless JSON API verified: status links to its Voter
+  Information Service and official-results CSV pages (link-only). Key is sent only as the key
+  query parameter to www.googleapis.com, redacted from errors and omitted from source URLs.
+  Read-only HTTPS only with timeout and response-size caps; no telemetry, subprocesses or
+  extra dependencies.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: GOOGLE_CIVIC_API_KEY
+    description: "Google Civic Information API key sent as the key query parameter to www.googleapis.com (kept in the profile .env; never echoed, logged or included in errors)"
+    prompt: "Google Civic API key"
+    password: true
+provides_tools:
+  - elections_list
+  - elections_representatives
+  - elections_status
+  - elections_voter_info
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  google_civic_api_key:
+    type: secret
+    env: GOOGLE_CIVIC_API_KEY
+    default: ""
+    label: "Google Civic API key"
+    description: "API key for the Google Civic Information API v2 (enable the API and create a key in Google Cloud Console; see https://developers.google.com/civic-information/docs/using_api). Stored in the profile .env as GOOGLE_CIVIC_API_KEY; a non-empty plugins.entries.elections-desk.settings.google_civic_api_key takes precedence. Sent only as the `key` query parameter to www.googleapis.com; never echoed, logged or included in errors/source_url."
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for Google Civic API calls (1-60, default 20)."
+tags:
+  - elections
+  - voting
+  - civic
+  - google-civic
+  - representatives
+  - united-states
+  - research

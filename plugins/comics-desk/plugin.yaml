@@ -1,0 +1,50 @@
+name: comics-desk
+label: Comics Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/comics-desk
+manifest_version: 2
+description: >
+  xkcd comics for Eva from the keyless xkcd JSON endpoints. Four tools (toolset
+  comics-desk: comics_status, comics_latest, comics_get, comics_random) and
+  `eva comics status|latest|get|random`. Verified live 2027-01-02:
+  https://xkcd.com/info.0.json returned HTTP 200 JSON for num 3345 ("Cover", 2027-01-01)
+  with fields num, title, safe_title, alt, transcript, img, year, month, day, news, link;
+  https://xkcd.com/{num}/info.0.json returned HTTP 200 for #1 ("Barrel - Part 1",
+  2006-01-01, non-empty transcript) and HTTP 404 for missing numbers such as #404 and
+  #9999999 (404 -> ToolError not_found). comics_get accepts num>=1; comics_random fetches
+  the latest number then picks 1..latest (retrying up to 3 times if a pick is missing).
+  Normalized comic: {num, title, date (YYYY-MM-DD), alt, img, transcript? (omitted when
+  empty), url (https://xkcd.com/{num}/), explain_url?
+  (https://www.explainxkcd.com/wiki/index.php/{num}, community wiki, not official)}.
+  xkcd has no search API — only the latest JSON and per-number JSON endpoints exist; this
+  plugin does not offer search and says so. xkcd is by Randall Munroe under CC BY-NC 2.5
+  (https://xkcd.com/license.html verified live): attribution required, noncommercial use
+  only, alt text is part of the work. Discovery: read-only HTTPS GET with a timeout only
+  to the fixed host xkcd.com; no API keys, credentials, files, cache, database, telemetry
+  or subprocesses. Tool arguments never contain URLs; explain/imgs links are returned as
+  values only and never fetched.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - comics_get
+  - comics_latest
+  - comics_random
+  - comics_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for xkcd JSON calls (1-120, default 15)."
+tags:
+  - xkcd
+  - comics
+  - humor
+  - fun
+  - media
+  - creative
+  - keyless

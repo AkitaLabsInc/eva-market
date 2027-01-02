@@ -1,0 +1,57 @@
+name: housing-desk
+label: Housing Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/housing-desk
+manifest_version: 2
+description: >
+  U.S. HUD USER Fair Market Rents (FMR) and Income Limits for states, metro areas and
+  counties (toolset housing-desk: housing_status, housing_fmr, housing_income_limits,
+  housing_search) plus the `eva housing status|fmr|income-limits|search` CLI. Source:
+  HUD USER API https://www.huduser.gov/hudapi/public (docs
+  https://www.huduser.gov/portal/dataset/fmr-api.html), GET /fmr/statedata/{STATE}?year=
+  and GET /il/statedata/{STATE}?year= with an Authorization: Bearer token. Token from the
+  optional hud_api_token setting or HUD_API_TOKEN env/secret (free HUD USER account token;
+  required for all data calls — keyless calls returned HTTP 401 {"error":"Unauthenticated"}
+  in live checks on 2027-01-02). Normalizes FMR areas to br0..br4 rents (br0 = Efficiency,
+  br1..br4 = 1-4 bedrooms) and income limits to median_family_income plus 30%/50%/80% limits
+  by household size 1-8. housing_search lists HUD state/territory codes without a key or
+  network call, or filters a state's FMR areas by name. Token is sent only to
+  www.huduser.gov, redacted from errors and omitted from source URLs. Read-only HTTPS only
+  with timeout and response-size caps; no telemetry, subprocesses or extra dependencies.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: HUD_API_TOKEN
+    description: "HUD USER API access token sent as Authorization: Bearer <token> (kept in the profile .env; never echoed, logged or included in errors)"
+    prompt: "HUD USER API token"
+    password: true
+provides_tools:
+  - housing_fmr
+  - housing_income_limits
+  - housing_search
+  - housing_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  hud_api_token:
+    type: secret
+    env: HUD_API_TOKEN
+    default: ""
+    label: "HUD USER API token"
+    description: "Access token for https://www.huduser.gov/hudapi/public (create a free token at https://www.huduser.gov/hudapi/public/login after registering for the Datasets API). Stored in the profile .env as HUD_API_TOKEN; a non-empty plugins.entries.housing-desk.settings.hud_api_token takes precedence. Sent only as Authorization: Bearer <token> to www.huduser.gov; never echoed, logged or included in errors/source_url."
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for HUD USER API calls (1-60, default 20)."
+tags:
+  - housing
+  - hud
+  - fmr
+  - rent
+  - income-limits
+  - affordability
+  - united-states
+  - research
