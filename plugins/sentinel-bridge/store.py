@@ -25,6 +25,23 @@ class BridgeError(RuntimeError):
         self.reason = reason
 
 
+def _receipt_id(answer: Any) -> int:
+    """Only an acknowledged Sentinel insert or dedupe may clear an outbox row."""
+    if isinstance(answer, str):
+        try:
+            answer = json.loads(answer)
+        except ValueError:
+            raise BridgeError("Unrecognized Sentinel reply", reason="invalid_receipt") from None
+    if not isinstance(answer, dict):
+        raise BridgeError(str(getattr(answer, "message", None) or "Missing Sentinel receipt"), reason="rejected")
+    if answer.get("error") or answer.get("ok") is not True:
+        raise BridgeError(str(answer.get("error") or "Sentinel rejected the event"), reason="rejected")
+    event_id = answer.get("id")
+    if type(event_id) is not int or event_id < 1:
+        raise BridgeError("Missing Sentinel event ID", reason="invalid_receipt")
+    return event_id
+
+
 def iso(ts: int | float | None) -> str | None:
     if ts is None:
         return None
@@ -430,19 +447,14 @@ class BridgeStore:
                         return json.loads(line)
                     except ValueError:
                         continue
-            return {"ok": True, "raw": text[:200]}
+            raise BridgeError("CLI returned no event receipt", reason="invalid_receipt") from None
 
     def _send(self, payload: dict[str, Any]) -> Any:
         if self._emitter is not None:
             return self._emitter(payload)
         tool_error = ""
         try:
-            answer = self._services.tools.call("sentinel_emit", payload)
-            if type(answer).__name__ == "ToolError":
-                raise BridgeError(str(getattr(answer, "message", None) or "sentinel_emit rejected the call"))
-            if isinstance(answer, dict) and answer.get("error"):
-                raise BridgeError(str(answer.get("error")))
-            return answer
+            return self._services.tools.call("sentinel_emit", payload)
         except Exception as exc:  # noqa: BLE001 - nested tools may be unavailable outside a tool call
             tool_error = f"{type(exc).__name__}: {exc}"
         if not _bool(self._setting("cli_fallback"), True):
@@ -471,21 +483,11 @@ class BridgeStore:
         for row in rows:
             payload = self.event_args(row)
             try:
-                answer = self._send(payload)
-                if type(answer).__name__ == "ToolError" or (isinstance(answer, dict) and answer.get("error")):
-                    message = getattr(answer, "message", None) or (answer.get("error") if isinstance(answer, dict) else "")
-                    raise BridgeError(str(message or "sentinel_emit returned an error"), reason="rejected")
-                if isinstance(answer, str):
-                    try:
-                        parsed = json.loads(answer)
-                        answer = parsed if isinstance(parsed, dict) else {"ok": True}
-                    except ValueError:
-                        answer = {"ok": True}
-                sentinel_id = answer.get("id") if isinstance(answer, dict) else None
+                sentinel_id = _receipt_id(self._send(payload))
                 with self._open() as con:
                     con.execute("UPDATE outbox SET status = 'delivered', sentinel_event_id = ?, "
                                 "delivered_at = ?, last_error = '' WHERE id = ?",
-                                (sentinel_id if isinstance(sentinel_id, int) else None, now, row["id"]))
+                                (sentinel_id, now, row["id"]))
                 delivered += 1
                 results.append({"id": row["id"], "ok": True, "sentinel_event_id": sentinel_id})
             except Exception as exc:  # noqa: BLE001 - keep pending/failed with error text

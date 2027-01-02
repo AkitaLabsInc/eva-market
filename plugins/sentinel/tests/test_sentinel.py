@@ -20,7 +20,7 @@ def test_manifest_and_tool_declarations():
     text = (ROOT / "plugin.yaml").read_text(encoding="utf-8")
     for name in names:
         assert f"  - {name}" in text
-    assert "name: sentinel" in text and "manifest_version: 2" in text
+    assert "name: eva-sentinel" in text and "manifest_version: 2" in text
 
 
 def test_zones_circle_polygon_and_point_match(tmp_path):
