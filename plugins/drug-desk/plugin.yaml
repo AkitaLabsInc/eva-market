@@ -1,0 +1,81 @@
+name: drug-desk
+label: Drug Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/drug-desk
+manifest_version: 2
+description: >
+  Medication information desk for Eva: Canadian drug product registry, Canadian
+  shortage reports, U.S. FDA label sections and drug-interaction label text.
+  Five tools on the drug-desk toolset (drug_status, drug_search, drug_shortages,
+  drug_label, drug_interactions) plus `eva drug status|search|shortages|label|interactions`.
+  `drug_search` queries Health Canada's Drug Product Database API
+  (https://health-products.canada.ca/api/drug/ — filtered `drugproduct/` lookups by
+  brandname or 8-digit DIN, never the full ~47,000-product dump) and, for
+  source=all|us, NLM DailyMed SPL search
+  (https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=&pagesize=&page=).
+  `drug_label` reads DailyMed SPL XML (spls/{setid}.xml; the .json detail form answers
+  HTTP 415) and returns capped sections (boxed warning, indications, contraindications,
+  warnings, adverse reactions, drug interactions, dosage forms, description) plus a
+  citable DailyMed URL. `drug_interactions` resolves 2-8 names or RxCUIs with RxNorm
+  (https://rxnav.nlm.nih.gov/REST/rxcui.json, /rxcui/{cui}/properties.json). NLM retired
+  the RxNav drug-drug interaction API on 2024-01-02: /REST/interaction/list.json now
+  returns HTTP 404 "Not found", so this tool returns each drug's FDA label
+  "Drug Interactions" text from openFDA (https://api.fda.gov/drug/label.json) and says
+  so — it is not a pairwise severity checker. `drug_shortages` uses the Health Product
+  Shortages Canada API (https://healthproductshortages.ca/api/v1, which replaced
+  drugshortagescanada.ca in January 2026). Its search endpoint requires an auth-token
+  from POST /login (free account, verified email, 1000 requests/hour): configure
+  shortages_api_email plus DRUG_DESK_SHORTAGES_PASSWORD (optional_env) or
+  shortages_api_password; without credentials it returns a ToolError explaining the
+  requirement. No other API keys are needed. Production transport is stdlib urllib
+  only: HTTPS, per-request timeout, descriptive User-Agent, JSON cap 4 MiB and XML cap
+  6 MiB. No telemetry, subprocesses, extra dependencies or local files. Informational
+  only — not medical advice, no dosing advice; verify with a pharmacist or physician
+  and the official product label/monograph. Shortage reports are manufacturer-submitted
+  and can lag; DPD/ DailyMed coverage is Canada/U.S. respectively.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: DRUG_DESK_SHORTAGES_PASSWORD
+    description: "Password for the free Health Product Shortages Canada account used by drug_shortages when shortages_api_password is empty; kept in the profile .env and never echoed or logged"
+    prompt: "Health Product Shortages Canada password"
+    password: true
+provides_tools:
+  - drug_interactions
+  - drug_label
+  - drug_search
+  - drug_shortages
+  - drug_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for drug-desk requests (1-120, default 15)."
+  default_search_limit:
+    type: int
+    default: 10
+    label: "Default search limit"
+    description: "Results per source used by drug_search when limit is omitted (1-25, default 10)."
+  shortages_api_email:
+    type: str
+    default: ""
+    label: "Health Product Shortages account email"
+    description: "Free healthproductshortages.ca account email for drug_shortages (never shown in output)."
+  shortages_api_password:
+    type: str
+    default: ""
+    label: "Health Product Shortages password"
+    description: "Prefer the DRUG_DESK_SHORTAGES_PASSWORD profile secret; this plain setting is used only when that is empty and is never shown in output."
+tags:
+  - drugs
+  - medication
+  - health-canada
+  - dailymed
+  - rxnorm
+  - drug-shortages
+  - research

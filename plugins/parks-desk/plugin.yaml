@@ -1,0 +1,68 @@
+name: parks-desk
+label: Parks Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/parks-desk
+manifest_version: 2
+description: >
+  US and Canadian public-lands planner for Eva. Five tools (toolset parks-desk:
+  parks_status, parks_search, parks_detail, parks_alerts, parks_campgrounds) and
+  `eva parks status|search|detail|alerts|campgrounds`. NPS API v1 (base
+  https://developer.nps.gov/api/v1; /parks, /campgrounds, /alerts; parkCode detail
+  via /parks?parkCode=; verified live 2027-01-02: no-key calls return HTTP 403
+  {"error":{"code":"API_KEY_MISSING"}}; DEMO_KEY returned 200 then 429
+  OVER_RATE_LIMIT) needs a free key in the nps_api_key setting or NPS_API_KEY
+  environment variable. Recreation.gov RIDB API v1 (base
+  https://ridb.recreation.gov/api/v1; /recareas and /facilities; live /recreationareas
+  is 404; verified live 2027-01-02 keyless /recareas and /facilities return HTTP 401
+  {"error":"Unauthorized Access"}; apikey header, limit<=50, query/state/full
+  parameters and RECDATA/METADATA fields read from the live Swagger at
+  https://ridb.recreation.gov/shared/swagger/ridb.yaml) needs a free key in
+  ridb_api_key or RIDB_API_KEY. Parks Canada is link-only: Open Government Canada
+  CKAN package_search (2027-01-02) has 600 Parks Canada datasets (attendance, fees,
+  boundaries, monitoring) but no clean national park/campground registry API, so
+  country=ca returns registry entries linking https://www.pc.gc.ca/en/pn-np and
+  https://reservation.pc.gc.ca/ (verified 2027-01-02; pc.gc.ca timed out and
+  reservation.pc.gc.ca returned an Azure WAF 403 from this host) and discloses the
+  gap; Ontario Parks is covered separately by ontario-campsites. HTTPS only, fixed
+  base URLs, urlencode, timeouts, 4 MB body cap, keys sent only in the documented
+  parameter/header and never echoed; no redirects, cache, telemetry, subprocesses
+  or extra dependencies.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - parks_alerts
+  - parks_campgrounds
+  - parks_detail
+  - parks_search
+  - parks_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for NPS and RIDB calls (5-60, default 20)."
+  nps_api_key:
+    type: str
+    default: ""
+    label: "NPS API key"
+    description: "Free key from https://www.nps.gov/subjects/developer/get-started.htm for US national parks, campgrounds and alerts. Also read from the NPS_API_KEY environment variable. Sent as the api_key query parameter and never shown in output or errors."
+  ridb_api_key:
+    type: str
+    default: ""
+    label: "Recreation.gov RIDB API key"
+    description: "Free key from https://ridb.recreation.gov/docs for US federal recreation areas and facilities. Also read from the RIDB_API_KEY environment variable. Sent in the apikey header and never shown in output or errors."
+tags:
+  - parks
+  - public-lands
+  - camping
+  - campgrounds
+  - nps
+  - recreation-gov
+  - ridb
+  - parks-canada
+  - travel
+  - research

@@ -1,0 +1,69 @@
+name: nearby-essentials
+label: Nearby Essentials
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/nearby-essentials
+manifest_version: 2
+description: >
+  Nearby public infrastructure lookup for Eva via the keyless OpenStreetMap Overpass
+  API (toolset nearby-essentials: nearby_status, nearby_categories, nearby_search;
+  plus `eva nearby status|categories|search`). nearby_search builds a small Overpass QL
+  query from a validated numeric latitude/longitude, radius_m (100-5000, default 700)
+  and limit (1-50, default 20) plus a fixed allowlisted category filter, then POSTs
+  form field data=... to https://overpass-api.de/api/interpreter with User-Agent
+  "Eva Nearby Essentials/0.1", query timeout 25 s and an 8 MiB response cap; an
+  optional best-effort fallback POSTs the same query to
+  https://overpass.kumi.systems/api/interpreter only if the primary fails. Categories:
+  hospital (amenity=hospital), clinic (amenity=clinic), pharmacy (amenity=pharmacy),
+  aed (emergency=defibrillator; verified OSM tag), fire_station (amenity=fire_station),
+  police (amenity=police), toilets (amenity=toilets), drinking_water
+  (amenity=drinking_water), playground (leisure=playground), charging_station
+  (amenity=charging_station), shelter (amenity=shelter), bicycle_repair
+  (amenity=bicycle_repair_station). Results normalize Overpass elements (nodes and
+  center points for ways/relations) to {osm_type, osm_id, name, category, lat, lon,
+  address_short, phone, opening_hours, wheelchair, website, osm_url, distance_m},
+  computed with the Haversine formula and sorted nearest-first. No external names or
+  URLs are accepted as arguments. Data is © OpenStreetMap contributors, ODbL 1.0
+  (attribution required; share-alike for derived databases); completeness varies and
+  phone/opening_hours/wheelchair tags may be missing or stale. Overpass is a shared
+  community service: use small radius, no polling or hammering (at most 2 HTTP requests
+  per search), respect 429/504 backoff. Not an emergency service — call local emergency
+  numbers. Production transport is stdlib urllib only (HTTPS, timeout, urlencode);
+  no API key, telemetry, subprocesses or local files.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - nearby_categories
+  - nearby_search
+  - nearby_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 25
+    label: "HTTP timeout (seconds)"
+    description: "Per-request Overpass HTTP timeout (5-60, default 25). The Overpass QL timeout stays 25 s."
+  default_radius_m:
+    type: int
+    default: 700
+    label: "Default radius (metres)"
+    description: "Default search radius when radius_m is omitted (100-5000, default 700)."
+  default_limit:
+    type: int
+    default: 20
+    label: "Default result limit"
+    description: "Default maximum results when limit is omitted (1-50, default 20)."
+  use_mirror_fallback:
+    type: bool
+    default: true
+    label: "Mirror fallback"
+    description: "Try overpass.kumi.systems once if the primary Overpass endpoint fails (default true; best-effort)."
+tags:
+  - nearby
+  - openstreetmap
+  - overpass
+  - emergency
+  - accessibility
+  - research

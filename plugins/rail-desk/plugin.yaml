@@ -1,0 +1,60 @@
+name: rail-desk
+label: Rail Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/rail-desk
+manifest_version: 2
+description: >
+  Rail and transit alerts and boards for Eva. Four tools (toolset rail-desk:
+  rail_status, rail_alerts, rail_arrivals, rail_trains) and `eva rail
+  status|alerts|arrivals|trains`. TfL Unified API (base https://api.tfl.gov.uk;
+  keyless; optional free app_key in tfl_app_key / TFL_APP_KEY appended as app_key
+  and never echoed; verified live 2027-01-02: /Line/Mode/tube,dlr,overground,elizabeth-line/Status?detail=true
+  returned 200 with 19 lines, /Line/victoria/Status and ?detail=true returned 200,
+  /StopPoint/940GZZLUVIC/Arrivals returned 200, /Line/victoria/Disruption returned
+  200; keyless has modest per-IP rate limits). MTA service alerts JSON (keyless;
+  GET https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fall-alerts.json
+  returned 200 ~1.18 MB/306 entities and subway-alerts.json returned 200 ~0.96
+  MB/194 entities; JSON flavor of GTFS-RT with Mercury extensions; api.mta.info is
+  an HTML app and api.mta.info/GTFS/Alerts returned 403; protobuf not used).
+  Amtraker v3 community tracker (keyless; GET https://api.amtraker.com/v3/trains
+  returned 200 ~1.09 MB; response keyed by train number; third-party community
+  data, not official Amtrak/Brightline/VIA; attribution to amtraker.com required).
+  VIA Rail is link-only: its developer-resources page (verified 2027-01-02)
+  publishes only a GTFS ZIP, no JSON/real-time API. 511 SF Bay was skipped: keyless
+  probe returned HTTP 401 "The API key is not provided." and no authenticated
+  response was verified. HTTPS only, fixed URLs, urlencode, timeouts, 4 MB body
+  cap, no redirects, cache, telemetry, subprocesses or extra dependencies.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - rail_alerts
+  - rail_arrivals
+  - rail_status
+  - rail_trains
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for TfL, MTA and Amtraker calls (5-60, default 20)."
+  tfl_app_key:
+    type: str
+    default: ""
+    label: "TfL app key (optional)"
+    description: "Optional free TfL Unified API app_key from https://api-portal.tfl.gov.uk/. Also read from the TFL_APP_KEY environment variable. Appended only to TfL requests as app_key and never shown in output or errors."
+tags:
+  - rail
+  - transit
+  - tfl
+  - london
+  - mta
+  - new-york
+  - amtrak
+  - amtraker
+  - trains
+  - travel
+  - research

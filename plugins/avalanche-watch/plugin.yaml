@@ -1,0 +1,56 @@
+name: avalanche-watch
+label: Avalanche Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/avalanche-watch
+manifest_version: 2
+description: >
+  Backcountry avalanche safety for Eva: Avalanche Canada forecast regions, current
+  danger ratings, avalanche problems and 3-day mountain weather context. Four tools on
+  the avalanche-watch toolset (avalanche_status, avalanche_regions, avalanche_forecast,
+  avalanche_weather) plus `eva avalanche status|regions|forecast|weather`.
+  `avalanche_regions` reads the Avalanche Canada products metadata
+  (https://api.avalanche.ca/forecasts/en/metadata) and `avalanche_forecast` opens one
+  region by slug, id or name substring with
+  https://api.avalanche.ca/forecasts/en/products/{slug}, normalizing issued/valid_until
+  times, alpine/treeline/below-treeline danger ratings (plus the multi-day rating
+  list), avalanche problems (type, likelihood, expected size, aspects, elevation
+  bands, description), confidence statements, highlights, summaries and travel advice.
+  Related public endpoints (https://api.avalanche.ca/forecasts/en/areas,
+  /products, /products/point?lat=&long=) answered without a key when verified on
+  2027-01-02; docs.avalanche.ca did not resolve from the Eva host that day, so the
+  endpoints were verified directly. `avalanche_weather` adds keyless 3-day mountain
+  context from Open-Meteo (https://api.open-meteo.com/v1/forecast): daily max/min
+  temperature, snowfall sum, max wind and the hourly freezing-level maximum in metres.
+  Production transport is stdlib urllib only: HTTPS, per-request timeout, descriptive
+  User-Agent and a 4 MiB response cap. No API key; no telemetry, subprocesses, extra
+  dependencies or local files. Forecast region names are hyphen-joined subregion names
+  and the API does not expose a province field (agency/owner is reported instead).
+  Avalanche forecasts are guidance only and can change quickly: always check the
+  current official forecast at avalanche.ca, carry a transceiver, probe and shovel, get
+  avalanche training, and treat weather output as context — never as an avalanche
+  forecast or a substitute for training or professional advice.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - avalanche_forecast
+  - avalanche_regions
+  - avalanche_status
+  - avalanche_weather
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Avalanche Canada and Open-Meteo requests (1-120, default 15)."
+tags:
+  - avalanche
+  - backcountry
+  - safety
+  - avalanche-canada
+  - weather
+  - open-meteo
+  - research

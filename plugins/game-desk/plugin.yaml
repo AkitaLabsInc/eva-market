@@ -1,0 +1,74 @@
+name: game-desk
+label: Game Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/game-desk
+manifest_version: 2
+description: >
+  Game Desk for Eva: keyless Steam store data and Epic free-games offers
+  (toolset game-desk: game_status, game_search, game_detail, game_freebies,
+  game_news, game_players; CLI `eva game status|search|detail|freebies|news|players`).
+  game_search queries Steam storesearch with term, cc (CA default | US) and l=en,
+  returning normalized {appid, name, price, currency, platforms, image_url};
+  integer cents are converted to regional dollars and null prices carry a note.
+  game_detail fetches Steam appdetails for an appid and returns normalized
+  {appid, name, type, short_description, developers, publishers, release_date,
+  coming_soon, price, currency, original_price, discount_percent, is_free, genres,
+  categories, metacritic, platforms, url, header_image}. game_freebies combines
+  current Epic free games from the unofficial/undocumented freeGamesPromotions
+  storefront endpoint (omitted with a note if unavailable) with Steam
+  featuredcategories specials; normalized {source, title, deal, original_price,
+  final_price, discount_percent, ends, url, appid?, currency}. game_news calls
+  ISteamNews/GetNewsForApp/v2 (limit 1-10) and normalizes {title, date,
+  contents_short, url}. game_players calls GetNumberOfCurrentPlayers/v1 and
+  returns current_players. All five Steam endpoints are keyless; an optional
+  steam_api_key setting / STEAM_API_KEY env var is accepted for future keyed
+  endpoints, never sent by current tools, never echoed and redacted from errors.
+  Region defaults to CA (CAD). Steam prices may lag the store page; final checkout
+  is authoritative. Epic's endpoint is unofficial and may change or break.
+  Production uses only the Python standard library (HTTPS, urlencode, timeouts,
+  User-Agent); no files, cache, telemetry, subprocesses or extra dependencies.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: STEAM_API_KEY
+    description: "Optional Steam Web API key used when steam_api_key is empty; no current tool sends it; kept in the profile .env and never echoed or logged"
+    prompt: "Steam Web API key (optional)"
+    password: true
+provides_tools:
+  - game_detail
+  - game_freebies
+  - game_news
+  - game_players
+  - game_search
+  - game_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  steam_api_key:
+    type: secret
+    env: STEAM_API_KEY
+    default: ""
+    label: "Steam Web API key (optional)"
+    description: "Optional Steam Web API key (request one at https://steamcommunity.com/dev/apikey; stored in the profile .env as STEAM_API_KEY; a non-empty plugins.entries.game-desk.settings.steam_api_key value takes precedence). No current tool requires or sends it; all five Steam endpoints used here are keyless. Never echoed or logged and redacted from error messages."
+  region:
+    type: str
+    default: "CA"
+    label: "Default region"
+    description: "Default region code for Steam prices and Epic offers: CA (CAD, default) or US (USD). An invalid value falls back to CA."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Steam and Epic requests (1-120, default 15)."
+tags:
+  - games
+  - steam
+  - epic
+  - freebies
+  - deals
+  - store
+  - players
+  - news
+  - commands

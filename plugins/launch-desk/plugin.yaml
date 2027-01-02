@@ -1,0 +1,59 @@
+name: launch-desk
+label: Launch Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/launch-desk
+manifest_version: 2
+description: >
+  Launch Desk for Eva: rocket launch schedules from The Space Devs Launch
+  Library 2 (toolset launch-desk: launch_status, launch_upcoming, launch_detail,
+  launch_previous; CLI `eva launch status|upcoming|detail|previous`). Uses the
+  production LL2 v2.3.0 API by default (https://ll.thespacedevs.com/2.3.0;
+  anonymous rate limit about 15 requests/hour, verified via /api-throttle/) and
+  allows overriding the base with ll2_base_url (HTTPS on ll.thespacedevs.com or
+  lldev.thespacedevs.com only; the dev host has no strict rate limit but may
+  lag). launch_upcoming fetches GET /launches/upcoming/?limit=<n>&format=json
+  (limit 1-15, default 10; provider/country optional local filters) and
+  normalizes {id, name, net_utc, net_timestamp, status, provider, rocket, pad,
+  location, mission_type, mission_description_short, livestream_url, url} plus
+  window, orbit, country and image fields. launch_detail fetches
+  GET /launches/{id}/?format=json with a fuller normalized result including
+  mission description, rocket family/manufacturer, pad coordinates, program,
+  livestream/info URLs, failreason, probability and weather concerns.
+  launch_previous fetches GET /launches/previous/?limit=<n>&format=json (limit
+  1-10, default 10). All times are UTC ISO-8601 with Unix timestamps; NET times
+  slip frequently and net_precision/window fields show uncertainty. HTTP 429 is
+  returned as ToolError reason rate_limited. Keyless; attribution to The Space
+  Devs Launch Library 2 is included in every response. Production uses only the
+  Python standard library (HTTPS, urlencode, timeouts, User-Agent); no files,
+  cache, telemetry, subprocesses or extra dependencies.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - launch_detail
+  - launch_previous
+  - launch_status
+  - launch_upcoming
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  ll2_base_url:
+    type: str
+    default: ""
+    label: "Launch Library 2 base URL override"
+    description: "Optional LL2 base URL override, e.g. https://lldev.thespacedevs.com/2.3.0 (development, no strict rate limit, may lag) or another numeric version path on ll.thespacedevs.com. Empty uses production https://ll.thespacedevs.com/2.3.0. Only HTTPS URLs on ll.thespacedevs.com or lldev.thespacedevs.com are accepted; invalid values fall back to production."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Launch Library 2 requests (1-120, default 15)."
+tags:
+  - space
+  - launches
+  - rockets
+  - launch-library
+  - thespacedevs
+  - schedule
+  - research
+  - commands
