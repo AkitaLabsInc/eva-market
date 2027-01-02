@@ -1,0 +1,72 @@
+name: local-iot
+label: Local IoT
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/local-iot
+manifest_version: 2
+description: >
+  Local IoT for Eva: direct LAN control of Tasmota, Shelly (Gen2+ RPC with Gen1
+  fallback) and WLED devices using the Python standard library only (urllib, no
+  cloud keys, no telemetry, no subprocesses). Six tools (toolset local-iot:
+  iot_status, iot_devices, iot_state, iot_power, iot_brightness, iot_color) and
+  `eva iot status|devices|state|power|brightness|color`. Safety: no host, URL or
+  path is accepted from tool arguments — only device ids from the configured
+  `devices` registry — and every registered host must be a private/local IPv4
+  literal (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16)
+  or a .local/.localhost hostname; public IPs, arbitrary hostnames, IPv6 and
+  URL-shaped hosts are rejected. Redirects are refused, responses are capped at
+  256 KiB, timeouts are fixed per call (1-30 s, default 5). Optional credentials
+  (Tasmota user/password query parameters, Shelly HTTP Basic/Digest) come from
+  the registry only and are never echoed in results or errors. Normalized device
+  state: device_id, kind, name, reachable, power, brightness (0-100), color
+  ([r,g,b]), effect ({id,name}, WLED), raw_summary, error. Endpoint check
+  (2027-01-02, public docs): Tasmota HTTP API /cm?cmnd=Power|Status 0|State|
+  Dimmer (docs define Status 10 as sensor data, so Status 0 + State/Power
+  fallbacks are used; a same-host Referer is sent because Tasmota v15.5.0+
+  checks it via SetOption128); Shelly Gen2 /rpc/Shelly.GetStatus|GetDeviceInfo,
+  Switch.Set, Light.Set (no color parameter; color is WLED-only, Shelly RGBW
+  components are not exposed); WLED JSON API GET /json, POST /json/state with
+  on/bri/seg col/fx. State-changing tools: iot_power, iot_brightness, iot_color
+  (dry_run setting previews without sending). Matter/Zigbee/Hue/Tuya stay with
+  the Home Assistant/MQTT plugins.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - iot_brightness
+  - iot_color
+  - iot_devices
+  - iot_power
+  - iot_state
+  - iot_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  devices:
+    type: str
+    default: "[]"
+    label: "Devices (JSON list)"
+    description: 'JSON array of device entries: [{"id":"desk-lamp","kind":"tasmota|shelly|wled","host":"192.168.1.50","port":80,"name":"Desk Lamp","username":"","password":""}]. host is required and must be a private/local IPv4 address or a .local/.localhost name; port is optional (default 80, or 443 with use_https); name defaults to id; username/password are optional. This registry is the only allowlist: tools address devices by id only.'
+  request_timeout_seconds:
+    type: int
+    default: 5
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for device calls (1-30, default 5)."
+  use_https:
+    type: bool
+    default: false
+    label: "Use HTTPS"
+    description: "Use https:// instead of http:// for device requests (default false; port defaults to 443 when omitted). Certificate verification stays enabled, so self-signed device certificates are rejected."
+  dry_run:
+    type: bool
+    default: false
+    label: "Dry run"
+    description: "When true, iot_power, iot_brightness and iot_color validate and plan the action without sending anything to the device (default false). Read-only tools still contact devices."
+tags:
+  - iot
+  - smart-home
+  - tasmota
+  - shelly
+  - wled
+  - local-network
+  - automation

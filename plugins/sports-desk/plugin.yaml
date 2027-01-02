@@ -1,0 +1,54 @@
+name: sports-desk
+label: Sports Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/sports-desk
+manifest_version: 2
+description: >
+  Keyless sports scores, schedules, standings and teams for major leagues (toolset sports:
+  sports_status, sports_scoreboard, sports_standings, sports_teams) plus the
+  `eva sports status|scores|standings|teams` CLI. Friendly league keys nfl, nba, wnba, mlb,
+  nhl, mls, epl, laliga, champions, ncaaf, ncaab, ufc, f1 and golf map to ESPN's public site
+  API (no key; unofficial): scoreboard at
+  https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard?dates=YYYYMMDD,
+  teams at .../teams, and standings at
+  https://site.api.espn.com/apis/v2/sports/{sport}/{league}/standings. Live checks on
+  2027-01-02 found site.api.espn.com blocked with HTTP 403 from the build host while
+  site.web.api.espn.com answered 200, so the plugin retries that host; the documented
+  /apis/site/v2/.../standings path returned 404 and live standings use /apis/v2. MLB StatsAPI
+  (statsapi.mlb.com schedule, teams and standings) and the NHL API (api-web.nhle.com
+  scoreboard and standings) are live-verified keyless fallbacks for MLB and NHL only. Tennis
+  ATP/WTA answered 200 with tournament-grouped events and is not exposed. Normalized games
+  carry final/live/upcoming states; off-season empty results return games: [] with a note;
+  standings rows are capped at 400 (default 100). Disclosure: read-only HTTPS GET requests
+  from production stdlib urllib with an explicit timeout and response size cap, to the fixed
+  hosts site.api.espn.com, site.web.api.espn.com, statsapi.mlb.com and api-web.nhle.com only;
+  no API keys, no telemetry, no subprocesses, no background jobs, nothing written to disk.
+  ESPN endpoints are public but unofficial and may change; scores may lag; data is
+  informational only.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - sports_scoreboard
+  - sports_standings
+  - sports_status
+  - sports_teams
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for ESPN, MLB StatsAPI and NHL API calls, 5-120, default 20."
+tags:
+  - sports
+  - scores
+  - standings
+  - teams
+  - schedules
+  - espn
+  - mlb
+  - nhl
+  - commands

@@ -1,0 +1,80 @@
+name: iptv-guide
+label: IPTV Guide
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/iptv-guide
+manifest_version: 2
+description: >
+  IPTV Guide for Eva: searchable directory of free publicly-listed live internet TV
+  channels using IPTV-org public data (https://iptv-org.github.io/). Five tools
+  (toolset iptv-guide: iptv_status, iptv_search, iptv_countries, iptv_channel,
+  iptv_streams) and `eva iptv status|search|countries|channel|streams`. Sources:
+  IPTV-org API metadata (countries.json ~19 KB, 250 countries; categories.json
+  ~2.9 KB, 31 categories; the multi-megabyte channels.json ~7.9 MB and streams.json
+  ~3.8 MB API dumps are deliberately not downloaded) plus M3U playlists: the global
+  index.m3u (~2.5 MB, 11,137 M3U entries on 2027-01-02: 11,123 http/https entries
+  kept and 14 non-http skipped) for country-less searches and
+  per-country playlists https://iptv-org.github.io/iptv/countries/<cc>.m3u (e.g.
+  us.m3u ~347 KB, ca.m3u ~63 KB, uk.m3u ~76 KB; IPTV-org uses country code UK, so
+  ISO GB is accepted as an alias). M3U entries are parsed robustly (quoted attributes
+  in any order, #EXTVLCOPT http-user-agent/http-referrer lines, trailing (720p)
+  quality and [Geo-blocked]/[Not 24/7] labels, semicolon group titles, BOM/CRLF);
+  only http/https stream and logo URLs are kept, other schemes (rtmp, srt) and
+  malformed entries are skipped and counted. Parsed metadata and playlists are
+  cached as JSON under the plugin data directory (meta.json, global.json,
+  playlists/<CC>.json, manifest.json) with cache_ttl_hours (default 24); expired
+  entries are refreshed on the next call and a stale cached copy is served with a
+  warning if a refresh fails. iptv_status makes no network request. Search results
+  are grouped per channel with stream_count; iptv_channel and iptv_streams return
+  every listed feed (quality, feed, labels, optional custom headers). Language is
+  null because M3U playlists carry no per-channel language. Adult (xxx) entries are
+  filtered unless include_adult is true or category=xxx is requested. The plugin
+  never fetches, proxies, validates or plays video streams: stream URLs are returned
+  as links only and no request is ever made to a stream URL. Keyless public data,
+  stdlib urllib only with timeouts, fixed HTTPS URLs, bounded response size and a
+  descriptive User-Agent; no telemetry, no subprocesses, no extra dependencies.
+  IPTV-org only indexes publicly available streams; many are unofficial,
+  geo-restricted, offline or low quality. Respect broadcaster rights, terms of
+  service and local law; do not redistribute content.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - iptv_channel
+  - iptv_countries
+  - iptv_search
+  - iptv_status
+  - iptv_streams
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_hours:
+    type: int
+    default: 24
+    label: "Cache TTL (hours)"
+    description: "Reuse cached IPTV-org metadata/playlists younger than this many hours (1-720, default 24)."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for IPTV-org metadata and playlist downloads (1-120, default 20)."
+  max_results:
+    type: int
+    default: 50
+    label: "Maximum results"
+    description: "Hard upper bound for channel/stream results (1-50, default 50); iptv_search and iptv_streams default to 20."
+  include_adult:
+    type: bool
+    default: false
+    label: "Include adult (xxx) entries"
+    description: "When false (default), entries tagged xxx are filtered from search/streams/channel unless category=xxx is requested."
+tags:
+  - iptv
+  - live-tv
+  - television
+  - streaming
+  - playlist
+  - m3u
+  - iptv-org
+  - directory
+  - media

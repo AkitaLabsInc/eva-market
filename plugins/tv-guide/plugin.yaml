@@ -1,0 +1,47 @@
+name: tv-guide
+label: TV Guide
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tv-guide
+manifest_version: 2
+description: >
+  TV listings and show lookup for Eva from the keyless TVmaze public API
+  (toolset tv-guide: tv_status, tv_schedule, tv_search, tv_show; CLI
+  `eva tv status|schedule|search|show`). tv_schedule reads TVmaze's web/streaming
+  schedule (GET https://api.tvmaze.com/schedule/web?date=YYYY-MM-DD&country=US)
+  for a single date (default today UTC) and ISO 3166-1 alpha-2 country (default
+  US; use GB for the United Kingdom), with optional client-side genre filtering
+  and a 50-item cap. The web schedule lists web-channel/streaming episodes and
+  is not a full cable EPG; TVmaze's /schedule endpoint provides country-tied
+  network listings but is not queried by this plugin. tv_search searches shows
+  (GET https://api.tvmaze.com/search/shows?q=, max 20) and tv_show retrieves
+  show details with next/last episode when available (GET
+  https://api.tvmaze.com/shows/{id}?embed=episodes). Production uses only the
+  Python standard library urllib with timeouts, fixed HTTPS URLs, urlencode and
+  a descriptive User-Agent; no API key, telemetry, subprocesses, files, cache
+  or background work. TVmaze data is subject to TVmaze's terms and may be
+  cached or delayed up to an hour.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - tv_schedule
+  - tv_search
+  - tv_show
+  - tv_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for TVmaze API calls (1-120, default 15)."
+tags:
+  - tv
+  - television
+  - listings
+  - schedule
+  - tvmaze
+  - media
+  - research

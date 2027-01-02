@@ -1,0 +1,55 @@
+name: radio-dial
+label: Radio Dial
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/radio-dial
+manifest_version: 2
+description: >
+  Live internet radio directory lookup for Eva through the keyless community
+  Radio Browser API (toolset radio-dial: radio_status, radio_search, radio_top,
+  radio_station; CLI `eva radio status|search|top|station`). Search by name,
+  country code, tag and language with GET
+  {base_url}/json/stations/search?name=&countrycode=&tag=&language=&limit=&hidebroken=true&order=clickcount&reverse=true;
+  top stations use /json/stations/topclick/{limit} (or the search endpoint with
+  order=clickcount for a country filter, because topclick ignores countrycode);
+  station details use /json/stations/byuuid/{uuid}. The default base URL is the
+  verified load-balanced mirror https://all.api.radio-browser.info; base_url and
+  request_timeout_seconds are configurable. Station records are normalized with
+  a validated http/https stream_url from url_resolved (plus country, language,
+  tags, codec, bitrate, homepage, favicon, votes and clickcount). The plugin
+  never proxies, downloads or plays audio; it returns stream URLs for the
+  operator's player. Production uses only the Python standard library urllib
+  with timeouts, fixed HTTPS paths, urlencode and a descriptive User-Agent (Radio
+  Browser requires a custom User-Agent). No API key, telemetry, subprocesses,
+  extra dependencies, files, cache or background work. Stations are
+  community-maintained and may be offline, geo-restricted or rebroadcasting
+  copyrighted material.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - radio_search
+  - radio_station
+  - radio_status
+  - radio_top
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  base_url:
+    type: str
+    default: "https://all.api.radio-browser.info"
+    label: "API base URL"
+    description: "Radio Browser HTTPS mirror base URL (default verified https://all.api.radio-browser.info)."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Radio Browser API calls (1-120, default 15)."
+tags:
+  - radio
+  - internet-radio
+  - streaming
+  - directory
+  - radio-browser
+  - media
+  - research
