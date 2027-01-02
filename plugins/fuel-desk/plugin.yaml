@@ -1,0 +1,65 @@
+name: fuel-desk
+label: Fuel Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/fuel-desk
+manifest_version: 2
+description: >
+  U.S. retail fuel prices for Eva from the U.S. Energy Information Administration
+  (EIA) API v2, dataset petroleum/pri/gnd (Weekly Retail Gasoline and Diesel
+  Prices, https://api.eia.gov/v2/petroleum/pri/gnd/data/). Three tools on the
+  fuel-desk toolset (fuel_status, fuel_prices, fuel_regions) plus `eva fuel
+  status|prices|regions`. fuel_prices returns weekly averages in $/gal for
+  regular, midgrade, premium or No 2 diesel (default regular) for us or one of the
+  five verified PADD regions (east_coast, midwest, gulf_coast, rocky_mountain,
+  west_coast), for the latest 1-12 weeks (default 1): {fuel, region, unit, points:
+  [{period, value, series_id}], latest}. fuel_regions returns the latest price per
+  verified region for one fuel. Series ids verified 2027-01-02: regular
+  EMM_EPMR_PTE_<AREA>_DPG, midgrade EMM_EPMM_PTE_<AREA>_DPG, premium
+  EMM_EPMP_PTE_<AREA>_DPG, diesel EMD_EPD2D_PTE_<AREA>_DPG with AREA NUS, R10,
+  R20, R30, R40 or R50 (all 24 listed in the EIA series-facet metadata; latest
+  period 2026-12-28). An EIA API v2 key is required as the api_key query
+  parameter: keyless requests return HTTP 403 API_KEY_MISSING; register free at
+  https://www.eia.gov/opendata/register.php. The key is read from the
+  eia_api_key plugin setting or the EIA_API_KEY environment variable, sent only
+  to api.eia.gov, and redacted from errors/status/results. DEMO_KEY returned HTTP
+  200 in testing but hit HTTP 429 OVER_RATE_LIMIT after a few queries and is
+  never used automatically. Production transport is stdlib urllib only: HTTPS,
+  per-request timeout, descriptive User-Agent, 2 MiB response cap. No telemetry,
+  subprocesses, extra dependencies, local files or cache. Caveats: EIA weekly
+  survey averages are regional, not station prices; data lags the survey week;
+  coverage is US only (no Canadian retail price API is integrated).
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - fuel_prices
+  - fuel_regions
+  - fuel_status
+provides_hooks: []
+provides_middleware: []
+optional_env:
+  - name: EIA_API_KEY
+    description: "EIA API v2 key used when the eia_api_key setting is empty; kept in the profile .env and never echoed or logged"
+    prompt: "EIA API v2 key"
+    password: true
+config_schema:
+  eia_api_key:
+    type: str
+    default: ""
+    label: "EIA API v2 key"
+    description: "Free EIA API key (register at https://www.eia.gov/opendata/register.php). Sent as the api_key query parameter to api.eia.gov only; redacted from errors and results. If empty, EIA_API_KEY is used. Required for fuel_prices and fuel_regions."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for EIA API requests (1-120, default 15)."
+tags:
+  - fuel
+  - gasoline
+  - diesel
+  - prices
+  - eia
+  - energy
+  - united-states
+  - research

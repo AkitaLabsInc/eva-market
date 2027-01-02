@@ -1,0 +1,60 @@
+name: bikeshare-desk
+label: Bike Share Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/bikeshare-desk
+manifest_version: 2
+description: >
+  Bike-share station availability for Eva from public keyless feeds: GBFS
+  station_information + station_status for New York City (Citi Bike), Toronto
+  (Bike Share Toronto), Montréal (BIXI), Chicago (Divvy) and Vancouver (Mobi by
+  Rogers), plus London Santander Cycles via the TfL BikePoint API
+  (https://api.tfl.gov.uk/BikePoint/). Four tools on
+  the bikeshare-desk toolset (bikeshare_status, bikeshare_cities,
+  bikeshare_stations, bikeshare_station) plus `eva bikeshare
+  status|cities|stations|station`. Every live call resolves the city's GBFS
+  discovery file (not for London) and fetches station_information and
+  station_status over HTTPS (vehicle_types when e-bike counts need it), joins by
+  station_id and returns normalized stations {city, station_id, name, lat, lon,
+  bikes_available, ebikes_available, docks_available, capacity, renting,
+  returning, last_reported, distance_m}. bikeshare_stations filters by station
+  name substring and/or a radius around lat/lon (nearby distance sort, limit<=30);
+  bikeshare_station returns one normalized station. Verified live 2027-01-02:
+  NYC Citi Bike GBFS 1.1 (2,520 stations, discovery gbfs.citibikenyc.com, feeds on
+  gbfs.lyft.com), Toronto GBFS 2.3 (1,092, feeds without .json suffix), Montréal
+  BIXI (262, discovery omits version, num_ebikes_available), Chicago Divvy GBFS
+  1.1 (2,097), Vancouver Mobi by Rogers GBFS 2.2 at
+  gbfs.kappa.fifteen.eu/gbfs/2.2/mobi/en/gbfs.json (262, e-bikes via
+  vehicle_types; the old vancouver-gbfs.smoove.pro host fails TLS verification),
+  London TfL BikePoint (792 BikePoints). Production transport is stdlib urllib
+  only: HTTPS, per-request timeout, descriptive User-Agent, 8 MiB response cap.
+  No API key, no telemetry, no subprocesses, no extra dependencies, no local
+  files and no cache — respect each GBFS feed's ttl. Caveats: station availability
+  changes minute by minute; e-bike counts are optional and omitted when the feed
+  does not report them; data is published by the third-party system operators
+  (Lyft, Toronto Parking Authority, BIXI Montréal, Vancouver Bike Share, TfL)
+  and can lag; London renting/returning is derived from Installed && !Locked.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - bikeshare_cities
+  - bikeshare_station
+  - bikeshare_stations
+  - bikeshare_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for GBFS and TfL BikePoint requests (1-120, default 15)."
+tags:
+  - bikeshare
+  - gbfs
+  - cycling
+  - transit
+  - tfl
+  - cities
+  - research
