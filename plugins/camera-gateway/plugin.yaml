@@ -1,0 +1,54 @@
+name: camera-gateway
+label: Camera Gateway
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/camera-gateway
+manifest_version: 2
+description: >
+  General camera registry and frame gateway for Eva (toolset camera: camera_add,
+  camera_list, camera_remove, camera_snapshot, camera_frames, camera_health, camera_prune,
+  plus `eva camera` CLI). Cameras can be simulators (deterministic synthetic PPM frames, no
+  hardware), local image files, RTSP/device sources captured with the ffmpeg binary when
+  configured, or a device path. Frames are stored under the plugin data directory with
+  SHA-256 and metadata in one local SQLite database cameras.db; retention pruning removes
+  old files. Network is touched only for a configured rtsp:// URL; no telemetry, no model
+  calls, no camera library needed for sim/file modes.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - camera_add
+  - camera_frames
+  - camera_health
+  - camera_list
+  - camera_prune
+  - camera_remove
+  - camera_snapshot
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  retention_hours:
+    type: int
+    default: 24
+    label: "Frame retention (hours)"
+    description: "Frames older than this are removed by camera_prune (1-8760, default 24)."
+  stale_seconds:
+    type: int
+    default: 300
+    label: "Camera stale threshold (seconds)"
+    description: "A camera with no frame newer than this is reported stale by camera_health (10-86400, default 300)."
+  snapshot_timeout_seconds:
+    type: int
+    default: 15
+    label: "Capture timeout (seconds)"
+    description: "Timeout for ffmpeg capture from rtsp/device cameras (1-120, default 15)."
+  ffmpeg_path:
+    type: str
+    default: "ffmpeg"
+    label: "ffmpeg executable"
+    description: "Command used only for rtsp/device captures; sim/file cameras never call it."
+tags:
+  - camera
+  - frames
+  - vision
+  - ingest

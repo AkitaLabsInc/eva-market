@@ -1,0 +1,47 @@
+name: tracker
+label: Object Tracker
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tracker
+manifest_version: 2
+description: >
+  General multi-object tracking for Eva (toolset tracker: track_update, track_list, track_get,
+  track_summary, track_reset, plus `eva tracker` CLI). Feed per-frame detections (label,
+  bbox, optional confidence) from any source — object-recognizer, a plate/face app or an
+  external detector — and the tracker associates them into persistent track ids per camera by
+  IoU or centroid distance, keeps a path of centroid points, hit/missed counters and dwell
+  time, and marks unmatched tracks lost after max_age frames. Two local SQLite tables
+  (tracks, frames counters) live in tracker.db under the plugin data directory. No network,
+  no model calls, no subprocesses, no telemetry.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - track_get
+  - track_list
+  - track_reset
+  - track_summary
+  - track_update
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  iou_threshold:
+    type: float
+    default: 0.3
+    label: "IoU match threshold"
+    description: "Minimum IoU between a detection and an active track's last bbox to match (0-1, default 0.3)."
+  max_age:
+    type: int
+    default: 5
+    label: "Max missed frames"
+    description: "An unmatched active track becomes lost after this many frame updates (1-100, default 5)."
+  max_distance:
+    type: float
+    default: 0.15
+    label: "Centroid distance fallback"
+    description: "If IoU is low, match when normalized centroid distance is at most this value (0 disables; default 0.15)."
+tags:
+  - tracker
+  - vision
+  - objects
+  - tracking

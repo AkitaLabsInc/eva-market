@@ -1,0 +1,58 @@
+name: object-recognizer
+label: Object Recognizer
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/object-recognizer
+manifest_version: 2
+description: >
+  General object detection recording and query layer for Eva (toolset objects: object_detect,
+  object_events, object_summary, object_status, plus `eva objects` CLI). Detections come from
+  any backend: manual JSON detections supplied by a caller or external detector, or an optional
+  HTTP detector endpoint (http_url) that accepts {camera, frame_id, frame_path} and returns
+  {detections:[{label, confidence, bbox, attributes}]}. Each detection stores time, camera,
+  frame id, label, confidence, normalized bbox and attributes in one local SQLite database
+  objects.db under the plugin data directory. Labels and a minimum confidence can filter what
+  is stored; nothing calls a model or network unless backend=http is configured, and no
+  telemetry or subprocesses are used.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - object_detect
+  - object_events
+  - object_status
+  - object_summary
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  backend:
+    type: str
+    default: manual
+    choices: [manual, http]
+    label: "Detection backend"
+    description: "manual (detections supplied in the call) or http (POST to a detector sidecar)."
+  http_url:
+    type: str
+    default: ""
+    label: "Detector endpoint"
+    description: "URL for backend=http, e.g. http://127.0.0.1:8099/detect."
+  http_timeout:
+    type: int
+    default: 10
+    label: "HTTP timeout (seconds)"
+    description: "Timeout for the detection endpoint request (1-120, default 10)."
+  min_confidence:
+    type: float
+    default: 0.35
+    label: "Minimum confidence"
+    description: "Detections below this confidence are skipped (0-1, default 0.35)."
+  allowed_labels:
+    type: str
+    default: ""
+    label: "Allowed labels"
+    description: "Optional comma-separated allow-list of labels (empty accepts every label)."
+tags:
+  - vision
+  - objects
+  - detection
+  - security

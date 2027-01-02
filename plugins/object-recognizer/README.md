@@ -1,0 +1,1 @@
+# object-recognizer\n\nEva plugin `object-recognizer` — see `plugin.yaml` for tools and settings. Local SQLite/JSON state under plugin data. Offline tests: `uv run --with pytest --no-project python -m pytest /path/to/eva-market/plugins/object-recognizer/tests -q`.\n

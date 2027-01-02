@@ -1,0 +1,1 @@
+# tracker\n\nEva plugin `tracker` — see `plugin.yaml` for tools and settings. Local SQLite/JSON state under plugin data. Offline tests: `uv run --with pytest --no-project python -m pytest /path/to/eva-market/plugins/tracker/tests -q`.\n

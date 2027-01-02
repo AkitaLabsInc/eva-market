@@ -1,0 +1,1 @@
+# camera-gateway\n\nEva plugin `camera-gateway` — see `plugin.yaml` for tools and settings. Local SQLite/JSON state under plugin data. Offline tests: `uv run --with pytest --no-project python -m pytest /path/to/eva-market/plugins/camera-gateway/tests -q`.\n
