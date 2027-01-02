@@ -1,0 +1,47 @@
+name: tender-watch
+label: Tender Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/tender-watch
+manifest_version: 2
+description: >
+  Tender Watch for Eva: EU public procurement notices from the TED Search API v3
+  (POST https://api.ted.europa.eu/v3/notices/search; expert query built from full text,
+  optional 3-letter buyer country and CPV prefix; verified keyless 2027-01-02, with an
+  optional ted_api_key setting sent as X-API-Key) and awarded US federal contract spending
+  from USAspending (POST https://api.usaspending.gov/api/v2/search/spending_by_award/,
+  keyword filter, award types A-D, sorted by award amount). Tools (toolset tender):
+  tender_status, tender_eu, tender_us; CLI: `eva tender status|eu|us`. Fixed HTTPS hosts
+  only with stdlib urllib, timeouts, a plugin User-Agent and JSON bodies built from fixed
+  fields (no URL from tool arguments); limits clamped to 1-100; no API key required; no
+  telemetry, no subprocesses, no background work, no local storage. USAspending covers
+  awarded contracts, not open solicitations; TED is the official EU notices journal and
+  results are as published, possibly updated or corrected.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - tender_eu
+  - tender_status
+  - tender_us
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for TED and USAspending calls (1-120, default 20)."
+  ted_api_key:
+    type: str
+    default: ""
+    label: "TED API key (optional)"
+    description: "Optional TED API key sent as the X-API-Key header. The TED v3 Search API is publicly accessible without a key; set this only if a deployment or proxy requires it. Never echoed in errors or status."
+tags:
+  - tenders
+  - procurement
+  - ted
+  - usaspending
+  - contracts
+  - eu
+  - commands

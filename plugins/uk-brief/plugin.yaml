@@ -1,0 +1,58 @@
+name: uk-brief
+label: UK Brief
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/uk-brief
+manifest_version: 2
+description: >
+  UK public-data brief for Eva. Five tools (toolset uk-brief: uk_status, uk_gov_search,
+  uk_company, uk_flood, uk_crime) and `eva uk status|gov|company|flood|crime`. Sources:
+  GOV.UK search API (https://www.gov.uk/api/search.json?q=&count= — verified live
+  2027-01-02), Companies House search
+  (https://api.company-information.service.gov.uk/search/companies?q=&items_per_page=,
+  HTTP Basic with the companies_house_api_key setting as username and a blank password —
+  endpoint verified, requires key), Environment Agency flood-monitoring
+  (https://environment.data.gov.uk/flood-monitoring/id/floods with min-severity, lat,
+  long and dist — verified live 2027-01-02; note the hyphen and `long`, not
+  `min_severity`/`limit`) and UK Police street crime
+  (https://data.police.uk/api/crimes-street/all-crime?lat=&lng=&date=YYYY-MM — verified
+  live; large results summarized into counts and a small sample). Normalized results
+  carry source URLs and Open Government Licence v3.0 attribution. The Companies House
+  key is only sent to api.company-information.service.gov.uk and never returned or
+  echoed. HTTPS only, timeout and size caps, no telemetry, cache or subprocesses.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - uk_company
+  - uk_crime
+  - uk_flood
+  - uk_gov_search
+  - uk_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  companies_house_api_key:
+    type: str
+    default: ""
+    label: "Companies House API key"
+    description: >
+      Companies House API key used as the HTTP Basic username with a blank password for
+      uk_company. Required by that tool; never returned in results, errors or status.
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for the four UK sources (1-60, default 20)."
+  default_flood_radius_km:
+    type: float
+    default: 20.0
+    label: "Default flood search radius (km)"
+    description: "Default radius around lat/lon for uk_flood when radius_km is omitted (1-100, default 20)."
+tags:
+  - uk
+  - government
+  - companies-house
+  - floods
+  - crime
+  - research

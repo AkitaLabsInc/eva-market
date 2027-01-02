@@ -1,0 +1,53 @@
+name: filings-watch
+label: Filings Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/filings-watch
+manifest_version: 2
+description: >
+  Filings Watch for Eva: SEC EDGAR company lookup, recent filings and XBRL company facts.
+  Resolves tickers through SEC's company_tickers.json (https://www.sec.gov/files/company_tickers.json,
+  cached locally in the plugin data directory for ticker_cache_ttl_hours), then reads
+  submissions (https://data.sec.gov/submissions/CIK##########.json) and companyfacts
+  (https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json). Tools (toolset filings):
+  filings_status, filings_recent, filings_facts; CLI: `eva filings status|recent|facts`.
+  No API key; SEC requires a descriptive User-Agent, taken from the sec_user_agent setting
+  (default placeholder 'Eva Research contact@example.invalid' — replace with a real contact
+  before heavy use). Fixed HTTPS hosts only with stdlib urllib, timeouts and urlencode/
+  validated CIK paths (no URL from tool arguments); limits clamped to 1-100. The ticker map
+  cache is the only local file, holds public ticker data, and can be disabled with ttl 0.
+  No telemetry, no subprocesses, no background work. Filing metadata and XBRL facts are as
+  filed with the SEC and may be amended; not investment advice.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - filings_facts
+  - filings_recent
+  - filings_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  sec_user_agent:
+    type: str
+    default: "Eva Research contact@example.invalid"
+    label: "SEC User-Agent"
+    description: "User-Agent header sent to www.sec.gov and data.sec.gov. SEC requires a descriptive value with real contact information; the default is a privacy-safe placeholder and should be replaced before heavy use. Sent only to those hosts and never echoed in status or errors."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for SEC EDGAR calls (1-120, default 20; companyfacts can be several MB)."
+  ticker_cache_ttl_hours:
+    type: int
+    default: 168
+    label: "Ticker map cache TTL (hours)"
+    description: "Hours the downloaded company_tickers.json map stays cached in the plugin data directory before re-fetching (0-8760; 0 fetches every time)."
+tags:
+  - filings
+  - sec
+  - edgar
+  - xbrl
+  - company-facts
+  - research
+  - commands

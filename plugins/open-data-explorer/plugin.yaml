@@ -1,0 +1,72 @@
+name: open-data-explorer
+label: Open Data Explorer
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/open-data-explorer
+manifest_version: 2
+description: >
+  Generic dataset discovery across public open-data portals for Eva (toolset
+  open-data-explorer: odx_status, odx_search, odx_dataset) plus the
+  `eva open-data status|search|dataset` CLI. Built-in portal templates: CKAN
+  ({api_base}/package_search?q=&rows= and package_show?id=), Socrata
+  ({portal}/api/catalog/v1?q=&limit=), ArcGIS Hub
+  (https://hub.arcgis.com/api/v3/datasets?q=&page[size]= with Hub OGC Search API
+  fallback on HTTP 410) and the Data.gov Catalog API v4
+  (https://api.gsa.gov/technology/datagov/v4/search?q=&per_page=). Default portals:
+  https://open.canada.ca/data, https://data.gov.uk, https://catalog.data.gov,
+  https://data.europa.eu, https://data.ontario.ca, https://open.toronto.ca. Several
+  portals now use non-default API bases: data.gov.uk's CKAN lives at
+  ckan.publishing.service.gov.uk, data.europa.eu exposes a CKAN-compatible endpoint at
+  /api/hub/search/ckan, open.toronto.ca's CKAN API is at
+  ckan0.cf.opendata.inter.prod-toronto.ca, and catalog.data.gov is no longer CKAN —
+  it is mapped to the Data.gov Catalog API v4 (DEMO_KEY by default, override with the
+  datagov_api_key setting or DATA_GOV_API_KEY). The `portals` JSON setting overrides
+  the list with https URLs or portal objects. Every portal selector is validated
+  against the configured portal base URLs/hosts (https only, public host, no
+  credentials) and requests are built only from fixed API paths plus urlencoded
+  parameters, so arguments cannot reach arbitrary URLs; redirects are restricted to
+  configured hosts. Disclosure: read-only HTTPS GET requests to configured portal
+  hosts only, from production stdlib urllib with a timeout and body cap; no telemetry,
+  no subprocesses, no background jobs, no self-updating, nothing written to disk.
+  Results carry provenance portal, dataset URL, formats and licence as published by
+  the portal; metadata can be stale or incomplete and each dataset's licence and
+  portal terms must be respected.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: DATA_GOV_API_KEY
+    description: "Optional api.data.gov key for the Data.gov Catalog API v4, used when datagov_api_key is left at DEMO_KEY"
+    prompt: "Data.gov API key"
+    password: true
+provides_tools:
+  - odx_dataset
+  - odx_search
+  - odx_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  portals:
+    type: str
+    default: ""
+    label: "Portal list override (JSON)"
+    description: 'Optional JSON list overriding the built-in portals. Items are https base URL strings (CKAN) or objects {"id","name","url","platform","api_base","dataset_path"} with platform ckan|socrata|arcgis|datagov. Empty uses the six built-in default portals.'
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for each portal call, 5-120, default 15."
+  datagov_api_key:
+    type: str
+    default: "DEMO_KEY"
+    label: "Data.gov Catalog API key"
+    description: "Key for the Data.gov Catalog API v4 (https://api.gsa.gov/technology/datagov/v4). DEMO_KEY (default) is rate-limited; leaving it at DEMO_KEY lets the DATA_GOV_API_KEY environment variable or profile secret take over. Never logged or returned."
+tags:
+  - open-data
+  - datasets
+  - ckan
+  - socrata
+  - arcgis
+  - data-gov
+  - research
+  - commands

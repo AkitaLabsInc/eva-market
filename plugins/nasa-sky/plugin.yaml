@@ -1,0 +1,62 @@
+name: nasa-sky
+label: NASA Sky
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/nasa-sky
+manifest_version: 2
+description: >
+  NASA Open API helpers for Eva (toolset nasa-sky: nasa_status, nasa_apod, nasa_neos,
+  nasa_mars) plus the `eva nasa status|apod|neos|mars` CLI. APOD fetches one Astronomy
+  Picture of the Day entry (GET https://api.nasa.gov/planetary/apod?api_key=&date=),
+  NeoWs fetches near-Earth objects for a date range of at most 7 days
+  (GET https://api.nasa.gov/neo/rest/v1/feed?start_date=&end_date=&api_key=) with
+  results normalized and capped at 50 objects per call, and Mars rover photos fetch one
+  rover's photos for an optional sol
+  (GET https://api.nasa.gov/mars-photos/api/v1/rovers/{rover}/photos?sol=&api_key=;
+  rovers curiosity, opportunity, spirit, perseverance) capped at 25 photos per call.
+  The api_key setting defaults to NASA's rate-limited public DEMO_KEY; when left at the
+  default, NASA_API_KEY from the environment or profile secrets is used instead. Keys
+  are never logged or returned. Disclosure: read-only HTTPS GET requests to
+  api.nasa.gov only, from production stdlib urllib with a timeout and body cap; no
+  telemetry, no subprocesses, no background jobs, no self-updating, nothing written to
+  disk. Queries (and the API key) are sent to NASA only when a tool is called. DEMO_KEY
+  is shared and rate-limited (HTTP 429 is reported honestly); APOD/NeoWs/Mars data is
+  as published by NASA, may lag or omit entries, and is informational — not safety or
+  navigation advice. NASA imagery/media may be subject to NASA media usage guidelines
+  and third-party copyright noted in the `copyright` field.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: NASA_API_KEY
+    description: "NASA Open API key (https://api.nasa.gov) used when the api_key setting is left at DEMO_KEY"
+    prompt: "NASA API key"
+    password: true
+provides_tools:
+  - nasa_apod
+  - nasa_mars
+  - nasa_neos
+  - nasa_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  api_key:
+    type: str
+    default: "DEMO_KEY"
+    label: "NASA API key"
+    description: "NASA Open API key from https://api.nasa.gov. DEMO_KEY (default) is rate-limited and shared; leaving it at DEMO_KEY lets the NASA_API_KEY environment variable or profile secret take over. Never logged or returned."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for NASA API calls, 5-120, default 20."
+tags:
+  - nasa
+  - space
+  - astronomy
+  - apod
+  - asteroids
+  - neo
+  - mars
+  - rovers
+  - commands

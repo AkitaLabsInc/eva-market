@@ -1,0 +1,56 @@
+name: recall-watch
+label: Recall Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/recall-watch
+manifest_version: 2
+description: >
+  Recall Watch for Eva: food and drug recall search from openFDA enforcement reports
+  (api.fda.gov/food/enforcement.json, api.fda.gov/drug/enforcement.json), VIN decoding from
+  NHTSA vPIC (vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin}) and vehicle recall
+  campaigns from NHTSA (api.nhtsa.gov/recalls/recallsByVehicle, modelYear parameter), plus a
+  local SQLite watchlist that re-checks saved openFDA searches and vehicles. Tools (toolset
+  recall): recall_status, recall_fda, recall_vin, recall_vehicle, recall_watchlist; CLI:
+  `eva recall status|fda|vin|vehicle|watchlist`. All sources are public and keyless; an
+  optional openFDA api_key setting raises openFDA rate limits. Fixed HTTPS hosts only
+  (stdlib urllib with timeouts and a plugin User-Agent), URL parameters built with
+  urllib.parse.urlencode, no URL accepted from tool arguments, limits clamped to 1-100, no
+  telemetry, no subprocesses, no background work. Watchlist rows live in recall.db under the
+  plugin data directory and contain only the queries the user saves. Recall data is as
+  published by FDA and NHTSA, can lag or be incomplete, and is informational — not a safety,
+  medical, legal or repair decision.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - recall_fda
+  - recall_status
+  - recall_vehicle
+  - recall_vin
+  - recall_watchlist
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for openFDA and NHTSA calls (1-120, default 15)."
+  fda_api_key:
+    type: str
+    default: ""
+    label: "openFDA API key (optional)"
+    description: "Optional openFDA api_key for higher rate limits; not required. Sent only to api.fda.gov and never echoed in errors or status."
+  max_watch_items:
+    type: int
+    default: 50
+    label: "Watchlist cap"
+    description: "Maximum saved watchlist items (1-500, default 50)."
+tags:
+  - recalls
+  - openfda
+  - nhtsa
+  - vin
+  - food-safety
+  - product-safety
+  - commands

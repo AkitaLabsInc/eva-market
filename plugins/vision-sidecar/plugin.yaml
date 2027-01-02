@@ -1,0 +1,87 @@
+name: vision-sidecar
+label: Vision Sidecar
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/vision-sidecar
+manifest_version: 2
+description: >
+  Hosted vision helpers for Eva's camera/object pipeline (toolset vision-sidecar:
+  vision_sidecar_status, vision_describe, vision_detect) plus the
+  `eva vision-sidecar status|describe|detect` CLI. vision_describe sends one image (a local
+  file path up to max_image_bytes as a base64 data URL, or an http(s) URL by reference) to
+  OpenRouter chat completions (POST https://openrouter.ai/api/v1/chat/completions) with the
+  configured vision_model (default openai/gpt-4o-mini; set a vision-capable model id) and
+  asks for strict JSON {observation, confidence, hazards[], recommended_action}; the result
+  is parsed and normalized with a low_confidence flag. vision_detect sends one image (raw
+  base64 body or image URL query) to Roboflow hosted inference
+  (POST https://detect.roboflow.com/{model_id}?api_key=...) and returns detections
+  {label, confidence, bbox} sorted by confidence, with Roboflow's centre coordinates
+  converted to top-left [x, y, width, height] bbox normalized 0-1 when image dimensions are
+  published (pixels otherwise). API keys come from plugin settings openrouter_api_key /
+  roboflow_api_key, then environment variables OPENROUTER_API_KEY / ROBOFLOW_API_KEY, then
+  the profile's declared secrets; keys are never logged or echoed and a missing key is a
+  tool error. Disclosure: images/frames leave the machine to OpenRouter or Roboflow only
+  when vision_describe / vision_detect is called, so send frames only with authorization
+  and privacy permission (do not send faces or plates without permission); never auto-act
+  on low confidence; provider errors are reported honestly. Read-only HTTPS requests to
+  openrouter.ai and detect.roboflow.com only; no telemetry, no subprocesses, no background
+  jobs, no self-updating, nothing written to disk.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: OPENROUTER_API_KEY
+    description: "OpenRouter API key used by vision_describe when the openrouter_api_key setting is empty"
+    prompt: "OpenRouter API key"
+    password: true
+  - name: ROBOFLOW_API_KEY
+    description: "Roboflow API key used by vision_detect when the roboflow_api_key setting is empty"
+    prompt: "Roboflow API key"
+    password: true
+provides_tools:
+  - vision_describe
+  - vision_detect
+  - vision_sidecar_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  openrouter_api_key:
+    type: str
+    default: ""
+    label: "OpenRouter API key"
+    description: "OpenRouter API key for vision_describe. Prefer the OPENROUTER_API_KEY environment variable / profile .env; this setting is read first when non-empty. Never logged or returned."
+  vision_model:
+    type: str
+    default: "openai/gpt-4o-mini"
+    label: "Vision model"
+    description: "OpenRouter model id used by vision_describe. It must be vision-capable; any OpenRouter vision model id can be set (for example openai/gpt-4o-mini, google/gemini-2.5-flash, anthropic/claude-3.5-sonnet)."
+  roboflow_api_key:
+    type: str
+    default: ""
+    label: "Roboflow API key"
+    description: "Roboflow API key for vision_detect. Prefer ROBOFLOW_API_KEY in the environment / profile .env; this setting is read first when non-empty."
+  roboflow_model_id:
+    type: str
+    default: ""
+    label: "Roboflow model id"
+    description: "Roboflow hosted model id in project/version form (for example my-project/1 or coco/4) used by vision_detect."
+  request_timeout_seconds:
+    type: int
+    default: 30
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for OpenRouter and Roboflow calls, 5-120, default 30."
+  max_image_bytes:
+    type: int
+    default: 8388608
+    label: "Local image size cap (bytes)"
+    description: "Maximum local image file size accepted by vision_describe and vision_detect, 1024-33554432, default 8388608 (8 MB)."
+tags:
+  - vision
+  - openrouter
+  - roboflow
+  - image
+  - object-detection
+  - camera
+  - pipeline
+  - privacy
+  - commands

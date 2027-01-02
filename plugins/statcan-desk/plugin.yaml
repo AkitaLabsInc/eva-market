@@ -1,0 +1,55 @@
+name: statcan-desk
+label: StatCan Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/statcan-desk
+manifest_version: 2
+description: >
+  Statistics Canada and Bank of Canada data desk for Eva. Five tools (toolset
+  statcan-desk: statcan_status, statcan_cube, statcan_vectors, boc_series, boc_lists)
+  and `eva statcan status|cube|vectors|boc|boc-lists`. Sources: Statistics Canada Web
+  Data Service (base https://www150.statcan.gc.ca/t1/wds/rest/ — getCubeMetadata POST
+  [{"productId": N}], getDataFromVectorsAndLatestNPeriods POST [{"vectorId": N,
+  "latestN": n}], getAllCubesListLite; endpoint paths and bodies follow the official
+  WDS User Guide, while live requests from this host returned HTTP 403 security check
+  on 2027-01-02) and Bank of Canada Valet (base https://www.bankofcanada.ca/valet/ —
+  observations/{series}/json?start_date=&end_date= and lists/{series,groups}/json,
+  verified live 2027-01-02; note the format is a path segment, not a .json suffix).
+  Normalized JSON: cube metadata with dimensions/footnotes, vector points with
+  value_scaled (decimals + scalar factor), Valet observations per date and series list
+  search. No API key; HTTPS only; fixed base URLs; timeout and 8 MB body caps; no
+  cache, telemetry or subprocesses.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - boc_lists
+  - boc_series
+  - statcan_cube
+  - statcan_status
+  - statcan_vectors
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for WDS and Valet calls (1-60, default 20)."
+  default_latest_n:
+    type: int
+    default: 5
+    label: "Default latest periods (WDS)"
+    description: "Default number of most recent periods per vector when latest_n is omitted (1-25, default 5)."
+  default_boc_limit:
+    type: int
+    default: 60
+    label: "Default Valet observation cap"
+    description: "Default maximum observations returned by boc_series when limit is omitted (1-500, default 60)."
+tags:
+  - canada
+  - statistics
+  - macro
+  - research
+  - statcan
+  - bank-of-canada

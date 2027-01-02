@@ -1,0 +1,65 @@
+name: maps-dispatch
+label: Maps Dispatch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/maps-dispatch
+manifest_version: 2
+description: >
+  Mapbox geocoding and driving directions for Eva (toolset maps-dispatch: maps_status,
+  maps_geocode, maps_route) plus the `eva maps-dispatch status|geocode|route` CLI.
+  Geocoding calls Mapbox forward geocoding
+  (GET https://api.mapbox.com/geocoding/v5/mapbox.places/{encoded query}.json?access_token=&limit=)
+  and returns places with name, full address, lat/lon (converted from Mapbox [lon,lat]),
+  place type and relevance. Directions accept a 'lat,lon' string or a place name for
+  origin and destination (place names are geocoded top-1) and call Mapbox driving
+  directions
+  (GET https://api.mapbox.com/directions/v5/mapbox/driving/{lon1,lat1;lon2,lat2}?access_token=&geometries=geojson&overview=false)
+  returning distance_km, duration_min, raw metres/seconds and resolved endpoints; route
+  geometry is not requested. The access token comes from the plugin setting mapbox_token,
+  then environment variables MAPBOX_TOKEN / MAPBOX_ACCESS_TOKEN, then the profile's
+  declared secrets; it is never logged, returned by status or echoed in errors, and a
+  missing token is a tool error. Disclosure: read-only HTTPS GET requests to
+  api.mapbox.com only, from production stdlib urllib with a timeout and body cap; no
+  telemetry, no subprocesses, no background jobs, no self-updating, nothing written to
+  disk. Query text, coordinates and the access token are sent to Mapbox only when a tool
+  is called. Results are Mapbox estimates as published (no live traffic) and must carry
+  Mapbox attribution as required by the Mapbox terms of service; geocoded places can be
+  ambiguous or wrong, so confirm the resolved endpoints.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: MAPBOX_TOKEN
+    description: "Mapbox access token used when the mapbox_token setting is empty"
+    prompt: "Mapbox access token"
+    password: true
+  - name: MAPBOX_ACCESS_TOKEN
+    description: "Alternative Mapbox access token variable used when mapbox_token and MAPBOX_TOKEN are empty"
+    prompt: "Mapbox access token (alternative)"
+    password: true
+provides_tools:
+  - maps_geocode
+  - maps_route
+  - maps_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  mapbox_token:
+    type: str
+    default: ""
+    label: "Mapbox access token"
+    description: "Mapbox access token (public or secret token with geocoding/directions scopes). Prefer MAPBOX_TOKEN in the environment / profile .env; this setting is read first when non-empty. Never logged or returned."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Mapbox geocoding and directions calls, 5-120, default 15."
+tags:
+  - maps
+  - mapbox
+  - geocoding
+  - directions
+  - routing
+  - distance
+  - travel
+  - commands

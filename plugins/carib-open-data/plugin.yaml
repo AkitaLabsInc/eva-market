@@ -1,0 +1,65 @@
+name: carib-open-data
+label: Carib Open Data
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/carib-open-data
+manifest_version: 2
+description: >
+  Caribbean open-data search for Eva with a built-in portal registry and provenance.
+  Four tools (toolset carib-open-data: carib_status, carib_portals, carib_search,
+  carib_dataset) and `eva carib status|portals|search|dataset`. Portal adapters: ckan
+  (/api/3/action/package_search, package_show), dkan (/api/1/search?fulltext=...,
+  /api/1/metastore/schemas/dataset/items/{id} — verified for data.gov.jm), drupal_jsonapi
+  (/jsonapi/node/{bundle}?filter[title][operator]=CONTAINS&filter[title][value]=... —
+  best-effort), arcgis (ArcGIS Hub Search API /api/search/v1/collections/dataset/items
+  — verified for the Barbados Geoportal) and link_only (no confirmed public API).
+  Registry: data.gov.tt (Trinidad and Tobago, link-only by default because the standard
+  CKAN path returned 404 on 2027-01-02; overridable to ckan), data.gov.jm (Jamaica,
+  DKAN), geoportal-bds-lsdept.hub.arcgis.com (Barbados, ArcGIS Hub), bahamasopendata.com
+  (Bahamas, link-only; /export redirects home and no API was found) and
+  statistics.caricom.org/available-datasets (CARICOM Statistics, link-only directory).
+  carib_search normalizes results {portal, id, title, url, formats, updated, licence,
+  description}; link-only portals return a portal link instead of results; per-portal
+  failures are reported in errors. Portal overrides come from the portals_json setting;
+  overridden API bases must stay on the built-in host or a host listed in allowed_hosts.
+  HTTPS only, fixed registry bases, timeout and body-size caps, no API key, telemetry,
+  cache or subprocesses.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - carib_dataset
+  - carib_portals
+  - carib_search
+  - carib_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  portals_json:
+    type: str
+    default: ""
+    label: "Portal overrides (JSON)"
+    description: >
+      Optional JSON object keyed by portal id (tt, jm, bb, bs, caricom) overriding
+      name, adapter, api_base, homepage, link_search_url, collection, bundle, enabled
+      or notes. Example: {"tt":{"adapter":"ckan","api_base":"https://data.gov.tt"}}.
+  allowed_hosts:
+    type: str
+    default: ""
+    label: "Extra allowed API hosts"
+    description: >
+      Comma-separated hostnames (or JSON list) allowed as overridden portal api_base
+      hosts in addition to each portal's built-in host. Must be HTTPS.
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for portal API calls (1-60, default 20)."
+tags:
+  - open-data
+  - caribbean
+  - datasets
+  - research
+  - ckan
+  - dkan
+  - arcgis

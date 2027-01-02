@@ -1,0 +1,56 @@
+name: eu-macro-desk
+label: EU Macro Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/eu-macro-desk
+manifest_version: 2
+description: >
+  Eurostat and ECB macro data desk for Eva. Three tools (toolset eu-macro-desk:
+  macro_status, eurostat_dataset, ecb_series) and `eva eu-macro status|eurostat|ecb`.
+  Eurostat dissemination API (base
+  https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{dataset}, JSON-stat
+  2.0 with format=JSON&lang=EN and an allowlisted set of query filters; verified live
+  2027-01-02) and ECB Data Portal SDMX 2.1 (base
+  https://data-api.ecb.europa.eu/service/data/{flowRef}/{key}?format=jsondata with
+  startPeriod/endPeriod; verified live 2027-01-02). Eurostat requests default to
+  lastTimePeriod when no time filter is supplied; responses return the latest
+  observations only, bounded series counts and capped category labels, never whole
+  datasets. Query parameters are validated and URL-encoded, payloads are capped at 4 MB,
+  no API key, cache, telemetry or subprocess is used.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - ecb_series
+  - eurostat_dataset
+  - macro_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for Eurostat and ECB calls (1-60, default 20)."
+  default_latest_periods:
+    type: int
+    default: 8
+    label: "Default latest Eurostat periods"
+    description: "lastTimePeriod applied to eurostat_dataset when no time filter is given (1-120, default 8)."
+  default_observations:
+    type: int
+    default: 24
+    label: "Default observations returned"
+    description: "Default maximum latest observations per dataset/series (1-100, default 24)."
+  default_max_series:
+    type: int
+    default: 5
+    label: "Default ECB series returned"
+    description: "Default maximum ECB series returned per ecb_series call (1-20, default 5)."
+tags:
+  - europe
+  - macro
+  - eurostat
+  - ecb
+  - statistics
+  - research

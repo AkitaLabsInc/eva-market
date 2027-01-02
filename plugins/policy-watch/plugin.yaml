@@ -1,0 +1,47 @@
+name: policy-watch
+label: Policy Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/policy-watch
+manifest_version: 2
+description: >
+  Policy Watch for Eva: search US federal rules and notices from the Federal Register
+  (GET https://www.federalregister.gov/api/v1/documents.json?conditions[term]=&per_page=),
+  US bills from Congress.gov (GET https://api.congress.gov/v3/bill, free API key required
+  in the congress_api_key setting and sent as X-Api-Key; the API has no keyword search, so
+  the latest 250 bills are fetched and filtered by title locally), and UK guidance, news
+  and consultations from GOV.UK (GET https://www.gov.uk/api/search.json?q=). Tools
+  (toolset policy): policy_status, policy_search; CLI: `eva policy status|search`. Fixed
+  HTTPS hosts only with stdlib urllib, timeouts, a plugin User-Agent and urlencode-built
+  query strings (no URL from tool arguments); limits clamped to 1-100 per source; source
+  failures are reported per source and a missing Congress.gov key returns a ToolError when
+  no other source can answer. Federal Register and GOV.UK need no key. No local storage,
+  no telemetry, no subprocesses, no background work. Results are as published by each
+  source and are informational, not legal advice.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - policy_search
+  - policy_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  congress_api_key:
+    type: str
+    default: ""
+    label: "Congress.gov API key (required for congress source)"
+    description: "Free API key from api.congress.gov, required only for the congress source (Federal Register and GOV.UK work without it). Sent as the X-Api-Key header, never placed in URLs, and never echoed in errors or status. If unset, congress is skipped with a missing_api_key error when other sources are selected, and policy_search returns a missing_api_key ToolError when congress is the only source."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for each source (1-120, default 15)."
+tags:
+  - policy
+  - regulation
+  - federal-register
+  - congress
+  - govuk
+  - legislation
+  - commands

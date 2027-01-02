@@ -1,0 +1,89 @@
+name: hazard-watch
+label: Hazard Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/hazard-watch
+manifest_version: 2
+description: >
+  Hazard Watch for Eva: keyless public hazard feeds in one normalized shape. Four
+  tools (toolset hazard-watch: hazard_status, hazard_alerts, hazard_flood,
+  hazard_quakes) plus `eva hazard status|alerts|flood|quakes`. Sources: US National
+  Weather Service active alerts by point (https://api.weather.gov/alerts/active?point=lat,lon,
+  GeoJSON -> normalized alert), UK Environment Agency flood warnings
+  (https://environment.data.gov.uk/flood-monitoring/id/floods?lat=&long=&dist=),
+  USGS earthquakes (https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson...),
+  and Environment and Climate Change Canada GeoMet OGC API weather alerts and
+  hydrometric monitoring stations (https://api.weather.gc.ca/collections/{collection}/items
+  by bbox; collection names weather-alerts and hydrometric-stations verified and
+  configurable). Every item is normalized to {source, id, title, severity, area,
+  expires, url, coords?} and deduplicated; severity is canonicalized to extreme,
+  severe, moderate, minor or unknown (ECCC and earthquake severity are derived and
+  labelled as such). Disclosure: explicit tool calls send only the requested
+  coordinates (and quake radius/window) over HTTPS GET to api.weather.gov,
+  environment.data.gov.uk, earthquake.usgs.gov and api.weather.gc.ca; no API key,
+  account, cookie or credential is used or stored, no other hosts are contacted, and
+  no personal data is sent. No files, cache, database, telemetry, subprocesses,
+  polling or background work; responses are fetched live on each call. Public feeds
+  may lag, omit updates or be unavailable; this is informational, not official
+  advice, and must not be the sole source for life-safety decisions — follow local
+  emergency officials and official alerts.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - hazard_alerts
+  - hazard_flood
+  - hazard_quakes
+  - hazard_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for hazard feed requests (1-120, default 15)."
+  max_results:
+    type: int
+    default: 50
+    label: "Maximum results"
+    description: "Maximum normalized items returned per tool call after dedupe/sort (1-500, default 50)."
+  enabled_countries:
+    type: str
+    default: "us,ca"
+    label: "Enabled alert countries"
+    description: "Comma list of alert authorities queried when hazard_alerts country is all/omitted: us, ca (default both)."
+  enabled_flood_sources:
+    type: str
+    default: "uk,ca"
+    label: "Enabled flood sources"
+    description: "Comma list of flood feeds queried when hazard_flood country is all/omitted: uk (EA flood warnings), ca (ECCC hydrometric stations). Default both."
+  ca_alert_collection:
+    type: str
+    default: "weather-alerts"
+    label: "ECCC alert collection"
+    description: "GeoMet OGC API collection id for Canadian weather alerts (verified default: weather-alerts)."
+  ca_hydrometric_collection:
+    type: str
+    default: "hydrometric-stations"
+    label: "ECCC hydrometric collection"
+    description: "GeoMet OGC API collection id for Canadian hydrometric stations (verified default: hydrometric-stations)."
+  ca_bbox_delta_degrees:
+    type: float
+    default: 0.25
+    label: "ECCC search half-width (degrees)"
+    description: "Half-width of the bounding box built around the query point for ECCC GeoMet collections (0.01-5.0, default 0.25)."
+  ea_flood_radius_km:
+    type: int
+    default: 25
+    label: "UK EA flood radius (km)"
+    description: "Radius passed as dist= to the Environment Agency flood API (1-200, default 25)."
+tags:
+  - hazard
+  - alerts
+  - weather
+  - floods
+  - earthquakes
+  - emergency
+  - research
+  - keyless

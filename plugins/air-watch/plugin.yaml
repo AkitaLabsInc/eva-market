@@ -1,0 +1,72 @@
+name: air-watch
+label: Air Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/air-watch
+manifest_version: 2
+description: >
+  Air Watch for Eva: current air quality and 2-day hourly forecast from keyless
+  Open-Meteo plus optional US EPA AirNow and PurpleAir observations. Three tools
+  (toolset air-watch: air_status, air_current, air_forecast) and `eva air
+  status|current|forecast`. Open-Meteo Air Quality API
+  (https://air-quality-api.open-meteo.com/v1/air-quality?latitude=&longitude=&current=pm2_5,pm10,us_aqi,carbon_monoxide,nitrogen_dioxide,ozone&hourly=pm2_5,us_aqi&forecast_days=2)
+  needs no key and always works. AirNow observations
+  (https://www.airnowapi.org/aq/observation/latLong/current/?format=application/json&latitude=&longitude=&distance=25&API_KEY=)
+  use the optional `airnow_api_key` setting; PurpleAir nearby sensors
+  (https://api.purpleair.com/v1/sensors?fields=name,pm2.5_10minute,latitude,longitude&nwlng=&nwlat=&selng=&selat=)
+  use the optional `purpleair_api_key` setting sent as the X-API-Key header. Missing
+  optional keys degrade gracefully: Open-Meteo still returns and skipped sources are
+  reported; a ToolError is returned only when a requested source cannot succeed (for
+  example explicitly requesting AirNow without a key). API keys are read from plugin
+  settings, sent only to their own service and never echoed in results or errors.
+  Disclosure: explicit tool calls send only the requested coordinates and air-quality
+  parameters over HTTPS GET to air-quality-api.open-meteo.com and, when configured
+  or requested, www.airnowapi.org or api.purpleair.com; no other hosts are contacted,
+  no telemetry, no files, no cache, no subprocesses and no background work. AirNow
+  values are grouped per reporting area/observation hour (us_aqi = max across reported
+  parameters); PurpleAir values are raw sensor PM2.5 (µg/m³), not regulatory AQI;
+  Open-Meteo AQI categories are derived from the published numeric US AQI. Feeds are
+  informational only, may lag or be unavailable, and are not medical or emergency advice.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - air_current
+  - air_forecast
+  - air_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  airnow_api_key:
+    type: str
+    default: ""
+    label: "AirNow API key"
+    description: "Optional US EPA AirNow API key for observation queries (request one at https://docs.airnowapi.org/). Leave blank to skip AirNow."
+  purpleair_api_key:
+    type: str
+    default: ""
+    label: "PurpleAir API key"
+    description: "Optional PurpleAir API key for nearby sensor queries (sent as the X-API-Key header). Leave blank to skip PurpleAir."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for air quality requests (1-120, default 15)."
+  purpleair_radius_km:
+    type: float
+    default: 10.0
+    label: "PurpleAir radius (km)"
+    description: "Default PurpleAir bounding-box search radius in kilometres (1-100, default 10)."
+  max_results:
+    type: int
+    default: 50
+    label: "Maximum results"
+    description: "Maximum observations (PurpleAir sensors) or forecast hours returned (1-200, default 50)."
+tags:
+  - air-quality
+  - aqi
+  - pm2-5
+  - open-meteo
+  - airnow
+  - purpleair
+  - research

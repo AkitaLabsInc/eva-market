@@ -1,0 +1,70 @@
+name: grid-pulse
+label: Grid Pulse
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/grid-pulse
+manifest_version: 2
+description: >
+  Grid Pulse for Eva: electricity grid carbon intensity, generation mix, day-ahead
+  price and US regional hourly series. Five tools (toolset grid-pulse: grid_status,
+  grid_intensity, grid_mix, grid_price, grid_us_region) and `eva grid
+  status|intensity|mix|price|us-region`. Electricity Maps API v5
+  (https://api.electricitymaps.com/v5/carbon-intensity/actuals/latest?zone=,
+  /v5/electricity-mix/actuals/latest?zone=,
+  /v5/day-ahead-price/actuals/latest?zone=; auth header `auth-token` from the
+  `electricitymaps_auth_token` setting) was verified as the current documented API in
+  January 2027; the older v4/v3 endpoints (e.g. api.electricitymap.org/v3/... with
+  carbon-intensity/latest, power-breakdown/latest, price) are marked deprecated by
+  Electricity Maps and are not used. EIA API v2
+  (https://api.eia.gov/v2/electricity/rto/region-data/data/ with api_key, frequency,
+  data[0]=value, facets[respondent][], facets[type][] D/DF/NG/TI, sort and length;
+  `eia_api_key` setting) was verified for hourly balancing-authority demand, forecast,
+  net generation and interchange (default region US48, unit MWh). IESO public data is
+  not implemented because no clean keyless JSON API was verified and scraping is
+  avoided. Disclosure: explicit tool calls send only the requested zone or region code
+  and metric over HTTPS GET to api.electricitymaps.com or api.eia.gov; no other hosts
+  are contacted, no telemetry, no files, no cache, no subprocesses and no background
+  work. Tokens/keys are read from plugin settings, sent only to their own provider and
+  never echoed in results or errors; missing tokens return a clear ToolError. Results
+  normalize units (gCO2eq/kWh, MW, EUR/MWh, MWh). Grid data is informational; system
+  operators remain authoritative for operational decisions.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - grid_intensity
+  - grid_mix
+  - grid_price
+  - grid_status
+  - grid_us_region
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  electricitymaps_auth_token:
+    type: str
+    default: ""
+    label: "Electricity Maps auth token"
+    description: "Electricity Maps API token sent in the auth-token header (https://portal.electricitymaps.com/). Required for grid_intensity, grid_mix and grid_price."
+  eia_api_key:
+    type: str
+    default: ""
+    label: "EIA API key"
+    description: "EIA Open Data API v2 key (free registration at https://www.eia.gov/opendata/register.php). Required for grid_us_region."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for grid provider requests (1-120, default 15)."
+  max_results:
+    type: int
+    default: 24
+    label: "Default EIA rows"
+    description: "Default number of latest hourly EIA observations grid_us_region returns when limit is omitted (1-168, default 24)."
+tags:
+  - electricity
+  - grid
+  - carbon-intensity
+  - energy
+  - eia
+  - electricity-maps
+  - research
