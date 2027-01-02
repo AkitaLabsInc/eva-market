@@ -56,6 +56,32 @@ class HazardQuakesParams(ToolParams):
     )
 
 
+class HazardGlobalParams(ToolParams):
+    type: Literal["EQ", "TC", "FL", "VO", "WF", "DR", "all"] = Field(
+        default="all",
+        description=(
+            "GDACS event type: EQ (earthquake), TC (tropical cyclone), FL (flood), "
+            "VO (volcano), WF (wildfire), DR (drought) or all (default all)."
+        ),
+    )
+    min_alert: Literal["Green", "Orange", "Red"] = Field(
+        default="Orange",
+        description="Minimum GDACS alert level: Green, Orange or Red (default Orange).",
+    )
+    limit: int = Field(
+        default=25,
+        ge=1,
+        le=25,
+        description="Maximum global alerts to return (1-25, default 25).",
+    )
+    days: int = Field(
+        default=7,
+        ge=1,
+        le=30,
+        description="Look-back window in days (1-30, default 7).",
+    )
+
+
 def _store(services: Services) -> HazardStore:
     return HazardStore(services)
 
@@ -108,5 +134,22 @@ def quakes(services: Services, args: HazardQuakesParams) -> object:
     except Exception as exc:  # noqa: BLE001 - tool boundary
         return ToolError(
             f"Hazard earthquake lookup failed ({type(exc).__name__}).",
+            {"reason": "error"},
+        )
+
+
+def global_alerts(services: Services, args: HazardGlobalParams) -> object:
+    try:
+        return _store(services).global_alerts(
+            type=args.type,
+            min_alert=args.min_alert,
+            limit=args.limit,
+            days=args.days,
+        )
+    except HazardError as exc:
+        return _error(exc)
+    except Exception as exc:  # noqa: BLE001 - tool boundary
+        return ToolError(
+            f"Hazard global alert lookup failed ({type(exc).__name__}).",
             {"reason": "error"},
         )

@@ -1,0 +1,55 @@
+name: water-quality-desk
+label: Water Quality Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/water-quality-desk
+manifest_version: 2
+description: >
+  EPA/USGS Water Quality Portal (WQP) surface-water board for Eva. Four tools (toolset
+  water-quality-desk: water_quality_status, wq_search, wq_stations, wq_results) plus
+  `eva water-quality status|search|stations|results`. Source live-checked 2027-01-02 at
+  https://www.waterqualitydata.us: WQP retired JSON downloads (mimeType=json returns
+  HTTP 406 on Station and Result), so stations are queried with
+  /data/Station/search?bBox=west,south,east,north&mimeType=geojson&zip=no (GeoJSON
+  FeatureCollection, coordinates [lon, lat], properties include MonitoringLocationIdentifier,
+  MonitoringLocationName, OrganizationIdentifier, ProviderName, CountyName, StateName,
+  siteUrl, resultCount, activityCount) and results with
+  /data/Result/search?siteid=...&characteristicName=...&mimeType=csv&zip=no&sorted=no
+  (63-column CSV; ActivityStartDate is YYYY-MM-DD although date query filters
+  startDateLo/startDateHi are MM-DD-YYYY). Radius searches convert lat/lon/radius_m
+  (<=25000 m) to a bBox and then filter stations by Haversine distance; limits are <=25
+  and timeouts default to 45 s with an 8 MiB body cap. Coverage is the United States
+  (EPA, USGS and 400+ contributing agencies). Caveats: WQP aggregates unscreened
+  volunteer/agency data, sampling dates vary widely, values/units are as reported, and
+  it is not a drinking-water compliance tool — official advisories always prevail.
+  Legacy WQP serves WQX 2.2 profiles and omits USGS data added after 2024-03-11 (WQX 3.0
+  beta is link-only at waterqualitydata.us/beta). USGS OGC API waterdata collections
+  were checked and contain no discrete water-quality chemistry results. Disclosure:
+  read-only HTTPS GET requests with a timeout only to www.waterqualitydata.us; no API
+  keys, credentials, files, cache, database, telemetry or subprocesses. Tool arguments
+  never contain URLs.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - water_quality_status
+  - wq_results
+  - wq_search
+  - wq_stations
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 45
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for WQP calls (5-120, default 45; WQP can be slow)."
+tags:
+  - water
+  - water-quality
+  - wqp
+  - epa
+  - usgs
+  - environment
+  - research
+  - keyless

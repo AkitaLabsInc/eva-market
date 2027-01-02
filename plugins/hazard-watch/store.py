@@ -8,6 +8,9 @@ Every source is a fixed public HTTPS JSON endpoint queried with ``urlencode``:
 - Environment and Climate Change Canada GeoMet OGC API weather alerts
   (collection ``weather-alerts`` verified) and hydrometric monitoring stations
   (collection ``hydrometric-stations`` verified)
+- GDACS global disaster alerts (EU JRC / UN OCHA) via the SEARCH event list:
+  ``geteventlist/SEARCH`` (GeoJSON FeatureCollection; filters fromDate/toDate,
+  eventlist and alertlevel verified live 2027-01-02)
 
 The store accepts an injected ``fetcher(url, headers)`` returning decoded JSON so tests
 never touch the network. Production uses stdlib ``urllib`` with a timeout and a
@@ -31,6 +34,12 @@ NWS_BASE = "https://api.weather.gov/alerts/active"
 EA_FLOOD_BASE = "https://environment.data.gov.uk/flood-monitoring/id/floods"
 USGS_QUAKE_BASE = "https://earthquake.usgs.gov/fdsnws/event/1/query"
 GEOMET_API = "https://api.weather.gc.ca"
+GDACS_SEARCH_BASE = (
+    "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH"
+)
+GDACS_EVENT_TYPES = ("EQ", "TC", "FL", "VO", "WF", "DR")
+GDACS_ALERT_LEVELS = ("Green", "Orange", "Red")
+GDACS_SEVERITY = {"Red": "extreme", "Orange": "severe", "Green": "moderate"}
 
 DEFAULTS: dict[str, Any] = {
     "request_timeout_seconds": 15,
@@ -129,6 +138,16 @@ def _bbox_delta(lat: float, lon: float, delta: float) -> str:
     min_lon = max(-180.0, lon - delta)
     max_lon = min(180.0, lon + delta)
     return f"{min_lon:.4f},{min_lat:.4f},{max_lon:.4f},{max_lat:.4f}"
+
+
+def _http_url(value: Any) -> str | None:
+    text = _clean(value)
+    if not text:
+        return None
+    parsed = urllib.parse.urlsplit(text)
+    if parsed.scheme.lower() in ("http", "https") and parsed.netloc:
+        return text
+    return None
 
 
 def _point_from_geometry(geometry: Any) -> dict[str, float] | None:
@@ -768,11 +787,161 @@ class HazardStore:
             ),
         }
 
+    def global_alerts(
+        self,
+        *,
+        type: str | None = "all",
+        min_alert: str | None = "Orange",
+        limit: int = 25,
+        days: int = 7,
+    ) -> dict[str, Any]:
+        raw_type = _clean(type)
+        if raw_type is None or raw_type.lower() in ("all", "*"):
+            types = list(GDACS_EVENT_TYPES)
+        else:
+            code = raw_type.upper()
+            if code not in GDACS_EVENT_TYPES:
+                raise HazardError(
+                    f"unsupported GDACS event type '{raw_type}' (use all or "
+                    + ", ".join(GDACS_EVENT_TYPES)
+                    + ")",
+                    reason="invalid_arguments",
+                )
+            types = [code]
+        raw_alert = _clean(min_alert) or "Orange"
+        level = raw_alert.capitalize()
+        if level not in GDACS_ALERT_LEVELS:
+            raise HazardError(
+                f"unsupported min_alert '{raw_alert}' (use Green, Orange or Red)",
+                reason="invalid_arguments",
+            )
+        levels = list(GDACS_ALERT_LEVELS[GDACS_ALERT_LEVELS.index(level):])
+        try:
+            days_value = max(1, min(int(days), 30))
+        except (TypeError, ValueError):
+            days_value = 7
+        try:
+            limit_value = max(1, min(int(limit), 25))
+        except (TypeError, ValueError):
+            limit_value = 25
+        now = datetime.fromtimestamp(self._clock(), tz=UTC)
+        to_date = now.date().isoformat()
+        from_date = (now - timedelta(days=days_value)).date().isoformat()
+        query = urllib.parse.urlencode(
+            [
+                ("fromDate", from_date),
+                ("toDate", to_date),
+                ("alertlevel", ";".join(levels)),
+                ("eventlist", ",".join(types)),
+                ("limit", str(limit_value)),
+            ]
+        )
+        url = f"{GDACS_SEARCH_BASE}?{query}"
+        payload = self._fetch_json("gdacs", url)
+        if not isinstance(payload, dict):
+            raise HazardError(
+                "gdacs: unexpected response format", reason="bad_upstream_response"
+            )
+        error = payload.get("error")
+        if error:
+            detail = error.get("message") if isinstance(error, dict) else error
+            raise HazardError(
+                f"gdacs: {_clean(detail) or 'upstream error'}", reason="upstream"
+            )
+        features = payload.get("features")
+        if not isinstance(features, list):
+            raise HazardError(
+                "gdacs: unexpected response format", reason="bad_upstream_response"
+            )
+        min_rank = GDACS_ALERT_LEVELS.index(level)
+        items: list[dict[str, Any]] = []
+        for raw in features:
+            if not isinstance(raw, dict):
+                continue
+            props = raw.get("properties") if isinstance(raw.get("properties"), dict) else {}
+            event_type = (_clean(props.get("eventtype")) or "").upper()
+            event_id = _clean(props.get("eventid"))
+            if not event_id:
+                continue
+            if len(types) != len(GDACS_EVENT_TYPES) and event_type not in types:
+                continue
+            alert_text = (
+                _clean(props.get("alertlevel"))
+                or _clean(props.get("episodealertlevel"))
+                or ""
+            )
+            alert_level = alert_text.capitalize()
+            if alert_level not in GDACS_SEVERITY:
+                continue
+            if GDACS_ALERT_LEVELS.index(alert_level) < min_rank:
+                continue
+            episode_id = _clean(props.get("episodeid"))
+            fid = f"{event_type}-{event_id}" if event_type else str(event_id)
+            if episode_id:
+                fid = f"{fid}-{episode_id}"
+            title = (
+                _clean(props.get("name"))
+                or _clean(props.get("eventname"))
+                or _clean(props.get("description"))
+                or _clean(props.get("htmldescription"))
+                or (f"{event_type} event" if event_type else "GDACS event")
+            )
+            urls = props.get("url") if isinstance(props.get("url"), dict) else {}
+            web = _http_url(urls.get("report")) or _http_url(urls.get("details"))
+            if not web and event_type:
+                report: list[tuple[str, str]] = [
+                    ("eventid", str(event_id)),
+                    ("eventtype", event_type),
+                ]
+                if episode_id:
+                    report.append(("episodeid", str(episode_id)))
+                web = "https://www.gdacs.org/report.aspx?" + urllib.parse.urlencode(report)
+            item: dict[str, Any] = {
+                "source": "GDACS",
+                "id": fid,
+                "title": title,
+                "severity": GDACS_SEVERITY[alert_level],
+                "area": _clean(props.get("country")),
+                "expires": _clean(props.get("todate")),
+                "url": web,
+            }
+            coords = _point_from_geometry(raw.get("geometry"))
+            if coords:
+                item["coords"] = coords
+            items.append(item)
+        normalized = dedupe_and_sort(items, limit_value)
+        return {
+            "ok": True,
+            "fetched_at": iso_utc(self._clock()),
+            "count": len(normalized),
+            "alerts": normalized,
+            "sources": ["gdacs"],
+            "errors": [],
+            "query": {
+                "type": "all" if len(types) > 1 else types[0],
+                "min_alert": level,
+                "alert_levels": levels,
+                "limit": limit_value,
+                "days": days_value,
+                "from_date": from_date,
+                "to_date": to_date,
+            },
+            "note": (
+                "GDACS global disaster alerts (EU JRC / UN OCHA) filtered by date "
+                "window, event type and alert level. Severity maps GDACS alert levels "
+                "Red=extreme, Orange=severe, Green=moderate. GDACS levels are "
+                "model-derived global estimates; official local warnings and evacuation "
+                "orders prevail. Upstream returned "
+                f"{len(features)} feature(s); results capped locally to {len(normalized)} "
+                f"(limit {limit_value}; GDACS may ignore the limit parameter)."
+            ),
+        }
+
     def status(self) -> dict[str, Any]:
         return {
             "ok": True,
             "plugin": "hazard-watch",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "sources": {
                 "nws": {
                     "requires_key": False,
@@ -804,6 +973,11 @@ class HazardStore:
                     ),
                     "endpoint": f"{GEOMET_API}/collections",
                 },
+                "gdacs": {
+                    "requires_key": False,
+                    "coverage": "Global disaster alerts (earthquakes, cyclones, floods, volcanoes, wildfires, droughts)",
+                    "endpoint": GDACS_SEARCH_BASE,
+                },
             },
             "settings": {
                 "request_timeout_seconds": self._int_setting(
@@ -832,6 +1006,8 @@ class HazardStore:
                 "ECCC GeoMet collection names verified: weather-alerts and "
                 "hydrometric-stations. Collection names are configurable.",
                 "ECCC severity and earthquake severity are derived, not publisher ratings.",
+                "GDACS severity maps alert level (Red=extreme, Orange=severe, Green=moderate); "
+                "GDACS levels are model-derived estimates, not official local warnings.",
                 "Public feeds may lag or be unavailable; never use as the sole source for "
                 "life-safety decisions — follow local emergency officials.",
             ],

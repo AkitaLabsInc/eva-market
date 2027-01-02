@@ -5,7 +5,12 @@ from hermes_sdk import Plugin, ToolCall
 
 from . import cli as _cli
 from . import tools as _tools
-from .tools import HazardAlertsParams, HazardFloodParams, HazardQuakesParams
+from .tools import (
+    HazardAlertsParams,
+    HazardFloodParams,
+    HazardGlobalParams,
+    HazardQuakesParams,
+)
 
 plugin = Plugin()
 TOOLSET = "hazard-watch"
@@ -94,6 +99,30 @@ def hazard_quakes(ctx: ToolCall, args: HazardQuakesParams) -> object:
     return _tools.quakes(ctx.services, args)
 
 
+@plugin.tool(
+    toolset=TOOLSET,
+    emoji="🌍",
+    summary="Global disaster alerts from GDACS",
+)
+def hazard_global(ctx: ToolCall, args: HazardGlobalParams) -> object:
+    """Global GDACS disaster alerts filtered by type, alert level and date window.
+
+    Queries the GDACS SEARCH event list (GeoJSON FeatureCollection) for events in
+    the last `days` days (1-30, default 7). `type` selects EQ (earthquake), TC
+    (tropical cyclone), FL (flood), VO (volcano), WF (wildfire), DR (drought) or
+    all (default). `min_alert` is Green, Orange or Red (default Orange) and
+    includes that level and worse. `limit` caps results (1-25, default 25) and is
+    enforced locally because GDACS may ignore the limit parameter.
+
+    Returns {ok, fetched_at, count, alerts, sources, errors, query, note}. Each
+    alert is normalized to {source: 'GDACS', id, title, severity (Red=extreme,
+    Orange=severe, Green=moderate), area, expires (GDACS todate), url, coords?}
+    deduplicated by (source, id) and ordered worst severity first. GDACS levels
+    are model-derived global estimates; follow local emergency officials.
+    """
+    return _tools.global_alerts(ctx.services, args)
+
+
 _cli.register(plugin)
 
 
@@ -101,9 +130,11 @@ __all__ = [
     "TOOLSET",
     "HazardAlertsParams",
     "HazardFloodParams",
+    "HazardGlobalParams",
     "HazardQuakesParams",
     "hazard_alerts",
     "hazard_flood",
+    "hazard_global",
     "hazard_quakes",
     "hazard_status",
     "plugin",

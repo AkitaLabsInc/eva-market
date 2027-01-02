@@ -1,4 +1,4 @@
-"""CLI for ``eva hazard status|alerts|flood|quakes``."""
+"""CLI for ``eva hazard status|alerts|flood|quakes|global``."""
 from __future__ import annotations
 
 import json
@@ -14,11 +14,15 @@ ROOT_HELP = (
     "       eva hazard flood --lat LAT --lon LON [--country uk|ca|all] [--json]\n"
     "       eva hazard quakes --lat LAT --lon LON [--radius-km N] [--min-magnitude M]\n"
     "                         [--days N] [--json]\n"
+    "       eva hazard global [--type EQ|TC|FL|VO|WF|DR|all]\n"
+    "                         [--min-alert Green|Orange|Red] [--limit N] [--days N]\n"
+    "                         [--json]\n"
     "\n"
     "  status   Configured hazard feeds and settings\n"
     "  alerts   NWS (US) and ECCC GeoMet (Canada) active alerts for a point\n"
     "  flood    UK EA flood warnings and ECCC hydrometric stations near a point\n"
     "  quakes   USGS earthquakes near a point\n"
+    "  global   GDACS global disaster alerts (earthquakes, cyclones, floods, etc.)\n"
     "\n"
     "Public feeds are informational, not official safety advice.\n"
 )
@@ -62,7 +66,7 @@ def _require_latlon(args: Mapping[str, Any]) -> tuple[float, float] | None:
 
 
 def register(plugin) -> None:
-    @plugin.cli_command("hazard", "Public hazard alerts, floods and earthquakes")
+    @plugin.cli_command("hazard", "Public hazard alerts, floods, earthquakes and global disasters")
     def hazard_root(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         return CliResult(ROOT_HELP, 0)
 
@@ -189,3 +193,46 @@ def register(plugin) -> None:
         if args.get("json"):
             return CliResult(_json(result))
         return CliResult(_format_items(result, "quakes", "Earthquakes"))
+
+    @plugin.cli_command(
+        "hazard global",
+        "Global disaster alerts from GDACS",
+        arguments=(
+            CliArgument(
+                "--type",
+                "Event type: EQ, TC, FL, VO, WF, DR or all",
+                choices=("EQ", "TC", "FL", "VO", "WF", "DR", "all"),
+                default="all",
+            ),
+            CliArgument(
+                "--min-alert",
+                "Minimum alert level: Green, Orange or Red",
+                choices=("Green", "Orange", "Red"),
+                default="Orange",
+            ),
+            CliArgument(
+                "--limit", "Maximum results (1-25)", kind=int, default=25
+            ),
+            CliArgument(
+                "--days", "Look-back window in days (1-30)", kind=int, default=7
+            ),
+            CliArgument("--json", "Machine-readable output", flag=True),
+        ),
+    )
+    def hazard_global_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+        try:
+            result = HazardStore(ctx.services).global_alerts(
+                type=args.get("type") or "all",
+                min_alert=args.get("min_alert") or "Orange",
+                limit=int(args.get("limit") if args.get("limit") is not None else 25),
+                days=int(args.get("days") if args.get("days") is not None else 7),
+            )
+        except HazardError as exc:
+            return _fail(exc)
+        except Exception as exc:  # noqa: BLE001 - CLI boundary
+            return CliResult(
+                f"Error: hazard global alert lookup failed ({type(exc).__name__}).", 1
+            )
+        if args.get("json"):
+            return CliResult(_json(result))
+        return CliResult(_format_items(result, "alerts", "Global disaster alerts"))

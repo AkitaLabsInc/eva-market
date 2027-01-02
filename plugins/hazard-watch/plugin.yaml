@@ -1,38 +1,44 @@
 name: hazard-watch
 label: Hazard Watch
 kind: standalone
-version: 0.1.0
+version: 0.2.0
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/hazard-watch
 manifest_version: 2
 description: >
-  Hazard Watch for Eva: keyless public hazard feeds in one normalized shape. Four
+  Hazard Watch for Eva: keyless public hazard feeds in one normalized shape. Five
   tools (toolset hazard-watch: hazard_status, hazard_alerts, hazard_flood,
-  hazard_quakes) plus `eva hazard status|alerts|flood|quakes`. Sources: US National
+  hazard_quakes, hazard_global) plus `eva hazard status|alerts|flood|quakes|global`.
+  Sources: US National
   Weather Service active alerts by point (https://api.weather.gov/alerts/active?point=lat,lon,
   GeoJSON -> normalized alert), UK Environment Agency flood warnings
   (https://environment.data.gov.uk/flood-monitoring/id/floods?lat=&long=&dist=),
   USGS earthquakes (https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson...),
-  and Environment and Climate Change Canada GeoMet OGC API weather alerts and
+  Environment and Climate Change Canada GeoMet OGC API weather alerts and
   hydrometric monitoring stations (https://api.weather.gc.ca/collections/{collection}/items
   by bbox; collection names weather-alerts and hydrometric-stations verified and
-  configurable). Every item is normalized to {source, id, title, severity, area,
-  expires, url, coords?} and deduplicated; severity is canonicalized to extreme,
-  severe, moderate, minor or unknown (ECCC and earthquake severity are derived and
-  labelled as such). Disclosure: explicit tool calls send only the requested
-  coordinates (and quake radius/window) over HTTPS GET to api.weather.gov,
-  environment.data.gov.uk, earthquake.usgs.gov and api.weather.gc.ca; no API key,
-  account, cookie or credential is used or stored, no other hosts are contacted, and
-  no personal data is sent. No files, cache, database, telemetry, subprocesses,
-  polling or background work; responses are fetched live on each call. Public feeds
-  may lag, omit updates or be unavailable; this is informational, not official
-  advice, and must not be the sole source for life-safety decisions — follow local
-  emergency officials and official alerts.
+  configurable), and GDACS global disaster alerts (EU JRC / UN OCHA;
+  https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH with fromDate/toDate,
+  eventlist EQ|TC|FL|VO|WF|DR and alertlevel Green|Orange|Red; verified 2027-01-02,
+  limit enforced locally because GDACS may ignore it). Every item is normalized to
+  {source, id, title, severity, area, expires, url, coords?} and deduplicated; severity
+  is canonicalized to extreme, severe, moderate, minor or unknown (ECCC, earthquake and
+  GDACS severity are derived/mapped and labelled as such; GDACS maps Red=extreme,
+  Orange=severe, Green=moderate). Disclosure: explicit tool calls send only the requested
+  coordinates (and quake radius/window or GDACS type/alert/window/limit) over HTTPS GET
+  to api.weather.gov, environment.data.gov.uk, earthquake.usgs.gov, api.weather.gc.ca
+  and www.gdacs.org; no API key, account, cookie or credential is used or stored, no
+  other hosts are contacted, and no personal data is sent. No files, cache, database,
+  telemetry, subprocesses, polling or background work; responses are fetched live on
+  each call. Public feeds may lag, omit updates or be unavailable; this is informational,
+  not official advice, and must not be the sole source for life-safety decisions —
+  follow local emergency officials and official alerts.
 requires_hermes: ">=1.1.0"
 provides_tools:
   - hazard_alerts
   - hazard_flood
+  - hazard_global
   - hazard_quakes
   - hazard_status
 provides_hooks: []
@@ -84,6 +90,8 @@ tags:
   - weather
   - floods
   - earthquakes
+  - disasters
+  - global
   - emergency
   - research
   - keyless

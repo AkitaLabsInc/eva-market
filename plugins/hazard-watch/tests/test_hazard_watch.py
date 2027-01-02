@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import urllib.parse
 from datetime import UTC, datetime, timedelta
 
@@ -193,6 +194,109 @@ QUAKES = {
     ],
 }
 
+GDACS_PAYLOAD = {
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [120.5, 15.25]},
+            "properties": {
+                "eventtype": "TC",
+                "eventid": 999001,
+                "episodeid": 4,
+                "name": "Tropical Cyclone Red",
+                "alertlevel": "Red",
+                "country": "Philippines",
+                "fromdate": "2026-12-30T00:00:00",
+                "todate": "2027-01-01T00:00:00",
+                "severitydata": {"severity": 120.0, "severitytext": "Wind 120 km/h"},
+                "url": {"report": "javascript:alert(1)"},
+            },
+        },
+        {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [105.6369, 29.0843]},
+            "properties": {
+                "eventtype": "EQ",
+                "eventid": 1584449,
+                "episodeid": 1754545,
+                "name": "Earthquake in China",
+                "alertlevel": "Orange",
+                "country": "China",
+                "fromdate": "2026-12-26T08:58:07",
+                "todate": "2026-12-26T08:58:07",
+                "severitydata": {"severity": 5.1, "severitytext": "Magnitude 5.1M, Depth:10km"},
+                "url": {
+                    "report": "https://www.gdacs.org/report.aspx?eventid=1584449&episodeid=1754545&eventtype=EQ",
+                    "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1584449",
+                },
+            },
+        },
+        {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [1.0, 2.0]},
+            "properties": {
+                "eventtype": "EQ",
+                "eventid": 1584449,
+                "episodeid": 1754545,
+                "name": "Duplicate episode",
+                "alertlevel": "Orange",
+            },
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "eventtype": "FL",
+                "eventid": 5552,
+                "episodeid": 2,
+                "name": "Flood with no geometry",
+                "episodealertlevel": "Orange",
+                "country": None,
+                "fromdate": "2026-12-20T00:00:00",
+                "todate": "2026-12-22T00:00:00",
+            },
+        },
+        {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [-70.5, -30.25]},
+            "properties": {
+                "eventtype": "VO",
+                "eventid": 3001,
+                "name": "Volcano in Example",
+                "alertlevel": "Orange",
+                "country": "Exampleland",
+                "todate": "2027-01-05T00:00:00",
+                "url": {"details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=VO&eventid=3001"},
+            },
+        },
+        {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [10.0, 20.0]},
+            "properties": {
+                "eventtype": "FL",
+                "eventid": 555,
+                "episodeid": 1,
+                "name": "Green Flood",
+                "alertlevel": "Green",
+                "country": "Exampleland",
+                "todate": "2026-12-22T00:00:00",
+                "url": {"report": "https://www.gdacs.org/report.aspx?eventid=555&eventtype=FL"},
+            },
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "eventtype": "WF",
+                "eventid": 777,
+                "name": "Unknown alert level",
+                "alertlevel": "Unknown",
+            },
+        },
+        {"type": "Feature", "properties": {"name": "missing eventid"}},
+        "junk",
+    ],
+}
+
 
 def _services(tmp_path, **settings):
     return FakeServices(profile_home=tmp_path, settings=settings).to_services()
@@ -238,7 +342,13 @@ def test_manifest_tools_cli_and_config():
     module = load_package()
     names = sorted(tool.name for tool in module.plugin.tools)
     assert names == sorted(
-        ["hazard_status", "hazard_alerts", "hazard_flood", "hazard_quakes"]
+        [
+            "hazard_status",
+            "hazard_alerts",
+            "hazard_flood",
+            "hazard_quakes",
+            "hazard_global",
+        ]
     )
     text = (ROOT / "plugin.yaml").read_text(encoding="utf-8")
     for name in names:
@@ -247,6 +357,7 @@ def test_manifest_tools_cli_and_config():
     assert "manifest_version: 2" in text
     assert "provides_hooks: []" in text
     assert "provides_middleware: []" in text
+    assert "GDACS" in text
     for key in (
         "request_timeout_seconds",
         "max_results",
@@ -263,7 +374,14 @@ def test_manifest_tools_cli_and_config():
         for item in module.plugin.extensions
         if item.__class__.__name__ == "CliCommand"
     )
-    assert cli_names == ["hazard", "hazard alerts", "hazard flood", "hazard quakes", "hazard status"]
+    assert cli_names == [
+        "hazard",
+        "hazard alerts",
+        "hazard flood",
+        "hazard global",
+        "hazard quakes",
+        "hazard status",
+    ]
 
 
 def test_nws_alerts_normalized_filtered_deduped(tmp_path):
@@ -481,3 +599,237 @@ def test_cli_status_and_error_exit(tmp_path, monkeypatch):
     monkeypatch.setattr(store_mod.HazardStore, "_fetch_json", boom)
     failed = alerts_cmd(ctx, {"lat": 45.0, "lon": -75.0, "country": "us"})
     assert failed.status == 1 and failed.text.startswith("Error:")
+
+
+def test_gdacs_global_query_normalization_dedupe_and_sort(tmp_path):
+    store_mod = submodule("store")
+    fetch, calls = _fetcher({"geteventlist/SEARCH": GDACS_PAYLOAD})
+    services = _services(tmp_path)
+    store = store_mod.HazardStore(services, fetcher=fetch, clock=lambda: NOW)
+    result = store.global_alerts()
+    assert result["ok"] is True
+    assert result["sources"] == ["gdacs"] and result["errors"] == []
+    assert result["count"] == 4 and len(result["alerts"]) == 4
+    assert result["fetched_at"] == "2027-01-15T08:00:00Z"
+    assert result["query"] == {
+        "type": "all",
+        "min_alert": "Orange",
+        "alert_levels": ["Orange", "Red"],
+        "limit": 25,
+        "days": 7,
+        "from_date": "2027-01-08",
+        "to_date": "2027-01-15",
+    }
+    assert [item["severity"] for item in result["alerts"]] == [
+        "extreme",
+        "severe",
+        "severe",
+        "severe",
+    ]
+    red = result["alerts"][0]
+    assert red["source"] == "GDACS"
+    assert red["id"] == "TC-999001-4"
+    assert red["title"] == "Tropical Cyclone Red"
+    assert red["severity"] == "extreme"
+    assert red["area"] == "Philippines"
+    assert red["expires"] == "2027-01-01T00:00:00"
+    assert red["url"].startswith("https://www.gdacs.org/report.aspx?")
+    assert "eventid=999001" in red["url"] and "javascript" not in red["url"]
+    assert red["coords"] == {"lat": 15.25, "lon": 120.5}
+
+    quake = result["alerts"][1]
+    assert quake["id"] == "EQ-1584449-1754545"
+    assert quake["severity"] == "severe"
+    assert quake["area"] == "China"
+    assert quake["expires"] == "2026-12-26T08:58:07"
+    assert quake["url"].startswith("https://www.gdacs.org/report.aspx?eventid=1584449")
+    assert quake["coords"] == {"lat": 29.0843, "lon": 105.6369}
+    assert set(quake) == {
+        "source",
+        "id",
+        "title",
+        "severity",
+        "area",
+        "expires",
+        "url",
+        "coords",
+    }
+
+    flood = result["alerts"][2]
+    assert flood["id"] == "FL-5552-2" and flood["severity"] == "severe"
+    assert flood["title"] == "Flood with no geometry"
+    assert flood["area"] is None and flood["expires"] == "2026-12-22T00:00:00"
+    assert "coords" not in flood
+
+    volcano = result["alerts"][3]
+    assert volcano["id"] == "VO-3001" and volcano["severity"] == "severe"
+    assert volcano["url"].startswith("https://www.gdacs.org/gdacsapi/api/events/geteventdata")
+    assert volcano["coords"] == {"lat": -30.25, "lon": -70.5}
+
+    url, headers = calls[0]
+    parsed = urllib.parse.urlsplit(url)
+    assert parsed.netloc == "www.gdacs.org"
+    assert parsed.path.endswith("/geteventlist/SEARCH")
+    query = urllib.parse.parse_qs(parsed.query)
+    assert query["fromDate"] == ["2027-01-08"]
+    assert query["toDate"] == ["2027-01-15"]
+    assert query["alertlevel"] == ["Orange;Red"]
+    assert query["eventlist"] == ["EQ,TC,FL,VO,WF,DR"]
+    assert query["limit"] == ["25"]
+    assert headers["User-Agent"].startswith("EvaHazardWatch/0.1")
+
+
+def test_gdacs_filters_min_alert_type_days_and_limit(tmp_path):
+    store_mod = submodule("store")
+    fetch, calls = _fetcher({"geteventlist/SEARCH": GDACS_PAYLOAD})
+    store = store_mod.HazardStore(_services(tmp_path), fetcher=fetch, clock=lambda: NOW)
+
+    red_tc = store.global_alerts(type="TC", min_alert="Red", days=3, limit=1)
+    assert red_tc["count"] == 1
+    assert red_tc["alerts"][0]["id"] == "TC-999001-4"
+    assert red_tc["query"]["type"] == "TC"
+    assert red_tc["query"]["alert_levels"] == ["Red"]
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(calls[0][0]).query)
+    assert query["alertlevel"] == ["Red"]
+    assert query["eventlist"] == ["TC"]
+    assert query["fromDate"] == ["2027-01-12"]
+    assert query["toDate"] == ["2027-01-15"]
+    assert query["limit"] == ["1"]
+
+    green_fl = store.global_alerts(min_alert="Green", type="FL")
+    assert [item["id"] for item in green_fl["alerts"]] == ["FL-5552-2", "FL-555-1"]
+    assert [item["severity"] for item in green_fl["alerts"]] == ["severe", "moderate"]
+    green = green_fl["alerts"][1]
+    assert green["title"] == "Green Flood" and green["area"] == "Exampleland"
+    assert green["expires"] == "2026-12-22T00:00:00"
+    assert green["url"] == "https://www.gdacs.org/report.aspx?eventid=555&eventtype=FL"
+    assert green_fl["query"]["alert_levels"] == ["Green", "Orange", "Red"]
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(calls[1][0]).query)
+    assert query["alertlevel"] == ["Green;Orange;Red"]
+    assert query["eventlist"] == ["FL"]
+
+    capped = store.global_alerts(limit=2)
+    assert capped["count"] == 2 and len(capped["alerts"]) == 2
+    assert capped["alerts"][0]["severity"] == "extreme"
+    assert capped["query"]["limit"] == 2
+    clamped = store.global_alerts(limit=99, days=999)
+    assert clamped["query"]["limit"] == 25
+    assert clamped["query"]["days"] == 30
+
+
+def test_gdacs_invalid_arguments_and_upstream_errors(tmp_path):
+    store_mod = submodule("store")
+    services = _services(tmp_path)
+    fetch, _ = _fetcher({"geteventlist/SEARCH": GDACS_PAYLOAD})
+    store = store_mod.HazardStore(services, fetcher=fetch, clock=lambda: NOW)
+
+    with pytest.raises(store_mod.HazardError) as bad_type:
+        store.global_alerts(type="XX")
+    assert bad_type.value.reason == "invalid_arguments"
+    with pytest.raises(store_mod.HazardError) as bad_alert:
+        store.global_alerts(min_alert="Blue")
+    assert bad_alert.value.reason == "invalid_arguments"
+
+    failing, _ = _fetcher({"geteventlist/SEARCH": OSError("offline")})
+    with pytest.raises(store_mod.HazardError) as offline:
+        store_mod.HazardStore(services, fetcher=failing).global_alerts()
+    assert offline.value.reason == "network"
+
+    error_fetch, _ = _fetcher({"geteventlist/SEARCH": {"error": {"message": "maintenance"}}})
+    with pytest.raises(store_mod.HazardError) as upstream:
+        store_mod.HazardStore(services, fetcher=error_fetch).global_alerts()
+    assert upstream.value.reason == "upstream" and "maintenance" in str(upstream.value)
+
+    for payload in ([], {"features": "nope"}, {"type": "FeatureCollection"}):
+        bad_fetch, _ = _fetcher({"geteventlist/SEARCH": payload})
+        with pytest.raises(store_mod.HazardError) as malformed:
+            store_mod.HazardStore(services, fetcher=bad_fetch).global_alerts()
+        assert malformed.value.reason == "bad_upstream_response"
+
+
+def test_global_tool_handler_success_and_toolerror(tmp_path, monkeypatch):
+    store_mod = submodule("store")
+    tools_mod = submodule("tools")
+    services = _services(tmp_path)
+
+    def fake_fetch(self, source, url, headers=None):
+        assert source == "gdacs"
+        return GDACS_PAYLOAD
+
+    monkeypatch.setattr(store_mod.HazardStore, "_fetch_json", fake_fetch)
+    result = tools_mod.global_alerts(
+        services,
+        tools_mod.HazardGlobalParams(type="FL", min_alert="Green", limit=2, days=7),
+    )
+    assert result["ok"] is True and result["count"] == 2
+
+    def boom(self, *args, **kwargs):
+        raise store_mod.HazardError("gdacs: HTTP 503", reason="http")
+
+    monkeypatch.setattr(store_mod.HazardStore, "_fetch_json", boom)
+    failed = tools_mod.global_alerts(services, tools_mod.HazardGlobalParams())
+    assert isinstance(failed, ToolError)
+    assert "HTTP 503" in failed.message
+    assert failed.details["reason"] == "http"
+
+
+def test_cli_global_text_json_and_error_exit(tmp_path, monkeypatch):
+    module = load_package()
+    store_mod = submodule("store")
+    services = _services(tmp_path)
+    ctx = CliContext(plugin_id="hazard-watch", services=services)
+
+    def fake_urlopen(request, timeout=None):
+        return _FakeResponse(GDACS_PAYLOAD)
+
+    monkeypatch.setattr(store_mod.urllib.request, "urlopen", fake_urlopen)
+    global_cmd = _cli_handler(module, "hazard global")
+
+    text = global_cmd(ctx, {})
+    assert text.status == 0
+    assert "Global disaster alerts: 4 item(s)" in text.text
+    assert "GDACS" in text.text and "[extreme]" in text.text
+
+    as_json = global_cmd(
+        ctx,
+        {"type": "TC", "min_alert": "Red", "limit": 5, "days": 3, "json": True},
+    )
+    assert as_json.status == 0
+    payload = json.loads(as_json.text)
+    assert payload["count"] == 1 and payload["alerts"][0]["source"] == "GDACS"
+    assert payload["query"]["type"] == "TC"
+
+    def boom(self, *args, **kwargs):
+        raise store_mod.HazardError("gdacs: HTTP 503", reason="http")
+
+    monkeypatch.setattr(store_mod.HazardStore, "_fetch_json", boom)
+    failed = global_cmd(ctx, {})
+    assert failed.status == 1 and failed.text.startswith("Error:")
+
+
+@pytest.mark.skipif(
+    os.environ.get("HAZARD_WATCH_LIVE") != "1",
+    reason="live smoke test; set HAZARD_WATCH_LIVE=1 to run against GDACS",
+)
+def test_live_gdacs_production_fetch(tmp_path):
+    store_mod = submodule("store")
+    services = _services(tmp_path)
+    store = store_mod.HazardStore(services)
+    result = store.global_alerts(min_alert="Orange", limit=10, days=7)
+    assert result["ok"] is True
+    assert result["sources"] == ["gdacs"]
+    assert result["errors"] == []
+    assert result["count"] == len(result["alerts"]) <= 10
+    for item in result["alerts"]:
+        assert item["source"] == "GDACS"
+        assert set(item) <= {
+            "source",
+            "id",
+            "title",
+            "severity",
+            "area",
+            "expires",
+            "url",
+            "coords",
+        }
+        assert item["severity"] in {"extreme", "severe", "moderate"}

@@ -1,0 +1,53 @@
+name: drought-desk
+label: Drought Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/drought-desk
+manifest_version: 2
+description: >
+  US Drought Monitor (USDM) statistics board for Eva. Four tools (toolset drought-desk:
+  drought_status, drought_state, drought_history, drought_county) plus
+  `eva drought status|state|history|county`. Source live-checked 2027-01-02: the keyless
+  NDMC statistics API at https://usdmdataservices.unl.edu/api (swagger 114 paths) answers
+  JSON to StateStatistics / CountyStatistics GetDroughtSeverityStatisticsByAreaPercent
+  and GetDSCI when Accept: application/json is sent. StateStatistics aoi is the 2-digit
+  state FIPS code (CA abbreviation returns []); CountyStatistics aoi is a 5-digit county
+  FIPS or a 2-letter state abbreviation for all counties in that state; dates are
+  M/D/YYYY; statisticsType=1 is traditional cumulative (d0 = D0 or worse, d1 = D1 or
+  worse, ..., d4 = exceptional) and includes none plus d0-d4; GetDSCI adds the 0-500
+  Drought Severity and Coverage Index. Coverage is the 50 US states, DC and Puerto Rico
+  (AS/GU/MP/VI FIPS returned no rows); maps are weekly Tuesday snapshots released
+  Thursdays (latest at check: 2026-12-29, valid through 2027-01-04) and are not a
+  forecast. CurrentDroughtConditions routes returned HTTP 404 and are not in the swagger;
+  Canada Drought Watch is link-only and timed out from this host on the check date.
+  Statistics are boundary aggregates, not point measurements; official drought
+  declarations and water restrictions prevail. Disclosure: read-only HTTPS GET requests
+  with a timeout only to the fixed host usdmdataservices.unl.edu; no API keys,
+  credentials, files, cache, database, telemetry or subprocesses. Tool arguments never
+  contain URLs.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - drought_county
+  - drought_history
+  - drought_state
+  - drought_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for USDM statistics calls (1-120, default 20)."
+tags:
+  - drought
+  - usdm
+  - agriculture
+  - water
+  - climate
+  - usda
+  - noaa
+  - research
+  - keyless
