@@ -1,0 +1,45 @@
+{
+  "data": [
+    {
+      "code": "C_100",
+      "slug": "general-surgery",
+      "name": "General Surgery Service",
+      "url": "https://hospitalwaits.co.uk/national/general-surgery",
+      "apiUrl": "https://hospitalwaits.co.uk/api/v1/national/general-surgery"
+    },
+    {
+      "code": "C_110",
+      "slug": "trauma-orthopaedics",
+      "name": "Trauma and Orthopaedic Service",
+      "url": "https://hospitalwaits.co.uk/national/trauma-orthopaedics",
+      "apiUrl": "https://hospitalwaits.co.uk/api/v1/national/trauma-orthopaedics"
+    },
+    {
+      "code": "C_120",
+      "slug": "ent",
+      "name": "Ear Nose and Throat Service",
+      "url": "https://hospitalwaits.co.uk/national/ent",
+      "apiUrl": "https://hospitalwaits.co.uk/api/v1/national/ent"
+    },
+    {
+      "code": "C_502",
+      "slug": "gynaecology",
+      "name": "Gynaecology Service",
+      "url": "https://hospitalwaits.co.uk/national/gynaecology",
+      "apiUrl": "https://hospitalwaits.co.uk/api/v1/national/gynaecology"
+    }
+  ],
+  "meta": {"resultCount": 4},
+  "source": "NHS England Referral to Treatment (RTT) waiting times",
+  "sourceUrl": "https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/",
+  "lastUpdated": "2026-10-31",
+  "license": "© Doctor Data Ltd. The compilation, rankings and derived figures are not covered by the OGL. Attribution required; bulk reuse by arrangement.",
+  "licenseUrl": "https://hospitalwaits.co.uk/terms",
+  "sourceLicense": "Open Government Licence v3.0",
+  "sourceLicenseUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "publisher": "HospitalWaits (Doctor Data Ltd)",
+  "publisherUrl": "https://hospitalwaits.co.uk",
+  "apiVersion": "v1",
+  "terms": "https://hospitalwaits.co.uk/terms",
+  "docs": "https://hospitalwaits.co.uk/api/docs"
+}

@@ -1,0 +1,55 @@
+name: disaster-desk
+label: Disaster Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/disaster-desk
+manifest_version: 2
+description: >
+  US, Caribbean and global disaster board for Eva. Five tools (toolset disaster-desk:
+  disaster_status, disaster_declarations, disaster_alerts, disaster_reports,
+  disaster_shelters) plus `eva disaster status|declarations|alerts|reports|shelters`.
+  Sources live-checked 2027-01-02: OpenFEMA API v2 DisasterDeclarationsSummaries
+  (keyless OData $filter/$orderby/$top/$skip; newest row FM-5680-HI dated 2026-12-29)
+  and GDACS geteventlist/SEARCH (keyless; alert levels Green/Orange/Red; event types
+  EQ, TC, FL, VO, DR, WF; ignores its limit parameter, so results are capped locally).
+  ReliefWeb API v2 is implemented but requires a pre-approved appname: v1 returned HTTP
+  410 (decommissioned) and v2 returned HTTP 403 AccessDeniedHttpException without an
+  approved appname, so disaster_reports returns an honest error until reliefweb_appname
+  is set. FEMA National Shelter System FeatureServer is verified: layer 0 Open Shelters
+  held 0 rows, layer 1 Closed Shelters 72,035 and layer 5 Shelter Locations 71,938 on
+  the check date; shelters are queried by state and/or lat/lon+radius_km. Official
+  emergency instructions and evacuation orders always prevail; data may lag.
+  Disclosure: read-only HTTPS GET requests with a timeout only to those fixed public
+  hosts; no API keys, credentials, files, cache, database, telemetry or subprocesses.
+  Tool arguments never contain URLs.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - disaster_alerts
+  - disaster_declarations
+  - disaster_reports
+  - disaster_shelters
+  - disaster_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for disaster data calls (1-120, default 15)."
+  reliefweb_appname:
+    type: str
+    default: ""
+    label: "ReliefWeb appname"
+    description: "Pre-approved ReliefWeb API v2 appname (request one at https://apidoc.reliefweb.int/#appname). Empty means disaster_reports returns an appname_required error instead of calling ReliefWeb."
+tags:
+  - disaster
+  - emergency
+  - fema
+  - gdacs
+  - reliefweb
+  - shelters
+  - research
+  - keyless

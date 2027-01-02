@@ -1,0 +1,38 @@
+[
+  {
+    "odsCode": "RAS",
+    "slug": "the-hillingdon-hospitals-nhs-foundation-trust",
+    "name": "THE HILLINGDON HOSPITALS NHS FOUNDATION TRUST",
+    "city": "UXBRIDGE",
+    "postcode": "UB8 3NN",
+    "cqcRating": "Requires improvement",
+    "isIndependent": false
+  },
+  {
+    "odsCode": "RRK",
+    "slug": "university-hospitals-birmingham-nhs-foundation-trust",
+    "name": "UNIVERSITY HOSPITALS BIRMINGHAM NHS FOUNDATION TRUST",
+    "city": "BIRMINGHAM",
+    "postcode": "B15 2GW",
+    "cqcRating": "Good",
+    "isIndependent": false
+  },
+  {
+    "odsCode": "RWH",
+    "slug": "east-and-north-hertfordshire-nhs-trust",
+    "name": "EAST AND NORTH HERTFORDSHIRE NHS TRUST",
+    "city": "STEVENAGE",
+    "postcode": "SG1 4AB",
+    "cqcRating": "Good",
+    "isIndependent": false
+  },
+  {
+    "odsCode": "NVM",
+    "slug": "epsomedical-group",
+    "name": "EPSOMEDICAL GROUP",
+    "city": "COBHAM",
+    "postcode": "KT11 1HS",
+    "cqcRating": null,
+    "isIndependent": true
+  }
+]

@@ -1,0 +1,43 @@
+name: bundes-desk
+label: Bundes Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/bundes-desk
+manifest_version: 2
+description: >
+  German public data for Eva. Four tools (toolset bundes-desk: bundes_status,
+  bundes_holidays, bundes_autobahn, bundes_warnings) and `eva bundes
+  status|holidays|autobahn|warnings`. Verified keyless sources: feiertage-api.de
+  (https://feiertage-api.de/api/?jahr=YYYY&nur_land=BE — public holidays for 2020-2035,
+  all 16 states plus NATIONAL; verified live 2027-01-02), the Autobahn App API (base
+  https://verkehr.autobahn.de/o/autobahn — roads list plus roadworks, warning, closure,
+  webcam, parking_lorry and electric_charging_station services; singular warning/closure/
+  webcam paths are the live ones; verified live 2027-01-02) and DWD WarnWetter warnings
+  (https://www.dwd.de/DWD/warnungen/warnapp/json/warnings.json — JSONP wrapper
+  warnWetter.loadWarnings({...}) is stripped and the JSON payload parsed; verified live
+  2027-01-02). HTTPS only, fixed base URLs, timeouts, 4 MB body cap, urlencode, capped
+  results; no cache, telemetry, subprocesses or extra dependencies. No API keys.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - bundes_autobahn
+  - bundes_holidays
+  - bundes_status
+  - bundes_warnings
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for feiertage-api.de, Autobahn App API and DWD calls (1-60, default 20)."
+tags:
+  - germany
+  - holidays
+  - autobahn
+  - weather
+  - dwd
+  - civic
+  - research

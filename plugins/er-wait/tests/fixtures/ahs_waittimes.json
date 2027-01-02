@@ -1,0 +1,116 @@
+{
+  "Calgary": {
+    "Emergency": [
+      {
+        "Name": "Foothills Medical Centre",
+        "Category": "Emergency",
+        "WaitTime": "3 hr 15 min",
+        "URL": "https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1001105&locale=en",
+        "Note": "Open 24 hours<br />For patients 15 and older",
+        "TimesUnavailable": "False",
+        "Address": "1403 29 Street NW Calgary Alberta T2N 2T9",
+        "GoogleMapsLinkDirection": "https://www.google.com/maps/search/?api=1&query=51.064479,-114.132786",
+        "SiteId": "c81e728d9d4c2f636f067f89cc14862c",
+        "SplitFacility": null,
+        "SiteClosingSoon": false,
+        "SiteOpen": false
+      },
+      {
+        "Name": "Rockyview General Hospital",
+        "Category": "Emergency",
+        "WaitTime": "1 hr 5 min",
+        "URL": "https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1001250&locale=en",
+        "Note": "Open 24 hours",
+        "TimesUnavailable": "False",
+        "Address": "7007 14 Street SW Calgary Alberta T2V 1P9",
+        "GoogleMapsLinkDirection": "https://www.google.com/maps/search/?api=1&query=50.9912,-114.0949",
+        "SiteId": "eccbc87e4b5ce2fe28308fd9f2a7baf3",
+        "SplitFacility": null,
+        "SiteClosingSoon": false,
+        "SiteOpen": false
+      },
+      {
+        "Name": "Alberta Children's Hospital",
+        "Category": "Emergency",
+        "WaitTime": "Wait times unavailable",
+        "URL": "https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1010904&locale=en",
+        "Note": "Open 24 hours for patients 17 &amp; under (two adult family/support persons allowed)",
+        "TimesUnavailable": "True",
+        "Address": "2888 Shaganappi Trail NW Calgary Alberta T3B 6A8",
+        "GoogleMapsLinkDirection": "https://www.google.com/maps/search/?api=1&query=51.074674,-114.146892",
+        "SiteId": "a87ff679a2f3e71d9181a67b7542122c",
+        "SplitFacility": null,
+        "SiteClosingSoon": false,
+        "SiteOpen": false
+      }
+    ],
+    "Urgent": [
+      {
+        "Name": "Sheldon M. Chumir Health Centre",
+        "Category": "Urgent Care",
+        "WaitTime": "0 hr 45 min",
+        "URL": "https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1010444&locale=en",
+        "Note": "8 am \u2013 10 pm",
+        "TimesUnavailable": "False",
+        "Address": "1213 4 Street SW Calgary Alberta T2R 0X7",
+        "GoogleMapsLinkDirection": "https://www.google.com/maps/search/?api=1&query=51.0422,-114.0742",
+        "SiteId": "1679091c5a880faf6fb5e6087eb1b2dc",
+        "SplitFacility": null,
+        "SiteClosingSoon": false,
+        "SiteOpen": false
+      }
+    ]
+  },
+  "Edmonton": {
+    "Emergency": [
+      {
+        "Name": "University of Alberta Hospital",
+        "Category": "Emergency",
+        "WaitTime": "2 hr 30 min",
+        "URL": "https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1001045&locale=en",
+        "Note": "Open 24 hours",
+        "TimesUnavailable": "False",
+        "Address": "8440 112 Street NW Edmonton Alberta T6G 2B7",
+        "GoogleMapsLinkDirection": "https://www.google.com/maps/search/?api=1&query=53.5205,-113.5208",
+        "SiteId": "8f14e45fceea167a5a36dedd4bea2543",
+        "SplitFacility": null,
+        "SiteClosingSoon": false,
+        "SiteOpen": false
+      },
+      {
+        "Name": "Royal Alexandra Hospital",
+        "Category": "Emergency",
+        "WaitTime": "4 hr 0 min",
+        "URL": "https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1001044&locale=en",
+        "Note": "Open 24 hours",
+        "TimesUnavailable": "False",
+        "Address": "10240 Kingsway NW Edmonton Alberta T5H 3V9",
+        "GoogleMapsLinkDirection": "https://www.google.com/maps/search/?api=1&query=53.5584,-113.4239",
+        "SiteId": "c9f0f895fb98ab9159f51fd0297e236d",
+        "SplitFacility": null,
+        "SiteClosingSoon": false,
+        "SiteOpen": false
+      }
+    ],
+    "Urgent": []
+  },
+  "RedDeer": {
+    "Emergency": [
+      {
+        "Name": "Red Deer Regional Hospital Centre",
+        "Category": "Emergency",
+        "WaitTime": "1 hr 0 min",
+        "URL": "https://www.albertahealthservices.ca/findhealth/facility.aspx?id=1001650&locale=en",
+        "Note": "Open 24 hours",
+        "TimesUnavailable": "False",
+        "Address": "3942 50A Avenue Red Deer Alberta T4N 4E7",
+        "GoogleMapsLinkDirection": "https://www.google.com/maps/search/?api=1&query=52.2681,-113.8112",
+        "SiteId": "45c48cce2e2d7fbdea1afc51c7c6ad26",
+        "SplitFacility": null,
+        "SiteClosingSoon": false,
+        "SiteOpen": false
+      }
+    ],
+    "Urgent": []
+  }
+}

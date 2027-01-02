@@ -1,0 +1,52 @@
+name: parliament-desk
+label: Parliament Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/parliament-desk
+manifest_version: 2
+description: >
+  Canadian, UK and US state parliament data for Eva. Five tools (toolset parliament-desk:
+  parliament_status, parliament_members, parliament_bills, parliament_debates, parliament_votes)
+  and `eva parliament status|members|bills|debates|votes`. OpenParliament.ca (base
+  https://api.openparliament.ca; keyless JSON via format=json; politicians, bills, debates,
+  speeches and votes; bill detail; verified live 2027-01-02) covers Canadian federal politics;
+  the UK Hansard API (base https://hansard-api.parliament.uk; keyless JSON; search/debates,
+  search/divisions, search/members, debates/debate/{id}; verified live 2027-01-02) covers UK
+  debates, divisions and members (UK bills are not covered — bills.parliament.uk is link-only);
+  optional OpenStates v3 (https://v3.openstates.org) covers US state bills and needs the free
+  key in the openstates_api_key setting or OPENSTATES_API_KEY environment variable (sent in the
+  X-API-Key header, never echoed; country=us returns a missing_key tool error when absent).
+  HTTPS only, fixed base URLs, timeouts, 4 MB body cap, urlencode, sequential capped requests;
+  no cache, telemetry, subprocesses or extra dependencies.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - parliament_bills
+  - parliament_debates
+  - parliament_members
+  - parliament_status
+  - parliament_votes
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for OpenParliament, Hansard and OpenStates calls (1-60, default 20)."
+  openstates_api_key:
+    type: str
+    default: ""
+    label: "OpenStates API key"
+    description: "Optional free key from https://openstates.org/account/profile/ for US state bills. Also read from the OPENSTATES_API_KEY environment variable. Sent only in the X-API-Key header."
+tags:
+  - canada
+  - uk
+  - us
+  - parliament
+  - hansard
+  - openparliament
+  - openstates
+  - civic
+  - research

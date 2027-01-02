@@ -1,0 +1,75 @@
+name: hospital-compare
+label: Hospital Compare
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/hospital-compare
+manifest_version: 2
+description: >
+  Hospital quality, price and waiting-time comparison for Eva (toolset
+  hospital-compare: hospital_status, hospital_search, hospital_detail,
+  hospital_waits) plus the `eva hospital status|search|detail|waits` CLI.
+  Sources: (1) US CMS Provider Data API, dataset 'Hospital General Information'
+  (xubh-q36u), keyless GET
+  https://data.cms.gov/provider-data/api/1/datastore/query/xubh-q36u/0 with
+  conditions[property][operator][value] filters (verified live 2027-01-02:
+  5435 hospitals; state '=', facility_name/citytown 'contains' and facility_id
+  '=' work; dataset metadata modified 2026-10-26, issued 2025-01-08). Search
+  rows normalize to {provider_id, name, address, city, state, zip, phone, type,
+  ownership, emergency_services, rating, url}; detail adds county,
+  birthing_friendly, rating_footnote, mortality/safety/readmission/
+  patient_experience/timely_and_effective_care group measure counts (better/
+  no-different/worse counts where CMS publishes them — these are counts of
+  quality measures, not rates) and dataset vintage. (2) Optional UK NHS
+  waiting-time data via HospitalWaits Public API v1
+  (https://hospitalwaits.co.uk/api/v1, docs /api/docs, OpenAPI
+  /api/openapi.json) — a third-party free keyless API built on NHS England RTT
+  monthly statistics by Doctor Data Ltd (not affiliated with the NHS).
+  Verified live 2027-01-02: 18 specialties, 574 trusts, /wait
+  (trust+specialty) and /national/{specialty} returned RTT data through
+  October 2026 (lastUpdated 2026-10-31); A&E is monthly statistics, not live
+  waits. hospital_waits validates the documented envelope and returns a
+  ToolError if the source is unavailable or unrecognized; normalized rows are
+  {trust, specialty, wait_weeks, patients_waiting, period, source}. Ontario
+  Health's time-spent page and CMS hospital price-transparency files are
+  link-only notes (no scraping, no huge price files fetched; no clean price
+  API). Production transport is stdlib urllib only: HTTPS GET with timeout,
+  descriptive User-Agent, urlencode and a 4 MiB response cap; in-process cache
+  honours cache_ttl_seconds (default 300; 0 disables). No keys, telemetry,
+  subprocesses or extra dependencies. Disclaimers: comparison data is historic
+  and self-reported, not medical advice; NHS waits are third-party monthly
+  statistics, not live queue times; call 911 (US) or 999 (UK), 111 for NHS
+  urgent advice. 0.1.0.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - hospital_detail
+  - hospital_search
+  - hospital_status
+  - hospital_waits
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for CMS and HospitalWaits GETs (1-120, default 15)."
+  cache_ttl_seconds:
+    type: int
+    default: 300
+    label: "Response cache TTL (seconds)"
+    description: "In-process cache lifetime for fetched payloads (0-3600, default 300; 0 disables). NHS trust/specialty directories cache for at least 1 hour when caching is enabled."
+  nhs_enabled:
+    type: bool
+    default: true
+    label: "Enable NHS waiting-time lookups"
+    description: "When false, hospital_waits returns a ToolError (nhs_disabled) and makes no HospitalWaits requests (default true)."
+tags:
+  - health
+  - hospitals
+  - compare
+  - cms
+  - nhs
+  - wait-times
+  - research

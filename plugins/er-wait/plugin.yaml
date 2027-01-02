@@ -1,0 +1,74 @@
+name: er-wait
+label: ER Wait
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/er-wait
+manifest_version: 2
+description: >
+  Canadian emergency-room wait times and closures for Eva (toolset er-wait:
+  er_status, er_hospitals, er_now, er_closures) plus the `eva er
+  status|hospitals|now|closures` CLI. Sources: (1) Alberta Health Services
+  official wait-times JSON feed (keyless GET
+  https://www.albertahealthservices.ca/Webapps/WaitTimes/api/waittimes),
+  verified live 2027-01-02: JSON object keyed by seven city zones (Calgary,
+  Edmonton, RedDeer, Lethbridge, MedicineHat, GrandePrairie, FortMcMurray) and
+  category (Emergency, Urgent), rows carrying Name, Category ("Emergency" or
+  "Urgent Care"), WaitTime
+  ("X hr Y min" or "Wait times unavailable"), URL, Note, TimesUnavailable,
+  Address, GoogleMapsLinkDirection (lat/lon parsed client-side), SiteId,
+  SplitFacility, SiteClosingSoon and SiteOpen (observed false for all rows and
+  not used). (2) ERstat API v1 (https://erstat.ca/api/v1, third-party, not an
+  official health authority): OpenAPI at /api/v1/openapi.json documents GET
+  /closures (free key), /coverage (free key), /waits (research or commercial
+  key) and /history (commercial); waits rows carry id, name, city, province,
+  lat, lng, status, status_message, basis (live|predicted|typical|closed|none),
+  wait_minutes and timestamp fields. Keyless probes on 2027-01-02 returned HTTP
+  401 for /closures and /coverage and HTTP 403 for /waits, so ERstat needs a
+  key (free non-commercial key at https://erstat.ca/account, attribution link
+  to erstat.ca required; live waits need a research key free on request or a
+  commercial licence). No separate facility-directory endpoint exists. Ontario
+  Health's time-spent reporting page
+  (https://ontariohealth.ca/system/reporting/performance/time-spent-in-emergency-departments)
+  is linked in status only and is not scraped. Production transport is stdlib
+  urllib only: HTTPS GET with a per-request timeout, descriptive User-Agent,
+  urlencode and a 4 MiB response cap; responses are cached in-process for
+  cache_ttl_seconds (default 60, 0 disables). No telemetry, subprocesses or
+  extra dependencies. Not medical advice: in an emergency call 911 (or 811 for
+  health advice in Canada); wait times are estimates that may lag or be
+  unavailable, AHS estimates run from triage to physician assessment and do not
+  apply to critically ill patients, and ERstat modelled waits are flagged by
+  basis. Coverage without an ERstat key is Alberta only (AHS). 0.1.0.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - er_closures
+  - er_hospitals
+  - er_now
+  - er_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for AHS and ERstat GETs (1-120, default 15)."
+  cache_ttl_seconds:
+    type: int
+    default: 60
+    label: "Response cache TTL (seconds)"
+    description: "In-process cache lifetime for fetched payloads, a courtesy to the free feeds (0-3600, default 60; 0 disables)."
+  erstat_api_key:
+    type: str
+    default: ""
+    label: "ERstat API key"
+    description: "Optional ERstat API key (free key for closures/coverage; research or commercial key for waits). Falls back to the ERSTAT_API_KEY environment variable. Never shown in status or results."
+tags:
+  - health
+  - emergency
+  - canada
+  - wait-times
+  - erstat
+  - alberta
+  - research

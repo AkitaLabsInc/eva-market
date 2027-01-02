@@ -1,0 +1,102 @@
+{
+  "data": {
+    "specialty": {
+      "code": "C_110",
+      "slug": "trauma-orthopaedics",
+      "name": "Trauma and Orthopaedic Service"
+    },
+    "stats": {
+      "trustCount": 4,
+      "totalWaiting": 22319,
+      "medianWaitWeeks": 9.5,
+      "pctWithin18Weeks": 78.4
+    },
+    "ranking": [
+      {
+        "rank": 1,
+        "odsCode": "NVM",
+        "slug": "epsomedical-group",
+        "name": "EPSOMEDICAL GROUP",
+        "city": "COBHAM",
+        "postcode": "KT11 1HS",
+        "cqcRating": null,
+        "isIndependent": true,
+        "trustType": "independent",
+        "medianWeeks": 3,
+        "totalWaiting": 63,
+        "pctWithin18Weeks": 96.8,
+        "url": "https://hospitalwaits.co.uk/trust/epsomedical-group/trauma-orthopaedics",
+        "apiUrl": "https://hospitalwaits.co.uk/api/v1/wait?trust=epsomedical-group&specialty=trauma-orthopaedics"
+      },
+      {
+        "rank": 2,
+        "odsCode": "RWH",
+        "slug": "east-and-north-hertfordshire-nhs-trust",
+        "name": "EAST AND NORTH HERTFORDSHIRE NHS TRUST",
+        "city": "STEVENAGE",
+        "postcode": "SG1 4AB",
+        "cqcRating": "Good",
+        "isIndependent": false,
+        "trustType": "acute",
+        "medianWeeks": 6.4,
+        "totalWaiting": 1247,
+        "pctWithin18Weeks": 89.1,
+        "url": "https://hospitalwaits.co.uk/trust/east-and-north-hertfordshire-nhs-trust/trauma-orthopaedics",
+        "apiUrl": "https://hospitalwaits.co.uk/api/v1/wait?trust=east-and-north-hertfordshire-nhs-trust&specialty=trauma-orthopaedics"
+      },
+      {
+        "rank": 3,
+        "odsCode": "RAS",
+        "slug": "the-hillingdon-hospitals-nhs-foundation-trust",
+        "name": "THE HILLINGDON HOSPITALS NHS FOUNDATION TRUST",
+        "city": "UXBRIDGE",
+        "postcode": "UB8 3NN",
+        "cqcRating": "Requires improvement",
+        "isIndependent": false,
+        "trustType": "acute",
+        "medianWeeks": 15,
+        "totalWaiting": 6109,
+        "pctWithin18Weeks": 58.1,
+        "url": "https://hospitalwaits.co.uk/trust/the-hillingdon-hospitals-nhs-foundation-trust/trauma-orthopaedics",
+        "apiUrl": "https://hospitalwaits.co.uk/api/v1/wait?trust=the-hillingdon-hospitals-nhs-foundation-trust&specialty=trauma-orthopaedics"
+      },
+      {
+        "rank": 4,
+        "odsCode": "RRK",
+        "slug": "university-hospitals-birmingham-nhs-foundation-trust",
+        "name": "UNIVERSITY HOSPITALS BIRMINGHAM NHS FOUNDATION TRUST",
+        "city": "BIRMINGHAM",
+        "postcode": "B15 2GW",
+        "cqcRating": "Good",
+        "isIndependent": false,
+        "trustType": "acute",
+        "medianWeeks": 22.5,
+        "totalWaiting": 14900,
+        "pctWithin18Weeks": 41.2,
+        "url": "https://hospitalwaits.co.uk/trust/university-hospitals-birmingham-nhs-foundation-trust/trauma-orthopaedics",
+        "apiUrl": "https://hospitalwaits.co.uk/api/v1/wait?trust=university-hospitals-birmingham-nhs-foundation-trust&specialty=trauma-orthopaedics"
+      }
+    ]
+  },
+  "meta": {
+    "resultCount": 4,
+    "limit": 4,
+    "offset": 0,
+    "total": 4,
+    "sort": "wait",
+    "nextUrl": null,
+    "methodologyNote": "Ranking excludes trusts with median = 0 weeks or total_waiting < 10 (mathematical noise)."
+  },
+  "source": "NHS England Referral to Treatment (RTT) waiting times",
+  "sourceUrl": "https://www.england.nhs.uk/statistics/statistical-work-areas/rtt-waiting-times/",
+  "lastUpdated": "2026-10-31",
+  "license": "© Doctor Data Ltd. The compilation, rankings and derived figures are not covered by the OGL. Attribution required; bulk reuse by arrangement.",
+  "licenseUrl": "https://hospitalwaits.co.uk/terms",
+  "sourceLicense": "Open Government Licence v3.0",
+  "sourceLicenseUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "publisher": "HospitalWaits (Doctor Data Ltd)",
+  "publisherUrl": "https://hospitalwaits.co.uk",
+  "apiVersion": "v1",
+  "terms": "https://hospitalwaits.co.uk/terms",
+  "docs": "https://hospitalwaits.co.uk/api/docs"
+}

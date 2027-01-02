@@ -1,0 +1,38 @@
+{
+  "version": "v1",
+  "generated_at": "2027-01-02T15:00:00Z",
+  "attribution": "Data from ERstat (https://erstat.ca). Free for non-commercial use with attribution.",
+  "count": 3,
+  "closures": [
+    {
+      "id": "ab_childrens",
+      "name": "Alberta Children's Hospital",
+      "city": "Calgary",
+      "province": "AB",
+      "status": "disruption",
+      "message": "ER under service disruption until 8 p.m.",
+      "updated_at": "2027-01-02T14:30:00Z",
+      "expected_reopen": "2027-01-02T20:00:00Z"
+    },
+    {
+      "id": "ns_rosewayhospital",
+      "name": "Roseway Hospital",
+      "city": "Shelburne",
+      "province": "NS",
+      "status": "closed",
+      "message": "ER closed until 8:00 a.m. due to physician unavailability.",
+      "updated_at": "2027-01-02T02:05:00Z",
+      "expected_reopen": "2027-01-02T12:00:00Z"
+    },
+    {
+      "id": "on_wingham",
+      "name": "Wingham and District Hospital",
+      "city": "Wingham",
+      "province": "ON",
+      "status": "closed",
+      "message": "Emergency department closed overnight.",
+      "updated_at": "2027-01-02T03:00:00Z",
+      "expected_reopen": null
+    }
+  ]
+}

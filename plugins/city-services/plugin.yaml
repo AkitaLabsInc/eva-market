@@ -1,0 +1,52 @@
+name: city-services
+label: City Services
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/city-services
+manifest_version: 2
+description: >
+  Multi-city municipal data beyond Open311 for Eva: 311 service requests and residential
+  waste collection schedules for a small, live-verified set of cities. Three tools
+  (toolset city-services: city_status, city_311, city_waste) plus `eva city
+  status|requests|waste` (`requests` is the 311 subcommand because the Eva SDK rejects
+  all-digit CLI command words).
+  Live checks on 2027-01-02: NYC 311 via Socrata (data.cityofnewyork.us/resource/erm2-nwe9,
+  keyless, $where/$limit/$order, last-N-days window) and Vancouver 3-1-1 service requests
+  via OpenDataSoft v2.1 (opendata.vancouver.ca, dataset 3-1-1-service-requests, no case id)
+  are verified adapters. Toronto 311 is listed unavailable: the current dataset
+  (311-service-requests-customer-initiated) publishes annual ZIP downloads only with no
+  CKAN datastore, and the older 311-open311-api-calls-for-service-requests dataset was
+  retired on 2021-12-05. Toronto residential waste is served area-level from the
+  solid-waste-pickup-schedule CKAN datastore (latest active resource pickup-schedule-2026
+  on the check date; fields Calendar, WeekStarting, GreenBin/Garbage/Recycling/YardWaste)
+  plus the cot_geospatial21 ArcGIS FeatureServer layer 3 (51 polygons, 9 area labels);
+  address lookup is not available, so an address-like query returns calendar areas with a
+  note. Calgary waste comes from Socrata jq4t-b745 (address, community, commodity
+  Black/Blue/Green, summer/winter collection weekday and season window; no per-date
+  schedule). Disclosure: read-only HTTPS GET requests with a timeout only to those fixed
+  public hosts; no API keys, credentials, files, cache, database, telemetry or
+  subprocesses. Tool arguments never contain URLs. Feeds are public and may lag; results
+  are informational, not official municipal advice.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - city_311
+  - city_status
+  - city_waste
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for city open-data calls (1-120, default 15)."
+tags:
+  - city
+  - municipal
+  - 311
+  - waste
+  - open-data
+  - research
+  - keyless

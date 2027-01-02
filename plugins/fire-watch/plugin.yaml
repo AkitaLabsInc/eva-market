@@ -1,0 +1,68 @@
+name: fire-watch
+label: Fire Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/fire-watch
+manifest_version: 2
+description: >
+  Fire Watch for Eva: active wildfires and NASA satellite hotspots from keyless
+  official feeds plus optional NASA FIRMS. Three tools (toolset fire-watch:
+  fire_status, fire_active, fire_firms) and `eva fire status|active|firms`.
+  Sources verified live 2027-01-02: NIFC WFIGS current incident locations
+  (ArcGIS REST layer WFIGS_Incident_Locations_Current layer 0, where
+  IncidentTypeCategory='WF', returnGeometry=true&outSR=4326 with point
+  geometry fallback when InitialLatitude/InitialLongitude are null; 110
+  wildfire rows of 513 current on the check date, 78 using the geometry
+  fallback; the old Current_WildlandFire_Perimeters name returns an embedded
+  code 499 Token Required), BC Wildfire Service current fire locations via DataBC
+  WFS (PROT_CURRENT_FIRE_PNTS_SP, outputFormat=application/json,
+  srsName=EPSG:4326, server-side CQL_FILTER=FIRE_STATUS<>'Out'; 4 current
+  non-Out fires of 1,482 points), and NASA FIRMS area CSV
+  (/api/area/csv/{MAP_KEY}/{SOURCE}/{west,south,east,north}/{day_range},
+  VIIRS_SNPP_NRT and MODIS_NRT, day_range 1-5; requires a free MAP_KEY from
+  https://firms.modaps.eosdis.nasa.gov/api/map_key/ set as firms_map_key or
+  env FIRMS_MAP_KEY; the country endpoint returned HTTP 400 Invalid API call
+  and is marked not available in docs, so only area bbox is implemented).
+  EFFIS was probed and is link-only (MapServer CGI, no verified simple JSON
+  endpoint). Satellite detections are thermal hotspots, not official
+  perimeters; evacuation information only from officials; no personal data.
+  The FIRMS MAP_KEY is sent only in the URL path to
+  firms.modaps.eosdis.nasa.gov and never echoed in results, status or errors.
+  Production uses only the Python standard library urllib (HTTPS, urlencode,
+  timeout 20s, descriptive User-Agent); no cache, files, telemetry,
+  subprocesses or extra dependencies. Informational only.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: FIRMS_MAP_KEY
+    description: "NASA FIRMS MAP_KEY sent only in the FIRMS API URL path to firms.modaps.eosdis.nasa.gov; kept in the profile .env and never echoed or logged"
+    prompt: "NASA FIRMS MAP_KEY"
+    password: true
+provides_tools:
+  - fire_active
+  - fire_firms
+  - fire_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  firms_map_key:
+    type: secret
+    env: FIRMS_MAP_KEY
+    default: ""
+    label: "NASA FIRMS MAP_KEY"
+    description: "Free NASA FIRMS MAP_KEY (request at https://firms.modaps.eosdis.nasa.gov/api/map_key/; stored in the profile .env as FIRMS_MAP_KEY; a non-empty plugins.entries.fire-watch.settings.firms_map_key value takes precedence). Required for NASA FIRMS detection lookups; NIFC and BC sources work without it. Sent only in the URL path to firms.modaps.eosdis.nasa.gov; never echoed or logged."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for NIFC, BC WFS and NASA FIRMS requests (1-120, default 20)."
+tags:
+  - wildfire
+  - fire
+  - smoke
+  - nifc
+  - wfigs
+  - bmwfs
+  - nasa-firms
+  - research
