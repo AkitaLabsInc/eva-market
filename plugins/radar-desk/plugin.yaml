@@ -1,0 +1,51 @@
+name: radar-desk
+label: Radar Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/radar-desk
+manifest_version: 2
+description: >
+  Weather radar metadata and tile URLs for Eva via the keyless RainViewer public
+  Weather Maps API (https://api.rainviewer.com/public/weather-maps.json, tile host
+  https://tilecache.rainviewer.com). Three tools on
+  the radar-desk toolset (radar_status, radar_frames, radar_tile_url) plus
+  `eva radar status|frames|tile`. `radar_frames` normalizes the radar past (~2 hours at
+  10-minute steps) and nowcast frame lists to {time_unix, time_iso, path, kind,
+  tile_url_template} with kind past|nowcast|all and limit<=30 (latest frames kept in
+  chronological order). `radar_tile_url` computes the slippy-map tile x/y for a
+  latitude/longitude and zoom (1-10; RainViewer docs state max 7), size 256 or 512,
+  color scheme 1-8 (default 2, Universal Blue) and smooth/snow options, returning the
+  ready-to-embed tile URL for the latest available frame. Returns metadata and URL
+  strings only — never downloads, proxies or stores imagery. Production transport is
+  stdlib urllib only: HTTPS, per-request timeout, descriptive User-Agent and a 2 MiB
+  response cap. No API key, telemetry, subprocesses, extra dependencies or local files.
+  RainViewer is a third-party commercial service (MeteoLab Inc.) with a free
+  best-effort tier for personal, educational and small community use: attribution
+  "Weather data by RainViewer" with a link to rainviewer.com is mandatory, there is no
+  SLA, and heavy or commercial use requires arranging terms with RainViewer. Radar
+  imagery is for general situational awareness only — not for aviation, marine
+  navigation, severe-weather or life-safety decisions; official weather service
+  warnings prevail. Endpoints and response shapes were verified live on 2027-01-02;
+  no telemetry, no subprocesses.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - radar_frames
+  - radar_status
+  - radar_tile_url
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for RainViewer metadata requests (1-120, default 15)."
+tags:
+  - weather
+  - radar
+  - rainviewer
+  - maps
+  - tiles
+  - research

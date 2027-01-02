@@ -1,0 +1,58 @@
+name: uscg-notice
+label: USCG Notice
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/uscg-notice
+manifest_version: 2
+description: >
+  U.S. marine safety notices for Eva from verified keyless public sources. Four tools
+  on the uscg-notice toolset (uscg_status, uscg_alerts, uscg_recalls, uscg_notices)
+  plus `eva uscg status|alerts|recalls|notices`. `uscg_alerts` reads the keyless NOAA/NWS
+  alerts API (https://api.weather.gov/alerts/active) for active marine alerts —
+  region_type=marine, or an NWS marine area code (AM, AN, GM, LC, LE, LH, LM, LO, LS,
+  PH, PK, PM, PS, PZ, SL) or marine zone id (e.g. ANZ335, LMZ740), with a local
+  case-insensitive event filter and limit<=25. `uscg_recalls` parses the USCG Boating
+  Safety recalls HTML table (https://uscgboating.org/content/recalls.php; latest 25
+  rows, limit<=25, optional local query) with each recall linking to its
+  recalls-details.php page. `uscg_notices` reads the USCG NAVCEN Daily LNM Open
+  Discrepancies and Temporary Changes XML
+  (https://navcen.uscg.gov/sites/default/files/xml/lnms/LNM.xml, ~2.7 MB, WINDOWS-1252)
+  with kind all|discrepancy|temporary, district 1-20, query and limit<=20. Weekly LNM
+  PDFs, Broadcast Notice to Mariners (BNM), sector GovDelivery RSS, MSIBs and USCG
+  news are link-only: no keyless USCG news RSS was viable on 2027-01-02 (news.uscg.mil
+  and uscg.mil boating-safety returned HTTP 403; ArticleCS RSS returned empty or
+  unrelated channels). Production transport is stdlib urllib only: HTTPS, per-request
+  timeout, descriptive User-Agent (browser-compatible "Mozilla/5.0 (compatible;
+  Eva-USCG-Notice/0.1; contact@example.invalid)" because NAVCEN's WAF rejects some
+  plain bot UAs) and response caps (8 MiB JSON, 12 MiB XML, 2 MiB HTML). No API key,
+  no telemetry, no subprocesses, no extra dependencies or local files. NOT a live distress or
+  navigation service: NWS feeds can lag, the LNM XML lists only open discrepancies and
+  temporary changes, and recalls.php shows the latest 25 only. For emergencies call
+  VHF Channel 16 (Mayday), 911 or the nearest Coast Guard unit; official USCG
+  broadcasts (VHF 16/22, NAVTEX), Local Notices to Mariners and NWS marine warnings
+  prevail. Verified live 2027-01-02.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - uscg_alerts
+  - uscg_notices
+  - uscg_recalls
+  - uscg_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for NWS, USCG Boating Safety and NAVCEN requests (1-120, default 15)."
+tags:
+  - marine
+  - uscg
+  - nws
+  - boating
+  - safety
+  - recalls
+  - notices
+  - research

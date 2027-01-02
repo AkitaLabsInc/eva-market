@@ -1,0 +1,70 @@
+name: permits-desk
+label: Permits Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/permits-desk
+manifest_version: 2
+description: >
+  Keyless municipal building permit search for Eva (toolset permits-desk:
+  permits_status, permits_search, permits_detail, permits_recent; CLI `eva permits
+  status|search|detail|recent`). NYC DOB Job Application Filings, Socrata dataset
+  ic3t-wcy2 at https://data.cityofnewyork.us/resource/ic3t-wcy2.json, with actual
+  live columns job__ (job number), job_s1_no, doc__, borough, house__, street_name,
+  zip, job_type, job_status, job_status_descrp, pre__filing_date, latest_action_date,
+  fully_permitted, initial_cost, job_description, applicant_s_first_name/last_name,
+  owner_s_business_name, gis_latitude/gis_longitude. NYC dates are M/D/YYYY text, so
+  the plugin matches month LIKE patterns and parses/filters/sorts client-side from a
+  capped sample (<=500 fetched rows), deduplicating observed duplicate rows; the
+  dataset excludes DOB NOW filings. Chicago Building Permits, Socrata dataset
+  ydr8-5enu at https://data.cityofchicago.org/resource/ydr8-5enu.json, with actual live
+  columns id, permit_, permit_status, permit_milestone, permit_type,
+  application_start_date, issue_date, street_number, street_direction, street_name,
+  work_type, work_description, reported_cost, community_area, ward, latitude,
+  longitude and contact_1..15_type/contact_1..15_name (applicant/owner/contractor
+  derived from contact slots). permits_search supports city nyc|chicago, optional
+  query (address via SoQL upper(...) LIKE with single-quote escaping, or full-text $q;
+  %, _ and \ rejected), optional NYC borough, since_days 1-365 (default 30), limit
+  1-25 and returns {ok, city, query, borough, since_days, since_date, limit, count,
+  matched, returned, truncated, results, source, source_url, notes} with each result
+  {city, id, type, status, address, borough, description_short, filed_date,
+  issue_date, cost, applicant, contractor, lat, lon, url}. permits_detail takes a
+  city and id (NYC job__ or job_s1_no; Chicago record id or permit_) and returns fuller
+  normalized fields; permits_recent returns the latest permits per city. Production
+  transport is stdlib urllib only: HTTPS GET to data.cityofnewyork.us and
+  data.cityofchicago.org with User-Agent "Eva Permits Desk/0.1
+  (contact@example.invalid)", a per-request timeout and an 8 MiB response cap. No API
+  key, telemetry, subprocesses, extra dependencies or local files. Public records only:
+  not zoning or legal advice, and statuses/dates/contacts may lag or be amended.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - permits_detail
+  - permits_recent
+  - permits_search
+  - permits_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Socrata requests (1-120, default 15)."
+  default_search_limit:
+    type: int
+    default: 10
+    label: "Default search limit"
+    description: "Results returned by permits_search / permits_recent when limit is omitted (1-25, default 10)."
+  default_since_days:
+    type: int
+    default: 30
+    label: "Default look-back days"
+    description: "Look-back window used when since_days is omitted (1-365, default 30)."
+tags:
+  - permits
+  - construction
+  - nyc
+  - chicago
+  - open-data
+  - socrata

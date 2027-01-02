@@ -1,0 +1,71 @@
+name: scholar-desk
+label: Scholar Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/scholar-desk
+manifest_version: 2
+description: >
+  Keyless scholarly literature search for Eva (toolset scholar-desk: scholar_status,
+  scholar_search, scholar_detail, scholar_author; CLI `eva scholar
+  status|search|detail|author`). OpenAlex: GET https://api.openalex.org/works with
+  search, per-page, filter (from_publication_date, to_publication_date, type:article),
+  sort (relevance_score:desc or cited_by_count:desc), optional mailto and select;
+  single work at GET https://api.openalex.org/works/{work_id_or_doi}; authors search at
+  GET https://api.openalex.org/authors?search= and author detail at
+  https://api.openalex.org/authors/{author_id} plus top works via
+  https://api.openalex.org/works?filter=author.id:{author_id}. PubMed E-utilities:
+  esearch.fcgi?db=pubmed&term=&retmax=&retmode=json, esummary.fcgi?db=pubmed&id=&
+  retmode=json and efetch.fcgi?db=pubmed&id=&rettype=abstract&retmode=xml (abstract
+  XML). Europe PMC: GET https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=&
+  format=json&pageSize=&resultType=core. scholar_search defaults to source=all, merges
+  OpenAlex, PubMed and Europe PMC and deduplicates by DOI/PMID; it supports
+  from_year/to_year, sort relevance|cited (PubMed citation counts are null), limit 1-25
+  and returns {ok, query, source, from_year, to_year, sort, limit, count, counts,
+  returned, results, partial, errors, notes} with each result {source, id, title,
+  authors (first 5), authors_total, year, venue, doi, pmid, cited_by, open_access,
+  open_access_url, url}; a failing source under all is disclosed with partial=true.
+  scholar_detail takes an OpenAlex id/DOI, PubMed PMID or Europe PMC id (source optional
+  when ambiguous) and returns normalized metadata with abstract_short capped at 2000
+  chars, topics/concepts, open_access_url and url; OpenAlex abstracts are rebuilt from
+  abstract_inverted_index, PubMed abstracts come from efetch XML. scholar_author searches
+  OpenAlex authors by name or looks up an author id with top works. Production transport
+  is stdlib urllib only: HTTPS GET to api.openalex.org, eutils.ncbi.nlm.nih.gov and
+  www.ebi.ac.uk with User-Agent "Eva Scholar Desk/0.1 (contact@example.invalid)", a
+  per-request timeout and an 8 MiB response cap; HTTP 429 is mapped to rate_limit. No
+  API key, telemetry, subprocesses, extra dependencies, local files or paywall bypass.
+  Coverage is not universal (OpenAlex multidisciplinary, PubMed biomedical, Europe PMC
+  life sciences with preprints); citation counts vary by source and snapshot date; author
+  names are ambiguous; OpenAlex search is filtered to type:article.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - scholar_author
+  - scholar_detail
+  - scholar_search
+  - scholar_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for OpenAlex, PubMed and Europe PMC requests (1-120, default 15)."
+  default_search_limit:
+    type: int
+    default: 10
+    label: "Default search limit"
+    description: "Results returned by scholar_search / author search / top works when limit is omitted (1-25, default 10)."
+  openalex_mailto:
+    type: str
+    default: ""
+    label: "OpenAlex mailto (optional)"
+    description: "Optional contact email appended as mailto= to OpenAlex requests for the polite pool. Leave blank to omit. OpenAlex's 2027-01-02 API notice says mailto does not raise the shared keyless daily budget."
+tags:
+  - research
+  - literature
+  - openalex
+  - pubmed
+  - europepmc
+  - citations

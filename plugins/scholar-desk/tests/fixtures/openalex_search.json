@@ -1,0 +1,6482 @@
+{
+ "meta": {
+  "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+  "count": 1424070,
+  "db_response_time_ms": 36,
+  "page": 1,
+  "per_page": 2,
+  "groups_count": null,
+  "x_query": {
+   "oql": "get articles from 2024-01-01 through 2026-12-31 with (large language models) in the title, abstract, or full text, most cited first",
+   "x_new_oql": "get articles from 2024-01-01 through 2026-12-31 with (large language models) in the title, abstract, or full text, most cited first",
+   "oqo": {
+    "get_rows": "works",
+    "filter_rows": [
+     {
+      "column_id": "from_publication_date",
+      "value": "2024-01-01"
+     },
+     {
+      "column_id": "fulltext.search",
+      "value": "large language models",
+      "operator": "has"
+     },
+     {
+      "column_id": "to_publication_date",
+      "value": "2026-12-31"
+     },
+     {
+      "column_id": "type",
+      "value": "article"
+     }
+    ],
+    "sort_by": [
+     {
+      "column_id": "cited_by_count",
+      "direction": "desc"
+     }
+    ]
+   },
+   "url": "/works?filter=from_publication_date:2024-01-01,fulltext.search:large language models,to_publication_date:2026-12-31,type:article&sort=cited_by_count:desc&per_page=2",
+   "order": "most cited first",
+   "order_default": false
+  },
+  "cost_usd": 0.001
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W4396721167",
+   "doi": "https://doi.org/10.1038/s41586-024-07487-w",
+   "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+   "display_name": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+   "publication_year": 2024,
+   "cited_by_count": 21670,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5033390440",
+      "display_name": "Josh Abramson",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-3496-6952",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-3496-6952"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Josh Abramson",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0009-0000-3496-6952",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5088186812",
+      "display_name": "Jonas Adler",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-9928-3407",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-9928-3407"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jonas Adler",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-9928-3407",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5096909573",
+      "display_name": "Jack Dunger",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jack Dunger",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Richard Evans",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4675-8469",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4675-8469"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Richard Evans",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-4675-8469",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101569668",
+      "display_name": "Tim Green",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3227-1505",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3227-1505"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Tim Green",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-3227-1505",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5062883663",
+      "display_name": "Alexander Pritzel",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-4233-9040",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-4233-9040"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Alexander Pritzel",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-4233-9040",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5045981348",
+      "display_name": "Olaf Ronneberger",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-4266-1515",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-4266-1515"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Olaf Ronneberger",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-4266-1515",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5064562558",
+      "display_name": "Lindsay Willmore",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4314-0778",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4314-0778"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lindsay Willmore",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-4314-0778",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5079907259",
+      "display_name": "Andrew J. Ballard",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-4956-5304",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-4956-5304"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Andrew J. Ballard",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-4956-5304",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5096909571",
+      "display_name": "Joshua Bambrick",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0003-3908-0722",
+      "observed_orcids": [
+       "https://orcid.org/0009-0003-3908-0722"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Joshua Bambrick",
+     "raw_affiliation_strings": [
+      "Core Contributor, Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0009-0003-3908-0722",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5039464631",
+      "display_name": "Sebastian W. Bodenstein",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0000-6627",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0000-6627"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Sebastian W. Bodenstein",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "David A. Evans",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "David A. Evans",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5041961903",
+      "display_name": "Chia-Chun Hung",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-5264-9165",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-5264-9165"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chia-Chun Hung",
+     "raw_affiliation_strings": [
+      "Core Contributor, Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-5264-9165",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5001619292",
+      "display_name": "Michael O’Neill",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8734-417X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8734-417X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Michael O’Neill",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5009240058",
+      "display_name": "David M. Reiman",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-1605-7197",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-1605-7197"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "David Reiman",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-1605-7197",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5079389977",
+      "display_name": "Kathryn Tunyasuvunakool",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8594-1074",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8594-1074"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kathryn Tunyasuvunakool",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-8594-1074",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5003064960",
+      "display_name": "Zachary Wu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2429-9812",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2429-9812"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Zachary Wu",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-2429-9812",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5092898020",
+      "display_name": "Akvilė Žemgulytė",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Akvilė Žemgulytė",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5089725552",
+      "display_name": "Eirini Arvaniti",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-3045-9309",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-3045-9309"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Eirini Arvaniti",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Charles Beattie",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-1840-054X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-1840-054X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Charles Beattie",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-1840-054X",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5061083764",
+      "display_name": "Ottavia Bertolli",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8578-3216",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8578-3216"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ottavia Bertolli",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-8578-3216",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5027154958",
+      "display_name": "Alex Bridgland",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Alex Bridgland",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Alexey Cherepanov",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-5227-0622",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-5227-0622"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Alexey Cherepanov",
+     "raw_affiliation_strings": [
+      "Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-5227-0622",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5081802485",
+      "display_name": "Miles Congreve",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-1913-0318",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-1913-0318"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Miles Congreve",
+     "raw_affiliation_strings": [
+      "Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5062912204",
+      "display_name": "Alexander I. Cowen-Rivers",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-2669-9513",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-2669-9513"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Alexander I. Cowen-Rivers",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5135682396",
+      "display_name": "Andrew Cowie",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-4491-1434",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-4491-1434"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Andrew Cowie",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-4491-1434",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5004531184",
+      "display_name": "Michael Figurnov",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-1386-8741",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-1386-8741"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Michael Figurnov",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-1386-8741",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5105726990",
+      "display_name": "Fabian B. Fuchs",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Fabian B. Fuchs",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5096940192",
+      "display_name": "Hannah Gladman",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hannah Gladman",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5019154965",
+      "display_name": "Rishub Jain",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8212-9427",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8212-9427"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Rishub Jain",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5035765666",
+      "display_name": "Yousuf A. Khan",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0201-2796",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0201-2796"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I97018004",
+       "display_name": "Stanford University",
+       "ror": "https://ror.org/00f54p054",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I97018004"
+       ]
+      }
+     ],
+     "countries": [
+      "GB",
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Yousuf A. Khan",
+     "raw_affiliation_strings": [
+      "Department of Molecular and Cellular Physiology, Stanford University, Stanford, CA, USA",
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-0201-2796",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Molecular and Cellular Physiology, Stanford University, Stanford, CA, USA",
+       "institution_ids": [
+        "https://openalex.org/I97018004"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5088695041",
+      "display_name": "Caroline M. R. Low",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0326-0986",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0326-0986"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Caroline M. R. Low",
+     "raw_affiliation_strings": [
+      "Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5063877946",
+      "display_name": "Kuba Perlin",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0001-6306-7152",
+      "observed_orcids": [
+       "https://orcid.org/0009-0001-6306-7152"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kuba Perlin",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5030626083",
+      "display_name": "Anna Potapenko",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0962-0794",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0962-0794"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Anna Potapenko",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5045833046",
+      "display_name": "Pascal Savy",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0003-5132-6115",
+      "observed_orcids": [
+       "https://orcid.org/0009-0003-5132-6115"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Pascal Savy",
+     "raw_affiliation_strings": [
+      "Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5058719466",
+      "display_name": "Sukhdeep Singh",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-6871-4294",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6871-4294"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Sukhdeep Singh",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5051495639",
+      "display_name": "Adrian Stecuła",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-6914-6743",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6914-6743"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Adrian Stecula",
+     "raw_affiliation_strings": [
+      "Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-6914-6743",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5076733967",
+      "display_name": "Ashok Thillaisundaram",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ashok Thillaisundaram",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5062859701",
+      "display_name": "Catherine Tong",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7570-4801",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7570-4801"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Catherine Tong",
+     "raw_affiliation_strings": [
+      "Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-7570-4801",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5078766592",
+      "display_name": "Sergei Yakneen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7827-9839",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7827-9839"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Sergei Yakneen",
+     "raw_affiliation_strings": [
+      "Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-7827-9839",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5036218344",
+      "display_name": "Ellen D. Zhong",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-6345-1907",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6345-1907"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I20089843",
+       "display_name": "Princeton University",
+       "ror": "https://ror.org/00hx57361",
+       "country_code": "US",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I20089843"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB",
+      "US"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ellen D. Zhong",
+     "raw_affiliation_strings": [
+      "Department of Computer Science, Princeton University, Princeton, NJ, USA",
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-6345-1907",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Department of Computer Science, Princeton University, Princeton, NJ, USA",
+       "institution_ids": [
+        "https://openalex.org/I20089843"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101779446",
+      "display_name": "Michal Zielinski",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-5758-5167",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-5758-5167"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Michal Zielinski",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5009567462",
+      "display_name": "Augustin Žídek",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0748-9684",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0748-9684"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Augustin Žídek",
+     "raw_affiliation_strings": [
+      "Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-0748-9684",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5031378020",
+      "display_name": "Victor Bapst",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8112-0415",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8112-0415"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Victor Bapst",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5013834379",
+      "display_name": "Pushmeet Kohli",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-7466-7997",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-7466-7997"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Pushmeet Kohli",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-7466-7997",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5004153109",
+      "display_name": "Max Jaderberg",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9033-2695",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9033-2695"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Max Jaderberg",
+     "raw_affiliation_strings": [
+      "Core Contributor, Isomorphic Labs, London, UK. jaderberg@isomorphiclabs.com",
+      "Core Contributor, Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0002-9033-2695",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Isomorphic Labs, London, UK. jaderberg@isomorphiclabs.com",
+       "institution_ids": []
+      },
+      {
+       "raw_affiliation_string": "Core Contributor, Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5005349213",
+      "display_name": "Demis Hassabis",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2812-9917",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2812-9917"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "Demis Hassabis",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK. dhcontact@google.com",
+      "Core Contributor, Isomorphic Labs, London, UK. dhcontact@google.com",
+      "Core Contributor, Isomorphic Labs, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0003-2812-9917",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK. dhcontact@google.com",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Core Contributor, Isomorphic Labs, London, UK. dhcontact@google.com",
+       "institution_ids": []
+      },
+      {
+       "raw_affiliation_string": "Core Contributor, Isomorphic Labs, London, UK",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "last",
+     "author": {
+      "id": "https://openalex.org/A5059179935",
+      "display_name": "John Jumper",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-6169-6580",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6169-6580"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4210090411",
+       "display_name": "Google DeepMind (United Kingdom)",
+       "ror": "https://ror.org/00971b260",
+       "country_code": "GB",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4210090411",
+        "https://openalex.org/I4210128969"
+       ]
+      }
+     ],
+     "countries": [
+      "GB"
+     ],
+     "is_corresponding": true,
+     "contributor_roles": [],
+     "raw_author_name": "John M. Jumper",
+     "raw_affiliation_strings": [
+      "Core Contributor, Google DeepMind, London, UK. jumper@google.com",
+      "Core Contributor, Google DeepMind, London, UK"
+     ],
+     "raw_orcid": "https://orcid.org/0000-0001-6169-6580",
+     "affiliations": [
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK. jumper@google.com",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Core Contributor, Google DeepMind, London, UK",
+       "institution_ids": [
+        "https://openalex.org/I4210090411"
+       ]
+      }
+     ]
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.1038/s41586-024-07487-w",
+    "doi": "https://doi.org/10.1038/s41586-024-07487-w",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.1038/s41586-024-07487-w",
+    "pdf_url": "https://www.nature.com/articles/s41586-024-07487-w_reference.pdf",
+    "source": {
+     "id": "https://openalex.org/S137773608",
+     "display_name": "Nature",
+     "issn_l": "0028-0836",
+     "issn": [
+      "0028-0836",
+      "1476-4687"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "is_suspected_hijacked": false,
+     "listed_in": [
+      "anvur-class-a",
+      "anvur-scientific",
+      "cwts-core",
+      "dongbi-a",
+      "doyens",
+      "erih-plus",
+      "jufo-3",
+      "ki-jl-3",
+      "medline",
+      "norway-2",
+      "poland-200",
+      "russia-white-list-1",
+      "vabb-shw",
+      "xinrui-top"
+     ],
+     "host_organization": "https://openalex.org/P4310319908",
+     "host_organization_name": "Nature Portfolio",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310319908",
+      "https://openalex.org/P4310319965"
+     ],
+     "host_organization_lineage_names": [
+      "Nature Portfolio",
+      "Springer Nature"
+     ],
+     "type": "journal"
+    },
+    "license": "cc-by",
+    "license_id": "https://openalex.org/licenses/cc-by",
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "Nature",
+    "raw_type": "journal-article"
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "hybrid",
+    "oa_url": "https://www.nature.com/articles/s41586-024-07487-w_reference.pdf",
+    "any_repository_has_fulltext": true
+   },
+   "type": "article",
+   "ids": {
+    "openalex": "https://openalex.org/W4396721167",
+    "doi": "https://doi.org/10.1038/s41586-024-07487-w",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/38718835",
+    "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/11168924"
+   }
+  },
+  {
+   "id": "https://openalex.org/W4414281281",
+   "doi": "https://doi.org/10.1038/s41586-025-09422-z",
+   "title": "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning",
+   "display_name": "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning",
+   "publication_year": 2025,
+   "cited_by_count": 21549,
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "id": "https://openalex.org/A5060364305",
+      "display_name": "Daya Guo",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0008-0822-1517",
+      "observed_orcids": [
+       "https://orcid.org/0009-0008-0822-1517"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Daya Guo",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5110130182",
+      "display_name": "Dejian Yang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2460-5808",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2460-5808"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Dejian Yang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100615599",
+      "display_name": "Haowei Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-9277-377X",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-9277-377X",
+       "https://orcid.org/0000-0002-1985-1126"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Haowei Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5008686458",
+      "display_name": "Junxiao Song",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-3236-1535",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-3236-1535"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Junxiao Song",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101800668",
+      "display_name": "Peiyi Wang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-9121-4327",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-9121-4327"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Peiyi Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5018225836",
+      "display_name": "Qihao Zhu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-5566-4491",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-5566-4491"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Qihao Zhu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Runxin Xu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Runxin Xu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5115605110",
+      "display_name": "Ruoyu Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0006-0218-5565",
+      "observed_orcids": [
+       "https://orcid.org/0009-0006-0218-5565",
+       "https://orcid.org/0009-0003-0410-2194"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ruoyu Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5057030499",
+      "display_name": "Shirong Ma",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0035-9078",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0035-9078"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shirong Ma",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5140170163",
+      "display_name": "Xiao Bi",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Xiao Bi",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5048566877",
+      "display_name": "Xiaokang Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0005-4550-6261",
+      "observed_orcids": [
+       "https://orcid.org/0009-0005-4550-6261"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Xiaokang Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100608388",
+      "display_name": "Xingkai Yu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-7422-7406",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-7422-7406"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Xingkai Yu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101709477",
+      "display_name": "Yu Wu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-5715-3011",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-5715-3011"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Yu Wu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5164007619",
+      "display_name": "Z. F. Wu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Z. F. Wu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5094077400",
+      "display_name": "Zhibin Gou",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Zhibin Gou",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5103100933",
+      "display_name": "Zhihong Shao",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7290-5958",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7290-5958"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Zhihong Shao",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5082206666",
+      "display_name": "Zhuoshu Li",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-2168-7986",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-2168-7986"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Zhuoshu Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5006532556",
+      "display_name": "Ziyi Gao",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2868-8663",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2868-8663"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ziyi Gao",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5015078816",
+      "display_name": "Aixin Liu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-7152-511X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-7152-511X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Aixin Liu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5077569089",
+      "display_name": "Bing Xue",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-4865-8026",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-4865-8026"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Bing Xue",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5008187090",
+      "display_name": "Bingxuan Wang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Bingxuan Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5138973326",
+      "display_name": "Bochao Wu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Bochao Wu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5016665033",
+      "display_name": "Bei Feng",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Bei Feng",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5090328003",
+      "display_name": "Chengda Lu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9452-4053",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9452-4053"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chengda Lu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5079470006",
+      "display_name": "Chenggang Zhao",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0005-2297-0790",
+      "observed_orcids": [
+       "https://orcid.org/0009-0005-2297-0790"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chenggang Zhao",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5084839131",
+      "display_name": "Chengqi Deng",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0006-4777-2448",
+      "observed_orcids": [
+       "https://orcid.org/0009-0006-4777-2448"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chengqi Deng",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5016017027",
+      "display_name": "Chong Ruan",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-7896-2558",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-7896-2558"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Chong Ruan",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5020456783",
+      "display_name": "Damai Dai",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0004-9714-7902",
+      "observed_orcids": [
+       "https://orcid.org/0009-0004-9714-7902"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Damai Dai",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5085346370",
+      "display_name": "Deli Chen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-3631-6253",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-3631-6253"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Deli Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5043755032",
+      "display_name": "Dongjie Ji",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Dongjie Ji",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5113091614",
+      "display_name": "Erhang Li",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Erhang Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5109672590",
+      "display_name": "Fangyun Lin",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Fangyun Lin",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5139006446",
+      "display_name": "Fucong Dai",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Fucong Dai",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163646274",
+      "display_name": "Fuli Luo",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Fuli Luo",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China",
+      "Individual Researcher, Beijing, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Individual Researcher, Beijing, China",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5103653555",
+      "display_name": "Hao Guangbo",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Guangbo Hao",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5085396184",
+      "display_name": "Guan-Ting Chen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-0414-1412",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-0414-1412"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Guanting Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100773163",
+      "display_name": "Guowei Li",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-2286-3056",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-2286-3056"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Guowei Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163673372",
+      "display_name": "H. Zhang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "H. Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5016073978",
+      "display_name": "Hanwei Xu",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0001-6301-6339",
+      "observed_orcids": [
+       "https://orcid.org/0009-0001-6301-6339"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hanwei Xu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5066575939",
+      "display_name": "Honghui Ding",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Honghui Ding",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5102602497",
+      "display_name": "Huazuo Gao",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0009-8238-440X",
+      "observed_orcids": [
+       "https://orcid.org/0009-0009-8238-440X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Huazuo Gao",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163929027",
+      "display_name": "Hui Qu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hui Qu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5117779795",
+      "display_name": "Hui Li",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-7031-8562",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-7031-8562"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Hui Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5082534819",
+      "display_name": "Jianzhong Guo",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2144-1764",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2144-1764"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jianzhong Guo",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5104127081",
+      "display_name": "Jiashi Li",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0007-0709-7692",
+      "observed_orcids": [
+       "https://orcid.org/0009-0007-0709-7692"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jiashi Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5003566311",
+      "display_name": "Jingchang Chen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-1378-898X",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-1378-898X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jingchang Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5113747152",
+      "display_name": "Jingyang Yuan",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jingyang Yuan",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163674074",
+      "display_name": "Jinhao Tu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jinhao Tu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China",
+      "Jianping High School, Shanghai, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Jianping High School, Shanghai, China",
+       "institution_ids": []
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5076280995",
+      "display_name": "Junjie Qiu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-8374-3181",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-8374-3181"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Junjie Qiu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100757067",
+      "display_name": "Junlong Li",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-6272-6582",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-6272-6582"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Junlong Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163690150",
+      "display_name": "J. L. Cai",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "J. L. Cai",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5019579257",
+      "display_name": "Jiaqi Ni",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jiaqi Ni",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5056287596",
+      "display_name": "Jian Liang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-6298-7718",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6298-7718"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jian Liang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100394926",
+      "display_name": "Jing Chen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8067-0201",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8067-0201"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Jin Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163840829",
+      "display_name": "Kai Dong",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kai Dong",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5087022211",
+      "display_name": "Kai Cheng Hu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2216-6784",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2216-6784"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I126520041",
+       "display_name": "University of Science and Technology of China",
+       "ror": "https://ror.org/04c4dkn09",
+       "country_code": "CN",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I126520041",
+        "https://openalex.org/I19820366"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kai Hu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China",
+      "University of Science and Technology of China, Hefei, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      },
+      {
+       "raw_affiliation_string": "University of Science and Technology of China, Hefei, China",
+       "institution_ids": [
+        "https://openalex.org/I126520041"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5016284649",
+      "display_name": "Kaichao You",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-1955-3743",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-1955-3743"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kaichao You",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163708948",
+      "display_name": "Kaige Gao",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kaige Gao",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5017301651",
+      "display_name": "Kang Guan",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-5619-6290",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-5619-6290"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kang Guan",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5029699414",
+      "display_name": "Kexin Huang",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-7222-0262",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-7222-0262"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I20231570",
+       "display_name": "Peking University",
+       "ror": "https://ror.org/02v51f717",
+       "country_code": "CN",
+       "type": "education",
+       "lineage": [
+        "https://openalex.org/I20231570"
+       ]
+      },
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kexin Huang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China",
+      "Peking University, Beijing, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      },
+      {
+       "raw_affiliation_string": "Peking University, Beijing, China",
+       "institution_ids": [
+        "https://openalex.org/I20231570"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163816190",
+      "display_name": "Kuai Yu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Kuai Yu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5034611488",
+      "display_name": "Lean Wang",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0000-7676-8065",
+      "observed_orcids": [
+       "https://orcid.org/0009-0000-7676-8065"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lean Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5068839714",
+      "display_name": "Lecong Zhang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lecong Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5103063573",
+      "display_name": "Liang Zhao",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0002-3974-3680",
+      "observed_orcids": [
+       "https://orcid.org/0009-0002-3974-3680"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Liang Zhao",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5103211182",
+      "display_name": "Litong Wang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0238-5496",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0238-5496"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Litong Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5106671151",
+      "display_name": "Liyue Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-9997-3608",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9997-3608"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Liyue Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100781026",
+      "display_name": "Lei Xu",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-9178-6640",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-9178-6640"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Lei Xu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5107939686",
+      "display_name": "L. Xia",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Leyi Xia",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5087014857",
+      "display_name": "Mingchuan Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-2523-1089",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-2523-1089"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Mingchuan Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5103549458",
+      "display_name": "Minghua Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-2295-5628",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-2295-5628"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Minghua Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5109478033",
+      "display_name": "Minghui Tang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Minghui Tang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5032538237",
+      "display_name": "Mingxu Zhou",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8157-7623",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8157-7623"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Mingxu Zhou",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100457416",
+      "display_name": "Meng Li",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-9494-4552",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-9494-4552"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Meng Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5026325208",
+      "display_name": "Miaojun Wang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Miaojun Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100338772",
+      "display_name": "Mingming Li",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-8959-8285",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-8959-8285"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Mingming Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163793122",
+      "display_name": "Ning Tian",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ning Tian",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5075068668",
+      "display_name": "Panpan Huang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-5661-5280",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-5661-5280"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Panpan Huang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Peng Zhang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Peng Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163870906",
+      "display_name": "Qiancheng Wang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Qiancheng Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5072132225",
+      "display_name": "Qinyu Chen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-9270-4336",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-9270-4336",
+       "https://orcid.org/0009-0000-9280-1953"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Qinyu Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100915390",
+      "display_name": "Qiushi Du",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Qiushi Du",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": null,
+      "display_name": "Ruiqi Ge",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ruiqi Ge",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5048832336",
+      "display_name": "Ruisong Zhang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0002-7051-3309",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-7051-3309"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ruisong Zhang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5076029614",
+      "display_name": "Ruizhe Pan",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0003-1985-273X",
+      "observed_orcids": [
+       "https://orcid.org/0009-0003-1985-273X"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ruizhe Pan",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5024300524",
+      "display_name": "Runji Wang",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Runji Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5112374713",
+      "display_name": "R. J. Chen",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "R. J. Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5109083484",
+      "display_name": "Rong Jin",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "R. L. Jin",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5036645286",
+      "display_name": "Ruyi Chen",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-0371-0772",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-0371-0772"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Ruyi Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5101289776",
+      "display_name": "Shanghao Lu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shanghao Lu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5035849215",
+      "display_name": "Shangyan Zhou",
+      "type": null,
+      "orcid": "https://orcid.org/0009-0002-9696-1801",
+      "observed_orcids": [
+       "https://orcid.org/0009-0002-9696-1801"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shangyan Zhou",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5046105992",
+      "display_name": "Shanhuang Chen",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shanhuang Chen",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5030693568",
+      "display_name": "Shengfeng Ye",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shengfeng Ye",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5100437634",
+      "display_name": "Shiyu Wang",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0003-1243-7018",
+      "observed_orcids": [
+       "https://orcid.org/0000-0003-1243-7018"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shiyu Wang",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5153518038",
+      "display_name": "Shuiping Yu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shuiping Yu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5088862043",
+      "display_name": "Shunfeng Zhou",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shunfeng Zhou",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5113628365",
+      "display_name": "Shuting Pan",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shuting Pan",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5010956082",
+      "display_name": "Sansan Li",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-6593-3061",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6593-3061"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "S. S. Li",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5103211502",
+      "display_name": "Shuang Zhou",
+      "type": null,
+      "orcid": "https://orcid.org/0000-0001-5535-7988",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-5535-7988"
+      ]
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shuang Zhou",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5152151049",
+      "display_name": "Shaoqing Wu",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Shaoqing Wu",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    },
+    {
+     "author_position": "middle",
+     "author": {
+      "id": "https://openalex.org/A5163752145",
+      "display_name": "Tao Yun",
+      "type": null,
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "acted_on_behalf_of": [],
+     "institutions": [
+      {
+       "id": "https://openalex.org/I4405257960",
+       "display_name": "DeepSeek (China)",
+       "ror": "https://ror.org/05wa54d95",
+       "country_code": "CN",
+       "type": "company",
+       "lineage": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ],
+     "countries": [
+      "CN"
+     ],
+     "is_corresponding": false,
+     "contributor_roles": [],
+     "raw_author_name": "Tao Yun",
+     "raw_affiliation_strings": [
+      "DeepSeek-AI Team, Hangzhou, China"
+     ],
+     "raw_orcid": null,
+     "affiliations": [
+      {
+       "raw_affiliation_string": "DeepSeek-AI Team, Hangzhou, China",
+       "institution_ids": [
+        "https://openalex.org/I4405257960"
+       ]
+      }
+     ]
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.1038/s41586-025-09422-z",
+    "doi": "https://doi.org/10.1038/s41586-025-09422-z",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.1038/s41586-025-09422-z",
+    "pdf_url": "https://www.nature.com/articles/s41586-025-09422-z.pdf",
+    "source": {
+     "id": "https://openalex.org/S137773608",
+     "display_name": "Nature",
+     "issn_l": "0028-0836",
+     "issn": [
+      "0028-0836",
+      "1476-4687"
+     ],
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": true,
+     "is_suspected_hijacked": false,
+     "listed_in": [
+      "anvur-class-a",
+      "anvur-scientific",
+      "cwts-core",
+      "dongbi-a",
+      "doyens",
+      "erih-plus",
+      "jufo-3",
+      "ki-jl-3",
+      "medline",
+      "norway-2",
+      "poland-200",
+      "russia-white-list-1",
+      "vabb-shw",
+      "xinrui-top"
+     ],
+     "host_organization": "https://openalex.org/P4310319908",
+     "host_organization_name": "Nature Portfolio",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310319908",
+      "https://openalex.org/P4310319965"
+     ],
+     "host_organization_lineage_names": [
+      "Nature Portfolio",
+      "Springer Nature"
+     ],
+     "type": "journal"
+    },
+    "license": "cc-by",
+    "license_id": "https://openalex.org/licenses/cc-by",
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "Nature",
+    "raw_type": "journal-article"
+   },
+   "open_access": {
+    "is_oa": true,
+    "oa_status": "hybrid",
+    "oa_url": "https://www.nature.com/articles/s41586-025-09422-z.pdf",
+    "any_repository_has_fulltext": true
+   },
+   "type": "article",
+   "ids": {
+    "openalex": "https://openalex.org/W4414281281",
+    "doi": "https://doi.org/10.1038/s41586-025-09422-z",
+    "pmid": "https://pubmed.ncbi.nlm.nih.gov/40962978",
+    "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/12443585",
+    "arxiv": "https://arxiv.org/abs/2501.12948"
+   }
+  }
+ ],
+ "group_by": []
+}
