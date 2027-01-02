@@ -1,0 +1,66 @@
+name: rankin-hub
+label: Rankin Hub
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/rankin-hub
+manifest_version: 2
+description: >
+  Niagara Falls Rankin Innovation Hub front-desk reader for Eva (concept app pitched
+  to the Hub as their AI-agent front desk): eight read-only tools (toolset rankin-hub:
+  hub_status, hub_events, hub_programs, hub_contact, hub_tour, hub_news, hub_updates,
+  hub_search) plus the `eva rankin status|events|programs|contact|tour|news|updates|search`
+  CLI, with --json on every subcommand. Events are parsed live from the MEC article
+  cards (class mec-event-article) server-rendered on https://nfinnovationhub.ca/events/
+  with stdlib html.parser — the site's mec/v1 API returns [] and is deliberately not
+  used. Programs come from GET /wp-json/wp/v2/pages (children of /programs/ — Ignite,
+  Elevate, Bloom by MWM — plus the top-level E=STEAM and Blue Ocean Angels pages when
+  present, each with its apply child page as apply_url or null). News comes from
+  GET /wp-json/wp/v2/media-article, search from GET /wp-json/wp/v2/search. Contact
+  (/contact/: hours, phone, address, department contacts with mailto emails, form
+  categories, socials) and tour (/book-a-tour/: spaces, preferred-time options, form
+  fields) are parsed live at fetch time; department staff names/emails are never
+  hardcoded anywhere in this plugin. hub_updates returns the next 3 events plus the
+  latest 3 news for morning briefs. Disclosure: read-only HTTPS GET requests to the
+  single allowed host nfinnovationhub.ca only (allowed_hosts={nfinnovationhub.ca},
+  enforced before every request), through Eva's HttpService with a guarded stdlib
+  fallback; tool arguments never carry URLs; the Hub's contact/tour forms are NEVER
+  submitted — booking and contacting happen on the Hub site. Parsed results are
+  cached in profile plugin state for cache_ttl_seconds (default 300, 0 disables);
+  a failed refresh serves the last cached reading labelled stale=true with
+  cache_error, and with no cache the tools return a clean ToolError reason. No API
+  keys, accounts, credentials, telemetry, subprocesses or background polling.
+  Missing/unparseable data is reported as null/empty with a note, never invented.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - hub_contact
+  - hub_events
+  - hub_news
+  - hub_programs
+  - hub_search
+  - hub_status
+  - hub_tour
+  - hub_updates
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 300
+    label: "Cache TTL (seconds)"
+    description: "Seconds a parsed Hub page stays cached in profile state before it is fetched again. 0 disables caching; 0-86400, default 300."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Hub page and wp-json GETs (1-120, default 20)."
+tags:
+  - rankin-hub
+  - niagara-falls
+  - innovation-hub
+  - events
+  - programs
+  - tours
+  - wordpress
+  - front-desk
