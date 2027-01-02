@@ -1,0 +1,61 @@
+name: time-desk
+label: Time Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/time-desk
+manifest_version: 2
+description: >
+  Timezone and meeting-planning helper for Eva (toolset time-desk: time_status,
+  time_lookup, time_now, time_convert, time_overlap) plus the
+  `eva time status|lookup|now|convert|overlap` CLI. time_lookup calls the
+  keyless Open-Meteo Geocoding API over HTTPS
+  (https://geocoding-api.open-meteo.com/v1/search?name=&count=&language=&format=json;
+  verified live 2027-01-02) and normalizes results to {name, admin1, country,
+  country_code, lat, lon, timezone, population}; count is 1-10, with a timeout
+  and 2 MiB body cap; location data is based on GeoNames and the hosted API is
+  free for non-commercial use. time_now, time_convert and time_overlap run
+  locally with Python zoneinfo and the host IANA tz database — no DST rules are
+  invented, invalid zone names return ToolErrors, DST spring-forward gaps are
+  rejected as nonexistent, and fall-back ambiguities use fold=0 with
+  disclosure. time_convert converts an ISO datetime (naive in from_zone, or
+  Z/explicit offset as an absolute instant) to up to 8 target zones with UTC
+  offsets, weekdays and day_shift; time_overlap intersects 09:00-17:00 local
+  Mon-Fri business windows for 2-6 zones within a UTC calendar date and reports
+  start/end UTC plus local start times. Only geocoding-api.open-meteo.com is
+  contacted, with stdlib urllib, no API key, no telemetry, no subprocesses, no
+  files written.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - time_convert
+  - time_lookup
+  - time_now
+  - time_overlap
+  - time_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Open-Meteo geocoding calls, 5-120, default 15."
+  default_lookup_limit:
+    type: int
+    default: 5
+    label: "Default lookup results"
+    description: "Geocoding candidates returned when time_lookup omits limit, 1-10, default 5."
+  language:
+    type: str
+    default: "en"
+    label: "Geocoding language"
+    description: "Open-Meteo language parameter for place names, default 'en'."
+tags:
+  - time
+  - timezone
+  - meeting
+  - calendar
+  - scheduling
+  - geocoding
+  - commands

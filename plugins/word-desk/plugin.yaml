@@ -1,0 +1,60 @@
+name: word-desk
+label: Word Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/word-desk
+manifest_version: 2
+description: >
+  Keyless dictionary, thesaurus, rhymes and autocomplete for Eva from two free public
+  APIs, using only the Python standard library (urllib): the Free Dictionary API
+  (https://api.dictionaryapi.dev/api/v2/entries/en/{word}) for definitions and Datamuse
+  (https://api.datamuse.com/words, /sug) for synonyms, antonyms, rhymes, "means like"
+  and prefix suggestions. Four tools on the word-desk toolset (word_status, word_define,
+  word_related, word_suggest) plus the `eva word status|define|related|suggest` CLI.
+  word_define validates a single word (1-64 ASCII letters/hyphens/apostrophes), fetches
+  /api/v2/entries/en/{word}, merges meanings by part of speech and returns normalized
+  {word, phonetic?, audio?, meanings:[{part_of_speech, definitions:[{definition,
+  example?, synonyms?}]}], source_urls?} with up to `limit` (1-10, default 3)
+  definitions per part of speech; HTTP 404 becomes ToolError reason=not_found.
+  word_related supports synonyms|antonyms|rhymes|means_like (default synonyms) via
+  rel_syn/rel_ant/rel_rhy/ml with limit 1-20, and word_suggest queries /sug?s= with
+  limit 1-10; both return normalized {word, score?} rows. Live checks on 2027-01-02:
+  entries/en/serendipity and /happy returned HTTP 200 arrays; entries/en/zzzznotawordxyz
+  returned HTTP 404 {"title":"No Definitions Found",...}; Datamuse rel_syn, rel_ant,
+  rel_rhy (including multi-word "door hinge"), ml, sp and /sug returned HTTP 200 lists
+  of {word, score?}. Datamuse's API page says that starting 2027-02-01 an API key is
+  required for all requests (100,000 requests/day per key); keyless use (up to 100,000
+  requests/day, may be throttled beyond) was verified on 2027-01-02 and this plugin
+  sends no Datamuse key because the key mechanism has not been published. Caveats:
+  both sources are free community/public services and not authoritative; definitions
+  are largely Wiktionary content (license/sourceUrls per entry, often CC BY-SA 4.0);
+  no offensive-content filtering is performed or claimed; Datamuse scores only order
+  results. Read-only HTTPS GETs with a descriptive User-Agent, per-request timeout and
+  2 MiB response cap; no telemetry, subprocesses, extra dependencies or disk writes.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - word_define
+  - word_related
+  - word_status
+  - word_suggest
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Free Dictionary API and Datamuse calls, 5-120, default 20."
+tags:
+  - dictionary
+  - thesaurus
+  - synonyms
+  - antonyms
+  - rhymes
+  - datamuse
+  - writing
+  - language
+  - research
+  - commands

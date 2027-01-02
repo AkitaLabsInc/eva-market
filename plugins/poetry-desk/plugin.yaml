@@ -1,0 +1,53 @@
+name: poetry-desk
+label: Poetry Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/poetry-desk
+manifest_version: 2
+description: >
+  PoetryDB (poetrydb.org) poetry discovery helper for Eva (toolset poetry-desk:
+  poetry_status, poetry_authors, poetry_search, poetry_random) plus the
+  `eva poetry status|authors|search|random` CLI. Keyless HTTPS GET to
+  https://poetrydb.org only: /author (129 authors on 2027-01-02), combined
+  author/title/lines queries with poemcount and
+  title,author,lines,linecount output fields, and /random/{count}. poetry_search
+  accepts author, title and/or text (at least one; author/title are
+  case-insensitive substring matches; text is a single-word whole-word match
+  via :word because plain /lines substring queries answered HTTP 503 in live
+  probes on 2027-01-02) and normalizes poems to {title, author, lines[],
+  linecount} (linecount string/int normalized to int). poetry_random is capped
+  at 1-10 poems (the API accepted /random/20 but returned HTTP 503 for
+  /random/50); search limit is 1-50 (default 20), authors limit 1-200.
+  Responses are read with a timeout and 4 MiB cap; only poetrydb.org is
+  contacted, with stdlib urllib, no API key, no telemetry, no subprocesses, no
+  files written. PoetryDB's curated data is CC BY 4.0 (poem texts public
+  domain); the corpus is classic mostly English-language poetry with uneven
+  coverage, and plain-text lines contain empty strings for stanza breaks.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - poetry_authors
+  - poetry_random
+  - poetry_search
+  - poetry_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for PoetryDB calls, 5-120, default 20."
+  default_search_limit:
+    type: int
+    default: 20
+    label: "Default search results"
+    description: "Poems returned when poetry_search omits limit, 1-50, default 20."
+tags:
+  - poetry
+  - literature
+  - writing
+  - reading
+  - poetrydb
+  - commands

@@ -1,0 +1,72 @@
+name: crypto-desk
+label: Crypto Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/crypto-desk
+manifest_version: 2
+description: >
+  Keyless crypto market data for Eva from the CoinGecko public API v3
+  (https://api.coingecko.com/api/v3) using only the Python standard library (urllib).
+  Four tools on the crypto-desk toolset (crypto_status, crypto_price, crypto_markets,
+  crypto_detail) plus the `eva crypto status|price|markets|detail` CLI. crypto_price
+  takes up to 10 comma-separated CoinGecko ids, symbols or names (symbols/names are
+  resolved via GET /search exact-match, preferring the best-ranked coin), quotes
+  cad|usd|eur|gbp (default cad) with 24h change and market cap from GET /simple/price,
+  and returns normalized {id, symbol?, name?, price, currency, change_24h_pct?,
+  market_cap?} rows. crypto_markets lists top coins by market cap (limit 1-25, optional
+  page) from GET /coins/markets with normalized {id, symbol, name, price, market_cap?,
+  rank?, change_24h_pct?, volume_24h?, image?}. crypto_detail returns description,
+  categories, price, market cap, rank, supply, ATH/ATL, homepage and whitepaper from
+  GET /coins/{id}. Live checks on 2027-01-02: /ping, /simple/price, /coins/markets,
+  /search and /coins/bitcoin all returned HTTP 200; an unknown coin id returned HTTP
+  404 {"error":"coin not found"} and /simple/price silently omitted unknown ids.
+  Keyless access is limited to roughly 5 calls/min shared per IP (dynamic): a probe
+  hit HTTP 429 with retry-after: 60 after about four rapid calls. An optional free
+  Demo key (setting coingecko_api_key or env COINGECKO_API_KEY) is sent only as the
+  x-cg-demo-api-key header to api.coingecko.com and never echoed; keyless works with
+  no key at all. CoinGecko attribution is included in responses; data is indicative,
+  may lag, and differs slightly between endpoints. Informational only —
+  not financial advice. Read-only HTTPS GETs with a descriptive User-Agent,
+  per-request timeout, 6 MiB response cap; no telemetry, subprocesses, extra
+  dependencies or disk writes.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - crypto_detail
+  - crypto_markets
+  - crypto_price
+  - crypto_status
+provides_hooks: []
+provides_middleware: []
+optional_env:
+  - name: COINGECKO_API_KEY
+    description: "Optional CoinGecko Demo API key used when the coingecko_api_key setting is empty; sent only as x-cg-demo-api-key and never echoed or logged"
+    prompt: "CoinGecko Demo API key"
+    password: true
+config_schema:
+  default_vs_currency:
+    type: str
+    default: "cad"
+    label: "Default quote currency"
+    description: "cad, usd, eur or gbp (default cad). Used when a tool call omits vs_currency."
+  coingecko_api_key:
+    type: str
+    default: ""
+    label: "CoinGecko Demo API key (optional)"
+    description: "Optional free Demo API key (https://www.coingecko.com/en/api/pricing); sent only as x-cg-demo-api-key to api.coingecko.com and never echoed. Empty uses keyless mode (~5 calls/min shared per IP). If empty, COINGECKO_API_KEY is used."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for CoinGecko calls, 5-120, default 20."
+tags:
+  - crypto
+  - cryptocurrency
+  - markets
+  - prices
+  - coingecko
+  - bitcoin
+  - finance
+  - research
+  - commands
