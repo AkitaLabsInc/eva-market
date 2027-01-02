@@ -1,0 +1,131 @@
+name: us-transit-desk
+label: US Transit Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/us-transit-desk
+manifest_version: 2
+description: >
+  US Transit Desk for Eva: United States public transit in one toolset
+  (us-transit: transit_status, transit_routes, transit_stops_near,
+  transit_next, transit_route_detail, transit_realtime) plus the
+  `eva us-transit status|routes|stops|next|route|realtime` CLI (every
+  subcommand supports --json). 21 agencies generalize the canada-transit-desk
+  GTFS engine (stdlib csv/zipfile static parsing, calendar.txt +
+  calendar_dates.txt service-day evaluation in each feed's own timezone,
+  haversine stops-near, next-departures incl. previous service day for 24:00+
+  trips, minimal GTFS-RT protobuf vehicle decode) with per-agency configs
+  cached in profile plugin state for cache_ttl_seconds (86400; stop_times.txt
+  per agency under the plugin data dir). Live-verified 2027-01-02 (bytes /
+  parsed rows / decoded vehicles recorded per agency in service.py and the
+  README): mta-nyc subway static (29 routes / 1488 stops) + keyless MTA bus
+  RT via OBANYC (2302 decoded; subway GTFS-RT vehicle entities carry no
+  Position coordinates and are skipped as no-position, never invented);
+  septa-bus (168 / 14074) + keyless RT (880 decoded) and septa-rail
+  (13 / 156; 33 decoded); king-county-metro Seattle (142 / 6271; 418 decoded);
+  la-metro-bus static via GitLab weekly branch (113 / 11900) and
+  la-metro-rail (6 / 463), RT health-only (Swiftly 401 without a Swiftly
+  Authorization key, which this plugin does not configure); capmetro static
+  via data.texas.gov (71 / 2356) + keyless RT (261 decoded); mbta static
+  (398 / 10320) + keyless CDN .pb RT (461 decoded; mbta_api_key optional);
+  cta static (132 / 11146; ~100 MB zip) + RT requiring the free beta key as
+  ?key= (cta_api_key/CTA_API_KEY; key-missing labelled when unset); wmata-bus
+  and wmata-rail TWO keyed zips + header-keyed RT (api.wmata.com api_key
+  HEADER, GET only; wmata_api_key/WMATA_API_KEY required incl. static —
+  key_missing result when unset, never echoed); bart static (14 / 291) +
+  health-only RT (no vehiclepositions feed; tripupdate.aspx 70 entities,
+  alerts.aspx header-only); sf-muni static (68 / 3240) + RT via 511.org
+  requiring sf511_api_key/SF511_API_KEY as api_key param (401 without);
+  rtd-denver static (132 / 8179) + keyless new-canonical RT (423 decoded);
+  dart-dallas static (92 / 6982), RT health-only (Azure APIM portal
+  subscription; ridedart.com is Des Moines DART Iowa, not claimed);
+  marta-atlanta static (86 / 7033) + keyless RT (148 decoded; alerts
+  header-only); valley-metro-phoenix status-only (catalogued CKAN static
+  zip 403 SignatureDoesNotMatch at probe; RT is Mecatran JSON with an
+  embedded vendor key — not configured/reused); via-san-antonio static
+  (91 / 6100) + keyless RT over plain http only (404 decoded; https times
+  out); mts-san-diego static (104 / 4359), RT health-only (OneBusAway key
+  required, none configured); metro-houston static (120 / 8804), RT
+  health-only (APIM subscription key; VP guesses 404); trimet-portland
+  static (81 / 6007), RT health-only (appID required, 403 without).
+  NJ Transit is intentionally omitted (RT needs daily-refresh tokens; no
+  trivially verified static zip at probe).
+  Disclosure: read-only GETs to the fixed per-agency allow-listed hosts only
+  (rrgtfsfeeds.s3.amazonaws.com, gtfsrt.prod.obanyc.com, www3.septa.org,
+  metro.kingcounty.gov, s3.amazonaws.com, gitlab.com, api.goswift.ly,
+  data.texas.gov, cdn.mbta.com, www.transitchicago.com,
+  transitdata.transitchicago.com, api.wmata.com, bart.gov, api.bart.gov,
+  muni-gtfs.apps.sfmta.com, api.511.org, rtd-denver.com,
+  open-data.rtd-denver.com, dart.org, itsmarta.com, gtfs-rt.itsmarta.com,
+  viainfo.net, gtfs.viainfo.net, www.sdmts.com, realtime.sdmts.com,
+  metro.resourcespace.com, api.ridemetro.org, developer.trimet.org;
+  CapMetro redirects may land on *.amazonaws.com) through Eva's HTTP service
+  or a public-address-guarded urllib fallback; plain http only for
+  gtfs.viainfo.net (VIA realtime); CTA/511/MBTA keys sent only as query
+  params to their own APIs, WMATA key only as a header to api.wmata.com,
+  never echoed; no POSTs, subprocesses, telemetry or background polling.
+  Public transit information only; schedules/positions can lag or be wrong
+  and are not for safety-critical use.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - transit_next
+  - transit_realtime
+  - transit_route_detail
+  - transit_routes
+  - transit_status
+  - transit_stops_near
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 86400
+    label: "Static GTFS cache TTL (seconds)"
+    description: "Seconds the parsed static GTFS feeds stay cached in profile plugin state + data dir, per agency (0-604800, default 86400 = 24 h; 0 disables caching)."
+  request_timeout_seconds:
+    type: int
+    default: 30
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for every upstream request including the GTFS zip downloads (1-120, default 30)."
+  cta_api_key:
+    type: secret
+    env: CTA_API_KEY
+    default: ""
+    label: "CTA GTFS-Realtime API key (optional setting, required for CTA realtime)"
+    description: "Free CTA beta key for GTFS-Realtime (transitdata.transitchicago.com), from CTA's developer resources. Stored as the cta_api_key setting or the CTA_API_KEY environment variable; settings take precedence. Sent only as the key query parameter to transitdata.transitchicago.com; never echoed (endpoint URLs are shown with key=***). Without it, transit_realtime(cta) returns a labelled key-missing result and never calls the endpoint. Static GTFS is keyless."
+  wmata_api_key:
+    type: secret
+    env: WMATA_API_KEY
+    default: ""
+    label: "WMATA API key (optional setting, required for WMATA static + realtime)"
+    description: "Subscription key for WMATA GTFS (api.wmata.com) static zips and GTFS-Realtime feeds, from the WMATA developer portal. Stored as the wmata_api_key setting or the WMATA_API_KEY environment variable; settings take precedence. Sent only as the api_key header to api.wmata.com (GET only); never echoed, logged or included in errors. Without it, wmata-bus/wmata-rail tools return a labelled key_missing result including for static GTFS."
+  sf511_api_key:
+    type: secret
+    env: SF511_API_KEY
+    default: ""
+    label: "511.org API key for SF Muni realtime (optional setting, required for sf-muni realtime)"
+    description: "Free 511.org open-data token for GTFS-Realtime (api.511.org), from 511.org/open-data/transit. Stored as the sf511_api_key setting or the SF511_API_KEY environment variable; settings take precedence. Sent only as the api_key query parameter to api.511.org; never echoed (endpoint URLs are shown with api_key=***). Without it, transit_realtime(sf-muni) returns a labelled key-missing result. SF Muni static GTFS (SFMTA host) is keyless."
+  mbta_api_key:
+    type: secret
+    env: MBTA_API_KEY
+    default: ""
+    label: "MBTA API key (optional)"
+    description: "Optional MBTA key (V3-style api_key parameter). The standard GTFS-Realtime .pb CDN feeds (cdn.mbta.com) are keyless and are used when this is unset — missing MBTA key never blocks realtime. When set, the key is appended as the api_key query parameter to cdn.mbta.com only (settings take precedence over the MBTA_API_KEY environment variable) and is never echoed (display URLs show api_key=***)."
+tags:
+  - united-states
+  - transit
+  - gtfs
+  - gtfs-rt
+  - mta
+  - septa
+  - wmata
+  - mbta
+  - cta
+  - bart
+  - la-metro
+  - king-county-metro
+  - capmetro
+  - rtd-denver
+  - marta
+  - trimet

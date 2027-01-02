@@ -1,0 +1,152 @@
+name: us-cities-desk
+label: US Cities Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/us-cities-desk
+manifest_version: 2
+description: >
+  US Cities Desk for Eva: a read-only reader for 30 US cities (new-york,
+  los-angeles, chicago, houston, phoenix, philadelphia, san-antonio,
+  san-diego, dallas, austin, san-francisco, seattle, denver, washington-dc,
+  boston, atlanta, miami, minneapolis, detroit, portland, las-vegas,
+  nashville, baltimore, milwaukee, albuquerque, charlotte, columbus,
+  indianapolis, san-jose, jacksonville). Eight tools (toolset us-cities:
+  us_status, city_info, city_news, city_recreation, city_permits,
+  city_opendata, city_311, us_digest) plus the `eva us-cities
+  status|info|news|recreation|permits|opendata|three11|digest` CLI (three11 is the 311 lookup — the SDK rejects all-numeric CLI subcommand words), with
+  --json on every subcommand. City `city` arguments accept canonical
+  slugs plus forgiving aliases ('NYC', 'New York City', 'Philly', 'DC',
+  'city of chicago', chicago.gov); unknown cities return a clean error
+  listing the supported slugs. city_info parses city-hall
+  address/phone/fax/email/hours live from each city's contact page
+  (homepage/footer as fallback; unknown fields null, never guessed; no
+  personal data hardcoded). city_news parses each city's news listing
+  (RSS/Atom when served or linked). city_opendata searches each city's
+  verified portal with a uniform normalizer (title, name, organization,
+  url, updated, notes_excerpt, formats, resources, source): Socrata
+  catalog search (api.us.socrata.com per-domain) for New York
+  (data.cityofnewyork.us), Los Angeles (data.lacity.org), Chicago
+  (data.cityofchicago.org), Austin (catalog datahub.austintexas.gov,
+  resource data.austintexas.gov), San Francisco (data.sfgov.org),
+  Seattle (catalog cos-data.seattle.gov, resource data.seattle.gov),
+  Dallas (www.dallasopendata.com) and Miami (data.miamigov.com); CKAN
+  for Boston (data.boston.gov), Houston (data.houstontx.gov), San
+  Antonio (data.sanantonio.gov), Milwaukee (data.milwaukee.gov) and San
+  Jose (data.sanjoseca.gov); ArcGIS Hub OGC records search for
+  Philadelphia (phl.opendata.arcgis.com), Phoenix
+  (phoenix.opendata.arcgis.com), Denver
+  (opendata-geospatialdenver.hub.arcgis.com), DC (opendata.dc.gov),
+  Minneapolis (opendata.minneapolismn.gov), Detroit
+  (detroitmi.opendata.arcgis.com), Portland
+  (gis-pdx.opendata.arcgis.com), Las Vegas
+  (opendataportal-lasvegas.opendata.arcgis.com), Nashville
+  (data.nashville.gov), Baltimore (data.baltimorecity.gov), Charlotte
+  (data.charlottenc.gov), Columbus (opendata.columbus.gov),
+  Indianapolis (data.indy.gov), Atlanta
+  (dpcd-coaplangis.opendata.arcgis.com) and San Diego
+  (sandiego.opendata.arcgis.com). Albuquerque and Jacksonville had no
+  verifiable searchable API on 2027-01-02 and degrade honestly to
+  contact/news plus deep links with explicit empty dataset lists.
+  city_recreation returns registration-portal deep links
+  (ActiveNet/Active Communities, PerfectMind/Xplor, RecTrac/WebTrac
+  style portals are NEVER logged into or booked through) and, for
+  searchable-portal cities, facility highlights from a bounded portal
+  search. city_permits deep-links each city's permit pages and returns
+  live open permit data where it exists: bounded SODA records queries
+  for Chicago (ydr8-5enu), Austin (3syk-w9eu) and Seattle (76t5-zqzr)
+  with an optional address $where filter, and permit-named catalog/
+  CKAN/Hub datasets elsewhere (deeper NYC/Chicago permit search stays
+  in permits-desk). city_311 is a READ-ONLY lookup by service_request_id
+  or bounded address/service text (never submits): San Francisco Open311
+  (mobile311.sfgov.org/open311/v2, keyless on probe) with Socrata 311
+  Cases vw6y-z8j6 fallback; Chicago Open311
+  (311api.cityofchicago.org/open311/v2, http-only host whose https
+  certificate mismatches; the sole https exception, read-only GETs)
+  with Socrata v6vf-nfxy fallback; Boston Open311
+  (311.boston.gov/open311/v2) with CKAN 311 dataset-search fallback;
+  New York via Socrata erm2-nwe9; other cities return a labelled
+  unavailable/key_required mode with a deep link. us_digest combines
+  the latest news across all 30 cities with per-city errors tolerated
+  and labelled. Disclosure: read-only HTTPS GETs to the 30 city hosts
+  (nyc.gov, lacity.gov, chicago.gov, houstontx.gov, phoenix.gov,
+  phila.gov, sa.gov, sandiego.gov, dallascityhall.com, austintexas.gov,
+  sf.gov, seattle.gov, denvergov.org, dc.gov, boston.gov, atlantaga.gov,
+  miami.gov, minneapolismn.gov, detroitmi.gov, portland.gov,
+  lasvegasnevada.gov, nashville.gov, baltimorecity.gov,
+  city.milwaukee.gov, cabq.gov, charlottenc.gov, columbus.gov, indy.gov,
+  sanjoseca.gov, coj.net, plus www variants) and the per-city open-data
+  hosts (api.us.socrata.com, data.cityofnewyork.us, data.lacity.org,
+  data.cityofchicago.org, datahub.austintexas.gov, data.austintexas.gov,
+  data.sfgov.org, cos-data.seattle.gov, data.seattle.gov,
+  www.dallasopendata.com, data.miamigov.com, data.boston.gov,
+  data.houstontx.gov, data.sanantonio.gov, data.milwaukee.gov,
+  data.sanjoseca.gov, phl.opendata.arcgis.com,
+  phoenix.opendata.arcgis.com, opendata-geospatialdenver.hub.arcgis.com,
+  opendata.dc.gov, opendata.minneapolismn.gov,
+  detroitmi.opendata.arcgis.com, gis-pdx.opendata.arcgis.com,
+  opendataportal-lasvegas.opendata.arcgis.com, data.nashville.gov,
+  data.baltimorecity.gov, data.charlottenc.gov, opendata.columbus.gov,
+  data.indy.gov, dpcd-coaplangis.opendata.arcgis.com,
+  sandiego.opendata.arcgis.com, data.detroitmi.gov, data.phoenix.gov,
+  data.sandiego.gov, mobile311.sfgov.org, 311api.cityofchicago.org,
+  311.boston.gov) only — allowed_hosts enforced before every request;
+  tool arguments never carry URLs; the optional socrata_app_token is
+  sent only as an X-App-Token header and the optional open311_api_key
+  only as an api_key query parameter on https Open311 bases (never
+  over Chicago's http endpoint) — neither is ever echoed; no accounts,
+  telemetry, subprocesses or background polling. Parsed results are
+  cached in profile plugin state for cache_ttl_seconds (default 300, 0
+  disables; 311 lookups are uncached); a failed refresh serves the last
+  cached reading labelled stale=true with cache_error. Missing data is
+  reported as null/empty with a note, never invented.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - city_311
+  - city_info
+  - city_news
+  - city_opendata
+  - city_permits
+  - city_recreation
+  - us_digest
+  - us_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  cache_ttl_seconds:
+    type: int
+    default: 300
+    label: "Cache TTL (seconds)"
+    description: "Seconds a parsed city page/dataset reading stays cached in profile state before it is fetched again. 0 disables caching; 0-86400, default 300. 311 lookups are never cached."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for city page, CKAN, Socrata, Hub and Open311 GETs (1-120, default 20)."
+  socrata_app_token:
+    type: str
+    default: ""
+    label: "Socrata app token (optional)"
+    description: "Optional Socrata app token sent as the X-App-Token header for Socrata catalog/SODA requests (raises throttling limits). Never echoed in tool output, logs, or URLs."
+  open311_api_key:
+    type: str
+    default: ""
+    label: "Open311 API key (optional)"
+    description: "Optional Open311 API key sent as the api_key query parameter on https Open311 bases (Boston; San Francisco is keyless) when an endpoint requires one. Never sent over Chicago's http endpoint and never echoed in tool output, logs, or URLs."
+tags:
+  - usa
+  - cities
+  - new-york
+  - los-angeles
+  - chicago
+  - houston
+  - phoenix
+  - open-data
+  - ckan
+  - socrata
+  - arcgis
+  - 311
+  - recreation
+  - permits
+  - news

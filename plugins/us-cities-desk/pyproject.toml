@@ -1,0 +1,12 @@
+[project]
+name = "eva-us-cities-desk"
+version = "0.1.0"
+description = "US Cities Desk for Eva: 30 US cities — live contact/news parsing, Socrata/CKAN/ArcGIS Hub open-data search, 311 read-only lookup, recreation/permit deep links (read-only)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Akita Labs" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/us-cities-desk"
