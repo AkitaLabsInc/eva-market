@@ -1,0 +1,89 @@
+name: campaign-desk
+label: Campaign Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/campaign-desk
+manifest_version: 2
+description: >
+  US campaign finance data through the OpenFEC API (api.open.fec.gov). Four tools on
+  toolset campaign-desk (campaign_status, campaign_candidates, campaign_committee,
+  campaign_contributions) plus the `eva campaign status|candidates|committees|contributions`
+  CLI. Live-verified on 2027-01-02 with api_key=DEMO_KEY: GET /v1/candidates/?q=&state=&
+  office=&cycle=&per_page= returns {api_version, pagination, results:[{candidate_id, name,
+  party, party_full, office, office_full, state, district, cycles, election_years,
+  active_through, has_raised_funds, last_file_date, ...}]}; GET /v1/candidate/{id}/ and
+  /v1/candidate/{id}/committees/ return a candidate and its committees; GET /v1/committee/
+  {id}/ returns {results:[{committee_id, name, committee_type, committee_type_full,
+  designation, designation_full, candidate_ids, cycles, ...}]}; GET /v1/committee/{id}/
+  totals/?cycle= returns {results:[{cycle, receipts, disbursements,
+  last_cash_on_hand_end_period, individual_contributions, coverage dates, ...}]}; GET
+  /v1/schedules/schedule_a/?committee_id=&two_year_transaction_period=&per_page= returns
+  {pagination:{count, is_count_exact, ...}, results:[{contributor_name,
+  contributor_employer, contributor_occupation, contribution_receipt_amount,
+  contribution_receipt_date, contributor_city, contributor_state, receipt_type,
+  is_individual, entity_type, amendment_indicator, sub_id, ...}]}. campaign_candidates
+  accepts query (q), state (2-letter code, US for president), office (house|senate|president
+  -> H|S|P), cycle (even 1980-2030) and limit<=20, and returns normalized candidates
+  {candidate_id, name, party, party_full, office, office_full, state, district, cycles,
+  election_years, active_through, has_raised_funds, last_file_date, url}.
+  campaign_committee takes exactly one of candidate_id (lists committees; limit<=50) or
+  committee_id (detail plus normalized totals {cycle, receipts, disbursements,
+  cash_on_hand, individual_contributions, coverage dates} from /totals/ unless
+  include_totals=false). campaign_contributions requires committee_id and takes cycle
+  (default 2026) and limit<=25, returning normalized itemized receipts {contributor_name,
+  employer, occupation, amount, date, city, state, receipt_type, is_individual,
+  entity_type, amendment_indicator, sub_id}. FEC filings are self-reported and can be
+  amended; Schedule A rows are itemized receipts only and pagination.count may be inexact;
+  results are capped slices, not rankings. Civic data, not voting advice, endorsement or
+  legal/tax advice. Auth: openfec_api_key plugin setting or OPENFEC_API_KEY (aliases
+  FEC_API_KEY, OPENSFEC_API_KEY) from the profile env/secrets store; with no key,
+  allow_demo_key=true falls back to the shared DEMO_KEY, which OpenFEC's live HTTP 429
+  message limits to 40 calls per hour (1,000/hour personal key, 120/minute upgraded);
+  HTTP 429 becomes a ToolError with reason rate_limited. Disclosure: read-only HTTPS GET
+  with stdlib urllib, timeout, urlencode and a descriptive User-Agent to api.open.fec.gov
+  only; tool arguments never carry URLs; the key is sent only as api_key to that host and
+  redacted from source_url and errors; no cache, database, telemetry, subprocesses or
+  background polling.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: OPENFEC_API_KEY
+    description: "OpenFEC API key from api.data.gov (used when openfec_api_key is empty); kept in the profile .env and never echoed or logged"
+    prompt: "OpenFEC API key"
+    password: true
+  - name: FEC_API_KEY
+    description: "Alias for OPENFEC_API_KEY accepted by campaign-desk; kept in the profile .env and never echoed or logged"
+    prompt: "FEC API key (alias)"
+    password: true
+provides_tools:
+  - campaign_candidates
+  - campaign_committee
+  - campaign_contributions
+  - campaign_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  openfec_api_key:
+    type: secret
+    env: OPENFEC_API_KEY
+    default: ""
+    label: "OpenFEC API key"
+    description: "Optional OpenFEC API key (stored in the profile .env as OPENFEC_API_KEY; a non-empty plugins.entries.campaign-desk.settings.openfec_api_key takes precedence; FEC_API_KEY and OPENSFEC_API_KEY are also accepted as env aliases). Free keys at https://api.data.gov/signup/ give 1,000 calls/hour. Never echoed or logged."
+  allow_demo_key:
+    type: bool
+    default: true
+    label: "Allow DEMO_KEY fallback"
+    description: "When no personal key is configured, use api_key=DEMO_KEY (default true). DEMO_KEY is shared and low-limited (OpenFEC's 429 message: 40 calls/hour); set false to require a personal key and return missing_api_key instead."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for OpenFEC calls (1-120, default 20)."
+tags:
+  - campaign-finance
+  - fec
+  - openfec
+  - elections
+  - research
+  - civic-data

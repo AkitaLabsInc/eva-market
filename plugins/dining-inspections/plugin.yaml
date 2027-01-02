@@ -1,0 +1,45 @@
+name: dining-inspections
+label: Dining Inspections
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/dining-inspections
+manifest_version: 2
+description: >
+  Restaurant health inspection lookup for New York City and Chicago from open city data
+  (Socrata). Four tools (toolset dining-inspections: dining_status, dining_search,
+  dining_detail, dining_recent) and `eva dining status|search|detail|recent`. Sources:
+  NYC DOHMH Restaurant Inspection Results (Socrata 43nn-pn8j, base
+  https://data.cityofnewyork.us/resource/43nn-pn8j.json) and Chicago Food Inspections
+  (Socrata 4ijn-s7e5, base https://data.cityofchicago.org/resource/4ijn-s7e5.json),
+  both verified live 2027-01-02. Name/address search uses parameterized SoQL $where
+  with escaped quotes; city and sort are allowlisted. Normalized JSON: establishment
+  summaries with latest inspection date, grade/result, score, critical flag and
+  violation counts; detail groups NYC violation rows into inspections and parses
+  Chicago violation text into code/description entries. Inspection data are historical
+  snapshots, may be corrected or adjudicated later, and are not a current food-safety
+  guarantee. Keyless; HTTPS only; fixed allowlisted hosts; timeout and 8 MB body caps;
+  no cache, telemetry or subprocesses.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - dining_detail
+  - dining_recent
+  - dining_search
+  - dining_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for Socrata queries (1-60, default 20)."
+tags:
+  - dining
+  - restaurants
+  - food-safety
+  - inspections
+  - open-data
+  - nyc
+  - chicago

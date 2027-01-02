@@ -1,0 +1,76 @@
+name: lobby-desk
+label: Lobby Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/lobby-desk
+manifest_version: 2
+description: >
+  U.S. federal lobbying disclosures for Eva via the Senate Office of Public
+  Records Lobbying Disclosure Act (LDA) REST API v1 at https://lda.gov/api/v1/
+  (toolset lobby-desk: lobby_status, lobby_search, lobby_detail,
+  lobby_registrants; CLI `eva lobby status|search|detail|registrants`).
+  lobby_search GETs /api/v1/filings/ with optional query (name text matched per
+  `match`: any (default; merges client_name, registrant_name and lobbyist_name
+  searches), client, registrant or lobbyist), optional year (2019 through the
+  current year), optional filing_type (LDA code such as RR, RA, Q1, Q4, MM, YY,
+  validated against the 50 published types), limit (1-25, default 10) and page
+  (1-100, default 1), ordered newest-posted first (ordering=-dt_posted), and
+  returns normalized {id, client_name, registrant_name, filing_year,
+  filing_period, filing_type, income, expenses, registrant_id, url} rows.
+  lobby_detail GETs /api/v1/filings/{filing_uuid}/ and returns {id, client,
+  registrant, year, period, type, lobbyists[], issues[], income, expenses,
+  url, ...} with self-reported amounts and amendment/no-activity notes.
+  lobby_registrants GETs /api/v1/registrants/ and returns {id, name,
+  house_registrant_id, city, state, country, url} rows. lobby_status reports
+  source, auth configuration, coverage, limits, rate limits and caveats
+  without network access.
+  Live 2027-01-02: lda.senate.gov no longer resolves (OpenAPI documents its
+  sunset on 2026-07-31; successor https://lda.gov/api/v1/); https://lda.gov/
+  api/v1/ answers keyless with {count, next, previous, results}; page_size is
+  capped at 25; anonymous throttle is 15 requests/minute (900/hour) and an
+  optional free API key (lda_api_key setting / LDA_API_KEY env, header
+  `Authorization: Token <key>`) raises it to 120/minute (7,200/hour).
+  Caveats: filings are self-reported and not verified by the Senate OPR;
+  reports are quarterly/mid-year/year-end and are frequently amended (RA, 1A,
+  MA, YA, termination amendments); null income/expenses means not reported on
+  that filing, not zero; only U.S. federal LDA filings are covered (not state
+  or local lobbying, FARA or campaign finance); not legal advice — verify the
+  official filing document at url. Disclosure: HTTPS GET via stdlib urllib
+  only, descriptive User-Agent, per-request timeout, response size cap; keys
+  are read from settings/env and never echoed or logged; no telemetry,
+  subprocesses, extra dependencies or disk writes.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: LDA_API_KEY
+    description: "Senate LDA API key used when lda_api_key is empty (optional; raises the anonymous 15/min throttle to 120/min); kept in the profile .env and never echoed or logged"
+    prompt: "Senate LDA API key (optional)"
+    password: true
+provides_tools:
+  - lobby_detail
+  - lobby_registrants
+  - lobby_search
+  - lobby_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  lda_api_key:
+    type: secret
+    env: LDA_API_KEY
+    default: ""
+    label: "Senate LDA API key (optional)"
+    description: "Optional Senate Office of Public Records LDA API key (register free at https://lda.gov/api/register/; stored in the profile .env as LDA_API_KEY; a non-empty plugins.entries.lobby-desk.settings.lda_api_key value takes precedence). Keyless access works at 15 requests/minute; a key raises the throttle to 120 requests/minute. Sent only to lda.gov in the Authorization header (`Token <key>`); never echoed or logged."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Senate LDA API calls, 5-60, default 15."
+tags:
+  - lobbying
+  - lda
+  - senate
+  - money-in-politics
+  - due-diligence
+  - research
+  - commands

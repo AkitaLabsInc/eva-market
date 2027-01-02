@@ -1,0 +1,45 @@
+name: country-desk
+label: Country Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/country-desk
+manifest_version: 2
+description: >
+  Keyless country profiles and postal lookups for Eva (toolset country: country_status,
+  country_lookup, country_search, postal_lookup) plus the `eva country status|lookup|search|postal`
+  CLI. Country data comes from the 250-record REST Countries v3.1 dataset JSON published in the
+  restcountries/restcountries GitHub repository (raw.githubusercontent.com, jsDelivr mirror as
+  fallback) because the legacy restcountries.com/v3.1 HTTP API was retired on 2027-01-02 (it now
+  returns a countries.version_deprecated error) and v5 requires an API key. Lookup accepts ISO
+  3166-1 alpha-2, alpha-3 or numeric ccn3 codes or a common/official name; search filters by name
+  substring and/or region, capped at 50 results. Postal lookup queries Zippopotam.us
+  (GET https://api.zippopotam.us/{country}/{postal_code}) for the 70 country codes it supports,
+  validating against an embedded allowlist and normalizing places to {name, state?, state_abbr?,
+  lat?, lon?}. Both sources are community-maintained, not authoritative: verify official decisions
+  elsewhere. Production uses stdlib urllib only: HTTPS GETs with a descriptive User-Agent,
+  per-request timeout and response size cap; no API keys, telemetry, subprocesses or disk writes.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - country_lookup
+  - country_search
+  - country_status
+  - postal_lookup
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for country dataset and postal calls, 5-120, default 20."
+tags:
+  - countries
+  - postal
+  - geography
+  - reference
+  - travel
+  - business
+  - research
+  - commands

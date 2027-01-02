@@ -1,0 +1,78 @@
+name: court-desk
+label: Court Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/court-desk
+manifest_version: 2
+description: >
+  US court records for Eva via the CourtListener REST API v4 (Free Law Project;
+  toolset court-desk: court_status, court_search, court_detail, court_courts;
+  CLI `eva court status|search|detail|courts`). court_search queries
+  GET /api/rest/v4/search/ with query (required), type opinions|dockets
+  (default opinions; API types o and r), optional court id, filed_after /
+  filed_before (YYYY-MM-DD), order_by (relevance|newest|oldest) and limit
+  (1-20, default 10) and returns normalized {id, kind, case_name, court,
+  court_id, date_filed, citations, citation, summary_short, docket_number,
+  url, source: 'CourtListener'} rows plus total_results and has_more.
+  court_detail takes a cluster id (kind=opinion, default; the id returned by
+  court_search for opinions and used in CourtListener /opinion/<id>/ URLs) or a
+  docket id (kind=docket) and returns case metadata, judges, citations,
+  syllabus and a text_excerpt capped at 3000 characters from the first
+  sub-opinion (opinion kind) or docket metadata with linked cluster_ids (docket
+  kind); it makes up to 4 requests (cluster, opinion, docket, court) and
+  degrades gracefully when later lookups fail. court_courts lists or prefix-
+  searches the court registry (query, jurisdiction, limit, page) and works
+  without a token. court_status reports source, auth configuration, coverage,
+  limits, rate limits and caveats without network access.
+  Live 2027-01-02: the API root and /api/rest/v4/courts/ answer HTTP 200
+  keyless, while /search/, /opinions/{id}/, /dockets/{id}/ and /clusters/{id}/
+  answer HTTP 401 "Authentication credentials were not provided." A
+  CourtListener API token is therefore required for court_search and
+  court_detail. The token is read from the courtlistener_api_key setting
+  (secret, env COURTLISTENER_API_KEY), sent only to www.courtlistener.com as
+  `Authorization: Token <token>`, and never logged or echoed. Default
+  authenticated throttle is 5 requests/minute, 50/hour, 125/day; keyless
+  /courts/ calls hit the same 5/min throttle live.
+  Caveats: not legal advice; opinions may be unpublished or missing and
+  PACER/RECAP dockets are incomplete; type=opinions returns only published
+  statuses by default; docket totals use cardinality aggregation (±6% above
+  2,000); verify every citation and docket against official court records.
+  Disclosure: HTTPS GET only via stdlib urllib, descriptive User-Agent,
+  per-request timeout, response size cap; no telemetry, subprocesses, extra
+  dependencies or disk writes.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: COURTLISTENER_API_KEY
+    description: "CourtListener API token used when courtlistener_api_key is empty; kept in the profile .env and never echoed or logged"
+    prompt: "CourtListener API token"
+    password: true
+provides_tools:
+  - court_courts
+  - court_detail
+  - court_search
+  - court_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  courtlistener_api_key:
+    type: secret
+    env: COURTLISTENER_API_KEY
+    default: ""
+    label: "CourtListener API token"
+    description: "CourtListener API token (create one free at https://www.courtlistener.com/profile/api-token/; stored in the profile .env as COURTLISTENER_API_KEY; a non-empty plugins.entries.court-desk.settings.courtlistener_api_key value takes precedence). Required for court_search and court_detail; court_status and court_courts work without it. Sent only to www.courtlistener.com in the Authorization header (`Token <token>`); never echoed or logged."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for CourtListener API calls, 5-60, default 15."
+tags:
+  - courts
+  - case-law
+  - opinions
+  - dockets
+  - courtlistener
+  - legal-research
+  - research
+  - commands

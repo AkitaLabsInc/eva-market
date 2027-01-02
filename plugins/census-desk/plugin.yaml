@@ -1,0 +1,57 @@
+name: census-desk
+label: Census Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/census-desk
+manifest_version: 2
+description: >
+  U.S. Census American Community Survey (ACS) 5-year demographics for states, counties
+  and places. Three tools (toolset census-desk: census_status, census_indicators,
+  census_profile) and `eva census status|indicators|profile`. Source: U.S. Census Bureau
+  Data API (base https://api.census.gov/data, dataset acs/acs5). Curated indicators:
+  total population B01003_001E, median age B01002_001E, median household income
+  B19013_001E, households/tenure B25003_001E..003E, civilian labor force B23025_003E,
+  unemployed B23025_005E, population 25+ B15003_001E and bachelor's-or-higher sum
+  B15003_022E..025E, with margins of error; derived shares/rates are computed locally.
+  Verified live 2027-01-02: metadata endpoints are keyless (available ACS 5-year vintages
+  2021-2024; 2025/2026 metadata returned 404) and confirm the variable codes; data
+  queries now require an API key (keyless requests return HTTP 302 to missing_key.html
+  with x-datawebapi-keyerror: 1 since May 2026), so profile data calls need the optional
+  census_api_key setting or CENSUS_API_KEY env/secret (free key signup at
+  https://api.census.gov/data/key_signup.html). The key is sent only as the key query
+  parameter to api.census.gov, redacted from errors and omitted from source_url. ACS
+  5-year estimates are survey estimates with sampling error, not counts. HTTPS only;
+  timeout and 8 MB body caps; no telemetry, subprocesses or extra dependencies.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: CENSUS_API_KEY
+    description: "U.S. Census Data API key used for data queries (required since May 2026; kept in the profile .env and never echoed or logged)"
+    prompt: "Census API key"
+    password: true
+provides_tools:
+  - census_indicators
+  - census_profile
+  - census_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  census_api_key:
+    type: secret
+    env: CENSUS_API_KEY
+    default: ""
+    label: "Census API key"
+    description: "U.S. Census Data API key (free from https://api.census.gov/data/key_signup.html; required for all data queries since May 2026; stored in the profile .env as CENSUS_API_KEY, and a non-empty plugins.entries.census-desk.settings.census_api_key value takes precedence). Sent only as the key query parameter to api.census.gov; never echoed, logged or included in source_url."
+  timeout_seconds:
+    type: int
+    default: 20
+    label: "Request timeout (seconds)"
+    description: "Per-request timeout for Census API calls (1-60, default 20)."
+tags:
+  - census
+  - acs
+  - demographics
+  - statistics
+  - united-states
+  - research

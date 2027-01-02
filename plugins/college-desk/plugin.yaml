@@ -1,0 +1,80 @@
+name: college-desk
+label: College Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/college-desk
+manifest_version: 2
+description: >
+  US college data through the College Scorecard API endpoint
+  https://api.data.gov/ed/collegescorecard/v1/schools. Three tools on toolset
+  college-desk (college_status, college_search,
+  college_detail) plus the `eva college status|search|detail` CLI. Live-verified on
+  2027-01-02 with api_key=DEMO_KEY: GET /v1/schools?school.name=&school.state=&
+  school.ownership=&per_page=&page=&fields= returns {metadata:{page,total,per_page},
+  results:[{"id", "school.name", "school.city", "school.state", "school.zip",
+  "school.school_url", "school.ownership", "latest.student.size",
+  "latest.admissions.admission_rate.overall", "latest.cost.tuition.in_state",
+  "latest.cost.tuition.out_of_state", "latest.earnings.10_yrs_after_entry.median",
+  "latest.completion.completion_rate_4yr_150nt"}]}. college_search takes query (sent as
+  school.name), state (2-letter USPS code), ownership (public|private_nonprofit|
+  private_forprofit -> school.ownership 1|2|3), limit<=20 (default 10, sent as per_page)
+  and zero-indexed page 0-100 (default 0), and returns normalized schools {id, name, city,
+  state, zip, ownership, ownership_code, url, size, admission_rate, tuition_in_state,
+  tuition_out_state, median_earnings, completion_rate} with null for missing values.
+  college_detail takes a numeric Scorecard `id`. Note: the path-style endpoint
+  /v1/schools/{id} returned HTTP 404 (HTML) on 2027-01-02 for both valid and unknown ids,
+  so college_detail uses the live-verified id filter /v1/schools?id={id}&fields=... and
+  returns the search fields plus {locale, sat_average, attendance_cost,
+  median_debt_completers, pell_grant_rate, retention_rate}. Outcome metrics describe
+  historical cohorts, latest.* fields are the most recent available data per metric (not
+  necessarily the same year), missing values are null rather than zero, and results are
+  not a ranking. Verify decisions with the school and College Navigator. Auth:
+  scorecard_api_key plugin setting or SCORECARD_API_KEY (alias COLLEGE_SCORECARD_API_KEY)
+  from the profile env/secrets store; with no key, allow_demo_key=true falls back to the
+  shared DEMO_KEY, which api.data.gov limits to 30 requests per IP per hour and 50 per day
+  (personal keys default to 1,000 per hour); HTTP 429 becomes a ToolError with reason
+  rate_limited. Disclosure: read-only HTTPS GET with stdlib urllib, timeout, urlencode
+  and a descriptive User-Agent to api.data.gov only; tool arguments never carry URLs; the
+  key is sent only as api_key to that host and redacted from source_url and errors; no
+  cache, database, telemetry, subprocesses or background polling.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: SCORECARD_API_KEY
+    description: "College Scorecard API key from api.data.gov (used when scorecard_api_key is empty); kept in the profile .env and never echoed or logged"
+    prompt: "College Scorecard API key"
+    password: true
+  - name: COLLEGE_SCORECARD_API_KEY
+    description: "Alias for SCORECARD_API_KEY accepted by college-desk; kept in the profile .env and never echoed or logged"
+    prompt: "College Scorecard API key (alias)"
+    password: true
+provides_tools:
+  - college_detail
+  - college_search
+  - college_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  scorecard_api_key:
+    type: secret
+    env: SCORECARD_API_KEY
+    default: ""
+    label: "College Scorecard API key"
+    description: "Optional College Scorecard API key (stored in the profile .env as SCORECARD_API_KEY; a non-empty plugins.entries.college-desk.settings.scorecard_api_key takes precedence; COLLEGE_SCORECARD_API_KEY is also accepted as an env alias). Free keys at https://api.data.gov/signup/ give 1,000 requests/hour. Never echoed or logged."
+  allow_demo_key:
+    type: bool
+    default: true
+    label: "Allow DEMO_KEY fallback"
+    description: "When no personal key is configured, use api_key=DEMO_KEY (default true). DEMO_KEY is shared and low-limited (api.data.gov: 30 requests/IP/hour, 50/day); set false to require a personal key and return missing_api_key instead."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for College Scorecard calls (1-120, default 20)."
+tags:
+  - college
+  - education
+  - scorecard
+  - research
+  - civic-data

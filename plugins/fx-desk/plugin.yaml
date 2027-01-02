@@ -1,0 +1,58 @@
+name: fx-desk
+label: FX Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/fx-desk
+manifest_version: 2
+description: >
+  Keyless currency conversion and exchange-rate history for Eva (toolset fx: fx_status, fx_rates,
+  fx_convert, fx_history) plus the `eva fx status|rates|convert|history` CLI. Backed by the
+  Frankfurter API v2 (https://api.frankfurter.dev/v2, no API key): GET /v2/rates (base, quotes,
+  from/to, providers), GET /v2/rate/{base}/{quote} and GET /v2/currencies. The plugin pins
+  providers=ecb by default so results are ECB reference rates (ECB working days only, no
+  weekend/holiday updates); setting provider=blend opts into Frankfurter's blended rates across
+  138 providers (219 currencies + 39 other assets). fx_convert multiplies by the reference rate
+  and rounds to 2 decimals; fx_history returns business-day points for one pair, range capped at
+  90 calendar days. Live checks on 2027-01-02: api.frankfurter.app/v1/* returns HTTP 301 to
+  api.frankfurter.dev/v1/*; v1 is deprecated but still serves /v1/latest and /v1/currencies,
+  while /v1/rates and /v1/convert return 404, so v2 is used. Reference rates are not transaction
+  rates: banks and card issuers add spreads and fees; verify material amounts. Production uses
+  stdlib urllib only: HTTPS GETs with a descriptive User-Agent, per-request timeout and response
+  size cap; no telemetry, subprocesses or disk writes.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - fx_convert
+  - fx_history
+  - fx_rates
+  - fx_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  default_base:
+    type: str
+    default: "USD"
+    label: "Default base currency"
+    description: "Three-letter base currency used when a call omits base, e.g. USD or EUR (default USD)."
+  provider:
+    type: str
+    default: "ecb"
+    label: "Rate source"
+    description: "ecb = ECB reference rates only (default); blend = Frankfurter blended rates across all providers."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Frankfurter calls, 5-120, default 20."
+tags:
+  - currencies
+  - exchange-rates
+  - forex
+  - fx
+  - ecb
+  - frankfurter
+  - travel
+  - business
+  - research
+  - commands
