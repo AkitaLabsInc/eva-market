@@ -1,0 +1,59 @@
+name: wiki-desk
+label: Wiki Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/wiki-desk
+manifest_version: 2
+description: >
+  Wikipedia/Wikimedia public knowledge for Eva (toolset wiki: wiki_status, wiki_summary,
+  wiki_search, wiki_on_this_day, wiki_random) plus the `eva wiki status|summary|search|today|random`
+  CLI. wiki_summary fetches a page summary from the Wikipedia REST API
+  (GET https://{lang}.wikipedia.org/api/rest_v1/page/summary/{title}, title URL-encoded with
+  underscores), with an optional resolve=true search fallback when the exact title is missing;
+  disambiguation pages return type=disambiguation with a clear note. wiki_search queries the
+  MediaWiki REST search endpoint (GET https://{lang}.wikipedia.org/w/rest.php/v1/search/page?q=&limit=)
+  with a MediaWiki API fallback (GET https://{lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=&format=json&srlimit=&utf8=1),
+  capped at 20 results. wiki_on_this_day fetches Wikimedia's on-this-day events feed
+  (GET https://api.wikimedia.org/feed/v1/wikipedia/{lang}/onthisday/events/{MM}/{DD}, fallback
+  GET https://{lang}.wikipedia.org/api/rest_v1/feed/onthisday/events/{MM}/{DD}) defaulting to
+  today's date in UTC. wiki_random fetches a random page summary
+  (GET https://{lang}.wikipedia.org/api/rest_v1/page/random/summary). Language defaults to en;
+  codes are validated against ^[a-z-]{2,12}$ (common: en, fr, es, de, pt, nl, ht) and any
+  matching Wikipedia language subdomain is accepted. Disclosure: keyless read-only HTTPS GET
+  requests from production stdlib urllib only, with a descriptive User-Agent, per-request
+  timeout and response size cap; no telemetry, no subprocesses, no background jobs, nothing
+  written to disk. Text is CC BY-SA 4.0 — quote the source URL. Wikipedia is a tertiary
+  source; verify important claims against primary sources. On-this-day availability varies
+  by language (nl, ht and ja returned 404 on 2027-01-02).
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - wiki_on_this_day
+  - wiki_random
+  - wiki_search
+  - wiki_status
+  - wiki_summary
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  default_language:
+    type: str
+    default: "en"
+    label: "Default language"
+    description: "Default Wikipedia language code (lowercase, 2-12 chars, e.g. en, fr, es, de, pt, nl, ht)."
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Wikipedia/Wikimedia calls, 5-120, default 20."
+tags:
+  - wikipedia
+  - wikimedia
+  - encyclopedia
+  - knowledge
+  - research
+  - summaries
+  - on-this-day
+  - search
+  - commands

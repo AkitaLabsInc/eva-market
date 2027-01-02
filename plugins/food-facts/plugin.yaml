@@ -1,0 +1,59 @@
+name: food-facts
+label: Food Facts
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/food-facts
+manifest_version: 2
+description: >
+  Open Food Facts barcode lookup and product search for Eva. Three keyless tools
+  (toolset food-facts: food_status, food_product, food_search) plus `eva food
+  status|product|search`. `food_product` reads one packaged food by 8-14 digit
+  EAN/UPC/GTIN barcode from the Open Food Facts product API v2
+  (https://world.openfoodfacts.org/api/v2/product/{barcode}.json?fields=...) and
+  normalizes the record to {barcode, name, brand, quantity, categories,
+  ingredients_text, allergens, traces, nutriscore_grade, nutriscore_score,
+  nova_group, nutri_score_data_quality, nutriments_per_100g, labels, countries,
+  serving_size, image_url, source_url}. `food_search` queries Search-a-licious
+  (https://search.openfoodfacts.org/search?q=&page_size=&page=; page size max 20)
+  and returns {barcode, name, brand, quantity, categories, nutriscore_grade,
+  image_url} per hit. `food_status` reports endpoints, limits, timeout and
+  licence notes without network access. Production transport is stdlib urllib
+  only: explicit calls send the query over HTTPS GET to world.openfoodfacts.org
+  and search.openfoodfacts.org with User-Agent "Eva Food Facts/0.1
+  (contact@example.invalid)", a per-request timeout and a 4 MiB response cap.
+  No API key, account, telemetry, subprocesses or local files are used. Data is
+  crowd-sourced: the Open Food Facts database is ODbL 1.0 (attribute Open Food
+  Facts and contributors; share-alike for derived databases) and images are
+  CC BY-SA; allergen, trace and nutrition values are informational only and the
+  package label is authoritative. Coverage and accuracy vary by country and
+  product; records can be incomplete, outdated or wrong. Search totals can be
+  capped by the service's result window (observed 10000). The legacy
+  cgi/search.pl endpoint is deprecated/unreliable (HTTP 503 when probed on
+  2027-01-02) and is not used.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - food_product
+  - food_search
+  - food_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Open Food Facts requests (1-120, default 15)."
+  default_search_limit:
+    type: int
+    default: 10
+    label: "Default search page size"
+    description: "Results per page used by food_search when limit is omitted (1-20, default 10)."
+tags:
+  - food
+  - nutrition
+  - open-food-facts
+  - barcode
+  - allergens
+  - research

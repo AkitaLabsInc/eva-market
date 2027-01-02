@@ -1,0 +1,14 @@
+{
+  "hits": [],
+  "aggregations": {},
+  "facets": {},
+  "charts": {},
+  "page": 1,
+  "page_size": 5,
+  "page_count": 0,
+  "took": 2,
+  "timed_out": false,
+  "count": 0,
+  "is_count_exact": true,
+  "warnings": []
+}

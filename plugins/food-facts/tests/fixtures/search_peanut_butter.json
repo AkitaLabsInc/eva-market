@@ -1,0 +1,53 @@
+{
+  "hits": [
+    {
+      "code": "0042563007799",
+      "product_name": "Woodstock, smooth organic classic peanut butter",
+      "product_name_en": "Woodstock Smooth Organic Classic Peanut Butter",
+      "brands": [
+        "xx:Woodstock"
+      ],
+      "quantity": "1",
+      "categories": [
+        "en:plant-based-foods-and-beverages",
+        "en:peanut-butters"
+      ],
+      "nutriscore_grade": "c",
+      "image_url": "https://images.openfoodfacts.org/images/products/004/256/300/7799/front_en.3.400.jpg",
+      "image_front_url": "https://images.openfoodfacts.org/images/products/004/256/300/7799/front_en.3.400.jpg"
+    },
+    {
+      "code": "3017620422003",
+      "product_name": "",
+      "product_name_en": "Nutella",
+      "brands": "Ferrero, Nutella",
+      "quantity": null,
+      "categories": null,
+      "nutriscore_grade": "unknown",
+      "image_url": null
+    },
+    {
+      "code": "",
+      "product_name": "Mystery jar",
+      "brands": [
+        "en:Acme",
+        "acme"
+      ],
+      "categories": [
+        "en:spreads"
+      ],
+      "nutriscore_grade": "A "
+    }
+  ],
+  "aggregations": {},
+  "facets": {},
+  "charts": {},
+  "page": 1,
+  "page_size": 3,
+  "page_count": 2,
+  "took": 4,
+  "timed_out": false,
+  "count": 4,
+  "is_count_exact": true,
+  "warnings": []
+}

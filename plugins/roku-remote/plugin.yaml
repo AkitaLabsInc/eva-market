@@ -1,0 +1,62 @@
+name: roku-remote
+label: Roku Remote
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/roku-remote
+manifest_version: 2
+description: >
+  Local-network Roku control for Eva over the Roku External Control Protocol (ECP)
+  with Python standard library urllib only. Six tools (toolset roku-remote:
+  roku_status, roku_devices, roku_apps, roku_launch, roku_key, roku_search) and
+  `eva roku status|devices|apps|launch|key|search`. Safety: no host, URL or path
+  is accepted from tool arguments — only device ids from the configured `devices`
+  registry — and every registered host must be a private/local IPv4 literal
+  (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16) or a
+  .local/.localhost hostname; public IPs, arbitrary hostnames, IPv6 and URL-shaped
+  hosts are rejected. ECP is plain HTTP on the LAN only (default port 8060),
+  redirects are refused, responses are capped at 256 KiB and requests time out
+  after 1-30 s (default 10). Tools: device-info probe, installed apps, app launch
+  by id or case-insensitive name, allowlisted key presses, and legacy ECP search.
+  Endpoint check (2027-01-02, public Roku docs): GET /query/device-info (XML
+  <device-info> with friendly-device-name/user-device-name, model-name,
+  serial-number, software-version, power-mode, is-tv), GET /query/apps (XML
+  <apps><app id=".." type=".." version="..">Name</app></apps>), POST
+  /launch/{appId}, POST /keypress/{key} (21-key allowlist), POST
+  /search?title=..&type=movie|tv-show|person|channel|game. Caveats from the same
+  docs: as of Roku OS 14.1 keypress requires Settings > System > Advanced system
+  settings > Control by mobile apps to be Enabled (otherwise the device answers
+  with an HTTP error); as of Roku OS 12.0 the ECP search command is no longer
+  available, so roku_search is best-effort and reports the sunset. State-changing
+  tools: roku_launch, roku_key (PowerOff is disruptive) and roku_search; confirm
+  disruptive actions with the user first.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - roku_apps
+  - roku_devices
+  - roku_key
+  - roku_launch
+  - roku_search
+  - roku_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  devices:
+    type: str
+    default: "[]"
+    label: "Devices (JSON list)"
+    description: 'JSON array of Roku entries: [{"id":"living-room","name":"Living Room TV","host":"192.168.1.60","port":8060}]. host is required and must be a private/local IPv4 address or a .local/.localhost name; port is optional (default 8060); name defaults to id. This registry is the only allowlist: tools address devices by id only.'
+  request_timeout_seconds:
+    type: int
+    default: 10
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Roku ECP calls (1-30, default 10)."
+tags:
+  - roku
+  - remote
+  - tv
+  - streaming
+  - ecp
+  - local-network
+  - media

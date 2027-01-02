@@ -1,0 +1,70 @@
+name: event-scout
+label: Event Scout
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/event-scout
+manifest_version: 2
+description: >
+  Event Scout for Eva: live events, concerts, sports, theatre, family events and venues
+  via the Ticketmaster Discovery API v2 (https://app.ticketmaster.com/discovery/v2/).
+  Four tools (toolset event-scout: event_status, event_search, event_detail, event_venues)
+  and the `eva event status|search|detail|venues` CLI. event_search queries
+  GET /discovery/v2/events.json with optional keyword, city, state (stateCode), country
+  (countryCode, no default), classification (music|sports|arts&theatre|family|film|
+  miscellaneous aliases or a direct Ticketmaster classificationName), start_date/end_date
+  (ISO dates sent as UTC day bounds), limit (1-50, default 20) and page (0-based,
+  limit*page < 1000 deep-paging rule) sorted date,asc; each event normalizes to id, name,
+  type, classification, date_local/time_local/date_utc/timezone, status, venue
+  (name/city/state/country/lat/lon), attractions, price_range, url and image.
+  event_detail fetches GET /discovery/v2/events/{id}.json with description, rich dates,
+  full venue, attractions, price_ranges, images and classifications. event_venues queries
+  GET /discovery/v2/venues.json by keyword and/or city (city is not in the official venue
+  parameter table checked 2027-01-02, so results are also filtered client-side). A free
+  Ticketmaster API key is required (verified live 2027-01-02: no key and invalid key both
+  return HTTP 401). The key is read from the ticketmaster_api_key setting or the
+  TICKETMASTER_API_KEY environment variable, sent only as the apikey query parameter to
+  app.ticketmaster.com and never echoed in results, status output or errors. Production
+  uses only the Python standard library (HTTPS, urlencode, timeouts); no cache, files,
+  personal-data storage, telemetry, subprocesses or extra dependencies. Ticketmaster
+  General Terms of Use (last updated June 27, 2023) apply: Event Content is owned by the
+  organizers and/or Ticketmaster, must not be cached beyond reasonable periods (remove
+  within 24 hours on owner request), and attribution plus a link to the official ticket
+  page should be shown. Event data may change or be cancelled; confirm with official
+  venue/ticket links. Authenticated 200 responses were not live-probed without a key;
+  normalization follows the published v2 schema.
+requires_hermes: ">=1.1.0"
+optional_env:
+  - name: TICKETMASTER_API_KEY
+    description: "Ticketmaster Discovery API v2 key sent as the apikey query parameter to app.ticketmaster.com only; kept in the profile .env and never echoed or logged"
+    prompt: "Ticketmaster API key"
+    password: true
+provides_tools:
+  - event_detail
+  - event_search
+  - event_status
+  - event_venues
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  ticketmaster_api_key:
+    type: secret
+    env: TICKETMASTER_API_KEY
+    default: ""
+    label: "Ticketmaster API key"
+    description: "Free Ticketmaster Discovery API v2 key (register at https://developer-account.ticketmaster.com/user/register; stored in the profile .env as TICKETMASTER_API_KEY; a non-empty plugins.entries.event-scout.settings.ticketmaster_api_key value takes precedence). Required for all lookups. Sent as the apikey query parameter to app.ticketmaster.com only; never echoed or logged."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Ticketmaster requests (1-120, default 15)."
+tags:
+  - events
+  - concerts
+  - sports
+  - theatre
+  - ticketmaster
+  - venues
+  - live-events
+  - commands

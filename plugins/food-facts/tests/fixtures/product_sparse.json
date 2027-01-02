@@ -1,0 +1,46 @@
+{
+  "code": "01234567",
+  "status": 1,
+  "status_verbose": "product found",
+  "product": {
+    "code": "01234567",
+    "product_name": "",
+    "product_name_en": "  Oat   Drink ",
+    "brands": [
+      "oatly",
+      "en:oatly"
+    ],
+    "quantity": "",
+    "categories": [
+      "en:plant-based-drinks",
+      "en:oat-milks"
+    ],
+    "ingredients_text": "",
+    "ingredients_text_en": "Water, oats, salt",
+    "allergens": "",
+    "traces": [
+      "en:gluten"
+    ],
+    "nutriscore_grade": "unknown",
+    "nutriscore_score": "-4",
+    "nova_group": "2",
+    "nutriments": {
+      "energy-kj_100g": "180",
+      "energy_100g": "999",
+      "energy-kcal_100g": "43,0",
+      "fat_100g": "1,5",
+      "saturated-fat_100g": "n/a",
+      "carbohydrates_100g": 6.7,
+      "sugars_100g": "4.1",
+      "fiber_100g": null,
+      "proteins_100g": "1.2",
+      "salt_100g": "0.1"
+    },
+    "image_url": "//images.openfoodfacts.org/images/products/012/345/67/front_en.1.400.jpg",
+    "serving_size": " 250 ml ",
+    "labels": "en:organic, vegan",
+    "countries": [
+      "en:canada"
+    ]
+  }
+}
