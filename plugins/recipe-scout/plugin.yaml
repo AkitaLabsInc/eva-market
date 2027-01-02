@@ -1,0 +1,68 @@
+name: recipe-scout
+label: Recipe Scout
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/recipe-scout
+manifest_version: 2
+description: >
+  Read-only recipe and cocktail lookup for Eva backed by the public TheMealDB and
+  TheCocktailDB v1 JSON APIs (toolset recipe-scout: recipe_status, recipe_search,
+  recipe_detail, recipe_random) plus `eva recipe status|search|detail|random`.
+  Both services are used through their public demo APIs with the shared test key '1'
+  in the API path (https://www.themealdb.com/api/json/v1/1/...,
+  https://www.thecocktaildb.com/api/json/v1/1/...). recipe_search accepts query
+  (name text), ingredient, or both, with kind meal|cocktail|all (default all):
+  search.php?s=QUERY for names and filter.php?i=INGREDIENT for ingredient filters;
+  results are normalized summaries {kind, id, name, category?, area?, alcoholic?,
+  glass?, tags?, image_url?}. recipe_detail(id, kind) calls lookup.php?i=ID and
+  returns {kind, id, name, category?, area?|alcoholic?, tags?, glass?, instructions,
+  instructions_truncated, ingredients:[{name, measure?}], image_url?, youtube_url?,
+  source_url}, pairing strIngredient1..20/strMeasure1..20 for meals and
+  strIngredient1..15/strMeasure1..15 for cocktails, skipping blank slots.
+  recipe_random(kind=meal) calls random.php and returns the same detail shape.
+  Instructions are bounded at 4000 characters; search is capped at 200 summaries.
+  Public test key '1' is for development and educational use: no published numeric
+  rate limit and no uptime SLA; HTTP 429 is reported as a rate_limited ToolError.
+  Production transport is Python stdlib urllib only: HTTPS, per-request timeout
+  (request_timeout_seconds, default 15, clamped 1-120), urlencode for user input, a
+  4 MiB response cap, descriptive User-Agent and base URLs configurable via
+  themealdb_base_url/thecocktaildb_base_url (must be https:// and include the key
+  segment). Image and YouTube URLs are passed through as validated https links only;
+  the plugin never fetches images, audio or video, uses no API-key header, cookies,
+  telemetry, subprocesses or local files. Recipes are informational only — verify
+  allergens, ingredients and food safety against the provider page; data and
+  imagery belong to TheMealDB/TheCocktailDB and their contributors.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - recipe_detail
+  - recipe_random
+  - recipe_search
+  - recipe_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  themealdb_base_url:
+    type: str
+    default: "https://www.themealdb.com/api/json/v1/1"
+    label: "TheMealDB base URL"
+    description: "Base URL including the API key path segment; must be https://. Default is the official v1 public test-key '1' path."
+  thecocktaildb_base_url:
+    type: str
+    default: "https://www.thecocktaildb.com/api/json/v1/1"
+    label: "TheCocktailDB base URL"
+    description: "Base URL including the API key path segment; must be https://. Default is the official v1 public test-key '1' path."
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for TheMealDB/TheCocktailDB requests (1-120, default 15)."
+tags:
+  - recipes
+  - cocktails
+  - cooking
+  - themealdb
+  - thecocktaildb
+  - food
+  - research

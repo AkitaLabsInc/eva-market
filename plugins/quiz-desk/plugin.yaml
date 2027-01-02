@@ -1,0 +1,57 @@
+name: quiz-desk
+label: Quiz Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/quiz-desk
+manifest_version: 2
+description: >
+  Open Trivia Database (opentdb.com) trivia helper for Eva (toolset quiz-desk:
+  quiz_status, quiz_categories, quiz_count, quiz_questions) plus the
+  `eva quiz status|categories|count|questions` CLI. quiz_questions calls
+  GET https://opentdb.com/api.php?amount=&category=&difficulty=&type= over HTTPS
+  with a timeout and 2 MiB body cap; amount is 1-10 (default from default_amount,
+  5; max_amount 10, never above 10), category_id is optional, difficulty is
+  easy|medium|hard, type is multiple (default) or boolean. The API's default
+  HTML-entity encoding (verified live 2027-01-02) is decoded with html.unescape and
+  all_answers is a random.SystemRandom shuffle of correct + incorrect answers.
+  Response codes 1-5 map to meaningful ToolErrors; no session token is used.
+  quiz_categories normalizes api_category.php to {id, name}; quiz_count reads
+  api_count.php?category=. Open Trivia DB documents about one request every 5
+  seconds per IP; quiz-desk makes one request per tool call, does not retry or
+  cache, and writes nothing to disk. Questions are user-contributed and available
+  under CC BY-SA 4.0 per opentdb.com/api_config.php (checked 2027-01-02); trivia
+  may contain errors. Read-only HTTPS GET to opentdb.com only; no API key, no
+  telemetry, no subprocesses, no background jobs.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - quiz_categories
+  - quiz_count
+  - quiz_questions
+  - quiz_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Open Trivia DB calls, 5-120, default 15."
+  default_amount:
+    type: int
+    default: 5
+    label: "Default question count"
+    description: "Questions returned when quiz_questions omits amount, 1-10 (clamped to max_amount), default 5."
+  max_amount:
+    type: int
+    default: 10
+    label: "Maximum question count"
+    description: "Upper bound for amount per call, 1-10 (default 10); quiz-desk never requests more than 10 questions per call."
+tags:
+  - quiz
+  - trivia
+  - opentdb
+  - learning
+  - games
+  - commands
