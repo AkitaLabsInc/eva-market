@@ -21,6 +21,7 @@ ROOT_HELP = (
     "                        [--include-good-service] [--limit N] [--json]\n"
     "       eva rail arrivals <stop_id> [--line ID] [--limit N] [--json]\n"
     "       eva rail trains [amtraker] [--train-num NUM] [--limit N] [--json]\n"
+    "       eva rail trains --lat LAT --lon LON [--radius-km KM] [--limit N] [--json]\n"
     "\n"
     "Rail/transit alerts and boards: TfL Unified API (keyless, optional app_key),\n"
     "MTA service alerts JSON (keyless), Amtraker community train tracker (keyless).\n"
@@ -157,6 +158,9 @@ def register(plugin) -> None:
         arguments=(
             CliArgument("provider", "amtraker (default)", choices=("amtraker",), optional=True),
             CliArgument("--train-num", "Optional train number/id filter"),
+            CliArgument("--lat", "Centre latitude for a near search (needs --lon)", kind=float),
+            CliArgument("--lon", "Centre longitude for a near search (needs --lat)", kind=float),
+            CliArgument("--radius-km", "Near radius in km (default 80 with --lat/--lon)", kind=float),
             CliArgument("--limit", "Max trains (1-25)", kind=int),
             CliArgument("--json", "Machine-readable output", flag=True),
         ),
@@ -167,6 +171,9 @@ def register(plugin) -> None:
                 provider=str(args.get("provider") or "amtraker"),
                 train_num=args.get("train_num"),
                 limit=_limit(args) if args.get("limit") is not None else DEFAULT_TRAINS_LIMIT,
+                lat=args.get("lat"),
+                lon=args.get("lon"),
+                radius_km=args.get("radius_km"),
             )
         except StoreError as exc:
             return _fail(exc)
@@ -174,7 +181,15 @@ def register(plugin) -> None:
             return _unexpected("trains", exc)
         if args.get("json"):
             return CliResult(_json(result))
-        lines = [f"Amtraker trains — {result['count']} of {result['scanned']} scanned:"]
+        near = result.get("near") or {}
+        if near:
+            lines = [
+                f"Amtraker trains near {near['lat']:g},{near['lon']:g} within {near['radius_km']:g} km"
+                f" — {result['count']} shown of {result.get('matched', result['count'])} matched"
+                f" ({result['scanned']} scanned):"
+            ]
+        else:
+            lines = [f"Amtraker trains — {result['count']} of {result['scanned']} scanned:"]
         for row in result["trains"]:
             bits = [f"#{row['train_num']} {row.get('route_name') or ''}".strip()]
             if row.get("status"):
@@ -182,6 +197,8 @@ def register(plugin) -> None:
             bits.append(f"{row['lat']:.4f},{row['lon']:.4f}")
             if row.get("speed") is not None:
                 bits.append(f"speed {row['speed']:g}")
+            if row.get("distance_km") is not None:
+                bits.append(f"{row['distance_km']:g} km away")
             lines.append("  " + " · ".join(bits))
         lines.append("Source: Amtraker.com (third-party community tracker; attribution required).")
         for note in result.get("notes") or []:

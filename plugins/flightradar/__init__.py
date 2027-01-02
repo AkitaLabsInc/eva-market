@@ -203,6 +203,7 @@ def flightradar(ctx: CliContext, args) -> CliResult:
             default="auto",
             help="Source policy (default auto: adsb.lol then OpenSky)",
         ),
+        CliArgument("--json", flag=True, help="Print JSON instead of a table"),
     ),
 )
 def flightradar_near(ctx: CliContext, args) -> CliResult:
@@ -224,6 +225,7 @@ def flightradar_near(ctx: CliContext, args) -> CliResult:
             default="auto",
             help="Source policy (default auto: OpenSky then adsb.lol if the box fits)",
         ),
+        CliArgument("--json", flag=True, help="Print JSON instead of a table"),
     ),
 )
 def flightradar_box(ctx: CliContext, args) -> CliResult:
@@ -246,6 +248,7 @@ def flightradar_box(ctx: CliContext, args) -> CliResult:
             choices=("adsb", "opensky", "auto"),
             help="Lookup provider (default: flight_provider setting, initially adsb)",
         ),
+        CliArgument("--json", flag=True, help="Print JSON instead of a table"),
     ),
 )
 def flightradar_lookup(ctx: CliContext, args) -> CliResult:
@@ -260,6 +263,7 @@ def flightradar_lookup(ctx: CliContext, args) -> CliResult:
         CliArgument("--lon", kind=float, help="Optional centre longitude for a radius filter"),
         CliArgument("--radius-km", kind=float, help="Filter radius in km with --lat/--lon (default 100)"),
         CliArgument("--limit", kind=int, default=50, help="Maximum aircraft to show (default 50, max 200)"),
+        CliArgument("--json", flag=True, help="Print JSON instead of a table"),
     ),
 )
 def flightradar_military(ctx: CliContext, args) -> CliResult:
@@ -279,6 +283,7 @@ def flightradar_military(ctx: CliContext, args) -> CliResult:
             default="auto",
             help="Source policy (default auto: adsb.lol then OpenSky)",
         ),
+        CliArgument("--json", flag=True, help="Print JSON instead of a table"),
     ),
 )
 def flightradar_airport(ctx: CliContext, args) -> CliResult:

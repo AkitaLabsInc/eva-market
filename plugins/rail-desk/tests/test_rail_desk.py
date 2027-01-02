@@ -715,3 +715,32 @@ def test_urllib_fetch_https_headers_timeout_and_errors(monkeypatch):
     with pytest.raises(store_mod.StoreError) as exc:
         store_mod.urllib_fetch("https://api.tfl.gov.uk/Line/Mode/tube/Status")
     assert exc.value.reason == "too_large"
+
+
+def test_amtraker_trains_near_filter(tmp_path):
+    fake = FakeFetcher([("/v3/trains", (200, AMTRAKER_TRAINS))])
+    store = _store(tmp_path, fake)
+    result = store.trains(lat=40.0, lon=-75.0, radius_km=50)
+    assert result["count"] == 1 and result["matched"] == 1 and result["scanned"] == 3
+    row = result["trains"][0]
+    assert row["train_num"] == "b5312" and row["distance_km"] == 0.0
+    assert result["near"] == {"lat": 40.0, "lon": -75.0, "radius_km": 50.0}
+
+    nearby = store.trains(lat=30.0, lon=-90.0)  # default radius 80
+    assert [r["train_num"] for r in nearby["trains"]] == ["1"]
+    assert nearby["trains"][0]["distance_km"] < 20
+    assert nearby["near"]["radius_km"] == 80.0
+
+    order = store.trains(lat=38.0, lon=-80.0, radius_km=2500 if False else 500)
+    distances = [r["distance_km"] for r in order["trains"]]
+    assert distances == sorted(distances)
+
+    with pytest.raises(submodule("store").StoreError) as exc:
+        store.trains(lat=40.0)
+    assert exc.value.reason == "invalid_arguments"
+    with pytest.raises(submodule("store").StoreError) as exc:
+        store.trains(lat=999, lon=0)
+    assert exc.value.reason == "invalid_arguments"
+    with pytest.raises(submodule("store").StoreError) as exc:
+        store.trains(lat=40.0, lon=-75.0, radius_km=0)
+    assert exc.value.reason == "invalid_arguments"

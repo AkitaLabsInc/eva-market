@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any, Mapping
 
@@ -21,6 +22,7 @@ ROOT_HELP = (
     "  lookup     Live aircraft by ICAO hex, callsign or registration (adsb.lol or OpenSky)\n"
     "  military   Military-flagged aircraft worldwide or near a point (adsb.lol)\n"
     "  airport    Aircraft around an airport code (IATA or ICAO) from the bundled airport table\n"
+    "  --json on any subcommand prints the machine-readable envelope instead of a table\n"
     "\n"
     "Data: Community ADS-B feeds — coverage varies; not for operational or safety use."
 )
@@ -139,6 +141,19 @@ def _error(ctx: CliContext, exc: BaseException) -> CliResult:
     return CliResult(text, 1)
 
 
+
+def _json(payload: Mapping[str, Any]) -> CliResult:
+    return CliResult(json.dumps(payload, indent=2, ensure_ascii=False, default=str), 0)
+
+
+def _fail(ctx: CliContext, exc: BaseException, args: Mapping[str, Any]) -> CliResult:
+    if args.get("json"):
+        return CliResult(
+            json.dumps({"ok": False, "error": str(exc) or type(exc).__name__}, ensure_ascii=False), 1
+        )
+    return _error(ctx, exc)
+
+
 def _unexpected(action: str, exc: BaseException) -> CliResult:
     return CliResult(f"Flightradar {action} failed ({type(exc).__name__}).", 1)
 
@@ -169,7 +184,7 @@ def near(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
             source,
         )
     except (ValueError, FlightError) as exc:
-        return _error(ctx, exc)
+        return _fail(ctx, exc, args)
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - CLI boundary
         return _unexpected("near", exc)
     query = result["query"]
@@ -177,7 +192,7 @@ def near(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         f"Aircraft within {query['radius_km']:g} km of {query['lat']:.4f}, "
         f"{query['lon']:.4f} — {_summary(result)}"
     )
-    return CliResult(_render(result, heading), 0)
+    return _json(result) if args.get("json") else CliResult(_render(result, heading), 0)
 
 
 def box(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
@@ -193,7 +208,7 @@ def box(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
             source,
         )
     except (ValueError, FlightError) as exc:
-        return _error(ctx, exc)
+        return _fail(ctx, exc, args)
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - CLI boundary
         return _unexpected("box", exc)
     query = result["query"]
@@ -201,7 +216,7 @@ def box(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         f"Aircraft in box lat {query['lamin']:.4f}..{query['lamax']:.4f}, "
         f"lon {query['lomin']:.4f}..{query['lomax']:.4f} — {_summary(result)}"
     )
-    return CliResult(_render(result, heading), 0)
+    return _json(result) if args.get("json") else CliResult(_render(result, heading), 0)
 
 
 def lookup(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
@@ -224,14 +239,14 @@ def lookup(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
             provider=provider,
         )
     except (ValueError, FlightError) as exc:
-        return _error(ctx, exc)
+        return _fail(ctx, exc, args)
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - CLI boundary
         return _unexpected("lookup", exc)
     query = result["query"]
     heading = (
         f"Lookup {query['kind']} {query['value']} — {_summary(result)}"
     )
-    return CliResult(_render(result, heading), 0)
+    return _json(result) if args.get("json") else CliResult(_render(result, heading), 0)
 
 
 def military(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
@@ -244,7 +259,7 @@ def military(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
             limit=50 if limit is None else limit,
         )
     except (ValueError, FlightError) as exc:
-        return _error(ctx, exc)
+        return _fail(ctx, exc, args)
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - CLI boundary
         return _unexpected("military", exc)
     query = result["query"]
@@ -255,7 +270,7 @@ def military(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         )
     else:
         heading = f"Military aircraft worldwide — {_summary(result)}"
-    return CliResult(_render(result, heading), 0)
+    return _json(result) if args.get("json") else CliResult(_render(result, heading), 0)
 
 
 def airport(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
@@ -270,7 +285,7 @@ def airport(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
             source,
         )
     except (ValueError, FlightError) as exc:
-        return _error(ctx, exc)
+        return _fail(ctx, exc, args)
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - CLI boundary
         return _unexpected("airport", exc)
     info = result["airport"]
@@ -285,4 +300,4 @@ def airport(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
     heading = (
         f"{header}\n{coords}\nAircraft within {query['radius_km']:g} km — {_summary(result)}"
     )
-    return CliResult(_render(result, heading), 0)
+    return _json(result) if args.get("json") else CliResult(_render(result, heading), 0)

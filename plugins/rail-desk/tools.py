@@ -87,6 +87,24 @@ class TrainsParams(ToolParams):
         le=25,
         description="Maximum trains (1-25, default 10).",
     )
+    lat: float | None = Field(
+        default=None,
+        ge=-90,
+        le=90,
+        description="Optional centre latitude for a near search (requires lon); results sorted by distance.",
+    )
+    lon: float | None = Field(
+        default=None,
+        ge=-180,
+        le=180,
+        description="Optional centre longitude for a near search (requires lat).",
+    )
+    radius_km: float | None = Field(
+        default=None,
+        gt=0,
+        le=500,
+        description="Optional near radius in km (default 80 when lat/lon given, max 500).",
+    )
 
 
 def _fail(exc: StoreError) -> ToolError:
@@ -138,7 +156,12 @@ def handle_arrivals(services: Services, args: ArrivalsParams) -> object:
 def handle_trains(services: Services, args: TrainsParams) -> object:
     try:
         return RailStore(services).trains(
-            provider=args.provider, train_num=args.train_num, limit=args.limit
+            provider=args.provider,
+            train_num=args.train_num,
+            limit=args.limit,
+            lat=args.lat,
+            lon=args.lon,
+            radius_km=args.radius_km,
         )
     except StoreError as exc:
         return _fail(exc)

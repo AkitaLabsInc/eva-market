@@ -190,6 +190,16 @@ def _float_or_none(value: Any) -> float | None:
     return number
 
 
+def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in km (haversine)."""
+    from math import cos, radians, sin, sqrt, asin
+
+    dlat = radians(lat2 - lat1)
+    dlon = radians(lon2 - lon1)
+    a = sin(dlat / 2) ** 2 + cos(radians(lat1)) * cos(radians(lat2)) * sin(dlon / 2) ** 2
+    return 6371.0 * 2 * asin(sqrt(a))
+
+
 def _clamp(value: Any, default: int, low: int, high: int) -> int:
     number = _int_or_none(value)
     return default if number is None else max(low, min(number, high))
@@ -924,6 +934,9 @@ class RailStore:
         provider: Any = "amtraker",
         train_num: Any = None,
         limit: Any = DEFAULT_TRAINS_LIMIT,
+        lat: Any = None,
+        lon: Any = None,
+        radius_km: Any = None,
     ) -> dict[str, Any]:
         name = str(provider or "amtraker").strip().lower()
         if name != "amtraker":
@@ -933,6 +946,33 @@ class RailStore:
             )
         wanted = _train_filter(train_num)
         lim = _clamp(limit, DEFAULT_TRAINS_LIMIT, 1, MAX_TRAINS_LIMIT)
+        near_lat = _float_or_none(lat)
+        near_lon = _float_or_none(lon)
+        near_radius = _float_or_none(radius_km)
+        near = near_lat is not None and near_lon is not None
+        if (lat is not None or lon is not None) and not near:
+            raise StoreError(
+                "lat and lon must be provided together for a near search",
+                reason="invalid_arguments",
+            )
+        if near:
+            if not (-90 <= near_lat <= 90 and -180 <= near_lon <= 180):
+                raise StoreError(
+                    "lat must be in [-90, 90] and lon in [-180, 180]",
+                    reason="invalid_arguments",
+                )
+            if radius_km is not None and near_radius is None:
+                raise StoreError(
+                    "radius_km must be a number between 1 and 500",
+                    reason="invalid_arguments",
+                )
+            if near_radius is None:
+                near_radius = 80.0
+            if not (0 < near_radius <= 500):
+                raise StoreError(
+                    "radius_km must be between 1 and 500",
+                    reason="invalid_arguments",
+                )
         url = f"{AMTRAKER_BASE}/trains"
         data = self._get_json(url)
         if not isinstance(data, Mapping):
@@ -961,6 +1001,11 @@ class RailStore:
                 lon = _float_or_none(item.get("lon"))
                 if lat is None or lon is None:
                     continue
+                distance_km: float | None = None
+                if near:
+                    distance_km = _distance_km(near_lat, near_lon, lat, lon)
+                    if distance_km > near_radius:
+                        continue
                 status = (
                     _clean_text(item.get("statusMsg"))
                     or _clean_text(item.get("trainState"))
@@ -978,6 +1023,8 @@ class RailStore:
                     or _clean_text(item.get("lastValTS"))
                     or None,
                 }
+                if distance_km is not None:
+                    row["distance_km"] = round(distance_km, 1)
                 if train_id:
                     row["train_id"] = train_id
                 if _clean_text(item.get("provider")):
@@ -989,7 +1036,11 @@ class RailStore:
                 if destination:
                     row["destination"] = destination
                 rows.append(row)
-        rows.sort(key=_sort_train_key)
+        matched = len(rows)
+        if near:
+            rows.sort(key=lambda r: (r.get("distance_km") or 0.0, str(r.get("train_num", ""))))
+        else:
+            rows.sort(key=_sort_train_key)
         rows = rows[:lim]
         result: dict[str, Any] = {
             "ok": True,
@@ -997,6 +1048,7 @@ class RailStore:
             "train_num": wanted,
             "limit": lim,
             "scanned": scanned,
+            "matched": matched,
             "count": len(rows),
             "trains": rows,
             "source": "amtraker-v3",
@@ -1004,6 +1056,8 @@ class RailStore:
             "fetched_at": self._now_iso(),
             "notes": [],
         }
+        if near:
+            result["near"] = {"lat": near_lat, "lon": near_lon, "radius_km": near_radius}
         if not rows:
             result["notes"].append(
                 "No Amtraker trains matched; the feed lists active trains only."

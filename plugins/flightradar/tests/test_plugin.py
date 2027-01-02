@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from hermes_sdk import ToolError
@@ -344,3 +346,35 @@ def test_cli_military_requires_both_coordinates(make_host):
         result = host.run_command("flightradar military", ["--lat", "51.3"])
     assert result.status == 1
     assert "Provide both lat and lon" in result.text
+
+
+def test_cli_near_json(make_host):
+    host, _ = make_host([adsb_point_route()])
+    with host:
+        result = host.run_command(
+            "flightradar near",
+            ["51.3", "-0.5", "--radius-km", "50", "--limit", "2", "--json"],
+        )
+    assert result.status == 0, result.text
+    payload = json.loads(result.text)
+    assert payload["count"] == 2
+    assert payload["source"] == "adsb.lol"
+    callsigns = {a["callsign"] for a in payload["aircraft"]}
+    assert "EZY87TH" in callsigns
+
+
+def test_cli_near_json_error(make_host):
+    host, _ = make_host([adsb_point_route()])
+    with host:
+        result = host.run_command("flightradar near", ["999", "0", "--json"])
+    assert result.status == 1
+    payload = json.loads(result.text)
+    assert payload["ok"] is False and payload["error"]
+
+
+def test_cli_airport_json(make_host):
+    host, _ = make_host([adsb_point_route()])
+    with host:
+        result = host.run_command("flightradar airport", ["LHR", "--json"])
+    payload = json.loads(result.text)
+    assert payload["airport"]["icao"] == "EGLL"
