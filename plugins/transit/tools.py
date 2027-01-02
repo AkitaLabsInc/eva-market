@@ -175,8 +175,19 @@ class TransitNearbyParams(ToolParams):
 class TransitDeparturesParams(ToolParams):
     stop: str = Field(
         description=(
-            "Transitland stop key: a Onestop ID (e.g. 's-9q9p1bc1td-lakemerritt'), an "
-            "internal integer id, or '<feed_onestop_id>:<gtfs_stop_id>'."
+            "Stop key. With source='transitland' (default): a Transitland Onestop ID "
+            "(e.g. 's-9q9p1bc1td-lakemerritt'), an internal integer id, or "
+            "'<feed_onestop_id>:<gtfs_stop_id>'. With source='tfl': a TfL NaPTAN/StopPoint "
+            "id (e.g. '940GZZLUKSX', 'HUBKGX') or a station/stop name to resolve via TfL "
+            "StopPoint search (e.g. 'Kings Cross')."
+        ),
+    )
+    source: Literal["transitland", "tfl"] = Field(
+        default="transitland",
+        description=(
+            "'transitland' (default; needs TRANSITLAND_API_KEY) or 'tfl' (keyless Transport "
+            "for London Unified API; arrivals are live predictions only, and `stop` may be "
+            "a NaPTAN stop id or a station name)."
         ),
     )
     limit: int = Field(
@@ -210,7 +221,10 @@ class TransitDeparturesParams(ToolParams):
     )
     alerts: bool = Field(
         default=True,
-        description="Include GTFS-RT alerts on the stop and on each departure's route/trip.",
+        description=(
+            "Include GTFS-RT alerts on the stop and on each departure's route/trip "
+            "(Transitland only; TfL arrivals are predictions without alerts)."
+        ),
     )
 
 
@@ -281,12 +295,13 @@ class TransitTtcParams(ToolParams):
 
 
 class TransitAlertsParams(ToolParams):
-    source: Literal["ttc", "transitland", "go", "translink"] = Field(
+    source: Literal["ttc", "transitland", "go", "translink", "tfl"] = Field(
         default="ttc",
         description=(
             "'ttc' (keyless TTC textproto), 'transitland' (a feed's cached alerts snapshot; "
-            "needs TRANSITLAND_API_KEY and feed), 'go' (Metrolinx OpenDataAPI) or "
-            "'translink' (TransLink Open API)."
+            "needs TRANSITLAND_API_KEY and feed), 'go' (Metrolinx OpenDataAPI), "
+            "'translink' (TransLink Open API) or 'tfl' (keyless Transport for London line "
+            "statuses for tube/dlr/overground/elizabeth-line/tram/bus)."
         ),
     )
     feed: str | None = Field(
@@ -294,6 +309,14 @@ class TransitAlertsParams(ToolParams):
         description=(
             "Transitland feed key (Onestop ID such as 'f-trimet~rt' or integer id); "
             "required when source='transitland'."
+        ),
+    )
+    mode: str | None = Field(
+        default=None,
+        description=(
+            "TfL only: comma-separated modes to query, from tube, dlr, overground, "
+            "elizabeth-line, tram, bus. Default 'tube,dlr,overground,elizabeth-line,tram' "
+            "(rail modes; add bus explicitly)."
         ),
     )
     route: str | None = Field(
@@ -459,6 +482,7 @@ def handle_departures(services: Services, args: TransitDeparturesParams) -> obje
             route=args.route,
             relative_date=args.relative_date,
             alerts=args.alerts,
+            source=args.source,
         ),
     )
 
@@ -496,6 +520,7 @@ def handle_alerts(services: Services, args: TransitAlertsParams) -> object:
             active_only=args.active_only,
             limit=args.limit,
             offset=args.offset,
+            mode=args.mode,
         ),
     )
 

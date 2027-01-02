@@ -9,7 +9,7 @@ import pytest
 from hermes_sdk import HttpError
 from hermes_sdk.testing import FakeServices
 
-from conftest import (
+from .conftest import (
     FakeHttp,
     fixture_json,
     json_response,
@@ -367,6 +367,6 @@ def _geo():
 
 
 def _submodule(name):
-    from conftest import submodule
+    from .conftest import submodule
 
     return submodule(name)

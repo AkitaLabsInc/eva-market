@@ -7,7 +7,7 @@ from urllib.parse import parse_qs
 
 import pytest
 
-from conftest import (
+from .conftest import (
     CLOCK,
     CLOCK_ISO,
     FakeHttp,
@@ -21,7 +21,7 @@ from conftest import (
 
 
 def _submodule(name):
-    from conftest import submodule
+    from .conftest import submodule
 
     return submodule(name)
 

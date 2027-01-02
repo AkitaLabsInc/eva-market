@@ -21,9 +21,13 @@ Every test in this suite runs offline. Nothing here is fetched at test time.
 | `ttc_alerts.txt` | `https://gtfsrt.ttc.ca/alerts/all?format=text` | 6 entities trimmed from 38: 4 classic textproto alerts (4 active, 2 expired) and the file's final 2 **JSON-style** `entity { "id": … }` blocks that mix JSON syntax into textproto. |
 | `ttc_bus_alerts.txt` | `https://bustime.ttc.ca/gtfsrt/alerts?debug=true` | 3 entities trimmed from 16 (all without active periods). |
 | `mbta_vehicle_positions.pb` | `https://cdn.mbta.com/realtime/VehiclePositions.pb` | A real keyless GTFS-RT protobuf capture (391 vehicles) used to prove the minimal protobuf decoder against real-world bytes. |
+| `tfl_line_status.json` | `https://api.tfl.gov.uk/Line/Mode/tube,dlr,overground,elizabeth-line,tram/Status?detail=true` (captured 2 January 2027) | 4 real line objects (Bakerloo good service, Victoria severe + minor delays, Elizabeth line part closure, DLR with a synthetic future planned-closure status and validity periods adjusted to straddle the test clock). |
+| `tfl_search_kgx.json` | `https://api.tfl.gov.uk/StopPoint/Search/Kings%20Cross?modes=tube,dlr,overground,elizabeth-line,tram,bus&includeHubs=false&maxResults=5` (captured 2 January 2027) | Real match resolving King's Cross to NaPTAN `940GZZLUKSX`. |
+| `tfl_arrivals.json` | `https://api.tfl.gov.uk/StopPoint/940GZZLUKSX/Arrivals` (captured 2 January 2027) | 6 real predictions trimmed from 69, covering Circle, Hammersmith & City and Metropolitan with varied `timeToStation`. |
+| `tfl_404.json` | `https://api.tfl.gov.uk/StopPoint/940GZZLUNOPE/Arrivals` (captured 2 January 2027) | Real TfL ApiError 404 shape. |
 
 Captured fixtures were re-serialised as pretty JSON where they came from JSON; field names
-and values are unchanged.
+and values are unchanged except where a row notes synthetic or clock-adjusted values.
 
 ## Synthesised from published schemas
 

@@ -8,13 +8,17 @@ homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/transit
 manifest_version: 2
 description: >
   Transit for Eva: world-wide public-transit feed discovery, stop/departure lookup,
-  keyless TTC GTFS-Realtime and multi-agency service alerts. Six tools (toolset
+  keyless TTC GTFS-Realtime, Transport for London (TfL) Unified API line statuses and
+  arrivals, and multi-agency service alerts. Six tools (toolset
   transit: transit_feeds, transit_nearby, transit_departures, transit_ttc,
   transit_alerts, transit_realtime) and the `eva transit feeds|nearby|departures|ttc|
   alerts|realtime` CLI. Keyless data comes from the Mobility Database catalog
   (raw.githubusercontent.com/MobilityData/mobility-database-catalogs per-feed JSON with a
   fallback to the official CSV export at files.mobilitydatabase.org), the TTC GTFS-RT
-  textproto feeds (gtfsrt.ttc.ca, bustime.ttc.ca), and OpenStreetMap Nominatim for place
+  textproto feeds (gtfsrt.ttc.ca, bustime.ttc.ca), the TfL Unified API
+  (api.tfl.gov.uk: /Line/Mode/{modes}/Status?detail=true for line statuses,
+  /StopPoint/Search/{query} to resolve station names, /StopPoint/{id}/Arrivals for live
+  predictions; optional tfl_app_key setting), and OpenStreetMap Nominatim for place
   geocoding (nominatim.openstreetmap.org, only for nearby searches with a place name).
   With a free TRANSITLAND_API_KEY the plugin also queries Transitland v2
   (transit.land/api/v2/rest: feed search, nearby stops, stop departures, cached
@@ -61,6 +65,11 @@ provides_tools:
 provides_hooks: []
 provides_middleware: []
 config_schema:
+  tfl_app_key:
+    type: str
+    default: ""
+    label: "TfL app_key (optional)"
+    description: "Optional Transport for London Unified API app_key query parameter (raises TfL's keyless rate limits). Sent only to api.tfl.gov.uk, omitted from endpoints returned to callers and never logged or echoed; keyless access works without it."
   catalog_cache_ttl_seconds:
     type: int
     default: 86400
@@ -90,4 +99,6 @@ tags:
   - ttc
   - transitland
   - mobility-database
+  - tfl
+  - london
   - commands

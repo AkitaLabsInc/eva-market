@@ -13,11 +13,12 @@ ROOT_HELP = (
     "Usage: eva flightradar near LAT LON [--radius-km KM] [--limit N] [--source ...]\n"
     "       eva flightradar box LAMIN LOMIN LAMAX LOMAX [--limit N] [--source ...]\n"
     "       eva flightradar lookup VALUE [--kind auto|hex|callsign|registration]\n"
+    "                                  [--provider adsb|opensky|auto]\n"
     "       eva flightradar military [--lat LAT --lon LON --radius-km KM] [--limit N]\n"
     "       eva flightradar airport CODE [--radius-km KM] [--limit N] [--source ...]\n"
     "  near       Aircraft within a radius (km) of a latitude/longitude (adsb.lol, OpenSky fallback)\n"
     "  box        Aircraft inside a lat/lon bounding box (OpenSky, adsb.lol fallback)\n"
-    "  lookup     Live aircraft by ICAO hex, callsign or registration (adsb.lol)\n"
+    "  lookup     Live aircraft by ICAO hex, callsign or registration (adsb.lol or OpenSky)\n"
     "  military   Military-flagged aircraft worldwide or near a point (adsb.lol)\n"
     "  airport    Aircraft around an airport code (IATA or ICAO) from the bundled airport table\n"
     "\n"
@@ -207,16 +208,20 @@ def lookup(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
     value = args.get("value")
     if value is None or not str(value).strip():
         return CliResult(
-            "Usage: eva flightradar lookup VALUE [--kind auto|hex|callsign|registration]", 1
+            "Usage: eva flightradar lookup VALUE [--kind auto|hex|callsign|registration] "
+            "[--provider adsb|opensky|auto]",
+            1,
         )
     kind = str(args.get("kind") or "auto").strip().lower()
     if kind == "auto":
         kind = _detect_kind(str(value))
+    provider = args.get("provider") or None
     try:
         result = FlightService(ctx.services).lookup(
             icao_hex=value if kind == "hex" else None,
             callsign=value if kind == "callsign" else None,
             registration=value if kind == "registration" else None,
+            provider=provider,
         )
     except (ValueError, FlightError) as exc:
         return _error(ctx, exc)

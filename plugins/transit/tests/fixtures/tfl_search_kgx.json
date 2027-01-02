@@ -1,0 +1,21 @@
+{
+  "$type": "Tfl.Api.Presentation.Entities.SearchResponse, Tfl.Api.Presentation.Entities",
+  "query": "Kings Cross",
+  "total": 1,
+  "matches": [
+    {
+      "$type": "Tfl.Api.Presentation.Entities.MatchedStop, Tfl.Api.Presentation.Entities",
+      "parentId": "HUBKGX",
+      "icsId": "1000129",
+      "topMostParentId": "HUBKGX",
+      "modes": [
+        "tube"
+      ],
+      "zone": "1",
+      "id": "940GZZLUKSX",
+      "name": "King's Cross St. Pancras Underground Station",
+      "lat": 51.530663,
+      "lon": -0.123194
+    }
+  ]
+}

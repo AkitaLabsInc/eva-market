@@ -12,12 +12,17 @@ description: >
   flight_airport) and the `eva flightradar near|box|lookup|military|airport` CLI cover
   aircraft near a latitude/longitude, inside a bounding box, by ICAO hex/callsign/
   registration, military-flagged aircraft, and traffic around an airport code. Primary
-  source is the adsb.lol v2 API (api.adsb.lol: /v2/point, /v2/hex, /v2/callsign, /v2/reg,
+  Primary source is the adsb.lol v2 API (api.adsb.lol: /v2/point, /v2/hex, /v2/callsign, /v2/reg,
   /v2/mil); bounding-box queries use OpenSky's anonymous REST API
-  (opensky-network.org/api/states/all), which also serves as the point-search fallback.
-  Optional OpenSky OAuth client credentials (EVA_OPENSKY_CLIENT_ID,
-  EVA_OPENSKY_CLIENT_SECRET) and an optional adsb.lol API key (EVA_ADSB_LOL_API_KEY) live
-  in the profile .env through Eva secrets and are never logged or echoed. Requests send
+  (opensky-network.org/api/states/all), which also serves as the point-search fallback and an
+  optional lookup provider. flight_lookup accepts provider='adsb' (default, or the
+  flight_provider setting) | 'opensky' | 'auto'; OpenSky hex lookups use the icao24 filter,
+  callsign lookups scan all state vectors, and OpenSky has no registration field. Optional
+  OpenSky OAuth client credentials (EVA_OPENSKY_CLIENT_ID, EVA_OPENSKY_CLIENT_SECRET) and an
+  optional adsb.lol API key (EVA_ADSB_LOL_API_KEY) live in the profile .env through Eva
+  secrets; optional opensky_username/opensky_password plugin settings send legacy HTTP Basic
+  auth when no OAuth token is available (OpenSky now deprecates Basic auth and recommends
+  OAuth2). Credentials are never logged or echoed. Requests send
   only the coordinates or identifiers you ask for to those hosts; responses are cached in
   one local SQLite file, cache.sqlite3, under the plugin data directory (default 15 s).
   Airport codes resolve against a bundled OurAirports-derived table of 3,264
@@ -49,6 +54,22 @@ provides_tools:
 provides_hooks: []
 provides_middleware: []
 config_schema:
+  flight_provider:
+    type: str
+    default: adsb
+    choices: [adsb, opensky, auto]
+    label: "Default lookup provider"
+    description: "Default provider for flight_lookup when its provider argument is omitted: 'adsb' (adsb.lol only, original behaviour), 'opensky' (OpenSky state vectors; hex/callsign only) or 'auto' (adsb.lol first, OpenSky on failure)."
+  opensky_username:
+    type: str
+    default: ""
+    label: "OpenSky username (optional, legacy Basic auth)"
+    description: "Optional OpenSky account username for HTTP Basic auth when no OAuth2 client credentials are configured. OpenSky now deprecates Basic auth (only older accounts still accept it) and recommends OAuth2; never echoed or logged."
+  opensky_password:
+    type: str
+    default: ""
+    label: "OpenSky password (optional, legacy Basic auth)"
+    description: "Password paired with opensky_username; sent only to opensky-network.org as HTTP Basic auth when no OAuth2 token is available, never echoed or logged."
   cache_ttl_seconds:
     type: int
     default: 15

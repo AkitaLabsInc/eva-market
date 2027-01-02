@@ -83,6 +83,15 @@ class LookupParams(ToolParams):
         default=None,
         description="Aircraft registration, e.g. 'G-STBG' or 'N12345'. Provide exactly one of hex, callsign or registration.",
     )
+    provider: Literal["adsb", "opensky", "auto"] | None = Field(
+        default=None,
+        description=(
+            "Lookup provider: 'adsb' (adsb.lol only, default unless the flight_provider "
+            "setting changes it), 'opensky' (OpenSky state vectors; hex/callsign only — "
+            "OpenSky has no registration) or 'auto' (adsb.lol first, OpenSky on failure). "
+            "Omit to use the flight_provider setting (default 'adsb')."
+        ),
+    )
 
 
 class MilitaryParams(ToolParams):
@@ -188,7 +197,10 @@ def handle_box(services: Services, args: BoxParams) -> object:
 def handle_lookup(services: Services, args: LookupParams) -> object:
     try:
         return _service(services).lookup(
-            icao_hex=args.hex, callsign=args.callsign, registration=args.registration
+            icao_hex=args.hex,
+            callsign=args.callsign,
+            registration=args.registration,
+            provider=args.provider,
         )
     except (ValueError, FlightError) as exc:
         return _tool_error(services, exc, "flight_lookup")

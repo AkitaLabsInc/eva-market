@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import (
+from .conftest import (
     CLOCK,
     MDB_CSV,
     MDB_RAW,

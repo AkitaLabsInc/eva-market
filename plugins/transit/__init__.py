@@ -1,20 +1,21 @@
-"""Transit for Eva — world-wide GTFS feed discovery, departures, alerts and TTC realtime.
+"""Transit for Eva — world-wide GTFS feed discovery, departures, alerts, TTC and TfL.
 
 Tools (toolset ``transit``):
 
 - ``transit_feeds``       Mobility Database catalog discovery (keyless) + Transitland feed search
 - ``transit_nearby``      stops near a place or coordinate (Transitland, TRANSITLAND_API_KEY)
-- ``transit_departures``  scheduled + realtime departures for one stop (Transitland)
+- ``transit_departures``  departures for one stop (Transitland key, or keyless TfL arrivals)
 - ``transit_ttc``         keyless TTC GTFS-RT textproto: vehicles, trips and alerts
-- ``transit_alerts``      service alerts from TTC, Transitland, GO or TransLink
+- ``transit_alerts``      service alerts from TTC, Transitland, GO, TransLink or TfL
 - ``transit_realtime``    GO (JSON), STM and TransLink (protobuf) realtime feeds
 
 CLI: ``eva transit feeds | nearby | departures | ttc | alerts | realtime``.
 
-Keyless sources: Mobility Database catalog JSON/CSV, TTC textproto feeds, OpenStreetMap
-Nominatim geocoding. Keyed sources (declared optional_env secrets): Transitland v2
-(``TRANSITLAND_API_KEY``), GO/Metrolinx OpenDataAPI (``GO_API_KEY``), STM (``STM_API_KEY``)
-and TransLink (``TRANSLINK_API_KEY``).
+Keyless sources: Mobility Database catalog JSON/CSV, TTC textproto feeds, Transport for
+London Unified API line statuses and arrivals, OpenStreetMap Nominatim geocoding. Keyed
+sources (declared optional_env secrets): Transitland v2 (``TRANSITLAND_API_KEY``),
+GO/Metrolinx OpenDataAPI (``GO_API_KEY``), STM (``STM_API_KEY``) and TransLink
+(``TRANSLINK_API_KEY``). Optional TfL ``tfl_app_key`` is a plugin setting.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from .service import (
     DEFAULT_NEXT_SECONDS,
     DEFAULT_RADIUS_M,
     DEFAULT_TTC_LIMIT,
+    DEPARTURE_SOURCES,
 )
 from .tools import (
     TransitAlertsParams,
@@ -122,32 +124,45 @@ def transit_nearby(ctx: ToolCall, args: TransitNearbyParams) -> object:
 @plugin.tool(
     toolset=TOOLSET,
     emoji="🕑",
-    summary="Upcoming departures for a transit stop (Transitland)",
+    summary="Upcoming departures for a transit stop (Transitland or TfL)",
 )
 def transit_departures(ctx: ToolCall, args: TransitDeparturesParams) -> object:
-    """Scheduled and realtime-estimated departures for one transit stop (Transitland).
+    """Upcoming departures for one transit stop from Transitland (default) or TfL.
 
-    Requires TRANSITLAND_API_KEY. `stop` is a Transitland stop key: a Onestop ID such as
-    's-9q9p1bc1td-lakemerritt', an internal integer id, or
-    '<feed_onestop_id>:<gtfs_stop_id>'. `limit` is 1-50 (default 10), `next_seconds`
-    the look-ahead window (60-86400 s, default 3600; sent as Transitland's `next`).
-    `route` filters client-side by route_id or route short name (comma-separated values
-    are OR-ed), `relative_date` selects a Transitland relative day label (TODAY,
-    TOMORROW, NEXT_FRIDAY...). `alerts` (default true) includes GTFS-RT alerts on the
-    stop and each route/trip.
+    `source='transitland'` (default) needs TRANSITLAND_API_KEY and `stop` is a Transitland
+    stop key: a Onestop ID such as 's-9q9p1bc1td-lakemerritt', an internal integer id, or
+    '<feed_onestop_id>:<gtfs_stop_id>'. `limit` is 1-50 (default 10), `next_seconds` the
+    look-ahead window (60-86400 s, default 3600; sent as Transitland's `next`), `route`
+    filters client-side by route_id or route short name (comma-separated values are OR-ed),
+    `relative_date` selects a Transitland relative day label (TODAY, TOMORROW, NEXT_FRIDAY...),
+    `alerts` (default true) includes GTFS-RT alerts on the stop and each route/trip.
 
-    Returns {attribution, stop, stop_alerts, window_seconds, relative_date, route, total,
-    count, limit, departures}. `stop` is {stop_id, onestop_id, name, code, timezone,
-    latitude, longitude}. Each departure is {trip_id, trip_headsign, trip_short_name,
-    direction_id, route_id, route_short_name, route_long_name, route_type, route_color,
-    agency_id, agency_name, stop_sequence, stop_headsign, scheduled, scheduled_utc,
-    scheduled_local, estimated, estimated_utc, estimated_local, estimated_delay_seconds,
-    delay_seconds, uncertainty_seconds, arrival_scheduled_utc, arrival_estimated_utc,
-    schedule_relationship, pickup_type, drop_off_type, service_date, date, alert_count,
-    alerts}, sorted by estimated (else scheduled) time. `estimated_*` values are null
-    when no GTFS-RT trip update matched; Transitland interpolates scheduled times and
-    does not derive realtime estimates from vehicle positions alone. Cancelled, added
-    and skipped trips are reflected in `schedule_relationship`."""
+    `source='tfl'` uses the keyless Transport for London Unified API (no API key required;
+    optional `tfl_app_key` setting raises limits) and `stop` is either a TfL NaPTAN/StopPoint
+    id (e.g. '940GZZLUKSX', 'HUBKGX') or a station/stop name resolved through TfL StopPoint
+    search (e.g. 'Kings Cross'; hubs are excluded because hub arrivals are empty). TfL
+    arrivals are live predictions only: `estimated` / `estimated_utc` come from
+    `expectedArrival`, `time_to_station_seconds` from `timeToStation`, and `scheduled_*` are
+    null. `next_seconds` filters by `timeToStation`, `route` matches TfL line id/name, and
+    `relative_date` is not supported for TfL (invalid-argument error). TfL ignores the
+    `alerts` flag and returns `stop_alerts: []`; use transit_alerts(source='tfl') for line
+    statuses.
+
+    Returns {attribution, source (TfL only), feed (TfL only), stop, stop_alerts,
+    window_seconds, relative_date, route, total, count, limit, departures} (plus truncated
+    and notes for TfL). `stop` is {stop_id, onestop_id, name, code, timezone, latitude,
+    longitude} (TfL adds modes and resolved_from). Each departure is {trip_id,
+    trip_headsign, trip_short_name, direction_id, route_id, route_short_name,
+    route_long_name, route_type, route_color, agency_id, agency_name, stop_sequence,
+    stop_headsign, scheduled, scheduled_utc, scheduled_local, estimated, estimated_utc,
+    estimated_local, estimated_delay_seconds, delay_seconds, uncertainty_seconds,
+    arrival_scheduled_utc, arrival_estimated_utc, schedule_relationship, pickup_type,
+    drop_off_type, service_date, date, alert_count, alerts}, sorted by estimated (else
+    scheduled) time; TfL adds vehicle_id, mode_name, time_to_station_seconds, platform_name,
+    current_location, direction, destination_name, station_name and naptan_id. `estimated_*`
+    values are null when no realtime estimate matched; Transitland interpolates scheduled
+    times and does not derive realtime estimates from vehicle positions alone. Cancelled,
+    added and skipped trips are reflected in `schedule_relationship`."""
     return _tools.handle_departures(ctx.services, args)
 
 
@@ -196,30 +211,45 @@ def transit_ttc(ctx: ToolCall, args: TransitTtcParams) -> object:
 @plugin.tool(
     toolset=TOOLSET,
     emoji="📢",
-    summary="Transit service alerts from TTC, Transitland, GO or TransLink",
+    summary="Transit service alerts from TTC, Transitland, GO, TransLink or TfL",
 )
 def transit_alerts(ctx: ToolCall, args: TransitAlertsParams) -> object:
-    """Service alerts across four sources, normalised to one alert shape.
+    """Service alerts across five sources, normalised to one alert shape.
 
     `source` picks the provider: 'ttc' (default; keyless TTC textproto alerts),
     'transitland' (a feed's cached GTFS-RT alerts snapshot via
     /feeds/{feed}/download_latest_rt/alerts.json; requires TRANSITLAND_API_KEY and
-    `feed`), 'go' (GO Transit / Metrolinx OpenDataAPI JSON; needs GO_API_KEY) or
-    'translink' (TransLink Open API protobuf; needs TRANSLINK_API_KEY). Filters
-    (AND): `route` and `stop` match informed-entity route/stop ids (comma-separated
-    values OR-ed), `query` matches header/description text, cause/effect and entity
-    ids, `active_only` (default true) keeps alerts whose active period covers now.
-    `limit` (1-200, default 25) and `offset` page results.
+    `feed`), 'go' (GO Transit / Metrolinx OpenDataAPI JSON; needs GO_API_KEY),
+    'translink' (TransLink Open API protobuf; needs TRANSLINK_API_KEY) or 'tfl' (keyless
+    Transport for London Unified API line statuses; optional `tfl_app_key` setting).
+    Filters (AND): `route` and `stop` match informed-entity route/stop ids (comma-separated
+    values OR-ed), `query` matches header/description text, cause/effect and entity ids,
+    `active_only` (default true) keeps alerts whose active period covers now. `limit`
+    (1-200, default 25) and `offset` page results.
+
+    For source='tfl', `mode` selects comma-separated TfL modes from tube, dlr, overground,
+    elizabeth-line, tram, bus (default 'tube,dlr,overground,elizabeth-line,tram'; add bus
+    explicitly). TfL line statuses come from /Line/Mode/{modes}/Status?detail=true; 'Good
+    Service' (severity 10, no reason) is normal and omitted from `alerts`, while every
+    queried line is summarised in `line_statuses` (line_id, name, mode, status_severity,
+    status, statuses, reason, active). TfL alerts are line-level: route filters match the
+    TfL line id (e.g. 'victoria'), informed entities carry route_id=line id and no stops,
+    and cause/effect/severity are approximate mappings of TfL's status severity and
+    category (RealTime/PlannedWork). `/Line/{id}/Disruptions` returned 404 in live
+    verification; disruption text is read from the inline lineStatuses[].disruption
+    objects. TfL `feed.endpoint` omits any app_key.
 
     Returns {attribution, source, feed: {endpoint, fetched_at, header, onestop_id for
-    transitland}, active_only, total, count, offset, limit, alerts}. Each alert is
-    {entity_id, header_text, description_text, tts_header_text, tts_description_text,
-    cause, effect, severity_level, url, active_periods: [{start, end, start_epoch,
-    end_epoch}], informed_entities: [{agency_id, route_id, route_type, direction_id,
-    stop_id, trip_id}], active}. Texts are English when a feed offers translations.
-    Alerts without active periods are treated as currently active. A feed that serves
-    no alerts returns an empty list, not an error. STM has no GTFS-RT alerts feed in
-    this plugin (use transit_realtime for its vehicles/trip updates)."""
+    transitland}, active_only, total, count, offset, limit, alerts} (TfL adds mode and
+    line_statuses). Each alert is {entity_id, header_text, description_text,
+    tts_header_text, tts_description_text, cause, effect, severity_level, url,
+    active_periods: [{start, end, start_epoch, end_epoch}], informed_entities: [{agency_id,
+    route_id, route_type, direction_id, stop_id, trip_id}], active} (TfL adds line_id,
+    line_name, mode, status_severity, status, disruption_category). Texts are English when
+    a feed offers translations. Alerts without active periods are treated as currently
+    active. A feed that serves no alerts returns an empty list, not an error. STM has no
+    GTFS-RT alerts feed in this plugin (use transit_realtime for its vehicles/trip
+    updates)."""
     return _tools.handle_alerts(ctx.services, args)
 
 
@@ -328,9 +358,21 @@ def transit_nearby_cli(ctx: CliContext, args) -> CliResult:
 
 @plugin.cli_command(
     "transit departures",
-    "Upcoming departures for a stop (Transitland)",
+    "Upcoming departures for a stop (Transitland or TfL)",
     arguments=(
-        CliArgument("stop", help="Stop key: Onestop ID, integer id, or feed_onestop_id:stop_id"),
+        CliArgument(
+            "stop",
+            help=(
+                "Transitland stop key (Onestop ID, integer id, feed:stop) or, with "
+                "--source tfl, a TfL NaPTAN stop id or station name"
+            ),
+        ),
+        CliArgument(
+            "--source",
+            choices=DEPARTURE_SOURCES,
+            default="transitland",
+            help="Departure provider: transitland (default, key) or tfl (keyless)",
+        ),
         CliArgument(
             "--limit", kind=int, default=DEFAULT_DEPARTURE_LIMIT, help="Maximum departures"
         ),
@@ -382,15 +424,19 @@ def transit_ttc_cli(ctx: CliContext, args) -> CliResult:
 
 @plugin.cli_command(
     "transit alerts",
-    "Service alerts from TTC, Transitland, GO or TransLink",
+    "Service alerts from TTC, Transitland, GO, TransLink or TfL",
     arguments=(
         CliArgument(
             "--source",
             choices=ALERT_SOURCES,
             default="ttc",
-            help="Alert source: ttc, transitland, go or translink",
+            help="Alert source: ttc, transitland, go, translink or tfl",
         ),
         CliArgument("--feed", help="Transitland feed key (required for source=transitland)"),
+        CliArgument(
+            "--mode",
+            help="TfL modes, comma-separated (tube,dlr,overground,elizabeth-line,tram,bus)",
+        ),
         CliArgument("--route", help="Route id filter (comma-separated)"),
         CliArgument("--stop", help="Stop id filter (comma-separated)"),
         CliArgument("--query", help="Free-text filter over alert text"),
@@ -434,6 +480,7 @@ __all__ = [
     "AGENCIES",
     "AGENCY_KINDS",
     "ALERT_SOURCES",
+    "DEPARTURE_SOURCES",
     "TTC_KINDS",
     "TOOLSET",
     "TransitAlertsParams",

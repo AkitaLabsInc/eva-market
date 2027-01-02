@@ -9,7 +9,8 @@ GTFS-Realtime and multi-agency service alerts for Eva — a first-party plugin i
 - **CLI**: `eva transit feeds | nearby | departures | ttc | alerts | realtime`
 - **Keyless sources**: Mobility Database catalog (`raw.githubusercontent.com`,
   `files.mobilitydatabase.org`), TTC GTFS-RT textproto (`gtfsrt.ttc.ca`,
-  `bustime.ttc.ca`), OpenStreetMap Nominatim (place geocoding only)
+  `bustime.ttc.ca`), Transport for London Unified API (`api.tfl.gov.uk`), OpenStreetMap
+  Nominatim (place geocoding only)
 - **Optional keys** (`optional_env`): `TRANSITLAND_API_KEY`, `GO_API_KEY`,
   `STM_API_KEY`, `TRANSLINK_API_KEY`
 - **Requires**: Eva `>=1.1.0`; Python standard library only (no third-party packages)
@@ -45,6 +46,7 @@ realtime feeds.
 | GO Transit / Metrolinx | `api.openmetrolinx.com/OpenDataAPI/api/V1/Gtfs/Feed/...` | `GO_API_KEY` (query `key`) | JSON GTFS-RT: `VehiclePosition`, `TripUpdates`, `Alerts`. |
 | STM (Montréal) | `api.stm.info/pub/od/gtfs-rt/ic/v2/...` | `STM_API_KEY` (header `apiKey`) | Protobuf GTFS-RT: `vehiclePositions`, `tripUpdates` (no alerts feed). |
 | TransLink (Metro Vancouver) | `gtfsapi.translink.ca/v3/...` | `TRANSLINK_API_KEY` (query `apikey`) | Protobuf GTFS-RT: `gtfsposition`, `gtfsrealtime`, `gtfsalerts`. |
+| Transport for London (TfL) Unified API | `api.tfl.gov.uk` | none (optional `tfl_app_key` setting, query `app_key`) | Line statuses (`/Line/Mode/{modes}/Status?detail=true`) for tube/dlr/overground/elizabeth-line/tram/bus; NaPTAN stop id or station-name resolution (`/StopPoint/Search/{query}`) and live arrival predictions (`/StopPoint/{id}/Arrivals`). |
 | OpenStreetMap Nominatim | `nominatim.openstreetmap.org/search` | none | Forward geocoding for `transit_nearby(place=...)` only. |
 
 ### Mobility Database catalog details
@@ -80,12 +82,15 @@ key as HTTP header, `3` = ad-hoc (see `authentication_info`).
 
 - **Transitland** — the key is sent only in the `apikey` request header, never in a URL;
   endpoints returned to callers contain no key.
-- **GO / TransLink** — the key is a query parameter (`key=` / `apikey=`) because those
-  APIs require it; the `feed.endpoint` returned by the tools is the bare URL without the
-  query string, and transport errors never echo the URL.
+- **GO / TransLink / TfL** — the key is a query parameter (`key=` / `apikey=` /
+  `app_key=`) because those APIs require it; the `feed.endpoint` (and TfL `feed.endpoint`)
+  returned by the tools is the bare URL without the query string, and transport errors
+  never echo the URL or the key. `tfl_app_key` is a plugin setting (not an env secret),
+  and `TransitService._redact` masks it from upstream error text.
 - **STM** — the key is sent in the `apiKey` request header.
-- All keys are read through Eva secrets (`optional_env`), are never logged or echoed,
-  and are redacted from error text through `services.redaction` when available.
+- All keys are read through Eva secrets (`optional_env`), or for TfL the optional
+  `tfl_app_key` setting, are never logged or echoed, and are redacted from error text
+  through `services.redaction` when available.
 - No key is ever stored on disk by the plugin.
 
 ## Tools
@@ -191,31 +196,43 @@ selection (`route_stops`) and are empty if a record has none or the field is abs
 
 ### `transit_departures`
 
-Scheduled and realtime-estimated departures for one stop (Transitland).
+Scheduled and realtime-estimated departures for one stop (Transitland, default) or live
+TfL arrival predictions (`source="tfl"`, keyless).
 
 | Argument | Type | Default | Meaning |
 |---|---|---|---|
-| `stop` | string | required | Transitland stop key: Onestop ID (`s-9q9p1bc1td-lakemerritt`), integer id, or `<feed_onestop_id>:<gtfs_stop_id>`. |
+| `stop` | string | required | Transitland stop key (Onestop ID `s-9q9p1bc1td-lakemerritt`, integer id, or `<feed_onestop_id>:<gtfs_stop_id>`) — or with `source="tfl"` a TfL NaPTAN/StopPoint id (`940GZZLUKSX`, `HUBKGX`) or a station/stop name to resolve through TfL search (`Kings Cross`). |
+| `source` | `transitland` \| `tfl` | `transitland` | Provider: Transitland (needs `TRANSITLAND_API_KEY`) or TfL (keyless; optional `tfl_app_key` setting). |
 | `limit` | int 1–50 | `10` | Maximum departures. |
-| `next_seconds` | int 60–86400 | `3600` | Look-ahead window (sent as Transitland's `next`). |
-| `route` | string \| null | `null` | Client-side filter on `route_id` or route short name; comma-separated values OR-ed. |
-| `relative_date` | label \| null | `null` | `TODAY`, `TOMORROW`, `NEXT_FRIDAY`, ... (Transitland relative date labels). |
-| `alerts` | bool | `true` | Include alerts on the stop and on each departure's route/trip. |
+| `next_seconds` | int 60–86400 | `3600` | Look-ahead window (Transitland `next`; TfL filters predictions by `timeToStation`). |
+| `route` | string \| null | `null` | Client-side filter on `route_id` or route short name (line id/name for TfL); comma-separated values OR-ed. |
+| `relative_date` | label \| null | `null` | `TODAY`, `TOMORROW`, `NEXT_FRIDAY`, ... (Transitland only; TfL rejects it with invalid-argument). |
+| `alerts` | bool | `true` | Transitland: include alerts on the stop and each departure's route/trip. TfL ignores it (`stop_alerts: []`); use `transit_alerts(source="tfl")`. |
 
 Returns `{attribution, stop, stop_alerts, window_seconds, relative_date, route, total,
-count, limit, departures}`. Each departure is `{trip_id, trip_headsign, trip_short_name,
-direction_id, route_id, route_short_name, route_long_name, route_type, route_color,
-agency_id, agency_name, stop_sequence, stop_headsign, scheduled, scheduled_utc,
-scheduled_local, estimated, estimated_utc, estimated_local, estimated_delay_seconds,
-delay_seconds, uncertainty_seconds, arrival_scheduled_utc, arrival_estimated_utc,
-schedule_relationship, pickup_type, drop_off_type, service_date, date, alert_count,
-alerts}`, sorted by estimated (else scheduled) UTC time.
+count, limit, departures}` (TfL adds `source`, `feed`, `truncated`, `notes`). Each
+departure is `{trip_id, trip_headsign, trip_short_name, direction_id, route_id,
+route_short_name, route_long_name, route_type, route_color, agency_id, agency_name,
+stop_sequence, stop_headsign, scheduled, scheduled_utc, scheduled_local, estimated,
+estimated_utc, estimated_local, estimated_delay_seconds, delay_seconds,
+uncertainty_seconds, arrival_scheduled_utc, arrival_estimated_utc, schedule_relationship,
+pickup_type, drop_off_type, service_date, date, alert_count, alerts}`, sorted by
+estimated (else scheduled) UTC time.
 
 Honest limits: `estimated_*` fields are null when no GTFS-RT TripUpdate matched;
 Transitland does not estimate arrivals from vehicle positions alone; stops with
 `frequencies.txt` schedules or outside the feed's active service dates may return no
-departures; `total` reflects the filtered set returned by Transitland (its `limit`
-applies server-side).
+departures; for Transitland `total` reflects the filtered set returned (its `limit`
+applies server-side). For `source="tfl"`: arrivals are live predictions only — there is
+no scheduled baseline, so `scheduled_*`, delay and `schedule_relationship` are null and
+`estimated` / `estimated_utc` come from TfL `expectedArrival`; TfL adds `vehicle_id`,
+`mode_name`, `time_to_station_seconds`, `platform_name`, `current_location`, `direction`,
+`destination_name`, `station_name` and `naptan_id` to each departure and `modes` /
+`resolved_from` to `stop`. Station-name resolution calls `/StopPoint/Search/{query}` with
+`includeHubs=false` (hub ids such as `HUBKGX` return empty arrivals) and prefers a rail
+match; ids matching NaPTAN/StopPoint patterns (`940GZZLUKSX`, `490000129D`, `HUBKGX`) go
+straight to `/StopPoint/{id}/Arrivals`. `total` is the number of matching predictions
+before `limit`; `count` is the page size and `truncated` says whether more matched.
 
 ### `transit_ttc`
 
@@ -274,27 +291,44 @@ vehicles. Times are UTC ISO 8601. Data is informational only.
 
 ### `transit_alerts`
 
-Service alerts from TTC, Transitland, GO or TransLink in one shape.
+Service alerts from TTC, Transitland, GO, TransLink or TfL in one shape.
 
 | Argument | Type | Default | Meaning |
 |---|---|---|---|
-| `source` | `ttc` \| `transitland` \| `go` \| `translink` | `ttc` | Alert provider. |
+| `source` | `ttc` \| `transitland` \| `go` \| `translink` \| `tfl` | `ttc` | Alert provider. |
 | `feed` | string \| null | `null` | Transitland feed key (Onestop ID e.g. `f-trimet~rt` or integer id); required when `source` is `transitland`. |
-| `route` | string \| null | `null` | Informed-entity route id filter; comma-separated values OR-ed. |
-| `stop` | string \| null | `null` | Informed-entity stop id filter; comma-separated values OR-ed. |
+| `mode` | string \| null | `null` | TfL only: comma-separated modes from `tube`, `dlr`, `overground`, `elizabeth-line`, `tram`, `bus` (default `tube,dlr,overground,elizabeth-line,tram`; add `bus` explicitly). |
+| `route` | string \| null | `null` | Informed-entity route id filter (TfL line id, e.g. `victoria`); comma-separated values OR-ed. |
+| `stop` | string \| null | `null` | Informed-entity stop id filter; comma-separated values OR-ed. TfL alerts are line-level and carry no stop entities. |
 | `query` | string \| null | `null` | Free-text filter over header/description text, cause/effect and entity ids. |
 | `active_only` | bool | `true` | Keep only alerts active at the current time; `false` includes expired/future alerts. |
 | `limit` | int 1–200 | `25` | Maximum alerts. |
 | `offset` | int ≥ 0 | `0` | Matching alerts to skip. |
 
-Returns `{attribution, source, feed, active_only, total, count, offset, limit, alerts}`.
-`feed` is `{endpoint, fetched_at, header}` (`{onestop_id, endpoint, fetched_at, header}`
-for Transitland). Alerts use the same shape as in `transit_ttc`.
+Returns `{attribution, source, feed, active_only, total, count, offset, limit, alerts}`
+(TfL adds `mode` and `line_statuses`). `feed` is `{endpoint, fetched_at, header}`
+(`{onestop_id, endpoint, fetched_at, header}` for Transitland). Alerts use the same shape
+as in `transit_ttc`.
 
 Honest limits: feeds without active periods are treated as active; expired notices stay
 in the feed and are only hidden when `active_only` is true; translation choice prefers
 English, then untagged text, then the first translation. STM has no GTFS-RT alerts feed
 here — use `transit_realtime` for its vehicles/trip updates.
+
+TfL alerts come from `GET /Line/Mode/{modes}/Status?detail=true`. Each TfL line status
+with severity ≠ 10 (or with a reason) becomes one alert: `header_text` is
+`<Line> (<mode>): <status>`, `description_text` is the status/disruption reason,
+`cause` maps `PlannedWork` → `MAINTENANCE` and `RealTime` → `OTHER_CAUSE`, `effect` maps
+closures/suspensions → `NO_SERVICE`, delays → `SIGNIFICANT_DELAYS`, reduced service →
+`REDUCED_SERVICE`, special service → `MODIFIED_SERVICE`, and `severity_level` is
+`SEVERE` (severity 1–6), `WARNING` (7 or 9) or `INFO` (0, 8 or 10) — approximate GTFS
+mappings. `Good Service` (severity 10, no reason) is normal and omitted from `alerts`;
+`line_statuses` summarises every queried line (`line_id`, `name`, `mode`,
+`status_severity`, `status`, `statuses`, `reason`, `active`). `validityPeriods` become
+`active_periods`; statuses with no validity periods are treated as active. In live
+verification (2027-01-02) `/Line/{id}/Disruptions` returned HTTP 404, so disruption text
+is read from the inline `lineStatuses[].disruption` objects. `feed.endpoint` omits
+`app_key`.
 
 ### `transit_realtime`
 
@@ -338,9 +372,12 @@ either a single object or an array.
   with `limit`/`offset`.
 - **Stop lookup (Transitland)**: pass a stop's `onestop_id` from `transit_nearby` to
   `transit_departures`; `transit_nearby` geocodes `place` through Nominatim and caches
-  the result.
+  the result. For TfL, pass a NaPTAN/StopPoint id (`940GZZLUKSX`, `HUBKGX`) or a station
+  name; names resolve through `/StopPoint/Search/{query}` with `includeHubs=false` so a
+  real stop id (not an empty hub) comes back.
 - **Alert filters**: `route`/`stop` match any informed entity; `query` requires every
-  whitespace-separated token to appear somewhere in the alert text or entity ids.
+  whitespace-separated token to appear somewhere in the alert text or entity ids. TfL
+  alerts carry one informed entity with `route_id` = TfL line id and no stop id.
 
 ## Error reasons (`ToolError.details.reason`)
 
@@ -354,6 +391,7 @@ raw upstream bodies.
 
 | Key | Default | Meaning |
 |---|---|---|
+| `tfl_app_key` | `""` | Optional Transport for London Unified API `app_key` query parameter. Keyless TfL access works without it; an invalid key receives HTTP 429 from TfL (surfaced as `rate_limit`). Sent only to `api.tfl.gov.uk`, omitted from returned endpoints and redacted from error text. |
 | `catalog_cache_ttl_seconds` | `86400` | Seconds the Mobility Database tree index, raw per-feed JSON and CSV export stay cached (0–604800; `0` disables caching). |
 | `geocode_cache_ttl_seconds` | `2592000` | Seconds a Nominatim place lookup stays cached in profile state (0–31536000; `0` disables). Default 30 days. |
 | `catalog_detail_fetch_limit` | `30` | Maximum matching catalog entries fetched individually from `raw.githubusercontent.com` per `transit_feeds` call before switching to the single-request CSV export (1–100). |
@@ -363,17 +401,18 @@ raw upstream bodies.
 eva config set --force plugins.entries.transit.settings.catalog_detail_fetch_limit 50
 ```
 
-API keys are `optional_env` secrets, not settings (see above).
+API keys are `optional_env` secrets, not settings (see above). `tfl_app_key` is an
+optional plugin setting, not an env secret.
 
 ## Data sources and disclosure
 
 - **Network**: HTTPS only, hosts allowlisted per call (`api.github.com`,
   `raw.githubusercontent.com`, `files.mobilitydatabase.org`, `transit.land`,
-  `gtfsrt.ttc.ca`, `bustime.ttc.ca`, `nominatim.openstreetmap.org`, `api.stm.info`,
-  `gtfsapi.translink.ca`, `api.openmetrolinx.com`), standard port, no redirects
-  followed. Requests go through Eva's `services.http` (profile network policy) and fall
-  back to a stdlib `urllib` opener with a public-address guard only when no SDK HTTP
-  service is present.
+  `gtfsrt.ttc.ca`, `bustime.ttc.ca`, `api.tfl.gov.uk`, `nominatim.openstreetmap.org`,
+  `api.stm.info`, `gtfsapi.translink.ca`, `api.openmetrolinx.com`), standard port, no
+  redirects followed. Requests go through Eva's `services.http` (profile network policy)
+  and fall back to a stdlib `urllib` opener with a public-address guard only when no SDK
+  HTTP service is present.
 - **State**: the catalog tree index, raw per-feed catalog JSON cache and geocodes live in
   profile plugin state; `catalog_cache_ttl_seconds` and `geocode_cache_ttl_seconds`
   govern freshness. A failed catalog/CSV refresh serves the last cached data labelled
@@ -383,8 +422,8 @@ API keys are `optional_env` secrets, not settings (see above).
   sibling). Nothing is written elsewhere.
 - **No subprocesses, no telemetry, no background jobs, no self-updating.**
 - **Attribution**: Mobility Database catalog metadata is CC0 1.0, each feed keeps its
-  own licence (`license_url`); Transitland, TTC, GO/Metrolinx, STM and TransLink data
-  are attributed to their agencies in every result.
+  own licence (`license_url`); Transitland, TTC, GO/Metrolinx, STM, TransLink and TfL
+  data are attributed to their agencies in every result.
 - **Limits**: all sources are third-party public data that may lag, omit updates or be
   unavailable; results are informational and not for safety-critical, operational, legal
   or navigation use.
@@ -392,7 +431,7 @@ API keys are `optional_env` secrets, not settings (see above).
 ## Tests
 
 The suite is fully offline: fixtures in `tests/fixtures/` (real catalog/TTC captures
-plus synthetic Transitland, GO and protobuf fixtures) and an in-memory `FakeHttp` —
+plus synthetic Transitland, GO, protobuf and TfL captures) and an in-memory `FakeHttp` —
 no network, no subprocesses.
 
 ```bash
@@ -407,8 +446,10 @@ Coverage: catalog path/tree parsing and search, GitHub JSON and CSV service flow
 feed/stop/departure/alert normalisation, geocoding/caching and error paths; TTC
 textproto (classic + JSON-hybrid) parsing, vehicle/trip/alert filters, proximity and
 paging; protobuf decoding (synthetic STM/TransLink and a real MBTA capture), GO JSON
-normalisation, keyed agency realtime and unified alerts; transport retries, caps, guards
-and key non-leakage; every tool through `TestHost` and every CLI command.
+normalisation, keyed agency realtime and unified alerts; TfL line-status alert
+normalisation, stop-id/name resolution, arrival predictions, app_key redaction and error
+paths; transport retries, caps, guards and key non-leakage; every tool through
+`TestHost` and every CLI command.
 
 ## Platform notes
 
@@ -425,6 +466,7 @@ FreeBSD, NetBSD and Adamantium. Tested on NetBSD with Python 3.14.
 | `catalog.py` | Mobility Database catalog tree/JSON/CSV parsing, normalisation and search |
 | `transitland.py` | Transitland v2 REST client and normalisers |
 | `ttc.py` | TTC textproto endpoint table and fetch |
+| `tfl.py` | TfL Unified API line statuses, stop search and arrivals, normalisers |
 | `textproto.py` | Tolerant textproto / JSON-hybrid parser |
 | `gtfsrt.py` | GTFS-RT normalisation (JSON shapes) and the minimal protobuf decoder |
 | `transport.py` | `services.http` first, guarded `urllib` fallback |

@@ -1,10 +1,11 @@
-"""Transit service: catalog discovery, Transitland, TTC, keyed agency feeds and alerts.
+"""Transit service: catalog discovery, Transitland, TTC, TfL, keyed agency feeds and alerts.
 
 ``TransitService`` is the single orchestrator behind every tool and CLI command:
 
 - Mobility Database catalog discovery (GitHub catalog JSON, CSV bulk fallback)
 - Transitland v2 stop search, departures and feed alerts (TRANSITLAND_API_KEY)
 - keyless TTC GTFS-RT textproto (vehicles, subway/surface trips, alerts)
+- keyless TfL Unified API line statuses (alerts) and arrival predictions (departures)
 - keyed agency realtime feeds: GO/Metrolinx JSON, STM and TransLink protobuf
 - Nominatim place geocoding for proximity search (cached in profile state)
 
@@ -21,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from . import catalog, gtfsrt, transitland, ttc
+from . import catalog, gtfsrt, tfl, transitland, ttc
 from .gtfsrt import ProtobufError
 from .transport import FetchError, HttpTransport
 
@@ -72,9 +73,10 @@ RELATIVE_DATES = (
     "NEXT_SATURDAY", "NEXT_SUNDAY",
 )
 
-ALERT_SOURCES = ("ttc", "transitland", "go", "translink")
+ALERT_SOURCES = ("ttc", "transitland", "go", "translink", "tfl")
 AGENCIES = ("go", "stm", "translink")
 AGENCY_KINDS = ("vehicles", "trip_updates", "alerts")
+DEPARTURE_SOURCES = ("transitland", "tfl")
 
 # Agency realtime endpoints (base URL, path per kind, auth style, format, attribution)
 AGENCY_ENDPOINTS: dict[str, dict[str, Any]] = {
@@ -210,6 +212,21 @@ class TransitService:
     def _catalog_ttl(self) -> int:
         return self._setting_int("catalog_cache_ttl_seconds", DEFAULT_CATALOG_TTL, 0, 604800)
 
+    def _setting_str(self, key: str, default: str = "") -> str:
+        value: Any = default
+        settings = getattr(self.services, "settings", None)
+        if settings is not None:
+            try:
+                value = settings.get(key, default)
+            except Exception:
+                value = default
+        if value is None:
+            return default
+        return str(value).strip()
+
+    def _tfl_app_key(self) -> str:
+        return self._setting_str("tfl_app_key")
+
     def _geocode_ttl(self) -> int:
         return self._setting_int("geocode_cache_ttl_seconds", DEFAULT_GEOCODE_TTL, 0, 31536000)
 
@@ -256,13 +273,26 @@ class TransitService:
         return key
 
     def _redact(self, text: str) -> str:
+        redacted = str(text)
         redaction = getattr(self.services, "redaction", None)
         if redaction is not None:
             try:
-                return str(redaction.redact(text))
+                redacted = str(redaction.redact(redacted))
             except Exception:
                 pass
-        return str(text)
+        for name in (
+            "TRANSITLAND_API_KEY",
+            "GO_API_KEY",
+            "STM_API_KEY",
+            "TRANSLINK_API_KEY",
+        ):
+            key = self._secret(name)
+            if key and len(key) >= 4:
+                redacted = redacted.replace(key, "***")
+        app_key = self._tfl_app_key()
+        if app_key and len(app_key) >= 4:
+            redacted = redacted.replace(app_key, "***")
+        return redacted
 
     def _safe(self, text: str) -> str:
         clipped = " ".join(self._redact(str(text)).split())
@@ -916,6 +946,97 @@ class TransitService:
             "stops": stops,
         }
 
+    def _tfl_departures(
+        self,
+        *,
+        stop_key: str,
+        limit: int,
+        next_seconds: int,
+        route: str | None,
+        relative_date: str | None,
+    ) -> dict[str, Any]:
+        if relative_date:
+            raise ValueError("relative_date applies to source='transitland' only")
+        now = float(self._clock())
+        app_key = self._tfl_app_key()
+        transport = self._transport()
+        resolved = tfl.resolve_stop(transport, app_key, stop_key)
+        stop_id = resolved["stop_id"]
+        fetched = tfl.fetch_arrivals(transport, app_key, stop_id)
+        items = [tfl.normalize_arrival(raw) for raw in fetched["predictions"]]
+        horizon = now + int(next_seconds)
+
+        def within_window(item: Mapping[str, Any]) -> bool:
+            tts = item.get("time_to_station_seconds")
+            if isinstance(tts, int):
+                return tts <= int(next_seconds)
+            estimated = item.get("estimated_utc")
+            if estimated:
+                epoch, _ = tfl.parse_iso(estimated)
+                if epoch is not None:
+                    return epoch <= horizon
+            return True
+
+        items = [item for item in items if within_window(item)]
+        wanted = _split_filter(route)
+        if wanted:
+            items = [
+                item
+                for item in items
+                if str(item.get("route_id") or "").lower() in wanted
+                or str(item.get("route_short_name") or "").lower() in wanted
+            ]
+        items.sort(
+            key=lambda item: (
+                item.get("time_to_station_seconds") is None,
+                item.get("time_to_station_seconds") or 0,
+                str(item.get("estimated_utc") or "9999"),
+                str(item.get("trip_id") or ""),
+            )
+        )
+        selected = items[: int(limit)]
+        stop_name = resolved.get("name") or next(
+            (
+                item.get("station_name")
+                for item in selected
+                if item.get("station_name")
+            ),
+            None,
+        )
+        stop_info = {
+            "stop_id": stop_id,
+            "onestop_id": None,
+            "name": stop_name,
+            "code": None,
+            "timezone": "Europe/London",
+            "latitude": resolved.get("lat"),
+            "longitude": resolved.get("lon"),
+            "modes": resolved.get("modes") or [],
+            "resolved_from": resolved.get("resolved_from"),
+        }
+        return {
+            "attribution": tfl.ATTRIBUTION,
+            "source": "tfl",
+            "feed": {
+                "endpoint": fetched["endpoint"],
+                "fetched_at": _now_iso(now),
+            },
+            "stop": stop_info,
+            "stop_alerts": [],
+            "window_seconds": int(next_seconds),
+            "relative_date": None,
+            "route": route,
+            "total": len(items),
+            "count": len(selected),
+            "limit": int(limit),
+            "truncated": len(items) > len(selected),
+            "notes": [
+                "TfL arrivals are live predictions only; scheduled times and alerts are not "
+                "included (use transit_alerts(source='tfl') for line status)."
+            ],
+            "departures": selected,
+        }
+
     def departures(
         self,
         *,
@@ -925,6 +1046,7 @@ class TransitService:
         route: str | None = None,
         relative_date: str | None = None,
         alerts: bool = True,
+        source: str = "transitland",
     ) -> dict[str, Any]:
         stop_key = str(stop or "").strip()
         if not stop_key:
@@ -935,9 +1057,19 @@ class TransitService:
             raise ValueError(
                 f"next_seconds must be between {MIN_NEXT_SECONDS} and {MAX_NEXT_SECONDS}"
             )
+        if source not in DEPARTURE_SOURCES:
+            raise ValueError("source must be 'transitland' or 'tfl'")
         rel = str(relative_date).strip().upper() if relative_date else None
         if rel is not None and rel not in RELATIVE_DATES:
             raise ValueError(f"relative_date must be one of {', '.join(RELATIVE_DATES)}")
+        if source == "tfl":
+            return self._tfl_departures(
+                stop_key=stop_key,
+                limit=int(limit),
+                next_seconds=int(next_seconds),
+                route=route,
+                relative_date=rel,
+            )
         key = self._require_key("transitland")
         now = float(self._clock())
         result = transitland.departures(
@@ -1302,6 +1434,7 @@ class TransitService:
         active_only: bool = True,
         limit: int = DEFAULT_ALERT_LIMIT,
         offset: int = 0,
+        mode: str | None = None,
     ) -> dict[str, Any]:
         if source not in ALERT_SOURCES:
             raise ValueError(f"source must be one of {', '.join(ALERT_SOURCES)}")
@@ -1309,6 +1442,44 @@ class TransitService:
             raise ValueError(f"limit must be between 1 and {MAX_ALERT_LIMIT}")
         if offset < 0:
             raise ValueError("offset must be 0 or greater")
+        if mode is not None and str(mode).strip() and source != "tfl":
+            raise ValueError("mode applies to source='tfl' only")
+        if source == "tfl":
+            if feed is not None and str(feed).strip():
+                raise ValueError("feed applies to source='transitland' only")
+            now = float(self._clock())
+            modes = tfl.validate_modes(mode)
+            fetched = tfl.fetch_line_status(
+                self._transport(), self._tfl_app_key(), modes, now=now
+            )
+            items = self._filter_alerts(
+                fetched["alerts"],
+                route=route,
+                stop=stop,
+                query=query,
+                active_only=active_only,
+            )
+            page, total, count = _paging(items, int(limit), int(offset))
+            return {
+                "attribution": tfl.ATTRIBUTION,
+                "source": "tfl",
+                "feed": {
+                    "endpoint": fetched["endpoint"],
+                    "fetched_at": _now_iso(now),
+                    "header": {
+                        "modes": ",".join(modes),
+                        "line_count": len(fetched["lines"]),
+                    },
+                },
+                "mode": ",".join(modes),
+                "line_statuses": fetched["lines"],
+                "active_only": bool(active_only),
+                "total": total,
+                "count": count,
+                "offset": int(offset),
+                "limit": int(limit),
+                "alerts": page,
+            }
         if source == "ttc":
             result = self.ttc(
                 kind="alerts",
@@ -1397,6 +1568,7 @@ __all__ = [
     "DEFAULT_AGENCY_LIMIT",
     "DEFAULT_NEXT_SECONDS",
     "DEFAULT_RADIUS_M",
+    "DEPARTURE_SOURCES",
     "RELATIVE_DATES",
     "TransitService",
     "TransitServiceError",

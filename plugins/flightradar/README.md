@@ -23,7 +23,7 @@ eva plugins install flightradar
 |---|---|---|
 | `flights_near` | `lat`, `lon`, `radius_km` (default 50, max 463), `limit` (default 25, max 200), `source` (`auto`/`adsb.lol`/`opensky`, default `auto`) | Aircraft within a radius of a point, nearest first |
 | `flights_box` | `lamin`, `lomin`, `lamax`, `lomax`, `limit` (default 50, max 200), `source` | Aircraft inside a lat/lon box, sorted by distance from the box centre |
-| `flight_lookup` | exactly one of `hex` (6 hex chars), `callsign`, or `registration` | Live aircraft matching an identifier; empty is a normal result (`found: false`) |
+| `flight_lookup` | exactly one of `hex` (6 hex chars), `callsign`, or `registration`; optional `provider` (`adsb`/`opensky`/`auto`, default from the `flight_provider` setting = `adsb`) | Live aircraft matching an identifier; empty is a normal result (`found: false`) |
 | `flights_military` | optional `lat` + `lon` + `radius_km` (default 100), `limit` (default 50, max 200) | Military-flagged aircraft worldwide, or filtered to a circle |
 | `flight_airport` | `airport` (IATA or ICAO code), `radius_km` (default 15, max 463), `limit` (default 25, max 200), `source` | Airport metadata plus aircraft around it |
 
@@ -89,8 +89,10 @@ eva flightradar near 51.47 -0.46 --radius-km 25
 eva flightradar near 51.47 -0.46 --source opensky --limit 40
 eva flightradar box 51.2 -0.7 51.5 0.0
 eva flightradar lookup 406947
+eva flightradar lookup 406947 --provider opensky
 eva flightradar lookup G-STBG            # hyphen -> registration
 eva flightradar lookup N12345 --kind registration
+eva flightradar lookup BAW15 --provider auto   # adsb.lol first, OpenSky on failure
 eva flightradar military --lat 51.3 --lon -0.2 --radius-km 100
 eva flightradar airport LHR
 eva flightradar airport EGLL --radius-km 25
@@ -106,12 +108,22 @@ hyphen (e.g. `N12345`).
 |---|---|---|---|
 | Point / airport | adsb.lol `/v2/point/{lat}/{lon}/{radius_nm}` | OpenSky `/api/states/all` bbox around the circle | adsb.lol has no box endpoint; OpenSky needs a box so a circle is approximated and cropped with haversine |
 | Box | OpenSky `/api/states/all?lamin=..&lomin=..&lamax=..&lomax=..` | adsb.lol point query at the box centre, only if the enclosing circle is ≤ 250 nm | OpenSky supports arbitrary boxes; adsb.lol is capped at 250 nm |
-| Lookup | adsb.lol `/v2/hex`, `/v2/callsign`, `/v2/reg` | none | OpenSky state vectors carry neither registration nor callsign lookup history |
+| Lookup | adsb.lol `/v2/hex`, `/v2/callsign`, `/v2/reg` (or `provider="opensky"`) | `provider="auto"`: adsb.lol first, OpenSky on failure | OpenSky supports hex lookups with `/api/states/all?icao24=...`; callsign lookups scan all state vectors; OpenSky has no registration field, so registration lookups stay adsb.lol-only |
 | Military | adsb.lol `/v2/mil` | none | OpenSky has no military flag |
 
 - `source="auto"` applies the table above; forcing `adsb.lol` or `opensky` disables the
   fallback and surfaces that source's error. A box too large for adsb.lol (`source="auto"`
-  with OpenSky failing, or forced `adsb.lol`) returns a clear error.
+  with OpenSky failing, or forced `adsb.lol`) returns a clear error. `flight_lookup` is
+  different: it takes `provider="adsb"|"opensky"|"auto"` (default `adsb`, or the
+  `flight_provider` setting when the argument is omitted) because its original behaviour
+  was adsb.lol-only. With `provider="opensky"`, a `hex` lookup sends
+  `/api/states/all?icao24=<hex>`; a `callsign` lookup fetches the whole current state
+  snapshot and filters locally (OpenSky has no callsign parameter — a larger request and
+  more credits); `registration` returns `unsupported_lookup` because OpenSky state vectors
+  carry no registration. `provider="auto"` retries with OpenSky only for `hex`/`callsign`
+  failures, and a registration auto-fallback fails with a note that OpenSky cannot help.
+  `source_time` is OpenSky's snapshot `time`; `rate_limit_remaining` comes from
+  `X-Rate-Limit-Remaining`.
 - **adsb.lol**: anonymous access is limited to 500 requests/day per IP; an optional key
   raises the tier (1,000/day adhoc, 7,200/day feeder). `/v2/point` takes an integer radius
   in nautical miles (1–250), so requested km are rounded up to the next nm and results are
@@ -143,10 +155,22 @@ Set them with Eva's optional-env prompt on enable, `eva config get/set` secret p
 credential is set, or the token request fails, the plugin falls back to anonymous OpenSky
 access and says so in `notes`.
 
+**Optional OpenSky Basic auth (legacy).** The plugin settings `opensky_username` and
+`opensky_password` send HTTP Basic auth to `opensky-network.org` when no OAuth2 token is
+available. OpenSky's current REST documentation says Basic auth is deprecated and only
+older accounts still accept it; new accounts should use OAuth2 client credentials above.
+Set them with `eva config set --force plugins.entries.flightradar.settings.opensky_username alice`
+and the matching `opensky_password`; if only one is set, the plugin stays anonymous and
+notes the half-configuration. The password is never included in results or error text and
+is redacted when `services.redaction` covers it.
+
 ## Settings
 
 | Setting | Default | Meaning |
 |---|---|---|
+| `flight_provider` | `adsb` | Default provider for `flight_lookup` when its `provider` argument is omitted: `adsb` (adsb.lol only, original behaviour), `opensky` (OpenSky state vectors) or `auto` (adsb.lol first, OpenSky on failure). Invalid values fall back to `adsb`. |
+| `opensky_username` | `""` | Optional OpenSky username for legacy HTTP Basic auth (only sent when both username and password are set and no OAuth token is available). |
+| `opensky_password` | `""` | Optional OpenSky password paired with `opensky_username`; never logged or echoed. |
 | `cache_ttl_seconds` | `15` | Seconds a query result is reused from the local SQLite cache (0–3600; `0` disables caching) |
 | `min_request_interval_ms` | `1000` | Minimum milliseconds between requests to the same upstream host (0–60000) |
 | `request_timeout_seconds` | `15` | Per-request HTTP timeout (5–60) |
@@ -173,7 +197,8 @@ airstrips and heliports are not included.
   read the bundled file and make no request.
 - **What is sent:** only the coordinates, bounding box, callsign, hex or registration you
   ask for. No account identifiers, device ids, telemetry or analytics. Credentials travel in
-  headers/body straight to those hosts only.
+  headers/body straight to those hosts only (OAuth2 token request to
+  `auth.opensky-network.org`; legacy Basic auth header to `opensky-network.org` only).
 - **Files written:** one SQLite cache, `cache.sqlite3`, under the plugin data directory
   (`services.data_dir`). Nothing else is written; no logs of queries.
 - **No subprocesses, no telemetry, no background work, no self-updating.**
@@ -188,7 +213,7 @@ airstrips and heliports are not included.
 
 ## Tests
 
-Offline suite (95 tests; `services.http` is stubbed with documented-shape fixtures for
+Offline suite (115 tests; `services.http` is stubbed with documented-shape fixtures for
 adsb.lol v2 and OpenSky):
 
 ```bash

@@ -6,7 +6,7 @@ import pytest
 from hermes_sdk import HttpResponse
 from hermes_sdk.testing import FakeServices
 
-from conftest import FakeHttp, fixture_bytes, json_response, submodule
+from .conftest import FakeHttp, fixture_bytes, json_response, submodule
 
 
 def _transport(services, **kwargs):

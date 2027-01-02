@@ -28,22 +28,23 @@ ROOT_HELP = (
     "                            [--offset N] [--refresh] [--json]\n"
     "       eva transit nearby [PLACE] [--lat LAT --lon LON] [--radius-m M]\n"
     "                            [--limit N] [--no-routes] [--alerts] [--json]\n"
-    "       eva transit departures STOP [--limit N] [--next SECONDS] [--route R]\n"
-    "                            [--relative-date DAY] [--no-alerts] [--json]\n"
+    "       eva transit departures STOP [--source transitland|tfl] [--limit N]\n"
+    "                            [--next SECONDS] [--route R] [--relative-date DAY]\n"
+    "                            [--no-alerts] [--json]\n"
     "       eva transit ttc [KIND] [--route R] [--vehicle V] [--stop S]\n"
     "                            [--lat LAT --lon LON] [--radius-km KM] [--query TEXT]\n"
     "                            [--all] [--limit N] [--offset N] [--json]\n"
-    "       eva transit alerts [--source ttc|transitland|go|translink] [--feed FEED]\n"
-    "                            [--route R] [--stop S] [--query TEXT] [--all]\n"
-    "                            [--limit N] [--offset N] [--json]\n"
+    "       eva transit alerts [--source ttc|transitland|go|translink|tfl] [--feed FEED]\n"
+    "                            [--mode MODES] [--route R] [--stop S] [--query TEXT]\n"
+    "                            [--all] [--limit N] [--offset N] [--json]\n"
     "       eva transit realtime AGENCY [KIND] [--route R] [--vehicle V] [--stop S]\n"
     "                            [--query TEXT] [--all] [--limit N] [--offset N] [--json]\n"
     "\n"
     "  feeds       Mobility Database catalog discovery (keyless, world-wide) or Transitland\n"
     "  nearby      Stops within a radius of a place or coordinate (Transitland key)\n"
-    "  departures  Scheduled + realtime departures for one stop (Transitland key)\n"
+    "  departures  Departures for one stop (Transitland key, or TfL keyless arrivals)\n"
     "  ttc         Keyless TTC GTFS-RT textproto: vehicles, trips or alerts\n"
-    "  alerts      Service alerts from TTC, Transitland, GO or TransLink\n"
+    "  alerts      Service alerts from TTC, Transitland, GO, TransLink or TfL\n"
     "  realtime    GO / STM / TransLink realtime feeds (GO_API_KEY, STM_API_KEY,\n"
     "              TRANSLINK_API_KEY)\n"
     "\n"
@@ -229,6 +230,7 @@ def departures(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
             route=args.get("route"),
             relative_date=args.get("relative_date"),
             alerts=not bool(args.get("no_alerts")),
+            source=args.get("source") or "transitland",
         )
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - CLI boundary
         return _fail(exc, "look up departures")
@@ -266,8 +268,14 @@ def departures(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         body,
         "",
         f"{result['count']} departure(s).",
-        result["attribution"],
     ]
+    if result.get("source") == "tfl":
+        lines.append(
+            "source: tfl (live predictions only; scheduled times and alerts are not included)"
+        )
+        for note in result.get("notes") or []:
+            lines.append(f"note: {note}")
+    lines.append(result["attribution"])
     return CliResult("\n".join(lines), 0)
 
 
@@ -368,6 +376,7 @@ def alerts(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
             active_only=not bool(args.get("all")),
             limit=int(args.get("limit") or DEFAULT_ALERT_LIMIT),
             offset=int(args.get("offset") or 0),
+            mode=args.get("mode"),
         )
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - CLI boundary
         return _fail(exc, "read transit alerts")

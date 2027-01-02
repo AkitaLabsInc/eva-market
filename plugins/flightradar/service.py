@@ -17,6 +17,7 @@ navigation, or safety use, and FlightRadar24's non-free API is not used.
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import math
@@ -97,6 +98,11 @@ def _raw_setting(services: Any, key: str, default: object) -> object:
     except Exception:  # noqa: BLE001 - settings must never break a flight query
         return default
     return default if value is None else value
+
+
+def _str_setting(services: Any, key: str, default: str = "") -> str:
+    value = _raw_setting(services, key, default)
+    return str(value).strip() if value is not None else default
 
 
 def _int_setting(services: Any, key: str, default: int, low: int, high: int) -> int:
@@ -228,6 +234,22 @@ def _check_source(value: Any) -> str:
     if source not in ("auto", "adsb.lol", "opensky"):
         raise ValueError("source must be one of: auto, adsb.lol, opensky")
     return source
+
+
+def _check_lookup_provider(value: Any, *, default: str = "adsb") -> str:
+    """Normalise an OpenSky/adsb lookup policy to ``adsb``, ``opensky`` or ``auto``."""
+    if value is None or not str(value).strip():
+        return default
+    policy = str(value).strip().lower()
+    if policy in ("adsb", "adsb.lol"):
+        return "adsb"
+    if policy in ("opensky", "auto"):
+        return policy
+    raise ValueError("provider must be one of: adsb, opensky, auto")
+
+
+def _requested_label(policy: str) -> str:
+    return ADSB_PROVIDER if policy == "adsb" else policy
 
 
 def _validate_lookup(kind: str, raw: str) -> str:
@@ -446,15 +468,20 @@ class FlightService:
         self.cache_ttl = _int_setting(services, "cache_ttl_seconds", 15, 0, 3600)
         self.min_interval = _int_setting(services, "min_request_interval_ms", 1000, 0, 60000) / 1000.0
         self.timeout = float(_int_setting(services, "request_timeout_seconds", 15, 5, 60))
-        redaction = getattr(services, "redaction", None)
-        redact = getattr(redaction, "redact", None) if redaction is not None else None
+        try:
+            self.flight_provider = _check_lookup_provider(
+                _raw_setting(services, "flight_provider", "adsb")
+            )
+        except ValueError:
+            # An unknown configured value falls back to the existing adsb.lol lookup.
+            self.flight_provider = "adsb"
         self.transport = transport or HttpTransport(
             services,
             timeout=self.timeout,
             sleep=sleep,
             monotonic=monotonic,
             wall_clock=clock,
-            redact=redact,
+            redact=self._redact,
         )
         try:
             data_dir = services.data_dir
@@ -463,6 +490,24 @@ class FlightService:
         self.cache = SqliteCache(data_dir, clock=clock) if data_dir is not None else None
 
     # -- secrets & token cache -------------------------------------------------
+
+    def _redact(self, text: str) -> str:
+        redacted = str(text)
+        redaction = getattr(self.services, "redaction", None)
+        if redaction is not None:
+            try:
+                redacted = str(redaction.redact(redacted))
+            except Exception:
+                pass
+        for value in (
+            self._secret("EVA_OPENSKY_CLIENT_ID"),
+            self._secret("EVA_OPENSKY_CLIENT_SECRET"),
+            self._secret("EVA_ADSB_LOL_API_KEY"),
+            _str_setting(self.services, "opensky_password"),
+        ):
+            if value and len(value) >= 4:
+                redacted = redacted.replace(value, "***")
+        return redacted
 
     def _secret(self, name: str) -> str:
         secrets = getattr(self.services, "secrets", None)
@@ -497,6 +542,24 @@ class FlightService:
             self._secret("EVA_OPENSKY_CLIENT_ID"),
             self._secret("EVA_OPENSKY_CLIENT_SECRET"),
         )
+
+    def _opensky_basic_auth(self) -> tuple[str | None, list[str]]:
+        """Legacy HTTP Basic auth from the optional opensky_username/password settings.
+
+        OpenSky's current REST documentation says basic auth is deprecated and only older
+        accounts still accept it; OAuth2 client credentials are preferred when configured.
+        """
+        username = _str_setting(self.services, "opensky_username")
+        password = _str_setting(self.services, "opensky_password")
+        if not username and not password:
+            return None, []
+        if not username or not password:
+            return None, [
+                "OpenSky basic auth is only half configured (needs both opensky_username and "
+                "opensky_password); using anonymous OpenSky access."
+            ]
+        token = base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
+        return f"Basic {token}", []
 
     def _opensky_token(self) -> tuple[str | None, list[str]]:
         """Return ``(access_token or None, notes)`` for OpenSky."""
@@ -602,25 +665,39 @@ class FlightService:
         return _iso(now / 1000.0) if now is not None else None
 
     def _opensky_states(
-        self, lamin: float, lomin: float, lamax: float, lomax: float
+        self,
+        lamin: float | None = None,
+        lomin: float | None = None,
+        lamax: float | None = None,
+        lomax: float | None = None,
+        *,
+        icao24: str | None = None,
     ) -> dict:
-        query = urlencode(
-            {
-                "lamin": f"{lamin:.6f}",
-                "lomin": f"{lomin:.6f}",
-                "lamax": f"{lamax:.6f}",
-                "lomax": f"{lomax:.6f}",
-            }
-        )
-        url = f"{OPENSKY_BASE}/api/states/all?{query}"
+        query_params: dict[str, str] = {}
+        if any(value is not None for value in (lamin, lomin, lamax, lomax)):
+            query_params.update(
+                {
+                    "lamin": f"{float(lamin):.6f}",
+                    "lomin": f"{float(lomin):.6f}",
+                    "lamax": f"{float(lamax):.6f}",
+                    "lomax": f"{float(lomax):.6f}",
+                }
+            )
+        if icao24 is not None:
+            query_params["icao24"] = str(icao24)
+        query = urlencode(query_params)
+        url = f"{OPENSKY_BASE}/api/states/all" + (f"?{query}" if query else "")
         notes: list[str] = []
         client_id, _ = self._opensky_credentials()
         token, token_notes = self._opensky_token()
         notes.extend(token_notes)
+        basic_header, basic_notes = self._opensky_basic_auth()
+        notes.extend(basic_notes)
+        auth_header = f"Bearer {token}" if token else basic_header
         payload: Any = None
         resp_headers: dict[str, str] = {}
         for attempt in range(2):
-            headers = {"Authorization": f"Bearer {token}"} if token else None
+            headers = {"Authorization": auth_header} if auth_header else None
             try:
                 payload, resp_headers = self.transport.get_json(
                     OPENSKY_PROVIDER,
@@ -634,6 +711,7 @@ class FlightService:
                     self._forget_token(client_id)
                     token, retry_notes = self._opensky_token()
                     notes.extend(retry_notes)
+                    auth_header = f"Bearer {token}" if token else basic_header
                     continue
                 raise
         if not isinstance(payload, dict) or "states" not in payload:
@@ -1007,11 +1085,88 @@ class FlightService:
 
         return self._cached(cache_key, fetch)
 
+    def _adsb_lookup_data(self, kind: str, value: str) -> dict:
+        paths = {
+            "hex": "/v2/hex/",
+            "callsign": "/v2/callsign/",
+            "registration": "/v2/reg/",
+        }
+        payload = self._adsb_get(paths[kind] + quote(value, safe=""))
+        records = self._adsb_aircraft(payload)
+        records.sort(key=lambda r: r["hex"])
+        return {
+            "aircraft": records,
+            "source": ADSB_PROVIDER,
+            "total_reported": self._adsb_total(payload),
+            "source_time": self._adsb_time(payload),
+            "notes": [],
+            "rate_limit_remaining": None,
+        }
+
+    def _opensky_lookup_data(self, kind: str, value: str) -> dict:
+        if kind == "registration":
+            raise FlightError(
+                "OpenSky state vectors do not include aircraft registration; use hex or "
+                "callsign with provider='opensky', or provider='adsb' for registration lookups.",
+                reason="unsupported_lookup",
+            )
+        notes: list[str] = []
+        if kind == "hex":
+            result = self._opensky_states(icao24=value)
+            states = result["states"]
+            records = [
+                record
+                for state in states
+                if (record := _normalize_opensky(state, response_time=result["time"])) is not None
+                and record["hex"] == value
+            ]
+            notes.extend(result["notes"])
+        else:
+            # OpenSky has no callsign query parameter: fetch the current snapshot and filter.
+            result = self._opensky_states()
+            states = result["states"]
+            wanted = "".join(value.split()).upper()
+            records = []
+            for state in states:
+                record = _normalize_opensky(state, response_time=result["time"])
+                if record is None:
+                    continue
+                callsign = "".join((record.get("callsign") or "").split()).upper()
+                if callsign == wanted:
+                    records.append(record)
+            notes.extend(result["notes"])
+            notes.append(
+                "OpenSky has no callsign search parameter; searched all current state vectors "
+                "(all states)."
+            )
+        records.sort(key=lambda r: r["hex"])
+        return {
+            "aircraft": records,
+            "source": OPENSKY_PROVIDER,
+            "total_reported": len(states),
+            "source_time": _iso(result["time"]),
+            "notes": notes,
+            "rate_limit_remaining": result["rate_limit_remaining"],
+        }
+
+    def _registration_fallback_error(self, exc: FetchError) -> FlightError:
+        reason = {
+            "rate_limit": "rate_limited",
+            "auth": "upstream_auth",
+        }.get(exc.kind, "upstream_unavailable")
+        return FlightError(
+            f"Flight data unavailable: adsb.lol: {_short_reason(exc)}; OpenSky state vectors "
+            "do not include aircraft registration, so it cannot be used as a fallback.",
+            reason=reason,
+            retry_after=exc.retry_after if exc.kind == "rate_limit" else None,
+        )
+
     def lookup(
         self,
         icao_hex: Any = None,
         callsign: Any = None,
         registration: Any = None,
+        provider: Any = None,
     ) -> dict:
         candidates = [
             ("hex", icao_hex),
@@ -1027,29 +1182,55 @@ class FlightService:
             raise ValueError("Provide exactly one of hex, callsign, or registration")
         kind, raw_value = provided[0]
         value = _validate_lookup(kind, raw_value)
-        cache_key = f"fr:v1:lookup:{kind}:{value}"
-        paths = {
-            "hex": "/v2/hex/",
-            "callsign": "/v2/callsign/",
-            "registration": "/v2/reg/",
-        }
+        policy = _check_lookup_provider(provider, default=self.flight_provider)
+        cache_key = (
+            f"fr:v1:lookup:{kind}:{value}"
+            if policy == "adsb"
+            else f"fr:v1:lookup:{policy}:{kind}:{value}"
+        )
 
         def fetch() -> dict:
-            try:
-                payload = self._adsb_get(paths[kind] + quote(value, safe=""))
-            except FetchError as exc:
-                raise self._flight_error(ADSB_PROVIDER, exc) from exc
-            records = self._adsb_aircraft(payload)
-            records.sort(key=lambda r: r["hex"])
+            notes: list[str] = []
+            if policy == "opensky":
+                try:
+                    data = self._opensky_lookup_data(kind, value)
+                except FetchError as exc:
+                    raise self._flight_error(OPENSKY_PROVIDER, exc) from exc
+            elif policy == "adsb":
+                try:
+                    data = self._adsb_lookup_data(kind, value)
+                except FetchError as exc:
+                    raise self._flight_error(ADSB_PROVIDER, exc) from exc
+            else:
+                try:
+                    data = self._adsb_lookup_data(kind, value)
+                except FetchError as adsb_exc:
+                    if kind == "registration":
+                        raise self._registration_fallback_error(adsb_exc) from adsb_exc
+                    try:
+                        data = self._opensky_lookup_data(kind, value)
+                    except FetchError as opensky_exc:
+                        raise self._combined_error(
+                            (ADSB_PROVIDER, adsb_exc), (OPENSKY_PROVIDER, opensky_exc)
+                        ) from opensky_exc
+                    notes.append(
+                        f"adsb.lol unavailable ({_short_reason(adsb_exc)}); fell back to OpenSky."
+                    )
             result = self._finalize(
-                all_aircraft=records,
+                all_aircraft=data["aircraft"],
                 limit=None,
-                query={"kind": kind, "value": value, "source_requested": ADSB_PROVIDER},
-                source=ADSB_PROVIDER,
-                total_reported=self._adsb_total(payload),
-                source_time=self._adsb_time(payload),
+                query={
+                    "kind": kind,
+                    "value": value,
+                    "source_requested": _requested_label(policy),
+                },
+                source=data["source"],
+                total_reported=data["total_reported"],
+                source_time=data["source_time"],
+                notes=notes + list(data.get("notes") or []),
+                rate_limit_remaining=data.get("rate_limit_remaining"),
             )
-            result["found"] = bool(records)
+            result["found"] = bool(data["aircraft"])
             return result
 
         return self._cached(cache_key, fetch)

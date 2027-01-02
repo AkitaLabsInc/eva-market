@@ -9,7 +9,7 @@ import pytest
 from hermes_sdk import ToolError
 from hermes_sdk.tools import ArgumentError
 
-from conftest import (
+from .conftest import (
     MDB_CSV,
     MDB_RAW,
     MDB_TREE,

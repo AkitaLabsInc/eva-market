@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import (
+from .conftest import (
     CLOCK,
     fixture_bytes,
     fixture_json,

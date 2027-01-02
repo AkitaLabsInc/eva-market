@@ -8,7 +8,7 @@ from hermes_sdk import ToolError
 from hermes_sdk.commands import CliCommand
 from hermes_sdk.tools import ArgumentError
 
-from conftest import (
+from .conftest import (
     adsb_point_route,
     fixture_json,
     opensky_route,

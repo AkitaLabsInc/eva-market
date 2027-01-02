@@ -104,20 +104,28 @@ def flight_lookup(ctx: ToolCall, args: LookupParams) -> object:
 
     Provide exactly one of `hex` (6 hex characters, e.g. '406947'), `callsign` (e.g.
     'BAW15') or `registration` (e.g. 'G-STBG' or 'N12345'). The three values are
-    case-insensitive. Lookups use adsb.lol only; OpenSky state vectors carry no registration
-    or aircraft-type fields and are not used here.
+    case-insensitive. `provider` chooses the feed: 'adsb' (adsb.lol, the default), 'opensky'
+    (OpenSky `/api/states/all` state vectors) or 'auto' (adsb.lol first, OpenSky on failure).
+    Omit it to use the `flight_provider` plugin setting (default 'adsb', preserving the
+    original adsb.lol-only behaviour). OpenSky hex lookups send `icao24`; OpenSky has no
+    callsign filter, so callsign lookups scan all current state vectors (a larger request and
+    more credits), and OpenSky state vectors carry no registration — requesting
+    provider='opensky' with registration, or auto fallback for a registration lookup, returns
+    an error explaining that.
 
-    Returns {query: {kind, value}, found, count, matched, total_reported, truncated
-    (always false — every match is returned), aircraft, source, source_time, fetched_at,
-    cached, rate_limit_remaining, notes, disclosure}. `found` is false and `aircraft` is
-    empty when nothing is currently broadcasting that identifier — that is a normal result,
-    not an error. Matching can return more than one aircraft (for example a reused
-    callsign); aircraft without a current position still appear with null lat/lon. Fields
-    are the same normalized shape as flights_near (distance_km and bearing_deg are null).
+    Returns {query: {kind, value, source_requested}, found, count, matched, total_reported,
+    truncated (always false — every match is returned), aircraft, source, source_time,
+    fetched_at, cached, rate_limit_remaining, notes, disclosure}. `found` is false and
+    `aircraft` is empty when nothing is currently broadcasting that identifier — that is a
+    normal result, not an error. Matching can return more than one aircraft (for example a
+    reused callsign); aircraft without a current position still appear with null lat/lon.
+    Fields are the same normalized shape as flights_near (distance_km and bearing_deg are
+    null). OpenSky rows have null registration, aircraft_type, category and emergency, and
+    `origin_country` is filled; adsb.lol rows include registration and type.
 
-    Community ADS-B feeds (adsb.lol; not FlightRadar24): an absent result does not prove an
-    aircraft is not there — receivers may simply not cover it. Not for operational or safety
-    use."""
+    Community ADS-B feeds (adsb.lol / OpenSky; not FlightRadar24): an absent result does not
+    prove an aircraft is not there — receivers may simply not cover it. OpenSky is an
+    anonymous community feed, not official radar. Not for operational or safety use."""
     return _tools.handle_lookup(ctx.services, args)
 
 
@@ -232,6 +240,11 @@ def flightradar_box(ctx: CliContext, args) -> CliResult:
             choices=("auto", "hex", "callsign", "registration"),
             default="auto",
             help="Identifier kind (default auto: 6 hex chars = hex, hyphen = registration, else callsign)",
+        ),
+        CliArgument(
+            "--provider",
+            choices=("adsb", "opensky", "auto"),
+            help="Lookup provider (default: flight_provider setting, initially adsb)",
         ),
     ),
 )
