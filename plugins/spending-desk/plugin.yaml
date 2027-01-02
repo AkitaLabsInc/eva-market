@@ -1,0 +1,51 @@
+name: spending-desk
+label: Spending Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/spending-desk
+manifest_version: 2
+description: >
+  US federal spending transparency for Eva via the keyless USAspending API v2
+  (toolset spending-desk: spending_status, spending_search, spending_by_agency,
+  spending_detail; CLI `eva spending status|search|by-agency|detail`).
+  spending_search POSTs /api/v2/search/spending_by_award/ with fields Award ID,
+  Recipient Name, Award Amount, Awarding Agency, Awarding Sub Agency, Start
+  Date, End Date, Description, recipient_id and award_id; filters
+  award_type_codes contracts (A,B,C,D) or grants (02,03,04,05) — USAspending
+  rejects mixed code groups, so both is two requests merged by amount
+  descending — time_period, optional keywords, recipient_search_text, awarding
+  toptier agency and place_of_performance_locations state; sorted Award Amount
+  desc, limit 1-25. spending_by_agency POSTs
+  /api/v2/search/spending_by_category/awarding_agency/ for obligations by
+  awarding agency (limit 1-15). spending_detail GETs
+  /api/v2/awards/{generated_unique_award_id}/ (resolving a plain Award ID via
+  an award_ids search first). Amounts are obligations, not outlays; prime
+  awards only (no subawards); data lags and can be revised. Disclosure: keyless
+  read-only HTTPS requests from stdlib urllib only (JSON POST for search and
+  category, GET for detail), descriptive User-Agent, per-request timeout,
+  response size cap; no telemetry, no subprocesses, nothing written to disk.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - spending_by_agency
+  - spending_detail
+  - spending_search
+  - spending_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for USAspending API calls, 5-60, default 20."
+tags:
+  - federal-spending
+  - usaspending
+  - government
+  - procurement
+  - grants
+  - transparency
+  - research
+  - commands

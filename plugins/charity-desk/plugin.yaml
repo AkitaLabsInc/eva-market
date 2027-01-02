@@ -1,0 +1,48 @@
+name: charity-desk
+label: Charity Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/charity-desk
+manifest_version: 2
+description: >
+  US nonprofit lookup for Eva via the keyless ProPublica Nonprofit Explorer API
+  v2 (toolset charity-desk: charity_status, charity_search, charity_detail; CLI
+  `eva charity status|search|detail`). charity_search GETs
+  /nonprofits/api/v2/search.json?q=&page=&state[id]= (zero-indexed pages, 25
+  rows per page; optional 2-letter state validated locally) and returns
+  {ein, name, city, state, ntee_code, url} rows plus total_results and
+  num_pages; out-of-range pages (HTTP 404 with a JSON body) are reported as an
+  empty page with a note. charity_detail GETs
+  /nonprofits/api/v2/organizations/{ein}.json and normalizes the profile plus
+  filings_with_data and filings_without_data into {year, tax_period, form,
+  pdf_url, revenue, expenses, assets, liabilities}; unknown EINs (ProPublica's
+  'Unknown Organization' placeholder) return not_found, and missing figures
+  stay null. Caveats: data comes from IRS filings via ProPublica; financials
+  are self-reported and unaudited; not legal or tax advice — verify the EIN and
+  official filings. Disclosure: keyless read-only HTTPS GET requests from
+  stdlib urllib only, descriptive User-Agent, per-request timeout, response
+  size cap; no telemetry, no subprocesses, nothing written to disk.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - charity_detail
+  - charity_search
+  - charity_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for ProPublica Nonprofit Explorer API calls, 5-60, default 15."
+tags:
+  - charity
+  - nonprofits
+  - propublica
+  - irs
+  - form-990
+  - due-diligence
+  - research
+  - commands

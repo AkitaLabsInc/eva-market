@@ -1,0 +1,51 @@
+name: volcano-watch
+label: Volcano Watch
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/volcano-watch
+manifest_version: 2
+description: >
+  Volcano Watch for Eva: USGS Volcano Hazards Program alert status from the
+  keyless HANS public API. Four tools (toolset volcano-watch: volcano_status,
+  volcano_elevated, volcano_list, volcano_detail) and `eva volcano
+  status|elevated|list|detail`. Endpoints verified live 2027-01-02:
+  getElevatedVolcanoes, getMonitoredVolcanoes, getUSVolcanoes,
+  getVolcano/{vnumOrVolcanoCd} and newestForVolcano/{vnumOrVolcanoCd};
+  getVolcanoes and getVolcanoAlertLevel/{vnum} are not HANS routes (probed:
+  JSON error "Did not find volcano/..."), so alert status comes from the
+  elevated/monitored lists joined by vnum. Coverage: USGS-monitored US
+  volcanoes and territories (getUSVolcanoes 170 entries,
+  getMonitoredVolcanoes 69 rows including 2 observatory-wide null-vnum rows,
+  getElevatedVolcanoes 3 rows on 2027-01-02). Alert levels
+  (NORMAL/ADVISORY/WATCH/WARNING) and aviation color codes
+  (GREEN/YELLOW/ORANGE/RED) are normalized from USGS fields; UNASSIGNED is
+  preserved, missing values stay null and nothing is invented. Smithsonian GVP
+  (https://volcano.si.edu/) is link-only context and not integrated. Production
+  uses only Python standard library urllib (HTTPS, timeout 25s, urlencode,
+  descriptive User-Agent); no cache, files, telemetry, subprocesses or extra
+  dependencies. Informational only: alert levels are official USGS but interim
+  updates may lag; follow the official observatory for eruptions and do not
+  use for aviation decisions.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - volcano_detail
+  - volcano_elevated
+  - volcano_list
+  - volcano_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 25
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for USGS HANS requests (1-120, default 25)."
+tags:
+  - volcano
+  - usgs
+  - hans
+  - eruption
+  - alert
+  - research

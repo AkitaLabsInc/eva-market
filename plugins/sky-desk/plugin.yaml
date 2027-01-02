@@ -1,0 +1,45 @@
+name: sky-desk
+label: Sky Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/sky-desk
+manifest_version: 2
+description: >
+  Sun, Moon and ISS sky data for everyday planning: sunrise/sunset, solar noon, civil twilight
+  and day length from the USNO Astronomical Applications API (fallback sunrise-sunset.org),
+  moon phase with next new/full moon times from USNO primary phases (phase name, age and
+  illumination computed locally; local mean-lunation fallback), and the current ISS position
+  from Open Notify's keyless iss-now endpoint (explicitly allowlisted plain HTTP because its
+  HTTPS endpoint was unreachable; fallback wheretheiss.at over HTTPS). Tools: sky_status,
+  sky_sun, sky_moon, sky_iss; CLI `eva sky status|sun|moon|iss`. Keyless, stdlib urllib only,
+  no telemetry, no subprocesses or extra dependencies. Polar day/night, fixed-offset time zones
+  and approximate rise/set caveats are reported honestly.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - sky_iss
+  - sky_moon
+  - sky_status
+  - sky_sun
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "Request timeout (seconds)"
+    description: "HTTP timeout per request in seconds (1-60, default 15)."
+  allow_http_iss:
+    type: bool
+    default: true
+    label: "Allow HTTP ISS endpoint"
+    description: "Allow the explicitly allowlisted keyless plain-HTTP Open Notify iss-now endpoint as the primary ISS source; Open Notify HTTPS was unreachable when verified 2027-01-02. Set false to require HTTPS (wheretheiss.at)."
+tags:
+  - astronomy
+  - sky
+  - sun
+  - moon
+  - iss
+  - photography
+  - travel

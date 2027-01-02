@@ -1,0 +1,50 @@
+name: entity-desk
+label: Entity Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/entity-desk
+manifest_version: 2
+description: >
+  Global legal-entity lookup for Eva via the keyless GLEIF LEI API v1 (toolset
+  entity: entity_status, entity_search, entity_detail, entity_relationships) plus the
+  `eva entity status|search|detail|relationships` CLI. entity_search queries
+  GET https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=<name>&page[size]=<limit>&page[number]=<page>
+  (optional filter[entity.legalAddress.country]=<ISO2>), capped at 25 results per call
+  and returning normalized {lei, name, country, city, status, entity_status,
+  registration_status, jurisdiction, url}. entity_detail fetches
+  GET https://api.gleif.org/api/v1/lei-records/{lei} (20-character LEI validated) and
+  normalizes legal/headquarters addresses, jurisdiction, legal form, entity status,
+  registration status and dates, managing LOU and conformity flag.
+  entity_relationships reads the reported direct parent
+  (GET .../lei-records/{lei}/direct-parent; HTTP 404 "Related resource not found" means
+  no reported parent) and direct children (GET .../lei-records/{lei}/direct-children,
+  capped at 25). Disclosure: keyless read-only HTTPS GET requests from production
+  stdlib urllib only to api.gleif.org, with a descriptive User-Agent, per-request
+  timeout and 4 MiB response cap; no telemetry, no subprocesses, nothing written to
+  disk. An LEI record is an identity record, not a company-registry extract: coverage
+  varies, data is self-reported/LOU-validated, and status, relationships and registry
+  facts must be verified against the live GLEIF record and official registries.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - entity_detail
+  - entity_relationships
+  - entity_search
+  - entity_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for GLEIF API calls, 5-120, default 20."
+tags:
+  - gleif
+  - lei
+  - legal-entity
+  - due-diligence
+  - registry
+  - research
+  - commands

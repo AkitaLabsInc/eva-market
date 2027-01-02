@@ -1,0 +1,41 @@
+name: travel-safe
+label: Travel Safe
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/travel-safe
+manifest_version: 2
+description: >
+  Government travel advice from the UK FCDO via the keyless GOV.UK Content API:
+  travel_status (sources, coverage, other-government links, caveats), travel_countries
+  (searchable index of FCDO country pages with slug/name/url), travel_advice (country
+  page with updated/reviewed timestamps, official alert_status, summary and plain-text
+  sections capped at 2000 chars), and travel_warnings (exact quoted 'advise against' /
+  'warning' excerpts from the warnings/insurance and safety sections plus official alert
+  flags; no invented risk score). Tools: travel_status, travel_countries, travel_advice,
+  travel_warnings; CLI `eva travel status|countries|advice|warnings`. Keyless, stdlib
+  urllib + html.parser only, no telemetry, subprocesses or extra dependencies. Advice is
+  written for UK nationals, changes often, and the official GOV.UK page prevails.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - travel_advice
+  - travel_countries
+  - travel_status
+  - travel_warnings
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "Request timeout (seconds)"
+    description: "HTTP timeout per request in seconds (1-60, default 15)."
+tags:
+  - travel
+  - safety
+  - advice
+  - fcdo
+  - govuk
+  - countries
+  - research

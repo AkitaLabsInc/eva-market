@@ -1,0 +1,50 @@
+name: holiday-desk
+label: Holiday Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/holiday-desk
+manifest_version: 2
+description: >
+  Worldwide public holidays for Eva via the keyless Nager.Date API v3 (toolset holiday:
+  holiday_status, holiday_countries, holiday_list, holiday_next, holiday_long_weekend)
+  plus the `eva holiday status|countries|list|next|long-weekend` CLI. holiday_countries
+  reads GET https://date.nager.at/api/v3/AvailableCountries (optional client-side
+  name/code filter, capped at 200). holiday_list reads
+  GET https://date.nager.at/api/v3/PublicHolidays/{year}/{country} for years 2020-2035
+  and returns holidays sorted by date as {date, name, local_name, global, types,
+  counties}. holiday_next reads GET .../NextPublicHolidaysWorldwide (today through the
+  next 7 days) or .../NextPublicHolidays/{country}, sorts client-side and caps at 10.
+  holiday_long_weekend reads GET .../LongWeekend/{year}/{country} and normalizes
+  {start_date, end_date, day_count, need_bridge_day, bridge_days}. Disclosure: keyless
+  read-only HTTPS GET requests from production stdlib urllib only to date.nager.at,
+  with a descriptive User-Agent, per-request timeout and 4 MiB response cap; no
+  telemetry, no subprocesses, nothing written to disk. Nager.Date is a
+  community-maintained open-source project, not an official government source:
+  regional/local holidays vary, coverage and types (Public/Bank/School/Authorities/
+  Optional/Observance) differ by country, and legal, payroll or travel-sensitive dates
+  must be verified against official sources.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - holiday_countries
+  - holiday_list
+  - holiday_long_weekend
+  - holiday_next
+  - holiday_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Nager.Date API calls, 5-120, default 20."
+tags:
+  - holidays
+  - calendar
+  - travel
+  - planning
+  - nager-date
+  - research
+  - commands
