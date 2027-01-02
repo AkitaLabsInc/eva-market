@@ -32,7 +32,7 @@ def flight_desk_status(ctx: ToolCall) -> object:
     emoji="🔎",
     summary="Look up one flight by ident, registration or fa_flight_id",
 )
-def flight_lookup(ctx: ToolCall, args: LookupParams) -> object:
+def flightdesk_lookup(ctx: ToolCall, args: LookupParams) -> object:
     """Look up a flight and return normalized schedule, status, gate and delay fields.
 
     FlightAware AeroAPI (primary; ``flightaware_api_key`` or FLIGHTAWARE_API_KEY)
@@ -74,7 +74,7 @@ def flight_board(ctx: ToolCall, args: BoardParams) -> object:
     ``dep_iata``/``dep_icao`` (live rows only on the free plan).
 
     Returns {ok, provider, airport, direction, limit, count, matched, window,
-    flights}; each row is normalized like flight_lookup plus board_section
+    flights}; each row is normalized like flightdesk_lookup plus board_section
     (arrived|departed|scheduled, or live for Aviationstack).
     """
     return _tools.board(ctx.services, args)
@@ -107,6 +107,6 @@ __all__ = [
     "flight_airport_delays",
     "flight_board",
     "flight_desk_status",
-    "flight_lookup",
+    "flightdesk_lookup",
     "plugin",
 ]

@@ -3,13 +3,13 @@
 Eva plugin `flight-desk` — flight status lookup, airport boards and airport delays with
 **FlightAware AeroAPI** as the primary provider and optional **Aviationstack** fallback.
 
-- Tools (toolset `flight-desk`): `flight_desk_status`, `flight_lookup`, `flight_board`,
+- Tools (toolset `flight-desk`): `flight_desk_status`, `flightdesk_lookup`, `flight_board`,
   `flight_airport_delays`.
 - CLI: `eva flight status | lookup | board | delays` (add `--json` for machine-readable output).
 
-> **Tool name note**: `flight_lookup` is also registered by the separate `flightradar`
+> **Tool name note**: `flightdesk_lookup` is also registered by the separate `flightradar`
 > plugin. Eva skips a plugin tool whose name is already taken, so enable only one of the
-> two plugins in a profile if you need `flight_lookup` from `flight-desk`. The CLI names do
+> two plugins in a profile if you need `flightdesk_lookup` from `flight-desk`. The CLI names do
 > not collide (`eva flight …` vs `eva flightradar …`).
 
 ## Settings and keys
@@ -49,7 +49,7 @@ No network. Reports each provider's `configured` flag, key source (`settings` /
 `environment`), base URL, endpoints and plan limits, `default_provider`,
 `fallback_enabled` and timeout. No keys are shown.
 
-### `flight_lookup`
+### `flightdesk_lookup`
 
 Parameters: `ident` (flight ident such as `AC101`/`ACA101`, registration `N123HQ`, or
 FlightAware `fa_flight_id`), optional `provider`.

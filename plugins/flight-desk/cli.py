@@ -87,7 +87,7 @@ def register(plugin) -> None:
             CliArgument("--json", "Machine-readable output", flag=True),
         ),
     )
-    def flight_lookup_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
+    def flightdesk_lookup_cmd(ctx: CliContext, args: Mapping[str, Any]) -> CliResult:
         ident = args.get("ident")
         if not isinstance(ident, str) or not ident.strip():
             return CliResult("✗ ident is required.", 1)

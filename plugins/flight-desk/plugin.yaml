@@ -9,7 +9,7 @@ manifest_version: 2
 description: >
   Flight Desk for Eva: flight lookup and airport boards with FlightAware AeroAPI
   primary and optional Aviationstack fallback. Four tools (toolset flight-desk:
-  flight_desk_status, flight_lookup, flight_board, flight_airport_delays) and
+  flight_desk_status, flightdesk_lookup, flight_board, flight_airport_delays) and
   `eva flight status|lookup|board|delays` CLI. FlightAware AeroAPI v4
   (https://aeroapi.flightaware.com/aeroapi, x-apikey header) is primary:
   GET /flights/{ident}, GET /airports/{id}/flights with start/end (reading the
@@ -22,7 +22,7 @@ description: >
   or FLIGHTAWARE_API_KEY / AVIATIONSTACK_API_KEY via profile secrets, are never
   logged or echoed, and missing keys return ToolError. No telemetry, no subprocesses,
   no background work, stdlib urllib only. Flight data is informational only and not
-  for operational, navigation, emergency or safety use. Note flight_lookup shares a
+  for operational, navigation, emergency or safety use. Note flightdesk_lookup shares a
   tool name with the separate flightradar plugin; enable one of the two lookup
   providers at a time if your profile rejects duplicate tool names.
 requires_hermes: ">=1.1.0"
@@ -39,7 +39,7 @@ provides_tools:
   - flight_airport_delays
   - flight_board
   - flight_desk_status
-  - flight_lookup
+  - flightdesk_lookup
 provides_hooks: []
 provides_middleware: []
 config_schema:

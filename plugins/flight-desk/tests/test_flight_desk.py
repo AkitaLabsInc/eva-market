@@ -200,7 +200,7 @@ def test_manifest_tools_cli_and_config():
     module = load_package()
     names = sorted(tool.name for tool in module.plugin.tools)
     assert names == sorted(
-        ["flight_desk_status", "flight_lookup", "flight_board", "flight_airport_delays"]
+        ["flight_desk_status", "flightdesk_lookup", "flight_board", "flight_airport_delays"]
     )
     text = (ROOT / "plugin.yaml").read_text(encoding="utf-8")
     for name in names:
@@ -808,7 +808,7 @@ def test_testhost_tool_contract_returns_toolerror(tmp_path):
     with TestHost(module.plugin, services=services) as host:
         status = host.call_tool("flight_desk_status", {})
         assert status["ok"] is True and status["default_provider"] is None
-        lookup_error = host.call_tool("flight_lookup", {"ident": "AC101"})
+        lookup_error = host.call_tool("flightdesk_lookup", {"ident": "AC101"})
         assert isinstance(lookup_error, ToolError)
         assert lookup_error.details["reason"] == "missing_key"
         board_error = host.call_tool(
