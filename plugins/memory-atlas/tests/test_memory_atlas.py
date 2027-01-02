@@ -642,7 +642,7 @@ def test_default_scan_excludes_echo_working_files_even_after_upgrade(tmp_path):
     core = _sub("atlas_core")
     mem = tmp_path / "memories"
     mem.mkdir()
-    reports = ["archive-curator.md", "memory-eval.md", ".distill-state.json"]
+    reports = ["atlas-eval.md", "archive-curator.md", "memory-eval.md", ".distill-state.json"]
     for name in [*reports, "travel.md"]:
         (mem / name).write_text("draftproposal" if name in reports else "itinerary")
     services = _services(tmp_path, roots=[str(mem)])
@@ -652,6 +652,28 @@ def test_default_scan_excludes_echo_working_files_even_after_upgrade(tmp_path):
     assert svc.ingest(services)["stats"]["files"] == 1
     assert not svc.search(services, "draftproposal")["results"]
     assert svc.search(services, "itinerary")["results"]
+
+
+def test_recency_does_not_promote_a_shared_question_word(tmp_path):
+    core = _sub("atlas_core")
+    with closing(core.AtlasStore(tmp_path / "atlas.db")) as store:
+        core.ingest_text(store, title="Journal", text="Here is what the operations team decided.")
+        assert not core.search(store, "What is the orbital velocity?")["results"]
+        assert core.search(store, "What did the operations team decide?")["results"][0]["title"] == "Journal"
+
+
+def test_report_name_is_reserved_only_in_the_profile_memory_folder(tmp_path):
+    core = _sub("atlas_core")
+    memories = tmp_path / "memories"
+    notes = tmp_path / "notes"
+    for folder in [memories, notes]:
+        folder.mkdir()
+    (memories / "atlas-eval.md").write_text("generatedexample")
+    (notes / "atlas-eval.md").write_text("handwrittenexample")
+    with closing(core.AtlasStore(memories / "atlas.db")) as store:
+        core.ingest_tree(store, [memories, notes])
+        assert not core.search(store, "generatedexample")["results"]
+        assert core.search(store, "handwrittenexample")["results"][0]["source_path"] == str(notes / "atlas-eval.md")
 
 
 def test_unrelated_vector_cannot_resurrect_a_removed_query(tmp_path):

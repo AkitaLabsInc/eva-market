@@ -91,9 +91,9 @@ _STOP = set(
     "then than them they been also its it's not but all any each other more most such only "
     "when where which while about after before between through during without within".split()
 )
-# Generated Echo reports contain unreviewed suggestions and historical examples.
+# Generated Echo and Atlas reports can replay the questions used to measure recall.
 _ECHO_REPORTS = {"archive-curator.md", "archive-inbox.jsonl", "memory-eval.md",
-                 "memory-eval-history.jsonl", ".distill-state.json"}
+                 "memory-eval-history.jsonl", ".distill-state.json", "atlas-eval.md"}
 _TEXT_SUFFIXES = {".txt", ".md", ".markdown", ".rst", ".json", ".csv", ".html", ".htm", ".log", ".text"}
 _ZIP_SUFFIXES = {".docx", ".odt", ".xlsx", ".pptx", ".epub"}
 _IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tif", ".tiff"}
@@ -1198,7 +1198,7 @@ def _fts_query(text: str) -> str:
 def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
     limit = max(1, min(50, limit))
     fts = _fts_query(query)
-    cache_key = f"q:v3:{limit}:{_sha(query)}"
+    cache_key = f"q:v4:{limit}:{_sha(query)}"
     cached = store.get_cache(cache_key)
     if isinstance(cached, dict) and isinstance(cached.get("results"), list):
         return cached
@@ -1256,7 +1256,9 @@ def search(store: AtlasStore, query: str, *, limit: int = 10) -> dict[str, Any]:
     channel_hits["graph"] = graph_hits[:50]
     rankings.append(graph_hits)
 
-    qtokens = tokens(query)
+    # Recency and title matching must ignore the same question words as FTS.
+    # A document containing only "what" is not evidence for the subject.
+    qtokens = tokens(query) - _QUERY_STOP
     recent_rows = store.conn.execute(
         "SELECT id,title,substr(body,1,500) AS body,created_at FROM nodes WHERE historical=0 AND kind IN ('file','note','chunk')"
         " ORDER BY created_at DESC LIMIT 200").fetchall()

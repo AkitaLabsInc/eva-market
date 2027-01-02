@@ -25,6 +25,10 @@ Look for `Minutes` in the plan’s `backlinks`. The reference records line 1, th
 
 **Upgrading from 0.1.x** — run `eva plugins update memory-atlas`, then `eva atlas ingest` with your usual roots. The first scan refreshes older file records, aliases, chunks and imported Echo versions. Start a new Eva session to load updated tools.
 
+**Upgrading to 0.2.1** — run `eva plugins update memory-atlas`. If you indexed the profile’s `memories/` folder, repeat `eva atlas ingest` with that folder included. Atlas removes the generated `memories/atlas-eval.md` from the index and leaves the report on disk. A note with the same filename elsewhere stays searchable. Question words such as “what” can no longer promote an unrelated recent file.
+
+With Eva Echo active, open **Memory** in the Eva Webapp or Desktop sidebar to browse linked files and current memories together. Select **Timeline** to read a list or choose a date to see earlier versions of Echo facts. The dated view excludes unversioned files.
+
 ## Choose what to index
 
 Set defaults under `plugins.entries.memory-atlas.settings` in the profile’s `config.yaml`. Merge these keys into your existing configuration.
