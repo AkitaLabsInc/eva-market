@@ -1,22 +1,25 @@
 name: calendar-agenda
 label: Google Calendar Agenda
 kind: standalone
-version: 0.2.0
+version: 0.2.1
 author: Akita Labs
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/calendar-agenda
 license: MIT
 description: >
-  Google Calendar Agenda for Eva: today's primary-calendar agenda as two tools
-  (calendar_agenda_list_today, calendar_agenda_set_state; toolset calendar_agenda)
-  and two API routes under /plugins/calendar-agenda (GET /today, PATCH
-  /events/{event_id}/state). State (done/interrupted/cancelled/skipped and
-  keep-slot) lives in each event's private extended properties; personal events
-  with no guests may have their end time shortened or restored. Reads and writes
-  only Google Calendar v3 at www.googleapis.com through Eva's OAuth grant for
-  calendar-agenda:google (scope calendar.events; client id and secret live in
-  CALENDAR_AGENDA_GOOGLE_CLIENT_ID / CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET; the
-  plugin never sees a token). No telemetry, subprocesses, self-updating or
-  background work.
+  Eva-first Google Calendar agenda for today (Asia/Tokyo day, primary
+  calendar): tools calendar_agenda_list_today and calendar_agenda_set_state
+  (toolset calendar_agenda) plus GET /today and PATCH
+  /events/{event_id}/state under /plugins/calendar-agenda. Each event's
+  outcome (done/interrupted/cancelled/skipped) and keep-slot choice are
+  stored in its private extended properties under evaAgenda* keys (legacy
+  hermesAgenda* keys are read and migrated on write). Releasing the slot of
+  a personal, guest-free event may shorten its end, with the original end
+  saved privately and restorable; guest, shared and all-day events are
+  never retimed. All Calendar v3 traffic goes to www.googleapis.com through
+  Eva's OAuth grant for calendar-agenda:google (scope calendar.events;
+  client id/secret in CALENDAR_AGENDA_GOOGLE_CLIENT_ID /
+  CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET; the plugin never sees a token).
+  No telemetry, subprocesses, self-updating or background work.
 requires_hermes: ">=1.1.0"
 oauth:
   - id: google

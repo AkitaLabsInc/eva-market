@@ -1,22 +1,23 @@
 name: calibre-library
 label: Calibre Library
-version: 0.2.0
+version: 0.2.1
 manifest_version: 2
 kind: standalone
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/calibre-library
 description: >-
-  Search your calibre e-book libraries and read their EPUB and TXT books, read-only and offline.
-  Three tools (calibre_search, calibre_book, calibre_read; toolset calibre_library) work on the
-  calibre libraries you configure in plugins.entries.calibre-library.settings.paths: the
-  metadata.db database and the book files beside it, with case- and accent-insensitive search,
-  filters, sorting and paged book text. Disclosure: reads only the configured library folders
-  and files inside them; metadata.db is opened read-only and closed after each call; EPUB files
-  are read in place, never extracted; configured library paths and every book file are checked
-  against Eva's read policy before opening. Writes nothing, starts no subprocesses, makes no
-  network calls, uses no credentials and runs no background work. Only EPUB and TXT can be read
-  as text; calibre itself does not need to be installed.
+  Browse local calibre e-book libraries and read EPUB and TXT titles as paged plain text.
+  The calibre_library toolset (calibre_search, calibre_book, calibre_read) operates on the
+  folders listed in plugins.entries.calibre-library.settings.paths, matching words across
+  title, author, series, tags, publisher and identifiers with case and accents folded, and
+  supporting filters, several sort orders, and chapter offsets for long books. Disclosure:
+  only those folders are touched; each metadata.db is opened read-only for one call and then
+  closed (WAL databases immutably, refused while their write-ahead log is pending); EPUB
+  members are decompressed in memory only, with size and DTD/entity limits; every folder,
+  database and book file passes Eva's read policy before opening, and book files must lie
+  inside their library. No writes, subprocesses, network calls, credentials, or background
+  work, and calibre need not be installed.
 requires_hermes: ">=1.1.0"
 tags: [calibre, ebooks, epub, library, offline]
 provides_tools:
@@ -30,7 +31,7 @@ config_schema:
     default: []
     description: >-
       calibre library folders (each one holds a metadata.db). Each library's id is its folder
-      name, for example Calibre_Library for "Calibre Library".
+      name, for example My_Library for "My Library".
   max_chars:
     type: int
     default: 12000

@@ -1,12 +1,11 @@
-"""Test bootstrap: load the offline-mail plugin package by path and keep the plugin root out of collection.
+"""Make the hyphenated plugin directory importable for the test suite.
 
-The plugin directory is a Python package (``__init__.py`` with relative imports) whose folder name,
-``offline-mail``, is not an importable module name. When pytest's rootdir is the plugin directory it
-collects that folder as a Package and imports ``__init__.py`` standalone, where the relative imports
-cannot resolve; collect it as a plain directory instead (registered globally, because the root's
-collector is created through its parent's hook proxy, which never sees a conftest inside the root).
+pytest insists on treating a directory containing ``__init__.py`` as a
+package even when its name (``offline-mail``) cannot be imported, which
+breaks the plugin's relative imports at collection time.  Claiming the root
+as a plain directory avoids that; loading the plugin then happens by file
+path under a synthetic package name.
 """
-
 from __future__ import annotations
 
 import importlib
@@ -16,46 +15,58 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ID = "offline-mail"
+_PACKAGE_NAME = "offline_mail_under_test"
 
-# ``python -m pytest`` from the plugin dir puts it on sys.path, where its modules could shadow core's.
-sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != ROOT]
+# A plugin checkout must never shadow top-level names while running here.
+sys.path[:] = [entry for entry in sys.path if Path(entry or ".").resolve() != PLUGIN_ROOT]
 
 
-class _RootIsNotATestPackage:
+class _TreatRootAsPlainDirectory:
     @pytest.hookimpl(tryfirst=True)
     def pytest_collect_directory(self, path, parent):
-        if Path(path).resolve() == ROOT:
+        if Path(path).resolve() == PLUGIN_ROOT:
             return pytest.Dir.from_parent(parent, path=path)
         return None
 
 
 def pytest_configure(config):
-    if not config.pluginmanager.has_plugin("offline-mail-root"):
-        config.pluginmanager.register(_RootIsNotATestPackage(), "offline-mail-root")
+    if not config.pluginmanager.has_plugin("offline-mail-plain-root"):
+        config.pluginmanager.register(
+            _TreatRootAsPlainDirectory(), "offline-mail-plain-root"
+        )
 
 
-def load_plugin():
-    """Import the plugin package from its checkout path (a plugin dir is not an importable name)."""
-    name = "eva_offline_mail_plugin"
-    if name in sys.modules:
-        return sys.modules[name]
+def import_plugin():
+    if _PACKAGE_NAME in sys.modules:
+        return sys.modules[_PACKAGE_NAME]
     spec = importlib.util.spec_from_file_location(
-        name, ROOT / "__init__.py", submodule_search_locations=[str(ROOT)]
+        _PACKAGE_NAME,
+        PLUGIN_ROOT / "__init__.py",
+        submodule_search_locations=[str(PLUGIN_ROOT)],
     )
-    assert spec and spec.loader
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
+    sys.modules[_PACKAGE_NAME] = module
     spec.loader.exec_module(module)
     return module
 
 
-@pytest.fixture(scope="session")
-def plugin_module():
-    return load_plugin()
+def import_submodule(short_name: str):
+    return importlib.import_module(f"{_PACKAGE_NAME}.{short_name}")
 
 
 @pytest.fixture(scope="session")
-def archive_module(plugin_module):
-    return importlib.import_module(plugin_module.__name__ + ".archive")
+def plugin_package():
+    return import_plugin()
+
+
+@pytest.fixture(scope="session")
+def store_module(plugin_package):
+    return import_submodule("archive_store")
+
+
+@pytest.fixture(scope="session")
+def operations_module(plugin_package):
+    return import_submodule("operations")

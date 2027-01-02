@@ -1,7 +1,7 @@
 [project]
 name = "eva-calibre-library"
-version = "0.2.0"
-description = "Calibre Library tools for Eva: search calibre e-book libraries and read their EPUB and TXT books, read-only and offline"
+version = "0.2.1"
+description = "Browse local calibre e-book libraries and read EPUB and TXT titles as paged plain text, read-only and offline"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

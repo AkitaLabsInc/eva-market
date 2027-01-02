@@ -1,10 +1,9 @@
-"""Structured model inputs for the four s3 tools.
+"""Structured model inputs for the four tools.
 
-These replace the upstream closed JSON schemas with SDK ``ToolParams`` models.
-The field names (``src``/``dst``/``local``/``remote``/``rule``/``prefix``/
-``key``/``recursive``/``confirm``/``force``) match the original tool schemas;
-unknown keys, wrong primitive types and empty strings are refused, exactly as
-``additionalProperties: false`` + ``minLength: 1`` did before.
+Field names and defaults are the public contract: shorter aliases
+(``src``/``dst``) sit beside the explicit ones (``local``/``remote``), every
+string is at least one character, and unknown keys or wrong primitive
+types are refused before a handler runs.
 """
 
 from __future__ import annotations
@@ -32,7 +31,7 @@ class PushParams(ToolParams):
     )
     rule: str | None = Field(
         default=None, min_length=1,
-        description="Named rule from the rules YAML; supplies local/remote when omitted",
+        description="Named rule from the rules file; supplies local/remote when omitted",
     )
     force: bool = Field(
         default=False,
@@ -59,7 +58,7 @@ class PullParams(ToolParams):
     )
     rule: str | None = Field(
         default=None, min_length=1,
-        description="Named rule from the rules YAML; supplies remote/local when omitted",
+        description="Named rule from the rules file; supplies remote/local when omitted",
     )
 
 

@@ -1,15 +1,16 @@
-"""End-to-end tests against mail archives laid out the way mail programs write them.
+"""Behavioural tests built on archives assembled as real mail programs leave them.
 
-The fixtures build a Thunderbird profile (extensionless mbox folders, ``.msf`` summaries, ``.sbd``
-subfolders, an empty folder), a Google Takeout mbox with ``X-Gmail-Labels``, and Maildirs in both the
-nested (mbsync, notmuch) and the Maildir++ (Dovecot) layout. The messages carry what real mail has:
-quoted-printable and base64 bodies, RFC 2047 encoded headers, unlabelled 8-bit UTF-8 headers, an
-HTML-only message with scripts, attachments, an unknown charset, a message without a Date, a body
-line starting with "From" that was never quoted, and an mboxrd-quoted ">From" line. Set
-``OFFLINE_MAIL_REAL`` to real archives (paths separated like PATH) to also run against real mail.
+The tree built here mixes three layouts: a desktop profile folder holding
+extensionless mbox files beside index files and a ``.sbd`` subfolder, a
+downloaded export mbox carrying Gmail-style labels, and Maildirs in both a
+nested layout and the dotted layout used by servers.  Message bodies cover
+quoted-printable text, raw 8-bit headers, an HTML-only bulletin with a
+script, a multipart message with attachments, an unknown charset, a missing
+date, and body lines that merely look like mbox separators.
 
-The plugin is exercised through the Eva SDK's ``TestHost``/``FakeServices``; no subprocesses and no
-network are used.
+Everything is exercised through the SDK test host; no network or subprocess
+is involved.  Setting ``OFFLINE_MAIL_REAL`` to archive paths separated by
+the OS path separator adds the same checks against real mail.
 """
 import base64
 import hashlib
@@ -24,329 +25,382 @@ from hermes_sdk import ToolError
 from hermes_sdk.testing import FakePolicy, FakeServices, TestHost
 from hermes_sdk.tools import ArgumentError
 
-from conftest import PLUGIN_ID, ROOT, load_plugin
+from conftest import PLUGIN_ID, PLUGIN_ROOT, import_plugin
 
-PDF = b"%PDF-1.4\n" + bytes(range(256)) * 4
+PDF_BYTES = b"%PDF-1.4\n" + bytes(range(256)) * 4
+PNG_BYTES = b"\x89PNG" + b"0" * 60
 
 
-def _msg(*, sender, to, subject, date, body, message_id, extra=b"", cc=None, content=None):
-    """One RFC 5322 message as bytes with LF line ends, the way mbox files store them."""
-    lines = [
-        b"From: " + sender,
-        b"To: " + to,
-    ]
+def build_message(
+    *,
+    sender: bytes,
+    recipient: bytes,
+    subject: bytes,
+    sent: bytes | None,
+    head_id: bytes,
+    body: bytes = b"",
+    cc: bytes | None = None,
+    extra_headers: tuple[bytes, ...] = (),
+    transfer_encoding: bytes | None = None,
+    content_type: bytes = b'Content-Type: text/plain; charset="us-ascii"',
+) -> bytes:
+    lines = [b"From: " + sender, b"To: " + recipient]
     if cc:
         lines.append(b"Cc: " + cc)
     lines.append(b"Subject: " + subject)
-    if date:
-        lines.append(b"Date: " + date)
-    lines.append(b"Message-ID: " + message_id)
+    if sent:
+        lines.append(b"Date: " + sent)
+    lines.append(b"Message-ID: " + head_id)
     lines.append(b"MIME-Version: 1.0")
-    if extra:
-        lines.append(extra)
-    lines.append(content or b'Content-Type: text/plain; charset="us-ascii"')
+    lines.extend(extra_headers)
+    if transfer_encoding:
+        lines.append(b"Content-Transfer-Encoding: " + transfer_encoding)
+    lines.append(content_type)
     return b"\n".join(lines) + b"\n\n" + body
 
 
-PLAIN = _msg(
-    sender=b"Ada Lovelace <ada@example.org>",
-    to=b"Charles Babbage <charles@example.org>",
-    cc=b'"Somerville, Mary" <mary@example.org>',
-    subject=b"Notes on the Analytical Engine",
-    date=b"Mon, 01 Jan 2024 09:30:00 +0000",
-    message_id=b"<notes-1@example.org>",
-    body=b"Dear Charles,\n\nThe engine might compose elaborate pieces of music.\n\n"
-    b"From then on I will keep the notes in this folder.\n"
-    b">From the earlier letter: the cards are ready.\n\nAda\n",
+FIELD_NOTES = build_message(
+    sender=b"Robin Ellis <robin@example.org>",
+    recipient=b"Priya Nair <priya@example.org>",
+    cc=b'"Okafor, Sam" <sam@example.org>',
+    subject=b"Field notes on the tidal gauge",
+    sent=b"Mon, 01 Jan 2024 09:30:00 +0000",
+    head_id=b"<field-notes-1@example.org>",
+    body=b"Priya,\n\nThe gauge recorded a steady rise all morning.\n\n"
+    b"From then on the readings go in the blue folder.\n"
+    b">From Sam's earlier note: the spare chart is ready.\n\nRobin\n",
 )
 
-REPLY = _msg(
-    sender=b"Charles Babbage <charles@example.org>",
-    to=b"Ada Lovelace <ada@example.org>",
-    subject=b"Re: Notes on the Analytical Engine",
-    date=b"Tue, 02 Jan 2024 18:05:00 +0100",
-    message_id=b"<notes-2@example.org>",
-    extra=b"In-Reply-To: <notes-1@example.org>",
-    body=b"Ada,\n\nMusic! Splendid. I enclose the drawings.\n\nCharles\n",
+REPLY = build_message(
+    sender=b"Priya Nair <priya@example.org>",
+    recipient=b"Robin Ellis <robin@example.org>",
+    subject=b"Re: Field notes on the tidal gauge",
+    sent=b"Tue, 02 Jan 2024 18:05:00 +0100",
+    head_id=b"<field-notes-2@example.org>",
+    extra_headers=(b"In-Reply-To: <field-notes-1@example.org>",),
+    body=b"Robin,\n\nSteady is good news. The chart copy is enclosed.\n\nPriya\n",
 )
 
-QP_UTF8 = _msg(
-    sender=b"=?utf-8?q?Jo=C3=A3o_Gon=C3=A7alves?= <joao@example.pt>",
-    to=b"ada@example.org",
-    subject=b"=?utf-8?b?Q2Fmw6kgbm8gUG9ydG8=?=",  # "Café no Porto"
-    date=b"Wed, 10 Jan 2024 12:00:00 +0000",
-    message_id=b"<porto@example.pt>",
-    extra=b"Content-Transfer-Encoding: quoted-printable",
-    content=b'Content-Type: text/plain; charset="utf-8"',
-    body=b"Ol=C3=A1 Ada,\n\nO caf=C3=A9 da esquina abre =C3=A0s oito. A reuni=C3=A3o =\n"
-    b"fica para quinta-feira.\n",
+QP_MESSAGE = build_message(
+    sender=b"=?utf-8?q?Ren=C3=A9e_=C3=85kerman?= <renee@example.se>",
+    recipient=b"robin@example.org",
+    subject=b"=?utf-8?q?Fika_i_Uppsala?=",
+    sent=b"Wed, 10 Jan 2024 12:00:00 +0000",
+    head_id=b"<fika@example.se>",
+    transfer_encoding=b"quoted-printable",
+    content_type=b'Content-Type: text/plain; charset="utf-8"',
+    body=b"Hej Robin,\n\nFikat p=C3=A5 torget st=C3=A4nger =C3=B6ppet till "
+    b"torsdag.\n",
 )
 
-RAW_8BIT = _msg(
-    sender="Zoë Müller <zoe@example.de>".encode(),
-    to=b"ada@example.org",
-    subject="Grüße aus München".encode(),  # unlabelled UTF-8 bytes in a header
-    date=b"Thu, 11 Jan 2024 07:15:00 +0100",
-    message_id=b"<munich@example.de>",
-    content=b'Content-Type: text/plain; charset="utf-8"\nContent-Transfer-Encoding: 8bit',
-    body="Viele Grüße, und bis bald im Café.\n".encode(),
+RAW_8BIT = build_message(
+    sender="Greta Weiß <greta@example.de>".encode(),
+    recipient=b"robin@example.org",
+    subject="Grüße aus Bremen".encode(),
+    sent=b"Thu, 11 Jan 2024 07:15:00 +0100",
+    head_id=b"<bremen@example.de>",
+    content_type=b'Content-Type: text/plain; charset="utf-8"\nContent-Transfer-Encoding: 8bit',
+    body="Viele Grüße von der Weser.\n".encode(),
 )
 
-HTML_ONLY = _msg(
-    sender=b"Newsletter <news@example.com>",
-    to=b"ada@example.org",
-    subject=b"Weekly digest",
-    date=b"Fri, 12 Jan 2024 06:00:00 +0000",
-    message_id=b"<digest@example.com>",
-    content=b'Content-Type: text/html; charset="utf-8"',
-    body=b"<html><head><title>x</title><style>p{color:red}</style></head><body>"
-    b"<h1>This week</h1><p>The <b>difference engine</b> exhibit opens.</p>"
-    b"<script>steal()</script><ul><li>Lectures</li><li>Workshops</li></ul></body></html>\n",
+HTML_ONLY = build_message(
+    sender=b"Harbour Office <bulletin@example.org>",
+    recipient=b"robin@example.org",
+    subject=b"Harbour bulletin",
+    sent=b"Fri, 12 Jan 2024 06:00:00 +0000",
+    head_id=b"<bulletin@example.org>",
+    content_type=b'Content-Type: text/html; charset="utf-8"',
+    body=b"<html><head><title>ignore me</title><style>.x{color:red}</style></head>"
+    b"<body><h1>Weekend tides</h1><p>The <b>harbour steps</b> reopen on "
+    b"Saturday.</p><script>annoying()</script><ul><li>Swim markers</li>"
+    b"<li>Night sailing</li></ul></body></html>\n",
 )
 
-ATTACHED = _msg(
-    sender=b"Charles Babbage <charles@example.org>",
-    to=b"Ada Lovelace <ada@example.org>",
-    subject=b"Drawings",
-    date=b"Sat, 13 Jan 2024 10:00:00 +0000",
-    message_id=b"<drawings@example.org>",
-    content=b'Content-Type: multipart/mixed; boundary="XYZ"',
-    body=b"--XYZ\nContent-Type: multipart/alternative; boundary=\"ALT\"\n\n"
-    b"--ALT\nContent-Type: text/plain; charset=us-ascii\n\nThe drawings of the mill are attached.\n"
-    b"--ALT\nContent-Type: text/html; charset=us-ascii\n\n<p>The drawings of the <i>mill</i> are attached.</p>\n"
+ATTACHED = build_message(
+    sender=b"Priya Nair <priya@example.org>",
+    recipient=b"robin@example.org",
+    subject=b"Chart drawings",
+    sent=b"Sat, 13 Jan 2024 10:00:00 +0000",
+    head_id=b"<chart@example.org>",
+    content_type=b'Content-Type: multipart/mixed; boundary="CHART"',
+    body=b"--CHART\nContent-Type: multipart/alternative; boundary=\"ALT\"\n\n"
+    b"--ALT\nContent-Type: text/plain; charset=us-ascii\n\n"
+    b"The harbour chart is attached.\n"
+    b"--ALT\nContent-Type: text/html; charset=us-ascii\n\n"
+    b"<p>The harbour <i>chart</i> is attached.</p>\n"
     b"--ALT--\n"
-    b"--XYZ\nContent-Type: application/pdf; name=\"mill.pdf\"\nContent-Disposition: attachment; filename=\"mill.pdf\"\n"
-    b"Content-Transfer-Encoding: base64\n\n" + base64.encodebytes(PDF) +
-    b"--XYZ\nContent-Type: image/png\nContent-Transfer-Encoding: base64\n\n" + base64.encodebytes(b"\x89PNG" + b"0" * 60) +
-    b"--XYZ--\n",
+    b"--CHART\nContent-Type: application/pdf; name=\"harbour-chart.pdf\"\n"
+    b"Content-Disposition: attachment; filename=\"harbour-chart.pdf\"\n"
+    b"Content-Transfer-Encoding: base64\n\n" + base64.encodebytes(PDF_BYTES) +
+    b"--CHART\nContent-Type: image/png\nContent-Transfer-Encoding: base64\n\n" +
+    base64.encodebytes(PNG_BYTES) +
+    b"--CHART--\n",
 )
 
-UNKNOWN_CHARSET = _msg(
-    sender=b"Old System <old@example.net>",
-    to=b"ada@example.org",
-    subject=b"=?x-unknown?q?broken?= header",
-    date=None,  # no Date header at all
-    message_id=b"<old@example.net>",
-    content=b'Content-Type: text/plain; charset="x-no-such-charset"',
-    body=b"Legacy text about punched cards.\n",
+UNKNOWN_CHARSET = build_message(
+    sender=b"Archive Desk <desk@example.net>",
+    recipient=b"robin@example.org",
+    subject=b"=?x-unknown?q?broken?= ledger",
+    sent=None,
+    head_id=b"<ledger@example.net>",
+    content_type=b'Content-Type: text/plain; charset="x-no-such-charset"',
+    body=b"An old ledger card index.\n",
 )
 
-TAKEOUT = _msg(
-    sender=b"Mary Somerville <mary@example.org>",
-    to=b"ada@example.org",
-    subject=b"Lecture tickets",
-    date=b"Mon, 15 Jan 2024 14:00:00 +0000",
-    message_id=b"<tickets@example.org>",
-    extra=b"X-GM-THRID: 1788000000000000001\nX-Gmail-Labels: Inbox,Important,Opened",
-    body=b"Two tickets for the Royal Institution lecture.\n",
+LABELLED = build_message(
+    sender=b"Sam Okafor <sam@example.org>",
+    recipient=b"robin@example.org",
+    subject=b"Museum passes",
+    sent=b"Mon, 15 Jan 2024 14:00:00 +0000",
+    head_id=b"<passes@example.org>",
+    extra_headers=(
+        b"X-GM-THRID: 1788000000000000001",
+        b"X-Gmail-Labels: Inbox,Travel,Opened",
+    ),
+    body=b"Two passes for the maritime museum.\n",
 )
 
 
-def _mbox(path: Path, messages, from_lines=None):
+def write_mbox(path: Path, messages, separators=None) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    out = []
-    for i, raw in enumerate(messages):
-        sep = (from_lines or [])[i] if from_lines else f"From sender{i}@example.org Mon Jan  1 00:00:0{i % 10} 2024".encode()
-        out.append(sep + b"\n" + raw + (b"" if raw.endswith(b"\n") else b"\n") + b"\n")
-    path.write_bytes(b"".join(out))
+    pieces = []
+    for index, raw in enumerate(messages):
+        if separators:
+            line = separators[index]
+        else:
+            line = f"From writer{index}@example.org Mon Jan  1 00:00:0{index % 10} 2024".encode()
+        ending = b"" if raw.endswith(b"\n") else b"\n"
+        pieces.append(line + b"\n" + raw + ending + b"\n")
+    path.write_bytes(b"".join(pieces))
     return path
 
 
-def _maildir(path: Path, files):
-    for sub in ("cur", "new", "tmp"):
-        (path / sub).mkdir(parents=True, exist_ok=True)
-    for (sub, name), raw in files.items():
-        (path / sub / name).write_bytes(raw.replace(b"\n", b"\r\n"))  # Maildir files often use CRLF
+def write_maildir(path: Path, files) -> Path:
+    for part in ("cur", "new", "tmp"):
+        (path / part).mkdir(parents=True, exist_ok=True)
+    for (part, name), raw in files.items():
+        (path / part / name).write_bytes(raw.replace(b"\n", b"\r\n"))
     return path
 
 
 @pytest.fixture(scope="module")
-def mail_dir(tmp_path_factory):
+def archive_tree(tmp_path_factory):
     root = tmp_path_factory.mktemp("archives")
-    tb = root / "Mail"
-    _mbox(tb / "Local Folders" / "Inbox", [PLAIN, QP_UTF8, HTML_ONLY], from_lines=[
-        b"From - Mon Jan 01 09:30:00 2024", b"From - Wed Jan 10 12:00:00 2024", b"From - Fri Jan 12 06:00:00 2024"])
-    (tb / "Local Folders" / "Inbox.msf").write_text("// summary file, not mail\n")
-    _mbox(tb / "Local Folders" / "Inbox.sbd" / "Lists", [RAW_8BIT, UNKNOWN_CHARSET])
-    (tb / "Local Folders" / "Inbox.sbd" / "Lists.msf").write_text("// summary\n")
-    (tb / "Local Folders" / "Trash").write_bytes(b"")
-    (tb / "Local Folders" / "Trash.msf").write_text("// summary\n")
-    (tb / "Local Folders" / "Unrelated").write_bytes(b"")  # empty file without a summary: not a folder
-    (tb / "Local Folders" / "notes.txt").write_text("From my desk: not a mailbox\n")
-    (tb / "Local Folders" / "panacea.dat").write_text("From x Mon Jan  1 00:00:00 2024\n")
-    _mbox(root / "Takeout" / "Mail" / "All mail Including Spam and Trash.mbox", [TAKEOUT, ATTACHED], from_lines=[
-        b"From 1788000000000000001@xxx Mon Jan 15 14:00:00 +0000 2024",
-        b"From 1788000000000000002@xxx Sat Jan 13 10:00:00 +0000 2024"])
-    maildir = root / "Maildir"
-    _maildir(maildir / "INBOX", {("cur", "1704099000.M1P1.host:2,RS"): REPLY,
-                                 ("new", "1705100000.M2P2.host"): ATTACHED})
-    _maildir(maildir / ".Sent", {("cur", "1704200000.M3P3.host:2,S"): PLAIN})
-    (maildir / "INBOX" / "tmp" / "1705100001.M9P9.host").write_bytes(b"partial delivery")
-    (maildir / "INBOX" / "cur" / ".hidden").write_bytes(b"not mail")
+    profile = root / "Mail"
+    write_mbox(
+        profile / "Local Folders" / "Inbox",
+        [FIELD_NOTES, QP_MESSAGE, HTML_ONLY],
+        separators=[
+            b"From - Mon Jan 01 09:30:00 2024",
+            b"From - Wed Jan 10 12:00:00 2024",
+            b"From - Fri Jan 12 06:00:00 2024",
+        ],
+    )
+    (profile / "Local Folders" / "Inbox.msf").write_text("// index, not mail\n")
+    write_mbox(profile / "Local Folders" / "Inbox.sbd" / "Lists", [RAW_8BIT, UNKNOWN_CHARSET])
+    (profile / "Local Folders" / "Inbox.sbd" / "Lists.msf").write_text("// index\n")
+    (profile / "Local Folders" / "Trash").write_bytes(b"")
+    (profile / "Local Folders" / "Trash.msf").write_text("// index\n")
+    (profile / "Local Folders" / "Unrelated").write_bytes(b"")
+    (profile / "Local Folders" / "notes.txt").write_text("From my desk: not a mailbox\n")
+    (profile / "Local Folders" / "panacea.dat").write_text("From x Mon Jan  1 00:00:00 2024\n")
+    write_mbox(
+        root / "Takeout" / "Mail" / "All mail Including Spam and Trash.mbox",
+        [LABELLED, ATTACHED],
+        separators=[
+            b"From 1788000000000000001@xxx Mon Jan 15 14:00:00 +0000 2024",
+            b"From 1788000000000000002@xxx Sat Jan 13 10:00:00 +0000 2024",
+        ],
+    )
+    maildir_root = root / "Maildir"
+    write_maildir(
+        maildir_root / "INBOX",
+        {
+            ("cur", "1704099000.M1P1.host:2,RS"): REPLY,
+            ("new", "1705100000.M2P2.host"): ATTACHED,
+        },
+    )
+    write_maildir(maildir_root / ".Sent", {("cur", "1704200000.M3P3.host:2,S"): FIELD_NOTES})
+    (maildir_root / "INBOX" / "tmp" / "1705100001.M9P9.host").write_bytes(b"partial delivery")
+    (maildir_root / "INBOX" / "cur" / ".hidden").write_bytes(b"not mail")
     elsewhere = root / "elsewhere"
-    _mbox(elsewhere / "secret", [TAKEOUT])
-    _maildir(elsewhere / "Private", {("cur", "1704300000.M4P4.host:2,S"): TAKEOUT})
-    (maildir / "linked").symlink_to(elsewhere, target_is_directory=True)
-    (maildir / "linked-maildir").symlink_to(elsewhere / "Private", target_is_directory=True)
+    write_mbox(elsewhere / "secret", [LABELLED])
+    write_maildir(elsewhere / "Private", {("cur", "1704300000.M4P4.host:2,S"): LABELLED})
+    (maildir_root / "linked").symlink_to(elsewhere, target_is_directory=True)
+    (maildir_root / "linked-maildir").symlink_to(
+        elsewhere / "Private", target_is_directory=True
+    )
     return root
 
 
-class _Tools:
-    """One plugin settings profile exercised through TestHost/FakeServices."""
+class Harness:
+    """A settings profile driven through the SDK test host."""
 
     def __init__(self, settings, *, policy_factory=None):
         self.settings = dict(settings)
         self.policy_factory = policy_factory
 
     def _services(self):
-        policy = self.policy_factory() if self.policy_factory is not None else None
+        policy = self.policy_factory() if self.policy_factory else None
         return FakeServices(settings=self.settings, policy=policy)
 
     def raw(self, name, args=None):
-        services = self._services()
-        with TestHost(load_plugin().plugin, services=services, plugin_id=PLUGIN_ID) as host:
-            return host.call_tool(name, args if args is not None else {})
+        with TestHost(
+            import_plugin().plugin, services=self._services(), plugin_id=PLUGIN_ID
+        ) as host:
+            return host.call_tool(name, args or {})
 
-    def call(self, name, args=None):
+    def run(self, name, args=None):
         value = self.raw(name, args)
         if isinstance(value, ToolError):
             return {"error": value.message}
         return json.loads(json.dumps(value, ensure_ascii=False))
 
-    def available(self, name):
-        services = self._services()
-        with TestHost(load_plugin().plugin, services=services, plugin_id=PLUGIN_ID) as host:
+    def offered(self, name):
+        with TestHost(
+            import_plugin().plugin, services=self._services(), plugin_id=PLUGIN_ID
+        ) as host:
             return host.is_tool_available(name)
 
-    def __getitem__(self, name):
-        return lambda args: self.call(name, args)
-
-
-def _tools(settings, **kwargs):
-    return _Tools(settings, **kwargs)
-
-
-def _run(tool, args):
-    return tool(args)
+    def tool(self, name):
+        return lambda args: self.run(name, args)
 
 
 @pytest.fixture
-def tools(mail_dir):
-    return _Tools({"paths": [str(mail_dir / "Mail"), str(mail_dir / "Takeout" / "Mail"), str(mail_dir / "Maildir")]})
+def tools(archive_tree):
+    paths = [
+        str(archive_tree / "Mail"),
+        str(archive_tree / "Takeout" / "Mail"),
+        str(archive_tree / "Maildir"),
+    ]
+    return Harness({"paths": paths})
 
 
-def _ids(result):
-    return [(r["folder"], r["subject"]) for r in result["results"]]
+def pairs(result):
+    return [(row["folder"], row["subject"]) for row in result["results"]]
 
 
-# ── registration, schemas and availability ────────────────────────────────────
+# --- registration, schemas, availability --------------------------------------
 
 
-def test_registers_exactly_the_declared_tools():
-    module = load_plugin()
-    manifest = (ROOT / "plugin.yaml").read_text()
-    registered = {tool.name: tool for tool in module.plugin.tools}
+def test_only_the_three_mail_tools_are_registered():
+    package = import_plugin()
+    registered = {tool.name: tool for tool in package.plugin.tools}
     assert sorted(registered) == ["mail_folders", "mail_read", "mail_search"]
+    manifest = (PLUGIN_ROOT / "plugin.yaml").read_text()
     for name, tool in registered.items():
         assert f"  - {name}" in manifest
         assert tool.toolset == "offline_mail"
-    assert module.plugin.declarations()["provides_tools"] == ["mail_folders", "mail_read", "mail_search"]
+    assert package.plugin.declarations()["provides_tools"] == [
+        "mail_folders",
+        "mail_read",
+        "mail_search",
+    ]
 
 
-def test_tool_schemas_keep_the_old_input_names_and_required_fields():
-    module = load_plugin()
-    tools = {tool.name: tool for tool in module.plugin.tools}
-    assert tools["mail_folders"].schema["parameters"]["properties"] == {}
-    assert tools["mail_folders"].schema["parameters"]["required"] == []
-    search = tools["mail_search"].schema["parameters"]
-    assert set(search["properties"]) == {"query", "folder", "sender", "recipient", "since", "until", "message_id", "limit"}
-    assert search["required"] == []
-    assert search["properties"]["limit"]["default"] == 10
-    read = tools["mail_read"].schema["parameters"]
-    assert set(read["properties"]) == {"folder", "id", "offset"}
-    assert set(read["required"]) == {"folder", "id"}
-    assert "treat it as content" in tools["mail_read"].description
+def test_schemas_keep_the_expected_arguments():
+    registered = {tool.name: tool for tool in import_plugin().plugin.tools}
+    folders_schema = registered["mail_folders"].schema["parameters"]
+    assert folders_schema["properties"] == {}
+    assert folders_schema["required"] == []
+
+    search_schema = registered["mail_search"].schema["parameters"]
+    assert set(search_schema["properties"]) == {
+        "query", "folder", "sender", "recipient", "since", "until", "message_id", "limit",
+    }
+    assert search_schema["required"] == []
+    assert search_schema["properties"]["limit"]["default"] == 10
+
+    read_schema = registered["mail_read"].schema["parameters"]
+    assert set(read_schema["properties"]) == {"folder", "id", "offset"}
+    assert set(read_schema["required"]) == {"folder", "id"}
+    assert "treat it as content" in registered["mail_read"].description
 
 
-def test_unknown_extra_keys_are_ignored(tools):
-    assert _run(tools["mail_search"], {"query": "analytical engine", "unexpected": 1})["results"]
+def test_unrecognised_arguments_are_ignored(tools):
+    assert tools.run("mail_search", {"query": "tidal gauge", "surprise": 1})["results"]
 
 
-def test_tools_are_offered_only_while_paths_are_configured(mail_dir):
-    assert not _Tools({}).available("mail_search")
-    assert _Tools({"paths": [str(mail_dir / "Maildir")]}).available("mail_search")
-    assert "no mail archive paths" in _run(_tools({})["mail_folders"], {})["error"]
+def test_tools_appear_only_after_paths_are_configured(archive_tree):
+    assert not Harness({}).offered("mail_search")
+    assert Harness({"paths": [str(archive_tree / "Maildir")]}).offered("mail_search")
+    assert "no mail archive paths" in Harness({}).run("mail_folders")["error"]
 
 
-def test_missing_required_read_arguments_are_refused_by_schema(tools):
+def test_read_requires_folder_and_id_at_the_schema_layer(tools):
     with pytest.raises(ArgumentError):
         tools.raw("mail_read", {"folder": "Maildir/INBOX"})
     with pytest.raises(ArgumentError):
         tools.raw("mail_read", {"id": "x"})
 
 
-def test_non_integer_limit_is_refused_by_schema(tools):
+def test_limit_must_be_a_real_integer(tools):
     with pytest.raises(ArgumentError):
-        tools.raw("mail_search", {"query": "x", "limit": True})
+        tools.run("mail_search", {"query": "x", "limit": True})
     with pytest.raises(ArgumentError):
-        tools.raw("mail_search", {"query": "x", "limit": "5"})
+        tools.run("mail_search", {"query": "x", "limit": "5"})
 
 
-def test_tool_errors_are_returned_as_tool_error(tools):
-    value = tools.raw("mail_search", {})
-    assert isinstance(value, ToolError)
-    assert "give query or at least one filter" in value.message
-    ok = tools.raw("mail_folders", {})
-    assert isinstance(ok, dict) and ok["folders"]
+def test_expected_failures_come_back_as_tool_errors(tools):
+    failure = tools.raw("mail_search", {})
+    assert isinstance(failure, ToolError)
+    assert "give query or at least one filter" in failure.message
+    success = tools.raw("mail_folders", {})
+    assert isinstance(success, dict) and success["folders"]
 
 
-# ── policy checks ─────────────────────────────────────────────────────────────
+# --- read policy ----------------------------------------------------------------
 
 
-def test_configured_path_denied_by_policy_is_refused_and_not_offered(mail_dir):
-    denied = os.path.abspath(str(mail_dir / "Maildir"))
-    tools = _Tools({"paths": [str(mail_dir / "Maildir")]},
-                   policy_factory=lambda: FakePolicy(denied_reads={denied}))
-    result = _run(tools["mail_folders"], {})
-    assert "Read denied" in result["error"]
-    assert not tools.available("mail_search")
+def test_a_policy_refusal_blocks_the_tool_and_its_listing(archive_tree):
+    denied = os.path.abspath(str(archive_tree / "Maildir"))
+    harness = Harness(
+        {"paths": [str(archive_tree / "Maildir")]},
+        policy_factory=lambda: FakePolicy(denied_reads={denied}),
+    )
+    assert "Read denied" in harness.run("mail_folders")["error"]
+    assert not harness.offered("mail_search")
 
 
-def test_policy_check_receives_absolute_configured_paths(mail_dir):
-    seen = []
+def test_policy_is_asked_about_absolute_paths(archive_tree):
+    examined = []
 
     class RecordingPolicy(FakePolicy):
         def check_read(self, path):
-            seen.append(str(path))
+            examined.append(str(path))
             return super().check_read(path)
 
-    services = FakeServices(settings={"paths": [str(mail_dir / "Maildir")]}, policy=RecordingPolicy())
-    with TestHost(load_plugin().plugin, services=services, plugin_id=PLUGIN_ID) as host:
-        result = host.call_tool("mail_folders", {})
-    assert isinstance(result, dict) and result["folders"]
-    assert seen and all(Path(path).is_absolute() for path in seen)
-    assert os.path.abspath(str(mail_dir / "Maildir")) in seen
+    services = FakeServices(
+        settings={"paths": [str(archive_tree / "Maildir")]}, policy=RecordingPolicy()
+    )
+    with TestHost(import_plugin().plugin, services=services, plugin_id=PLUGIN_ID) as host:
+        outcome = host.call_tool("mail_folders", {})
+    assert isinstance(outcome, dict) and outcome["folders"]
+    assert examined
+    assert all(Path(seen).is_absolute() for seen in examined)
+    assert os.path.abspath(str(archive_tree / "Maildir")) in examined
 
 
-def test_policy_failure_fails_closed(mail_dir):
-    class BrokenPolicy(FakePolicy):
+def test_a_policy_that_raises_fails_closed(archive_tree):
+    class RaisingPolicy(FakePolicy):
         def check_read(self, path):
             raise RuntimeError("policy unavailable")
 
-    tools = _Tools({"paths": [str(mail_dir / "Maildir")]}, policy_factory=BrokenPolicy)
-    result = _run(tools["mail_folders"], {})
-    assert "cannot check read access" in result["error"]
-    assert not tools.available("mail_search")
+    harness = Harness(
+        {"paths": [str(archive_tree / "Maildir")]}, policy_factory=RaisingPolicy
+    )
+    assert "cannot check read access" in harness.run("mail_folders")["error"]
+    assert not harness.offered("mail_search")
 
 
-# ── folder discovery ──────────────────────────────────────────────────────────
+# --- folder discovery -----------------------------------------------------------
 
 
-def test_folders_are_found_and_named_as_mail_programs_show_them(tools):
-    listed = _run(tools["mail_folders"], {})
+def test_folders_carry_client_style_names_and_counts(tools):
+    listed = tools.run("mail_folders")
     assert "problems" not in listed
-    rows = {f["id"]: f for f in listed["folders"]}
-    assert sorted(rows) == [
+    by_id = {row["id"]: row for row in listed["folders"]}
+    assert sorted(by_id) == [
         "Mail/All mail Including Spam and Trash.mbox",
         "Mail/Local Folders/Inbox",
         "Mail/Local Folders/Inbox/Lists",
@@ -354,341 +408,542 @@ def test_folders_are_found_and_named_as_mail_programs_show_them(tools):
         "Maildir/.Sent",
         "Maildir/INBOX",
     ]
-    assert rows["Mail/Local Folders/Inbox"] == {"id": "Mail/Local Folders/Inbox", "format": "mbox", "messages": 3,
-                                                 "bytes": rows["Mail/Local Folders/Inbox"]["bytes"]}
-    assert rows["Mail/Local Folders/Trash"]["messages"] == 0
-    assert rows["Maildir/INBOX"] == {"id": "Maildir/INBOX", "format": "maildir", "messages": 2}
-    assert rows["Mail/All mail Including Spam and Trash.mbox"]["messages"] == 2
+    inbox = by_id["Mail/Local Folders/Inbox"]
+    assert inbox["format"] == "mbox" and inbox["messages"] == 3 and inbox["bytes"] > 0
+    assert by_id["Mail/Local Folders/Trash"]["messages"] == 0
+    assert by_id["Maildir/INBOX"] == {
+        "id": "Maildir/INBOX", "format": "maildir", "messages": 2,
+    }
+    assert by_id["Mail/All mail Including Spam and Trash.mbox"]["messages"] == 2
 
 
-def test_symlinks_are_not_followed_out_of_a_configured_folder(tools):
-    listed = _run(tools["mail_folders"], {})
-    assert not any("linked" in f["id"] or "secret" in f["id"] or "Private" in f["id"] for f in listed["folders"])
+def test_symlinked_archives_inside_a_scan_are_left_alone(tools):
+    listed = tools.run("mail_folders")
+    assert not any(
+        token in row["id"]
+        for row in listed["folders"]
+        for token in ("linked", "secret", "Private")
+    )
 
 
-def test_a_configured_mbox_file_or_maildir_is_one_folder(mail_dir):
-    tools = _Tools({"paths": [str(mail_dir / "Maildir" / "INBOX"),
-                              str(mail_dir / "Mail" / "Local Folders" / "Inbox")]})
-    assert [f["id"] for f in _run(tools["mail_folders"], {})["folders"]] == ["INBOX", "Inbox"]
+def test_a_single_mbox_or_maildir_root_becomes_one_folder(archive_tree):
+    harness = Harness(
+        {
+            "paths": [
+                str(archive_tree / "Maildir" / "INBOX"),
+                str(archive_tree / "Mail" / "Local Folders" / "Inbox"),
+            ]
+        }
+    )
+    assert [row["id"] for row in harness.run("mail_folders")["folders"]] == [
+        "INBOX",
+        "Inbox",
+    ]
 
 
-def test_thunderbirds_maildir_store_without_new_is_a_maildir(tmp_path):
+def test_a_maildir_with_tmp_but_no_new_still_counts(tmp_path):
     folder = tmp_path / "Mail" / "Local Folders" / "Inbox"
     (folder / "cur").mkdir(parents=True)
     (folder / "tmp").mkdir()
     (folder / "cur" / "1704099000.eml").write_bytes(REPLY)
-    tools = _Tools({"paths": [str(tmp_path / "Mail")]})
-    assert _run(tools["mail_folders"], {})["folders"] == [
-        {"id": "Mail/Local Folders/Inbox", "format": "maildir", "messages": 1}]
+    harness = Harness({"paths": [str(tmp_path / "Mail")]})
+    assert harness.run("mail_folders")["folders"] == [
+        {"id": "Mail/Local Folders/Inbox", "format": "maildir", "messages": 1}
+    ]
 
 
-def test_folders_are_scanned_only_down_to_the_depth_limit(archive_module, tmp_path, monkeypatch):
-    _mbox(tmp_path / "Mail" / "a" / "b" / "c" / "deep", [PLAIN])
-    _mbox(tmp_path / "Mail" / "a" / "shallow", [REPLY])
-    tools = _Tools({"paths": [str(tmp_path / "Mail")]})
-    assert [f["id"] for f in _run(tools["mail_folders"], {})["folders"]] == ["Mail/a/shallow", "Mail/a/b/c/deep"]
-    monkeypatch.setattr(archive_module, "MAX_DEPTH", 2)
-    assert [f["id"] for f in _run(tools["mail_folders"], {})["folders"]] == ["Mail/a/shallow"]
+def test_the_scan_stops_at_the_configured_depth(store_module, tmp_path, monkeypatch):
+    write_mbox(tmp_path / "Mail" / "a" / "b" / "c" / "deep", [FIELD_NOTES])
+    write_mbox(tmp_path / "Mail" / "a" / "shallow", [REPLY])
+    harness = Harness({"paths": [str(tmp_path / "Mail")]})
+    assert [row["id"] for row in harness.run("mail_folders")["folders"]] == [
+        "Mail/a/shallow",
+        "Mail/a/b/c/deep",
+    ]
+    monkeypatch.setattr(store_module, "SCAN_DEPTH", 2)
+    assert [row["id"] for row in harness.run("mail_folders")["folders"]] == [
+        "Mail/a/shallow"
+    ]
 
 
-def test_missing_and_unusable_paths_are_reported(mail_dir, tmp_path):
+def test_missing_and_unusable_roots_are_reported(archive_tree, tmp_path):
     (tmp_path / "empty").mkdir()
-    tools = _Tools({"paths": [str(tmp_path / "nope"), str(mail_dir / "Mail" / "Local Folders" / "notes.txt"),
-                              str(tmp_path / "empty"), str(mail_dir / "Maildir" / "INBOX")]})
-    listed = _run(tools["mail_folders"], {})
-    assert [f["id"] for f in listed["folders"]] == ["INBOX"]
+    harness = Harness(
+        {
+            "paths": [
+                str(tmp_path / "nope"),
+                str(archive_tree / "Mail" / "Local Folders" / "notes.txt"),
+                str(tmp_path / "empty"),
+                str(archive_tree / "Maildir" / "INBOX"),
+            ]
+        }
+    )
+    listed = harness.run("mail_folders")
+    assert [row["id"] for row in listed["folders"]] == ["INBOX"]
     problems = " | ".join(listed["problems"])
     assert "nope: no such file or folder" in problems
     assert "notes.txt: not an mbox file" in problems
     assert "empty: no mbox files or Maildir folders" in problems
 
 
-# ── search ────────────────────────────────────────────────────────────────────
+# --- searching ------------------------------------------------------------------
 
 
-def test_search_matches_headers_and_decoded_body_text(tools):
-    by_subject = _ids(_run(tools["mail_search"], {"query": "analytical engine"}))
-    assert by_subject[0] == ("Maildir/INBOX", "Re: Notes on the Analytical Engine")  # newest first
-    # Two copies with the same date (sent copy and inbox copy) follow in the order of settings.paths.
-    assert by_subject[1:] == [("Mail/Local Folders/Inbox", "Notes on the Analytical Engine"),
-                              ("Maildir/.Sent", "Notes on the Analytical Engine")]
-    in_body = _run(tools["mail_search"], {"query": "elaborate music"})
-    assert {r["folder"] for r in in_body["results"]} == {"Maildir/.Sent", "Mail/Local Folders/Inbox"}
-    assert "elaborate pieces of music" in in_body["results"][0]["snippet"]
-    quoted_printable = _run(tools["mail_search"], {"query": "quinta-feira"})
-    assert _ids(quoted_printable) == [("Mail/Local Folders/Inbox", "Café no Porto")]
-    assert quoted_printable["results"][0]["from"] == "João Gonçalves <joao@example.pt>"
+def test_search_finds_subjects_bodies_and_decoded_text(tools):
+    by_subject = tools.run("mail_search", {"query": "tidal gauge"})
+    assert by_subject["results"][0]["folder"] == "Maildir/INBOX"  # newest first
+    assert pairs(by_subject)[1:] == [
+        ("Mail/Local Folders/Inbox", "Field notes on the tidal gauge"),
+        ("Maildir/.Sent", "Field notes on the tidal gauge"),
+    ]
+
+    in_body = tools.run("mail_search", {"query": "steady rise"})
+    assert {row["folder"] for row in in_body["results"]} == {
+        "Mail/Local Folders/Inbox",
+        "Maildir/.Sent",
+    }
+    assert "steady rise all morning" in in_body["results"][0]["snippet"]
+
+    quoted = tools.run("mail_search", {"query": "torget"})
+    assert pairs(quoted) == [("Mail/Local Folders/Inbox", "Fika i Uppsala")]
+    assert quoted["results"][0]["from"] == "Renée Åkerman <renee@example.se>"
 
 
-def test_search_ignores_case_and_accents_and_reads_8bit_headers(tools):
-    assert _ids(_run(tools["mail_search"], {"query": "CAFE NO PORTO"})) == [("Mail/Local Folders/Inbox", "Café no Porto")]
-    assert _ids(_run(tools["mail_search"], {"query": "goncalves"})) == [("Mail/Local Folders/Inbox", "Café no Porto")]
-    munich = _run(tools["mail_search"], {"query": "grusse munchen"})
-    assert _ids(munich) == [("Mail/Local Folders/Inbox/Lists", "Grüße aus München")]
-    assert munich["results"][0]["from"] == "Zoë Müller <zoe@example.de>"
+def test_matching_ignores_case_accents_and_raw_header_bytes(tools):
+    assert pairs(tools.run("mail_search", {"query": "FIKA UPPSALA"})) == [
+        ("Mail/Local Folders/Inbox", "Fika i Uppsala")
+    ]
+    assert pairs(tools.run("mail_search", {"query": "akerman"})) == [
+        ("Mail/Local Folders/Inbox", "Fika i Uppsala")
+    ]
+    bremen = tools.run("mail_search", {"query": "grusse bremen"})
+    assert pairs(bremen) == [("Mail/Local Folders/Inbox/Lists", "Grüße aus Bremen")]
+    assert bremen["results"][0]["from"] == "Greta Weiß <greta@example.de>"
 
 
-def test_every_word_must_match_and_quoted_phrases_stay_together(tools):
-    assert _run(tools["mail_search"], {"query": "engine nonexistentword"})["results"] == []
-    assert _ids(_run(tools["mail_search"], {"query": '"difference engine"'})) == [
-        ("Mail/Local Folders/Inbox", "Weekly digest")]
-    assert _run(tools["mail_search"], {"query": '"engine difference"'})["results"] == []
+def test_all_words_must_match_and_phrases_stay_intact(tools):
+    assert tools.run("mail_search", {"query": "gauge absentword"})["results"] == []
+    assert pairs(tools.run("mail_search", {"query": '"harbour steps"'})) == [
+        ("Mail/Local Folders/Inbox", "Harbour bulletin")
+    ]
+    assert tools.run("mail_search", {"query": '"steps harbour"'})["results"] == []
 
 
-def test_html_only_mail_is_searched_as_text_without_scripts(tools):
-    assert _ids(_run(tools["mail_search"], {"query": "workshops"})) == [("Mail/Local Folders/Inbox", "Weekly digest")]
-    assert _run(tools["mail_search"], {"query": "steal"})["results"] == []
+def test_html_mail_is_matched_as_text_not_markup(tools):
+    assert pairs(tools.run("mail_search", {"query": "sailing"})) == [
+        ("Mail/Local Folders/Inbox", "Harbour bulletin")
+    ]
+    assert tools.run("mail_search", {"query": "annoying"})["results"] == []
 
 
-def test_filters_narrow_by_sender_recipient_dates_and_message_id(tools):
-    from_charles = _run(tools["mail_search"], {"sender": "babbage"})
-    assert {r["subject"] for r in from_charles["results"]} == {"Re: Notes on the Analytical Engine", "Drawings"}
-    assert from_charles["matches"] == 3  # Drawings is in the Takeout mbox and in the Maildir
-    to_mary = _run(tools["mail_search"], {"recipient": "somerville"})
-    assert {r["subject"] for r in to_mary["results"]} == {"Notes on the Analytical Engine"}
-    dated = _run(tools["mail_search"], {"since": "2024-01-11", "until": "2024-01-12"})
-    assert [r["subject"] for r in dated["results"]] == ["Weekly digest", "Grüße aus München"]
-    reply_parent = _run(tools["mail_search"], {"message_id": "<notes-1@example.org>"})
-    assert {r["folder"] for r in reply_parent["results"]} == {"Maildir/.Sent", "Mail/Local Folders/Inbox"}
+def test_sender_recipient_date_and_message_id_filters(tools):
+    from_priya = tools.run("mail_search", {"sender": "priya"})
+    assert {row["subject"] for row in from_priya["results"]} == {
+        "Re: Field notes on the tidal gauge",
+        "Chart drawings",
+    }
+    assert from_priya["matches"] == 3  # the chart exists in two archives
+
+    to_okafor = tools.run("mail_search", {"recipient": "okafor"})
+    assert {row["subject"] for row in to_okafor["results"]} == {
+        "Field notes on the tidal gauge"
+    }
+
+    dated = tools.run(
+        "mail_search", {"since": "2024-01-11", "until": "2024-01-12"}
+    )
+    assert [row["subject"] for row in dated["results"]] == [
+        "Harbour bulletin",
+        "Grüße aus Bremen",
+    ]
+
+    parent = tools.run("mail_search", {"message_id": "<field-notes-1@example.org>"})
+    assert {row["folder"] for row in parent["results"]} == {
+        "Mail/Local Folders/Inbox",
+        "Maildir/.Sent",
+    }
 
 
-def test_folder_filter_takes_an_id_or_a_parent(tools):
-    only_lists = _run(tools["mail_search"], {"folder": "Mail/Local Folders/Inbox/Lists"})
-    assert {r["subject"] for r in only_lists["results"]} == {"Grüße aus München", "broken header"}
-    under_local = _run(tools["mail_search"], {"folder": "Mail/Local Folders"})
-    assert {r["folder"] for r in under_local["results"]} == {"Mail/Local Folders/Inbox", "Mail/Local Folders/Inbox/Lists"}
-    assert _run(tools["mail_search"], {"folder": "Mail/Local"})["error"].startswith("no folder 'Mail/Local'")
+def test_folder_filter_accepts_a_folder_or_its_parent(tools):
+    only_lists = tools.run(
+        "mail_search", {"folder": "Mail/Local Folders/Inbox/Lists"}
+    )
+    assert {row["subject"] for row in only_lists["results"]} == {
+        "Grüße aus Bremen",
+        "broken ledger",
+    }
+    under_local = tools.run("mail_search", {"folder": "Mail/Local Folders"})
+    assert {row["folder"] for row in under_local["results"]} == {
+        "Mail/Local Folders/Inbox",
+        "Mail/Local Folders/Inbox/Lists",
+    }
+    error = tools.run("mail_search", {"folder": "Mail/Local"})["error"]
+    assert error.startswith("no folder 'Mail/Local'")
 
 
-def test_newest_first_with_limit_and_a_count_of_the_rest(tools):
-    result = _run(tools["mail_search"], {"query": "ada", "limit": 2})
-    assert [r["date"][:10] for r in result["results"]] == ["2024-01-15", "2024-01-13"]
-    assert result["matches"] > 2 and "showing the newest 2" in result["note"]
-    undated = _run(tools["mail_search"], {"query": "punched cards"})
+def test_results_are_newest_first_and_capped_by_limit(tools):
+    limited = tools.run("mail_search", {"query": "example.org", "limit": 2})
+    assert [row["date"][:10] for row in limited["results"]] == [
+        "2024-01-15",
+        "2024-01-13",
+    ]
+    assert limited["matches"] > 2
+    assert "showing the newest 2" in limited["note"]
+
+    undated = tools.run("mail_search", {"query": "ledger"})
     assert undated["results"][0]["date"] is None
 
 
-def test_a_from_line_in_a_body_does_not_split_the_message(tools, mail_dir):
-    listed = {f["id"]: f["messages"] for f in _run(tools["mail_folders"], {})["folders"]}
-    assert listed["Mail/Local Folders/Inbox"] == 3
-    hit = _run(tools["mail_search"], {"query": "keep the notes", "folder": "Mail/Local Folders/Inbox"})["results"][0]
-    text = _run(tools["mail_read"], {"folder": hit["folder"], "id": hit["id"]})["text"]
-    assert "From then on I will keep the notes" in text
-    assert "\nFrom the earlier letter" in text  # mboxrd quoting removed
-    assert text.rstrip().endswith("Ada")
+def test_body_lines_starting_with_from_do_not_split_a_message(tools):
+    hit = tools.run(
+        "mail_search",
+        {"query": "blue folder", "folder": "Mail/Local Folders/Inbox"},
+    )["results"][0]
+    counts = {
+        row["id"]: row["messages"] for row in tools.run("mail_folders")["folders"]
+    }
+    assert counts["Mail/Local Folders/Inbox"] == 3
+    text = tools.run(
+        "mail_read", {"folder": hit["folder"], "id": hit["id"]}
+    )["text"]
+    assert "From then on the readings go in the blue folder." in text
+    assert "\nFrom Sam's earlier note" in text  # mboxrd quoting undone
+    assert text.rstrip().endswith("Robin")
 
 
-# ── read ──────────────────────────────────────────────────────────────────────
+# --- reading --------------------------------------------------------------------
 
 
-def test_read_returns_headers_text_and_attachment_list(tools):
-    takeout = "Mail/All mail Including Spam and Trash.mbox"
-    hit = _run(tools["mail_search"], {"query": "drawings mill", "folder": takeout})["results"][0]
-    msg = _run(tools["mail_read"], {"folder": hit["folder"], "id": hit["id"]})
-    assert msg["subject"] == "Drawings"
-    assert msg["from"] == "Charles Babbage <charles@example.org>"
-    assert msg["message_id"] == "<drawings@example.org>"
-    assert msg["text"] == "The drawings of the mill are attached."
-    assert msg["attachments"] == [{"filename": "mill.pdf", "type": "application/pdf", "bytes": len(PDF)},
-                                  {"filename": "", "type": "image/png", "bytes": 64}]  # an unnamed inline image too
-    assert "PDF" not in msg["text"]
+def test_read_returns_headers_body_and_attachments(tools):
+    exported = "Mail/All mail Including Spam and Trash.mbox"
+    hit = tools.run(
+        "mail_search", {"query": "harbour chart", "folder": exported}
+    )["results"][0]
+    message = tools.run("mail_read", {"folder": hit["folder"], "id": hit["id"]})
+    assert message["subject"] == "Chart drawings"
+    assert message["from"] == "Priya Nair <priya@example.org>"
+    assert message["message_id"] == "<chart@example.org>"
+    assert message["text"] == "The harbour chart is attached."
+    assert message["attachments"] == [
+        {"filename": "harbour-chart.pdf", "type": "application/pdf", "bytes": len(PDF_BYTES)},
+        {"filename": "", "type": "image/png", "bytes": len(PNG_BYTES)},
+    ]
+    assert "PDF" not in message["text"]
 
 
-def test_read_shows_gmail_labels_reply_headers_and_maildir_flags(tools):
-    takeout = _run(tools["mail_search"], {"query": "tickets"})["results"][0]
-    assert takeout["labels"] == ["Inbox", "Important", "Opened"]
-    reply = _run(tools["mail_search"], {"query": "splendid"})["results"][0]
-    msg = _run(tools["mail_read"], {"folder": reply["folder"], "id": reply["id"]})
-    assert msg["in_reply_to"] == "<notes-1@example.org>"
-    assert msg["flags"] == ["replied", "seen"]
-    assert msg["date"] == "2024-01-02T18:05:00+01:00"
-    unseen = _run(tools["mail_search"], {"folder": "Maildir/INBOX", "query": "drawings"})["results"][0]
-    assert _run(tools["mail_read"], {"folder": unseen["folder"], "id": unseen["id"]})["flags"] == []
+def test_read_exposes_labels_reply_link_and_flags(tools):
+    labelled = tools.run("mail_search", {"query": "maritime"})["results"][0]
+    assert labelled["labels"] == ["Inbox", "Travel", "Opened"]
+
+    reply_hit = tools.run("mail_search", {"query": "good news"})["results"][0]
+    reply = tools.run(
+        "mail_read", {"folder": reply_hit["folder"], "id": reply_hit["id"]}
+    )
+    assert reply["in_reply_to"] == "<field-notes-1@example.org>"
+    assert reply["flags"] == ["replied", "seen"]
+    assert reply["date"] == "2024-01-02T18:05:00+01:00"
+
+    unseen_hit = tools.run(
+        "mail_search", {"folder": "Maildir/INBOX", "query": "chart"}
+    )["results"][0]
+    unseen = tools.run(
+        "mail_read", {"folder": unseen_hit["folder"], "id": unseen_hit["id"]}
+    )
+    assert unseen["flags"] == []
 
 
-def test_html_is_read_as_text(tools):
-    hit = _run(tools["mail_search"], {"query": "digest"})["results"][0]
-    text = _run(tools["mail_read"], {"folder": hit["folder"], "id": hit["id"]})["text"]
-    assert text == "This week\n\nThe difference engine exhibit opens.\n\n- Lectures\n\n- Workshops"
+def test_html_reads_back_as_plain_text(tools):
+    hit = tools.run("mail_search", {"query": "bulletin"})["results"][0]
+    text = tools.run("mail_read", {"folder": hit["folder"], "id": hit["id"]})["text"]
+    assert text == (
+        "Weekend tides\n\nThe harbour steps reopen on Saturday.\n\n"
+        "- Swim markers\n\n- Night sailing"
+    )
 
 
-def test_an_unknown_charset_still_reads(tools):
-    hit = _run(tools["mail_search"], {"query": "punched"})["results"][0]
-    msg = _run(tools["mail_read"], {"folder": hit["folder"], "id": hit["id"]})
-    assert msg["text"] == "Legacy text about punched cards."
-    assert msg["date"] is None
-    assert msg["subject"] == "broken header"
+def test_a_message_with_an_unknown_charset_still_reads(tools):
+    hit = tools.run("mail_search", {"query": "ledger"})["results"][0]
+    message = tools.run("mail_read", {"folder": hit["folder"], "id": hit["id"]})
+    assert message["text"] == "An old ledger card index."
+    assert message["date"] is None
+    assert message["subject"] == "broken ledger"
 
 
-def test_long_messages_are_read_in_parts_that_join_up(tmp_path):
+def test_long_bodies_page_back_together(tmp_path):
     body = "".join(f"Line {i}: " + "word " * 30 + "\n" for i in range(300)).encode()
-    long_msg = _msg(sender=b"a@example.org", to=b"b@example.org", subject=b"Long", date=b"Mon, 01 Jan 2024 00:00:00 +0000",
-                    message_id=b"<long@example.org>", body=body)
-    _mbox(tmp_path / "long", [long_msg])
-    tools = _Tools({"paths": [str(tmp_path / "long")], "max_chars": 5000})
-    hit = _run(tools["mail_search"], {"query": "long"})["results"][0]
-    parts, offset = [], 0
+    long_message = build_message(
+        sender=b"a@example.org",
+        recipient=b"b@example.org",
+        subject=b"Long",
+        sent=b"Mon, 01 Jan 2024 00:00:00 +0000",
+        head_id=b"<long@example.org>",
+        body=body,
+    )
+    write_mbox(tmp_path / "long", [long_message])
+    harness = Harness({"paths": [str(tmp_path / "long")], "max_chars": 5000})
+    hit = harness.run("mail_search", {"query": "long"})["results"][0]
+
+    pieces, offset = [], 0
     while offset is not None:
-        part = _run(tools["mail_read"], {"folder": hit["folder"], "id": hit["id"], "offset": offset})
-        assert len(part["text"]) <= 5000
-        assert ("attachments" in part) is False
-        parts.append(part["text"])
-        offset = part.get("next_offset")
-    expected = "\n".join(line.rstrip() for line in body.decode().strip().split("\n"))  # trailing spaces dropped
-    assert "".join(parts) == expected
-    assert len(parts) == -(-len(expected) // 5000)
+        page = harness.run(
+            "mail_read", {"folder": hit["folder"], "id": hit["id"], "offset": offset}
+        )
+        assert len(page["text"]) <= 5000
+        assert "attachments" not in page
+        pieces.append(page["text"])
+        offset = page.get("next_offset")
+
+    expected = "\n".join(line.rstrip() for line in body.decode().strip().split("\n"))
+    assert "".join(pieces) == expected
+    assert len(pieces) == -(-len(expected) // 5000)
 
 
-def test_a_stale_mbox_id_is_refused_after_the_file_changes(tmp_path):
-    path = _mbox(tmp_path / "box", [PLAIN, REPLY])
-    tools = _Tools({"paths": [str(path)]})
-    hit = _run(tools["mail_search"], {"query": "splendid"})["results"][0]
-    assert _run(tools["mail_read"], {"folder": "box", "id": hit["id"]})["subject"].startswith("Re:")
-    _mbox(path, [PLAIN, TAKEOUT])  # the reply was deleted; another message now starts at its offset
-    error = _run(tools["mail_read"], {"folder": "box", "id": hit["id"]})["error"]
+def test_rewritten_mbox_files_invalidate_old_ids(tmp_path):
+    archive = write_mbox(tmp_path / "box", [FIELD_NOTES, REPLY])
+    harness = Harness({"paths": [str(archive)]})
+    hit = harness.run("mail_search", {"query": "good news"})["results"][0]
+    assert harness.run(
+        "mail_read", {"folder": "box", "id": hit["id"]}
+    )["subject"].startswith("Re:")
+
+    write_mbox(archive, [FIELD_NOTES, LABELLED])
+    error = harness.run("mail_read", {"folder": "box", "id": hit["id"]})["error"]
     assert "another message is there now" in error
-    _mbox(path, [REPLY, PLAIN])  # a mail program compacted or rewrote the folder
-    assert "changed since the search" in _run(tools["mail_read"], {"folder": "box", "id": hit["id"]})["error"]
-    _mbox(path, [PLAIN])  # the message was deleted and the folder compacted: nothing starts at that offset
-    assert "no message starts there" in _run(tools["mail_read"], {"folder": "box", "id": hit["id"]})["error"]
+
+    write_mbox(archive, [REPLY, FIELD_NOTES])
+    assert "changed since the search" in harness.run(
+        "mail_read", {"folder": "box", "id": hit["id"]}
+    )["error"]
+
+    write_mbox(archive, [FIELD_NOTES])
+    assert "no message starts there" in harness.run(
+        "mail_read", {"folder": "box", "id": hit["id"]}
+    )["error"]
 
 
-def test_a_maildir_id_survives_a_mail_program_changing_the_flags(tmp_path):
-    box = _maildir(tmp_path / "INBOX", {("new", "1705100000.M2P2.host"): REPLY})
-    tools = _Tools({"paths": [str(box)]})
-    hit = _run(tools["mail_search"], {"query": "splendid"})["results"][0]
+def test_maildir_ids_survive_flag_changes(tmp_path):
+    box = write_maildir(
+        tmp_path / "INBOX", {("new", "1705100000.M2P2.host"): REPLY}
+    )
+    harness = Harness({"paths": [str(box)]})
+    hit = harness.run("mail_search", {"query": "good news"})["results"][0]
     assert hit["id"] == "1705100000.M2P2.host"
-    (box / "new" / hit["id"]).rename(box / "cur" / f"{hit['id']}:2,S")  # the user read it in mutt
-    msg = _run(tools["mail_read"], {"folder": "INBOX", "id": hit["id"]})
-    assert msg["subject"].startswith("Re:") and msg["flags"] == ["seen"]
+
+    (box / "new" / hit["id"]).rename(box / "cur" / f"{hit['id']}:2,S")
+    message = harness.run("mail_read", {"folder": "INBOX", "id": hit["id"]})
+    assert message["subject"].startswith("Re:")
+    assert message["flags"] == ["seen"]
 
 
-@pytest.mark.parametrize("args, message", [
-    ({"folder": "  ", "id": "x"}, "folder is required"),
-    ({"folder": "Maildir/INBOX", "id": "  "}, "id is required"),
-    ({"folder": "nope", "id": "x"}, "no folder 'nope'"),
-    ({"folder": "Maildir/INBOX", "id": "../../etc/passwd"}, "not a message id"),
-    ({"folder": "Maildir/INBOX", "id": "1700000000.missing"}, "no message"),
-    ({"folder": "Mail/Local Folders/Inbox", "id": "12"}, "not a message id"),
-    ({"folder": "Mail/Local Folders/Inbox", "id": "5-0123456789"}, "changed since the search"),
-    ({"folder": "Maildir/INBOX", "id": "x", "offset": -1}, "offset must be"),
-])
-def test_read_errors_are_reported_not_raised(tools, args, message):
-    assert message in _run(tools["mail_read"], args)["error"]
+@pytest.mark.parametrize(
+    "args,message",
+    [
+        ({"folder": "  ", "id": "x"}, "folder is required"),
+        ({"folder": "Maildir/INBOX", "id": "  "}, "id is required"),
+        ({"folder": "nope", "id": "x"}, "no folder 'nope'"),
+        ({"folder": "Maildir/INBOX", "id": "../../etc/passwd"}, "not a message id"),
+        ({"folder": "Maildir/INBOX", "id": "1700000000.missing"}, "no message"),
+        ({"folder": "Mail/Local Folders/Inbox", "id": "12"}, "not a message id"),
+        (
+            {"folder": "Mail/Local Folders/Inbox", "id": "5-0123456789"},
+            "changed since the search",
+        ),
+        ({"folder": "Maildir/INBOX", "id": "x", "offset": -1}, "offset must be"),
+    ],
+)
+def test_read_argument_problems_are_errors_not_exceptions(tools, args, message):
+    assert message in tools.run("mail_read", args)["error"]
 
 
-@pytest.mark.parametrize("args, message", [
-    ({}, "give query or at least one filter"),
-    ({"query": "  "}, "query must be"),
-    ({"query": "x", "limit": 0}, "limit must be"),
-    ({"query": "x", "since": "2024-1-1"}, "YYYY-MM-DD"),
-    ({"query": "x", "until": "2024-02-30"}, "real date"),
-    ({"query": "x", "since": "2024-02-01", "until": "2024-01-01"}, "since is after until"),
-])
-def test_search_errors_are_reported_not_raised(tools, args, message):
-    assert message in _run(tools["mail_search"], args)["error"]
+@pytest.mark.parametrize(
+    "args,message",
+    [
+        ({}, "give query or at least one filter"),
+        ({"query": "  "}, "query must be"),
+        ({"query": "x", "limit": 0}, "limit must be"),
+        ({"query": "x", "since": "2024-1-1"}, "YYYY-MM-DD"),
+        ({"query": "x", "until": "2024-02-30"}, "real date"),
+        (
+            {"query": "x", "since": "2024-02-01", "until": "2024-01-01"},
+            "since is after until",
+        ),
+    ],
+)
+def test_search_argument_problems_are_errors_not_exceptions(tools, args, message):
+    assert message in tools.run("mail_search", args)["error"]
 
 
-@pytest.mark.parametrize("settings, message", [
-    ({"paths": "  "}, "settings.paths must be"),
-    ({"paths": [3]}, "settings.paths must be"),
-    ({"paths": ["/x"], "max_chars": 10}, "settings.max_chars must be"),
-])
-def test_invalid_settings_are_reported(settings, message):
-    assert message in _run(_tools(settings)["mail_folders"], {})["error"]
+@pytest.mark.parametrize(
+    "settings,message",
+    [
+        ({"paths": "  "}, "settings.paths must be"),
+        ({"paths": [3]}, "settings.paths must be"),
+        ({"paths": ["/x"], "max_chars": 10}, "settings.max_chars must be"),
+    ],
+)
+def test_bad_settings_are_errors_not_exceptions(settings, message):
+    assert message in Harness(settings).run("mail_folders")["error"]
 
 
-# ── budgets, limits and read-only guarantees ──────────────────────────────────
+# --- budgets and the read-only guarantee ---------------------------------------
 
 
-def test_a_search_stops_at_its_time_budget_and_says_so(tools, archive_module, monkeypatch):
-    monkeypatch.setattr(archive_module, "SEARCH_SECONDS", -1.0)
-    result = _run(tools["mail_search"], {"query": "engine"})
-    assert result["results"] == [] and result["messages_scanned"] == 0
-    assert "stopped after" in result["stopped_early"]
+def test_search_respects_its_time_budget(tools, operations_module, monkeypatch):
+    monkeypatch.setattr(operations_module, "SEARCH_BUDGET_SECONDS", -1.0)
+    outcome = tools.run("mail_search", {"query": "gauge"})
+    assert outcome["results"] == []
+    assert outcome["messages_scanned"] == 0
+    assert "stopped after" in outcome["stopped_early"]
 
 
-def test_very_large_messages_are_matched_on_headers_only(tools, archive_module, monkeypatch):
-    monkeypatch.setattr(archive_module, "MAX_BODY_BYTES", 600)
-    big = _run(tools["mail_search"], {"query": "drawings", "folder": "Maildir/INBOX"})
-    # The large message still matches on its subject; the small reply matches in its body.
-    assert [r["subject"] for r in big["results"]] == ["Drawings", "Re: Notes on the Analytical Engine"]
-    assert _run(tools["mail_search"], {"query": "mill", "folder": "Maildir/INBOX"})["results"] == []
-    assert "matched on their headers only" in _run(tools["mail_search"], {"query": "mill"})["skipped_bodies"]
-    msg = _run(tools["mail_read"], {"folder": "Maildir/INBOX", "id": big["results"][0]["id"]})
-    assert msg["subject"] == "Drawings" and "attachments" not in msg
-    assert msg["text"] == "" and "only its headers are read" in msg["note"]
+def test_oversized_messages_match_on_headers_only(
+    tools, operations_module, monkeypatch
+):
+    monkeypatch.setattr(operations_module, "BODY_BYTE_LIMIT", 600)
+    by_chart = tools.run(
+        "mail_search", {"query": "chart", "folder": "Maildir/INBOX"}
+    )
+    assert [row["subject"] for row in by_chart["results"]] == [
+        "Chart drawings",
+        "Re: Field notes on the tidal gauge",
+    ]
+    assert tools.run(
+        "mail_search", {"query": "harbour", "folder": "Maildir/INBOX"}
+    )["results"] == []
+    skipped = tools.run("mail_search", {"query": "harbour"})
+    assert "matched on their headers only" in skipped["skipped_bodies"]
+
+    big_hit = by_chart["results"][0]
+    big = tools.run("mail_read", {"folder": big_hit["folder"], "id": big_hit["id"]})
+    assert big["subject"] == "Chart drawings"
+    assert "attachments" not in big
+    assert big["text"] == ""
+    assert "only its headers are read" in big["note"]
 
 
-def _snapshot(folder):
-    return {str(p): (p.stat().st_size, p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest())
-            for p in sorted(Path(folder).rglob("*")) if p.is_file() and not p.is_symlink()}
+def _tree_snapshot(folder):
+    snapshot = {}
+    for path in sorted(Path(folder).rglob("*")):
+        if path.is_file() and not path.is_symlink():
+            snapshot[str(path)] = (
+                path.stat().st_size,
+                path.stat().st_mtime_ns,
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+            )
+    return snapshot
 
 
-def test_nothing_is_written_renamed_or_marked_as_read(tools, mail_dir):
-    before = _snapshot(mail_dir)
-    names_before = sorted(str(p) for p in mail_dir.rglob("*"))
-    _run(tools["mail_folders"], {})
-    for hit in _run(tools["mail_search"], {"query": "a", "limit": 50})["results"] + \
-            _run(tools["mail_search"], {"since": "2000-01-01", "limit": 50})["results"]:
-        assert "error" not in _run(tools["mail_read"], {"folder": hit["folder"], "id": hit["id"]})
-    assert sorted(str(p) for p in mail_dir.rglob("*")) == names_before  # new/ mail stays in new/, no :2,S added
-    assert _snapshot(mail_dir) == before
+def test_using_the_tools_changes_nothing_on_disk(tools, archive_tree):
+    before = _tree_snapshot(archive_tree)
+    names_before = sorted(str(path) for path in archive_tree.rglob("*"))
+    tools.run("mail_folders")
+    searches = [
+        tools.run("mail_search", {"query": "a", "limit": 50}),
+        tools.run("mail_search", {"since": "2000-01-01", "limit": 50}),
+    ]
+    for outcome in searches:
+        for hit in outcome["results"]:
+            assert "error" not in tools.run(
+                "mail_read", {"folder": hit["folder"], "id": hit["id"]}
+            )
+    assert sorted(str(path) for path in archive_tree.rglob("*")) == names_before
+    assert _tree_snapshot(archive_tree) == before
 
 
-def test_each_profile_sees_only_its_own_paths(mail_dir):
-    first = _Tools({"paths": [str(mail_dir / "Maildir")]})
-    second = _Tools({"paths": [str(mail_dir / "Takeout" / "Mail")]})
-    assert {r["folder"] for r in _run(first["mail_search"], {"query": "drawings"})["results"]} == {"Maildir/INBOX"}
-    assert {r["folder"] for r in _run(second["mail_search"], {"query": "drawings"})["results"]} == \
-        {"Mail/All mail Including Spam and Trash.mbox"}
-    assert {r["folder"] for r in _run(first["mail_search"], {"query": "drawings"})["results"]} == {"Maildir/INBOX"}
+def test_each_profile_only_sees_its_own_paths(archive_tree):
+    maildir_profile = Harness({"paths": [str(archive_tree / "Maildir")]})
+    export_profile = Harness(
+        {"paths": [str(archive_tree / "Takeout" / "Mail")]}
+    )
+    assert {
+        row["folder"]
+        for row in maildir_profile.run(
+            "mail_search", {"query": "harbour chart"}
+        )["results"]
+    } == {"Maildir/INBOX"}
+    assert {
+        row["folder"]
+        for row in export_profile.run(
+            "mail_search", {"query": "harbour chart"}
+        )["results"]
+    } == {"Mail/All mail Including Spam and Trash.mbox"}
+    assert {
+        row["folder"]
+        for row in maildir_profile.run(
+            "mail_search", {"query": "harbour chart"}
+        )["results"]
+    } == {"Maildir/INBOX"}
 
 
-def test_nothing_goes_over_the_network(tools, monkeypatch):
+def test_no_socket_is_opened(tools, monkeypatch):
     def refuse(*args, **kwargs):
         raise AssertionError("the plugin opened a network socket")
 
     monkeypatch.setattr(socket, "socket", refuse)
     monkeypatch.setattr(socket, "create_connection", refuse)
-    assert _run(tools["mail_folders"], {})["folders"]
-    hit = _run(tools["mail_search"], {"query": "engine"})["results"][0]
-    assert _run(tools["mail_read"], {"folder": hit["folder"], "id": hit["id"]})["text"]
+    assert tools.run("mail_folders")["folders"]
+    hit = tools.run("mail_search", {"query": "gauge"})["results"][0]
+    assert tools.run("mail_read", {"folder": hit["folder"], "id": hit["id"]})["text"]
 
 
-@pytest.mark.skipif(not os.environ.get("OFFLINE_MAIL_REAL"), reason="set OFFLINE_MAIL_REAL to real mail archives")
-def test_real_world_archives(archive_module):
-    """Every message of every real folder reads, and searching for its own subject finds it.
-
-    ``OFFLINE_MAIL_REAL`` holds one or more paths (separated like PATH) to mbox files, Maildirs or
-    folders of them. The files must be unchanged afterwards.
-    """
-    paths = [p for p in os.environ["OFFLINE_MAIL_REAL"].split(os.pathsep) if p]
-    tools = _Tools({"paths": paths})
-    listed = _run(tools["mail_folders"], {})
+@pytest.mark.skipif(
+    not os.environ.get("OFFLINE_MAIL_REAL"),
+    reason="set OFFLINE_MAIL_REAL to real mail archives",
+)
+def test_real_archives_round_trip(store_module):
+    paths = [item for item in os.environ["OFFLINE_MAIL_REAL"].split(os.pathsep) if item]
+    harness = Harness({"paths": paths})
+    listed = harness.run("mail_folders")
     assert listed["folders"], listed
-    before = {p: _snapshot(p) if Path(p).is_dir() else _snapshot(Path(p).parent) for p in paths}
+
+    def snapshots():
+        return {
+            path: _tree_snapshot(path if Path(path).is_dir() else Path(path).parent)
+            for path in paths
+        }
+
+    before = snapshots()
+    folders, _problems = store_module.locate_folders([Path(p) for p in paths])
     report = []
-    folders, _ = archive_module.discover([Path(p) for p in paths])
     for row in listed["folders"]:
-        stats = {"folder": row["id"], "messages": row["messages"], "read": 0, "with_text": 0,
-                 "found_by_subject": 0, "with_subject": 0}
-        hits = _run(tools["mail_search"], {"folder": row["id"], "since": "1970-01-01", "limit": 50})
-        undated = row["messages"] - hits["matches"]
-        for mid, _raw, _flags in archive_module._messages(folders[row["id"]]):
-            msg = _run(tools["mail_read"], {"folder": row["id"], "id": mid})
-            assert "error" not in msg, (row["id"], mid, msg)
+        stats = {
+            "folder": row["id"],
+            "messages": row["messages"],
+            "read": 0,
+            "with_text": 0,
+            "found_by_subject": 0,
+            "with_subject": 0,
+        }
+        dated_hits = harness.run(
+            "mail_search", {"folder": row["id"], "since": "1970-01-01", "limit": 50}
+        )
+        stats["undated"] = row["messages"] - dated_hits["matches"]
+        for entry in store_module.iter_entries(folders[row["id"]]):
+            message = harness.run(
+                "mail_read", {"folder": row["id"], "id": entry.message_key}
+            )
+            assert "error" not in message, (row["id"], entry.message_key, message)
             stats["read"] += 1
-            stats["with_text"] += bool(msg["text"])
-            words = [w for w in msg["subject"].replace('"', " ").split() if len(w) > 3][:4]
+            stats["with_text"] += bool(message["text"])
+            words = [
+                word
+                for word in message["subject"].replace('"', " ").split()
+                if len(word) > 3
+            ][:4]
             if words and stats["with_subject"] < 25:
                 stats["with_subject"] += 1
-                found = _run(tools["mail_search"], {"folder": row["id"], "query": " ".join(words), "limit": 50})
-                stats["found_by_subject"] += any(r["id"] == mid for r in found["results"]) or found["matches"] > 50
-        stats["undated"] = undated
+                found = harness.run(
+                    "mail_search",
+                    {"folder": row["id"], "query": " ".join(words), "limit": 50},
+                )
+                stats["found_by_subject"] += (
+                    any(hit["id"] == entry.message_key for hit in found["results"])
+                    or found["matches"] > 50
+                )
         report.append(stats)
+
     print(json.dumps(report, indent=1))
     for stats in report:
         assert stats["read"] == stats["messages"], stats
         assert stats["found_by_subject"] == stats["with_subject"], stats
-    assert {p: _snapshot(p) if Path(p).is_dir() else _snapshot(Path(p).parent) for p in paths} == before
+    assert snapshots() == before

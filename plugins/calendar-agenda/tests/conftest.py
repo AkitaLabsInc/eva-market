@@ -1,11 +1,11 @@
-"""Test bootstrap: load the plugin package by path and keep the plugin root out of package collection.
+"""Shared test bootstrap for the calendar-agenda suite.
 
-The plugin directory is a Python package (``__init__.py`` with relative imports) whose folder name,
-``calendar-agenda``, is not an importable module name. When pytest's rootdir is the plugin directory
-it collects that folder as a Package and imports ``__init__.py`` standalone, where the relative
-imports cannot resolve; collect it as a plain directory instead (registered globally, because the
-root's collector is created through its parent's hook proxy, which never sees a conftest inside the
-root).
+The plugin directory is a package whose folder name contains a hyphen, so it
+is loaded by file path under a synthetic module name. A collection hook keeps
+pytest from treating the plugin root as a test package (which would import
+``__init__.py`` standalone and break its relative imports); the plugin root is
+also stripped from ``sys.path`` so running from inside the plugin dir cannot
+shadow core modules.
 """
 
 from __future__ import annotations
@@ -24,14 +24,15 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ID = "calendar-agenda"
 AGENDA_SCOPE = "https://www.googleapis.com/auth/calendar.events"
 SIGNED_IN = {
-    "google": OAuthStatus(client="google", state="signed_in", scopes=(AGENDA_SCOPE,), refreshable=True)
+    "google": OAuthStatus(
+        client="google", state="signed_in", scopes=(AGENDA_SCOPE,), refreshable=True
+    )
 }
 
-# ``python -m pytest`` from the plugin dir puts it on sys.path, where its modules could shadow core's.
 sys.path[:] = [p for p in sys.path if Path(p or ".").resolve() != ROOT]
 
 
-class _RootIsNotATestPackage:
+class _RootStaysADirectory:
     @pytest.hookimpl(tryfirst=True)
     def pytest_collect_directory(self, path, parent):
         if Path(path).resolve() == ROOT:
@@ -41,12 +42,12 @@ class _RootIsNotATestPackage:
 
 def pytest_configure(config):
     if not config.pluginmanager.has_plugin("calendar-agenda-root"):
-        config.pluginmanager.register(_RootIsNotATestPackage(), "calendar-agenda-root")
+        config.pluginmanager.register(_RootStaysADirectory(), "calendar-agenda-root")
 
 
 def load_plugin():
-    """Import the plugin package from its checkout path (a plugin dir is not an importable name)."""
-    name = "eva_calendar_agenda_plugin"
+    """Import the plugin package from its checkout location."""
+    name = "eva_calendar_agenda_under_test"
     if name in sys.modules:
         return sys.modules[name]
     spec = importlib.util.spec_from_file_location(
@@ -67,30 +68,16 @@ def json_response(payload: Any, status: int = 200) -> OAuthResponse:
     )
 
 
-def route_responder(routes: list[tuple[str, str, Any]]):
-    """First (method, url_fragment) match wins; a BaseException value is raised."""
-
-    def responder(client, method, url, json=None, content=None, headers=None, timeout=30.0):
-        for want_method, fragment, response in routes:
-            if method == want_method and fragment in url:
-                if isinstance(response, BaseException):
-                    raise response
-                return response() if callable(response) else response
-        raise AssertionError(f"unexpected request: {method} {url}")
-
-    return responder
-
-
 @pytest.fixture(scope="session")
 def plugin_module():
     return load_plugin()
 
 
 @pytest.fixture(scope="session")
-def service_module(plugin_module):
-    return sys.modules[plugin_module.__name__ + ".calendar_agenda_service"]
+def agenda_module(plugin_module):
+    return sys.modules[plugin_module.__name__ + ".agenda"]
 
 
 @pytest.fixture(scope="session")
-def tools_module(plugin_module):
-    return sys.modules[plugin_module.__name__ + ".tools"]
+def handlers_module(plugin_module):
+    return sys.modules[plugin_module.__name__ + ".handlers"]

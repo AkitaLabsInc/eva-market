@@ -1,26 +1,26 @@
 name: offline-mail
 label: Offline Mail
 kind: standalone
-version: 0.2.0
+version: 0.2.1
 manifest_version: 2
 author: Akita Labs
 license: MIT
 homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/offline-mail
 description: >-
-  Offline Mail for Eva: list, search and read local mail archives (mbox files
-  and Maildir folders, such as Thunderbird folders, a Google Takeout export or
-  mutt/mbsync mail) on this machine, with three tools (mail_folders,
-  mail_search, mail_read) offered only while at least one archive path is
-  configured. Pure standard-library Python, so it runs the same on NetBSD,
-  Linux and FreeBSD. Disclosure: offline and read-only; reads only the mbox
-  files and Maildir folders listed in the plugin settings (scanned up to 8
-  levels deep, symlinks not followed) after Eva's read policy check allows
-  each configured path; never writes, moves, deletes, renames, locks or marks
-  mail as read; no network, no subprocesses, no credentials, no environment
-  variables, no telemetry and no background work; message text is returned to
-  the model as content (HTML reduced to text, scripts and styles removed),
-  and mail is personal data that goes to the model provider you use like
-  anything else in a conversation.
+  Offline Mail for Eva: browse mail archives stored on this machine — mbox
+  files and Maildir folders such as Thunderbird folders, a Google Takeout
+  export, or mutt/mbsync mail — through the mail_folders, mail_search and
+  mail_read tools, which appear only while at least one archive path is
+  configured. Standard-library Python only, so it runs the same on NetBSD,
+  FreeBSD and Linux. Disclosure: read-only and offline; it opens only the
+  archives listed in the plugin settings (directories scanned to a depth of
+  8, symlinks not followed) after Eva's read policy accepts each configured
+  path; it never writes, moves, deletes, renames, locks or marks mail as
+  read; no network, subprocesses, credentials, environment variables,
+  telemetry or background work; returned message text is sender-written
+  content (HTML reduced to text, scripts and styles dropped) and, like
+  anything else in a conversation, mail the agent reads goes to the model
+  provider in use.
 requires_hermes: ">=1.1.0"
 tags: [email, mail, mbox, maildir, archive, offline]
 provides_tools:

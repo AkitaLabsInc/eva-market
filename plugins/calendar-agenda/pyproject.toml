@@ -1,13 +1,13 @@
 [project]
 name = "eva-calendar-agenda"
-version = "0.2.0"
-description = "Today's Google Calendar agenda and per-event outcome state for Eva"
+version = "0.2.1"
+description = "Eva plugin: today's Google Calendar agenda with per-event outcome tracking"
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Akita Labs" }]
 requires-python = ">=3.11"
 dependencies = [
-  # Windows Python ships no IANA time zone database; the agenda window is Asia/Tokyo.
+  # Windows Python has no IANA time zone database; the agenda day is Asia/Tokyo.
   "tzdata; platform_system == 'Windows'",
 ]
 

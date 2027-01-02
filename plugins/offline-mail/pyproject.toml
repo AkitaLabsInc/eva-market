@@ -1,6 +1,6 @@
 [project]
 name = "eva-offline-mail"
-version = "0.2.0"
+version = "0.2.1"
 description = "Offline Mail tools for Eva: list, search and read local mbox and Maildir mail archives"
 readme = "README.md"
 license = { text = "MIT" }

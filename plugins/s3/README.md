@@ -1,91 +1,70 @@
 # S3 Backup for Eva
 
-First-party [Eva](https://github.com/AkitaLabsInc/eva) plugin for any
-S3-compatible object store (AWS S3, Cloudflare R2, MinIO, ...). It backs up
-files and directory trees, restores them, lists objects under a prefix, and
-deletes objects or prefixes safely.
-
-Adapted from [`lagoon-labs/hermes-s3-plugin`](https://github.com/lagoon-labs/hermes-s3-plugin)
-by Tane Piper (MIT) to Eva's Python plugin SDK.
+An Eva plugin that moves files between a local machine and an
+S3-compatible bucket: upload a file or a whole directory tree, restore an
+object or prefix, list what is stored under a prefix, and delete objects
+only under explicit confirmation.
 
 | Tool | What it does |
 |---|---|
-| `s3_push` | Upload a file or directory tree to the bucket; skips existing keys unless `force=true` |
-| `s3_pull` | Download an exact key or a prefix to a local directory; validates every path first |
-| `s3_ls` | List objects under a prefix (follows continuation tokens) |
-| `s3_rm` | Delete an exact key, or a prefix with `recursive=true`; requires `confirm=true` |
+| `s3_push` | Upload a file or directory tree; existing keys are skipped unless `force=true` |
+| `s3_pull` | Download an exact key or a prefix into a local directory; every destination path is validated first |
+| `s3_ls` | List objects under a prefix, following continuation tokens |
+| `s3_rm` | Delete one exact key, or a whole prefix with `recursive=true`; always requires `confirm=true` |
 
-The upstream tools were named `s3-push`, `s3-pull`, `s3-ls` and `s3-rm`. Eva's
-SDK derives a tool's name from its Python function name, and Python identifiers
-cannot contain hyphens, so this port uses `s3_push`, `s3_pull`, `s3_ls` and
-`s3_rm` with the same arguments and behaviour. Everything else keeps its old
-name, including the `eva s3` CLI and the bundled `s3` skill.
+Tool names are snake_case because Eva's SDK derives them from Python
+function names. The CLI keeps the short verb form: `eva s3 push|pull|ls|rm`.
 
 ## Install
 
-From the Eva Market catalog:
-
 ```bash
 eva plugins install s3 --enable
-```
-
-Then configure the plugin (the settings editor includes every `S3_BACKUP_*`
-variable declared in `plugin.yaml`):
-
-```bash
 eva plugins config s3
 ```
 
-Or set the variables in the profile's `.env` / process environment directly.
+The settings editor offers every `S3_BACKUP_*` variable declared in
+`plugin.yaml`; the same values can live in the profile's `.env`.
 
 ## Configuration
 
 | Variable | Required | Meaning |
 |---|---|---|
 | `S3_BACKUP_BUCKET` | yes | Bucket that receives backups and restores |
-| `S3_BACKUP_ACCESS_KEY` | yes | Access key for the S3-compatible store |
-| `S3_BACKUP_SECRET_KEY` | yes | Secret key for the S3-compatible store |
-| `S3_BACKUP_ENDPOINT` | for R2, MinIO, ... | Custom endpoint URL; omit for AWS S3 |
-| `S3_BACKUP_REGION` | optional | Provider region; boto3's own resolution is used when unset |
-| `S3_BACKUP_RULES` | optional | YAML rules file; default `<profile home>/s3-backup.rules.yaml` |
+| `S3_BACKUP_ACCESS_KEY` | yes | Access key for the store |
+| `S3_BACKUP_SECRET_KEY` | yes | Secret key for the store |
+| `S3_BACKUP_ENDPOINT` | non-AWS stores | Custom endpoint URL; omit for AWS S3 |
+| `S3_BACKUP_REGION` | optional | Region used when signing requests; defaults to `us-east-1` |
+| `S3_BACKUP_RULES` | optional | Rules file path; default `<profile home>/s3-backup.rules.yaml` |
 
-The tools list only when `boto3` is installed and `S3_BACKUP_BUCKET` is set.
-A missing bucket, access key or secret key is reported as a tool error naming
-the missing variables; credentials are never logged and are masked in every
-error message. The upstream code required endpoint and region too even though
-its README said the endpoint was optional for AWS; this port requires only the
-bucket and the two keys, and passes the endpoint/region to boto3 when set.
+The tools are offered once a bucket is configured. A call made without
+the bucket or either key returns a tool error naming exactly the missing
+variables. Credentials are never logged and are masked in error text
+(together with anything Eva's redaction service recognises).
+
+Addressing: with an endpoint set, objects are addressed path-style
+(`<endpoint>/<bucket>/<key>`); without one, the virtual-hosted AWS form
+(`https://<bucket>.s3.<region>.amazonaws.com/<key>`) is used.
 
 ## Quick start
 
 ```bash
-# Upload a file or directory to the bucket
-eva s3 push ./build builds/latest
-
-# Upload, overwriting existing objects
-eva s3 push ./build builds/latest --force
-
-# Download a prefix to a local directory
-eva s3 pull builds/latest ./restored
-
-# List objects under a prefix
-eva s3 ls builds/
-
-# Delete an exact object (--confirm is required)
-eva s3 rm builds/old.tar.gz --confirm
-
-# Delete every object under a prefix (--confirm and --recursive are required)
-eva s3 rm builds/old --confirm --recursive
+eva s3 push ./build builds/latest            # upload a tree
+eva s3 push ./build builds/latest --force    # overwrite existing keys
+eva s3 pull builds/latest ./restored         # download a prefix
+eva s3 ls builds/                            # list under a prefix
+eva s3 rm builds/old.tar.gz --confirm        # delete one object
+eva s3 rm builds/old --confirm --recursive   # delete a whole prefix
 ```
 
-`eva s3 push` / `pull` also accept named flags: `--local` (alias `--dst`) and
-`--remote` (alias `--src`). Explicit values override values from a rule. The CLI
-prints the same JSON report as the tools and exits non-zero on failure.
+`push` and `pull` also take `--local` (alias `--dst`) and `--remote`
+(alias `--src`); `ls`/`rm` take `--remote`/`--src` for the prefix. Values
+given explicitly override anything a rule supplies. The CLI prints the
+same JSON report as the tools and exits non-zero on failure.
 
 ## Named rules
 
-Define reusable targets in `<profile home>/s3-backup.rules.yaml` (or the path
-named by `S3_BACKUP_RULES`):
+Reusable targets live in `<profile home>/s3-backup.rules.yaml` (or the
+path in `S3_BACKUP_RULES`):
 
 ```yaml
 daily-backup:
@@ -97,15 +76,14 @@ run-output:
   source: ~/build
 ```
 
-Fields:
+- `prefix` (required) — remote key prefix; `{date}`, `{ts}`, `{year}`,
+  `{month}` and `{day}` expand in UTC.
+- `source` (optional) — default local path; relative (or `~`) only, no
+  `..` segments.
 
-- `prefix` *(required)* — remote key prefix; supports `{date}`, `{ts}`,
-  `{year}`, `{month}`, and `{day}` placeholders (UTC).
-- `source` *(optional)* — default local path; relative paths (or `~`) only, no
-  `..`. Explicit tool/CLI arguments override the rule's value.
-
-A top-level `rules:` mapping wrapping the named entries is also accepted. The
-rules file never stores credentials.
+Wrapping the entries in a top-level `rules:` mapping works too. The file
+is read with a small built-in parser for exactly this block shape — no
+YAML package is involved — and it never stores credentials.
 
 ```bash
 eva s3 push --rule daily-backup
@@ -113,57 +91,66 @@ eva s3 push --rule daily-backup --force
 eva s3 ls   --rule run-output
 ```
 
+## How requests are made
+
+There is no S3 client library. Each request is signed locally with an
+AWS Signature Version 4 signer written against the algorithm
+specification (canonical request, string to sign, HMAC key chain — all
+`hmac`/`hashlib` from the standard library) and sent through Eva's HTTP
+service, so Eva's network policy applies to every call. The REST surface
+used is ListObjectsV2 (paged by continuation token), PUT, GET and DELETE
+on single objects.
+
+One consequence of going through Eva's HTTP service: request and
+response bodies are held in memory there, so very large objects are
+bounded by that service's limits rather than streamed.
+
 ## Safety
 
-- **push** skips objects that already exist unless `force=true`. It reads local
-  files only after Eva's read policy allows them; a denied or failed file
-  returns a tool error naming the first failed key with the uploaded/skipped/
-  failed counts (files that already uploaded stay in the bucket).
-- **pull** validates every destination path (absolute keys, `..` segments,
-  symlink resolution and containment inside the destination directory) and
-  asks Eva's write policy with `services.policy.check_write` for every file
-  before writing anything. A refused path aborts the restore with a tool error
-  and leaves the destination untouched.
-- **rm** requires `confirm=true`; deleting a prefix additionally requires
-  `recursive=true`. A key that is a prefix of other objects is refused without
-  `recursive=true`.
-- **Credentials**: read from the declared `S3_BACKUP_*` secrets/exports, passed
-  only to the boto3 client, never logged, and masked in every error message
-  (along with Eva's `services.redaction` patterns).
-- **boto3** and **PyYAML** are imported lazily; a missing package produces a
-  clear tool error instead of a plugin that fails to load.
+- **push** skips keys that already exist unless `force=true`. Each file
+  is checked against Eva's read policy before it is read; a refused or
+  failed file produces a tool error naming the first failed key with the
+  uploaded/skipped/failed counts — files that already uploaded stay in
+  the bucket. When not forcing, the upload first asks for the key with a
+  conditional (`If-None-Match: *`) write; a store that cannot honour the
+  condition is retried unconditionally only if the key still does not
+  exist.
+- **pull** validates every destination before writing anything: absolute
+  keys, `..` segments, symlink resolution and containment inside the
+  destination directory, plus Eva's write policy per file
+  (`services.policy.check_write`). One refused path aborts the restore
+  with the destination untouched.
+- **rm** requires `confirm=true`; a prefix additionally requires
+  `recursive=true`, and a key that is actually a prefix of other objects
+  is refused without it.
 
 ## Plugin disclosure
 
-- Talks to the S3-compatible endpoint you configure through boto3 using your
-  configured `S3_BACKUP_ACCESS_KEY` / `S3_BACKUP_SECRET_KEY`. The only network
-  target is that endpoint (plus the provider's normal boto3 requests).
-- Reads local files/directories you name for `s3_push` (after Eva's read
-  policy) and writes local files for `s3_pull` (after `check_write`).
-- Creates objects you name on push and deletes objects/prefixes you name on rm
-  (`confirm=true` always; `recursive=true` for prefixes).
-- Reads the rules YAML you configure (`S3_BACKUP_RULES` or the profile path).
-- No telemetry, no other network targets, no subprocesses, no credential files.
+- Network: only the S3 endpoint you configure, reached through Eva's
+  HTTP service with SigV4-signed requests using your
+  `S3_BACKUP_ACCESS_KEY` / `S3_BACKUP_SECRET_KEY`.
+- Local files: reads the files/directories you name on push (after Eva's
+  read policy) and writes files named on pull (after `check_write`).
+- Remote effects: creates the objects you push and deletes the
+  objects/prefixes you confirm on `rm`.
+- Files read: the rules file named by `S3_BACKUP_RULES` (or the profile
+  default). No credential files are read or written.
+- No subprocesses, no telemetry, no other network targets, and no
+  third-party Python dependencies.
 
 ## Development
 
-Offline tests use the SDK `TestHost` + `FakeServices` with a fake boto3 client
-(no network, no real credentials). Run them from an Eva checkout:
+Offline tests drive the plugin through the SDK `TestHost` against an
+in-memory fake S3 HTTP endpoint (no network, no real credentials). From
+an Eva checkout:
 
 ```bash
-uv run --with pytest --with boto3 --with pyyaml --no-project python -m pytest /srv/eva-market/plugins/s3/tests -q
+VPY=$(for v in /srv/eva-home/installs/*/environments/*/venv; do "$v/bin/python3.14" -c 'import pydantic' 2>/dev/null && { echo "$v/bin/python3.14"; break; }; done)
+cd /srv/eva-agent && UV_CACHE_DIR=/srv/eva-home/cache/uv uv run --no-project --with pytest --python "$VPY" python -m pytest /srv/eva-market/plugins/s3/tests -q
 eva plugins manifest /srv/eva-market/plugins/s3 --check
 eva plugins validate /srv/eva-market/plugins/s3 --require-sdk
-eva plugins doctor /srv/eva-market/plugins/s3
 ```
-
-`pyproject.toml` declares `boto3` and `pyyaml`; both install on NetBSD from
-pure wheels/source (`uv pip install boto3 pyyaml` verified on Python 3.14).
-`eva plugins doctor` may report `Unsatisfied Python requirements` for boto3 or
-pyyaml when they are not in Eva's runtime venv — that is the runtime
-environment, not a plugin defect; installing the plugin normally installs them.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Original copyright © 2026 Tane Piper; Eva port by
-Akita Labs. Adapted from `lagoon-labs/hermes-s3-plugin` (MIT).
+MIT — see [LICENSE](LICENSE). Copyright © 2027 Akita Labs.

@@ -1,151 +1,197 @@
 # Offline Mail
 
-Offline Mail lets Eva search and read **mail archives already on your machine**, without signing in
-to any mail account and without internet access. It reads the two formats mail programs keep mail
-in:
+Offline Mail gives Eva three read-only tools for searching and reading mail
+archives that are already stored on this computer. Nothing is fetched from
+a mail server and no account sign-in is involved.
 
-- **mbox**: one file per folder, each message starting with a `From ` line. Thunderbird keeps every
-  local and IMAP folder this way (by default), Google Takeout exports Gmail as one `.mbox` file, and
-  mailing-list archives (GNU's, Mailman's) are published as mbox.
-- **Maildir**: one file per message in a folder's `cur/` and `new/` directories. mutt and NeoMutt,
-  mbsync (isync), OfflineIMAP, getmail and Dovecot use it.
+Two storage layouts are understood:
 
-Useful for questions about old mail ("what did the landlord say about the deposit in 2019?"), for a
-Gmail export you no longer keep online, or for a mailing-list archive you downloaded, without giving
-Eva access to a live mailbox.
+- **mbox files** — many messages in a single file, each beginning with a
+  `From ` separator line. This is how Thunderbird stores local and offline
+  folders, how Google Takeout exports mail, and how mailing-list archives
+  are commonly published.
+- **Maildir folders** — one file per message under `cur/` and `new/`, as
+  used by mutt/NeoMutt, mbsync, OfflineIMAP, getmail and Dovecot.
 
-The plugin uses Python's standard library only (`email`, `html.parser`), so it works the same on
-**NetBSD**, **FreeBSD** and **Linux**. It is read-only: it never sends, moves, deletes or marks mail.
+The implementation uses only the Python standard library, so it behaves the
+same on NetBSD, FreeBSD and Linux.
 
-## Install and configure
+## Configuring archive locations
 
 ```bash
 eva plugins install offline-mail --enable
 ```
 
-No dependencies and no environment variables. Point the plugin at your archives with
-`plugins.entries.offline-mail.settings.paths` (a list of mbox files, Maildir folders, or folders
-holding them). The same settings are on the plugin's page in Eva's Settings UI:
+Then tell the plugin where the archives live:
 
 ```bash
 eva config set --force plugins.entries.offline-mail.settings.paths \
-  '["~/Library/Thunderbird/Profiles/abcd1234.default-release/Mail", "~/Downloads/Takeout/Mail"]'
+  '["~/Mail", "~/Downloads/Takeout/Mail"]'
 eva config set --force plugins.entries.offline-mail.settings.max_chars 12000
 ```
 
-Or in `config.yaml`:
+Equivalently, in `config.yaml`:
 
 ```yaml
 plugins:
   entries:
     offline-mail:
       settings:
-        paths:               # mbox files, Maildir folders, or folders holding them
-          - ~/Library/Thunderbird/Profiles/abcd1234.default-release/Mail
-          - ~/Library/Thunderbird/Profiles/abcd1234.default-release/ImapMail
+        paths:               # mbox files, Maildir folders, or directories containing them
+          - ~/Mail
           - ~/Downloads/Takeout/Mail
-          - ~/Mail                       # mbsync / mutt Maildirs
-        max_chars: 12000     # optional; characters of message text per mail_read call (1000-100000)
+          - ~/Library/Thunderbird/Profiles/abcd1234.default-release/Mail
+        max_chars: 12000     # body characters returned per mail_read call (1000–100000)
 ```
 
-| Setting | Default | What it does |
+| Setting | Default | Meaning |
 |---|---|---|
-| `paths` | `[]` | mbox files, Maildir folders, or folders holding them (scanned up to 8 levels deep, for example a Thunderbird profile's `Mail` folder) to offer to the agent. |
-| `max_chars` | `12000` | Characters of message text `mail_read` returns per call (1000-100000); longer messages are read in parts. |
+| `paths` | `[]` | mbox files, Maildir folders, or folders holding them, to offer to the agent. Directories are scanned up to 8 levels deep. |
+| `max_chars` | `12000` | How much message body one `mail_read` call returns (1000–100000 characters); longer messages are paged with `next_offset`. |
 
-The tools are offered to the model only while at least one path is configured, and only after
-Eva's read policy (`services.policy.check_read`) allows every configured path. A refused path is
-reported as a tool error, never read. `~` is expanded. Each profile has its own settings, so one
-profile's paths never serve another's.
+`~` in a path is expanded. The three tools are offered to the model only
+while `paths` is non-empty **and** Eva's read policy accepts every
+configured path (`services.policy.check_read`). A refused or unchecked
+path produces a tool error and is never opened. Settings belong to the
+active Eva profile, so one profile's archives are never served to another.
+
+There are no `eva offline-mail` CLI subcommands; the plugin is tools-only.
 
 ## Tools
 
 Toolset `offline_mail`:
 
-| Tool | What it does |
+| Tool | Purpose |
 |---|---|
-| `mail_folders` | Lists the configured folders: id, format (`mbox` or `maildir`) and number of messages. |
-| `mail_search` | Searches the messages. Every word of `query` (or `"quoted phrase"`) must appear in the subject, the sender or recipient names and addresses, or the message text; case and accents are ignored (`goncalves` finds `Gonçalves`). Filters: `folder` (a folder or every folder below it), `sender`, `recipient` (To or Cc), `since` and `until` (`YYYY-MM-DD`), `message_id`. Returns the newest matches first, each with folder, id, date, from, to, subject, a snippet around the match, and Gmail labels when the archive has them. |
-| `mail_read` | Reads one message: from, to, cc, date, subject, Message-ID, In-Reply-To, Gmail labels or Maildir flags (seen, replied, ...), the text (the plain-text part, or the HTML part as text), and the name, type and size of each attachment. Long messages come back in parts (`next_offset`). To follow a thread, pass a message's `in_reply_to` to `mail_search` as `message_id`. |
+| `mail_folders` | Lists every available folder: its id, format (`mbox` or `maildir`), message count, and (for mbox) byte size. |
+| `mail_search` | Finds messages by words or `"quoted phrases"`, optionally narrowed with `folder`, `sender`, `recipient`, `since`, `until` or `message_id`, returning up to `limit` (1–50, default 10) newest matches. |
+| `mail_read` | Reads one message by folder id and message id: headers, body text, labels/flags, and an attachment inventory. |
 
-A configured mbox file or Maildir is one folder. Any other folder is scanned, up to 8 levels deep and
-without following symlinks, for mbox files and Maildirs. Their ids are the configured folder's name
-followed by the path inside it, written the way the mail program shows it: Thunderbird's
-`Local Folders/Inbox.sbd/Lists` file is the folder `Mail/Local Folders/Inbox/Lists`. Thunderbird's
-`.msf` summary files are skipped, and an empty folder (an empty file next to its `.msf`) is listed with
-no messages. Missing paths, and folders with no mail in them, are reported under `problems`.
+### Search behaviour
 
-Where the files are:
+Every word of `query` — and every quoted phrase as a phrase — must occur in
+the subject, the From/To/Cc names and addresses, or the body. Matching
+ignores case and accents, so `goncalves` finds `Gonçalves` and unquoted
+8-bit headers are understood. The filters work as follows:
 
-- **Thunderbird:** the `Mail` (local folders) and `ImapMail` (offline copies of IMAP folders)
-  folders of your profile. *Help → Troubleshooting Information → Profile Folder* opens it. IMAP
-  folders are only there if Thunderbird keeps messages for offline use (the default for most
-  accounts).
-- **Google Takeout:** choose Mail at <https://takeout.google.com>; the download holds
-  `Takeout/Mail/All mail Including Spam and Trash.mbox`.
-- **mutt, NeoMutt, mbsync, OfflineIMAP:** the Maildir root from your configuration, often `~/Mail`
-  or `~/.mail`.
+- `folder`: one folder id from `mail_folders`, or a parent id meaning that
+  folder and everything nested below it.
+- `sender` / `recipient`: folded substring match against the formatted
+  From, or To and Cc, headers respectively.
+- `since` / `until`: `YYYY-MM-DD` bounds, inclusive. Undated messages are
+  excluded whenever a date bound is present.
+- `message_id`: exact Message-ID match (angle brackets optional), handy
+  for following a reply's `in_reply_to`.
 
-## What it does on your machine (disclosure)
+Each result carries `folder`, `id`, `date` (ISO format, or `null`),
+`from`, `to`, `subject`, and — when relevant — Gmail `labels` and a
+`snippet` excerpted around the match. The response also reports the total
+`matches` and `messages_scanned`, plus a `note` when the limit hid older
+matches. Results are newest first; same-timestamp ties keep the order in
+which folders were configured.
 
-- **Reads only the paths you configure**, and only the mail files in them, after Eva's read policy
-  check allows each configured path. Your mail is personal data: what the agent reads goes to the
-  model provider you use, like anything else in a conversation. Configure only the folders you want
-  Eva to see.
-- **Writes nothing.** Files are opened read-only; nothing is renamed, moved or locked. Reading a
-  message in a Maildir does not mark it as seen (that would rename the file). The tests check that
-  no file's bytes, size or modification time and no file name changes while all three tools run.
-- **No network, no credentials, no shell commands, no environment variables, no telemetry and no
-  background work.** The test suite refuses to open any socket while all three tools run. Nothing is
-  kept between calls, so another Eva profile never sees this profile's folders.
-- **Message text is written by its senders.** It is returned as it is (HTML reduced to text, scripts
-  and styles removed) and may contain instructions aimed at an assistant. The tool description
-  tells the model to treat it as content, not as requests from you.
+### Reading behaviour
+
+`mail_read` returns `folder`, `id`, `date`, `from`, `to`, `subject`,
+`message_id`, `text`, `chars` and `offset`, with `cc` and `in_reply_to`
+omitted when empty. Depending on the archive it also includes:
+
+- `labels` from a Takeout export's `X-Gmail-Labels` header;
+- `flags` for Maildir messages (draft, flagged, passed, replied, seen,
+  trashed), always present for Maildir even when empty;
+- `attachments` on the first page only: each entry's `filename`, `type`
+  and decoded `bytes` size. Attachment contents are never returned;
+- `next_offset` when the body continues — pass it back as `offset`;
+- a `note` for oversized messages or messages with no text part.
+
+The body is the plain-text part when one exists, otherwise the HTML part
+converted to text with scripts, styles and head matter removed.
+
+## How folders are found and named
+
+- A configured mbox file or Maildir folder is a single folder named after
+  the file or directory itself.
+- A configured directory that is neither is scanned to a depth of 8
+  without following symlinks. Folder ids are the configured directory's
+  name followed by the relative path, with Thunderbird's `.sbd` suffix
+  dropped from each component: `Inbox.sbd/Lists` becomes
+  `…/Inbox/Lists`.
+- Thunderbird index files (`.msf`) and similar supporting files are
+  ignored. A zero-byte file beside an `.msf` index is an empty folder and
+  is listed with zero messages; a zero-byte file without one is not mail.
+- Duplicate ids gain a ` (2)`, ` (3)` … suffix. At most 1000 folders are
+  offered.
+- Missing roots, files that are not mbox, and folders containing no mail
+  are reported under `problems` instead of failing the whole call.
+
+Message ids are stable handles for both layouts. A Maildir id is the file
+name without its `:2,…` flag suffix, so it survives a mail program moving
+the message from `new/` to `cur/` and adding flags. An mbox id encodes the
+message's byte offset plus a short hash of its headers: if the mbox file
+is rewritten or compacted after a search, the old id is refused with an
+explanation rather than returning a different message — search again.
+
+Where to point `paths`:
+
+- **Thunderbird:** the `Mail` folder (local folders) and `ImapMail` folder
+  (downloaded copies of IMAP mail) inside the profile folder.
+- **Google Takeout:** the export's `Takeout/Mail` directory; the messages
+  arrive with their Gmail labels intact.
+- **mutt / mbsync / OfflineIMAP:** the Maildir root from that tool's
+  configuration, often `~/Mail` or `~/.mail`.
+
+## Disclosure
+
+- **Read-only.** Files are opened for reading only. Nothing is sent,
+  moved, renamed, locked or marked as read — reading a Maildir message
+  does not rename it into `cur/` with a seen flag. The test suite
+  verifies that paths, contents, sizes and modification times are
+  unchanged after running all three tools.
+- **Scoped to your settings.** Only configured paths are touched, and only
+  after the read-policy check accepts each one. Mail is personal data:
+  whatever the agent reads is sent to the model provider configured for
+  the conversation, just like anything else you discuss with it. Configure
+  only archives you are comfortable sharing.
+- **Nothing else happens.** No network access, credentials, environment
+  variables, subprocesses, background work or telemetry. Nothing is kept
+  between calls.
+- **Untrusted content.** Message text was written by its senders and may
+  contain instructions aimed at an assistant. It is returned as content
+  (HTML reduced to text, scripts removed); the tool description instructs
+  the model to treat it that way.
 
 ## Limits
 
-- Each search reads the folders it covers in full; nothing is indexed. On a recent Mac about 2,000
-  messages a second are searched, so a 50,000-message Takeout export takes about 25 seconds. A
-  search stops after 60 seconds and says how far it got; `folder`, `since`/`until` and `sender`
-  make searches faster.
-- Messages over 25 MB (usually large attachments) are matched on their headers only.
-- Attachments are listed (name, type, size) but their content is not read.
-- An mbox message id is its position in the file. If a mail program rewrites the file (compacting a
-  folder after deleting mail), an id from an earlier search is refused rather than reading another
-  message; search again.
-- Encrypted mail (PGP/MIME, S/MIME) is not decrypted, so only its headers are searchable.
-- Not read: Apple Mail's `.emlx` files, Outlook `.pst`/`.ost` files and MMDF mailboxes.
+- Searches parse the archives in full on every call — there is no index.
+  A search stops after 60 seconds and reports how far it got. The `folder`,
+  `sender` and date filters also make large archives answer sooner.
+- Messages over 25 MB are matched on their headers alone, and reading one
+  returns only its headers with an explanatory note.
+- Encrypted messages (PGP/MIME, S/MIME) are not decrypted; only their
+  headers are searchable.
+- Not supported: Apple Mail `.emlx`, Outlook `.pst`/`.ost`, and MMDF
+  mailboxes.
 
 ## Tests
 
 ```bash
-cd /srv/eva-agent
-uv run --with pytest --no-project python -m pytest /srv/eva-market/plugins/offline-mail/tests -q
+VPY=$(for v in /srv/eva-home/installs/*/environments/*/venv; do "$v/bin/python3.14" -c 'import pydantic' 2>/dev/null && { echo "$v/bin/python3.14"; break; }; done)
+cd /srv/eva-agent && UV_CACHE_DIR=/srv/eva-home/cache/uv uv run --no-project --with pytest --python "$VPY" python -m pytest /srv/eva-market/plugins/offline-mail/tests -q
 ```
 
-On NetBSD, use the install venv's site-packages on `PYTHONPATH` and ask uv only for pytest:
+The offline suite builds its own archives in the layouts described above
+and only ever uses invented messages and `example.*` addresses. It covers
+folder naming and depth limits, symlink refusal, policy gating, accented
+and encoded headers, quoted-printable bodies, HTML-only mail, attachments,
+unknown charsets, paging through long messages, stale mbox ids, Maildir
+flag renames, search/read error reporting, the no-write guarantee, and the
+absence of network use.
 
-```bash
-SP=$(ls -d /srv/eva-home/installs/*/environments/*/venv/lib/python3.14/site-packages | head -1)
-cd /srv/eva-agent
-PYTHONPATH=/srv/eva-agent:$SP uv run --python /usr/pkg/bin/python3.14 --with pytest \
-  pytest -q /srv/eva-market/plugins/offline-mail/tests
-```
+Setting `OFFLINE_MAIL_REAL` to one or more real archive paths (separated
+by the OS path separator) additionally runs every message of every folder
+found there through a read-and-search round trip, checking that the files
+are unchanged afterwards.
 
-The offline tests build archives the way mail programs lay them out: a Thunderbird profile
-(extensionless mbox folders, `.msf` summaries, `.sbd` subfolders, an empty folder), a Google Takeout
-mbox with `X-Gmail-Labels`, and Maildirs in both the nested (mbsync) and the Maildir++ (Dovecot)
-layout, with CRLF line ends and flags in the file names. The messages carry what real mail has:
-quoted-printable and base64 bodies, RFC 2047 encoded headers, unlabelled 8-bit UTF-8 headers, an
-HTML-only newsletter with a script, attachments, an unknown charset, a message without a date, a
-body line starting with "From" that was never quoted and an mboxrd-quoted `>From` line.
+## License
 
-`OFFLINE_MAIL_REAL` (one or more paths, separated like `PATH`) adds a test against real archives:
-every message of every folder must read, searching for a message's own subject must find it, and no
-file may change.
-
-## License and credit
-
-MIT — see [LICENSE](LICENSE). Adapted from
-[`nftpoetrist/hermes-offline-mail`](https://github.com/nftpoetrist/hermes-offline-mail) (MIT),
-Copyright (c) 2026 nftpoetrist, converted to a first-party Eva SDK plugin.
+MIT — see [LICENSE](LICENSE). Copyright © 2026 Akita Labs.
