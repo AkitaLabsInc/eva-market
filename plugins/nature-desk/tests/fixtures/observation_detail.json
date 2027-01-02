@@ -1,0 +1,41 @@
+{
+  "total_results": 1,
+  "page": 1,
+  "per_page": 1,
+  "results": [
+    {
+      "id": 423202590,
+      "species_guess": "Spotted at Bronte Creek",
+      "observed_on": "2026-12-31",
+      "place_guess": "Bronte Creek, Ontario, Canada",
+      "location": "43.3959,-79.7390",
+      "geojson": {"type": "Point", "coordinates": [-79.739, 43.3959]},
+      "quality_grade": "research",
+      "license_code": "cc-by-nc",
+      "obscured": false,
+      "description": "<p>Spotted at <b>Bronte Creek</b> &amp; trail.</p>",
+      "user": {"login": "birder42"},
+      "taxon": {
+        "id": 9083,
+        "name": "Cardinalis cardinalis",
+        "preferred_common_name": "Northern Cardinal",
+        "iconic_taxon_name": "Aves",
+        "rank": "species"
+      },
+      "photos": [
+        {
+          "id": 780586696,
+          "license_code": "cc-by-nc",
+          "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/780586696/square.jpg",
+          "attribution": "(c) birder42, some rights reserved (CC BY-NC)"
+        },
+        {
+          "id": 780586697,
+          "license_code": null,
+          "url": "http://insecure.example/photo/square.jpg",
+          "attribution": "non-https photo"
+        }
+      ]
+    }
+  ]
+}

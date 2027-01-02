@@ -1,0 +1,88 @@
+{
+  "total_results": 106445,
+  "page": 1,
+  "per_page": 15,
+  "results": [
+    {
+      "id": 423097529,
+      "observed_on": "2027-01-01",
+      "species_guess": "Mallard",
+      "place_guess": "South Riverdale, Toronto, ON, Canada",
+      "location": "43.6338623072,-79.3281924651",
+      "geojson": {"type": "Point", "coordinates": [-79.3281924651, 43.6338623072]},
+      "quality_grade": "research",
+      "obscured": false,
+      "license_code": null,
+      "user": {"login": "stef_osteoglossidae"},
+      "taxon": {
+        "id": 6930,
+        "name": "Anas platyrhynchos",
+        "preferred_common_name": "Mallard",
+        "iconic_taxon_name": "Aves",
+        "rank": "species"
+      },
+      "photos": [
+        {
+          "id": 780419964,
+          "license_code": null,
+          "url": "https://static.inaturalist.org/photos/780419964/square.jpg",
+          "attribution": "(c) Stefan Chin, all rights reserved"
+        }
+      ]
+    },
+    {
+      "id": 423193246,
+      "observed_on": "2027-01-02",
+      "species_guess": null,
+      "place_guess": "Commissioners St, Toronto, ON, CA",
+      "location": "43.6460187787,-79.3495567075",
+      "geojson": {"type": "Point", "coordinates": [-79.3495567075, 43.6460187787]},
+      "quality_grade": "casual",
+      "obscured": false,
+      "license_code": "cc-by-nc",
+      "user": {"login": "geekatron"},
+      "taxon": {
+        "id": 55841,
+        "name": "Helleborus niger",
+        "preferred_common_name": "Christmas-rose",
+        "iconic_taxon_name": "Plantae",
+        "rank": "species"
+      },
+      "photos": [
+        {
+          "id": 780615465,
+          "license_code": "cc-by-nc",
+          "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/780615465/square.jpg",
+          "attribution": "(c) geekatron, some rights reserved (CC BY-NC)"
+        }
+      ]
+    },
+    {
+      "id": 423206106,
+      "observed_on": "2027-01-02",
+      "species_guess": null,
+      "place_guess": "Don Valley Brick Works, Toronto, ON, CA",
+      "location": null,
+      "geojson": {"type": "Point", "coordinates": [-79.3670268717, 43.6872774098]},
+      "quality_grade": "needs_id",
+      "obscured": true,
+      "license_code": "cc0",
+      "user": {"login": "holmesani"},
+      "taxon": {
+        "id": 3,
+        "name": "Aves",
+        "preferred_common_name": "Birds",
+        "iconic_taxon_name": "Aves",
+        "rank": "class"
+      },
+      "photos": [
+        {
+          "id": 780642587,
+          "license_code": "cc0",
+          "url": "https://static.inaturalist.org/photos/780642587/square.jpg",
+          "attribution": "no rights reserved"
+        }
+      ]
+    }
+  ]
+}

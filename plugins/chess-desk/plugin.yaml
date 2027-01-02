@@ -1,0 +1,50 @@
+name: chess-desk
+label: Chess Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/chess-desk
+manifest_version: 2
+description: >
+  Keyless Lichess public API lookup desk for Eva: player profiles and ratings,
+  leaderboards and the daily or a specific puzzle. Toolset chess: chess_status,
+  chess_profile, chess_top, chess_puzzle, plus the `eva chess status|profile|top|puzzle`
+  CLI. Endpoints (live-verified 2027-01-02): GET /api/user/{username} (profile, perfs,
+  count, title, createdAt, seenAt), GET /api/users/status?ids={username} (online flag),
+  GET /api/player/top/{nb}/{perfType} (leaderboard), GET /api/puzzle/daily and
+  GET /api/puzzle/{id}. Keyless, read-only HTTPS GETs with stdlib urllib only, a
+  descriptive User-Agent, per-request timeout, response size cap and request pacing
+  (min_interval_seconds, default 1.0, since Lichess asks for one request at a time).
+  No account actions, no engine/move analysis, no telemetry, subprocesses or disk
+  writes. Lichess ratings are Glicko-2 ratings as published, not official FIDE Elo;
+  counts are as published at request time. Lichess rate limits are dynamic and can
+  return HTTP 429 on shared IPs; the plugin reports rate_limited and never retries
+  automatically.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - chess_profile
+  - chess_puzzle
+  - chess_status
+  - chess_top
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 20
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for Lichess API calls, 5-120, default 20."
+  min_interval_seconds:
+    type: float
+    default: 1.0
+    label: "Request spacing (seconds)"
+    description: "Minimum spacing between Lichess requests inside one tool call, 0-10, default 1.0, so profile's user + status lookups stay close to one request at a time."
+tags:
+  - chess
+  - lichess
+  - puzzles
+  - ratings
+  - leaderboard
+  - games
+  - commands

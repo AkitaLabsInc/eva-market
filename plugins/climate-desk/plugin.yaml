@@ -1,0 +1,61 @@
+name: climate-desk
+label: Climate Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/climate-desk
+manifest_version: 2
+description: >
+  Keyless historical climate/weather data via NASA POWER for Eva (toolset
+  climate-desk: climate_status, climate_daily, climate_monthly,
+  climate_normals; CLI `eva climate status|daily|monthly|normals`).
+  climate_daily calls GET https://power.larc.nasa.gov/api/temporal/daily/point
+  with parameters (subset of T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, WS2M),
+  community=RE, longitude, latitude, start/end YYYYMMDD, format=JSON and
+  time-standard=UTC; defaults to the last 30 days UTC, caps ranges at 366 days
+  and maps -999.0 fill values to null. climate_monthly calls
+  /api/temporal/monthly/point with start/end years (YYYY), returns normalized
+  months YYYY-MM plus the upstream YYYY13 annual aggregate; PRECTOTCORR monthly
+  values are mean daily rates (mm/day), so precip_mm is derived by multiplying
+  by calendar days and the upstream rate is kept as precip_mm_per_day.
+  climate_normals calls /api/temporal/climatology/point with start/end baseline
+  years (default 1991-2020; verified live; POWER's precomputed default without
+  dates is 2001-2025) and returns JAN..DEC plus ANN. Live verification showed
+  upstream T2M_MAX/T2M_MIN on monthly and climatology endpoints are period
+  extremes (highest daily max / lowest daily min in the month or baseline, e.g.
+  annual = max/min across months), not average daily max/min; they are exposed
+  honestly as tmax_extreme_c/tmin_extreme_c for monthly/normals while daily
+  keeps tmax_c/tmin_c. Production transport is stdlib urllib only: HTTPS GET
+  to power.larc.nasa.gov with User-Agent "Eva Climate Desk/0.1
+  (contact@example.invalid)", per-request timeout (default 30 s) and 4 MiB
+  response cap. No API key, telemetry, subprocesses, extra dependencies or
+  local files. No geocoding: callers supply lat/lon (use maps, country-desk or
+  time-desk for place lookup). Caveats: NASA POWER meteorology is
+  reanalysis/model data (MERRA-2 / GEOS-IT) on a 0.5° latitude × 0.625°
+  longitude grid — grid-cell averages, not station measurements and not
+  forecasts; recent days/months can lag (~2 days GEOS-IT; monthly ~1 month) or
+  be fill until processed and can be revised (MERRA-2 replaces NRT within
+  2-3 months); gridded values are unsuitable for site-specific engineering,
+  legal, safety, insurance or medical decisions without local validation.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - climate_daily
+  - climate_monthly
+  - climate_normals
+  - climate_status
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 30
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for NASA POWER requests (1-120, default 30)."
+tags:
+  - climate
+  - weather
+  - history
+  - nasa-power
+  - reanalysis
+  - research

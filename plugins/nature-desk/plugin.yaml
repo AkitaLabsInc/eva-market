@@ -1,0 +1,72 @@
+name: nature-desk
+label: Nature Desk
+kind: standalone
+version: 0.1.0
+author: Akita Labs
+license: MIT
+homepage: https://github.com/AkitaLabsInc/eva-market/tree/main/plugins/nature-desk
+manifest_version: 2
+description: >
+  Keyless biodiversity observations via the iNaturalist public API v1 for Eva
+  (toolset nature-desk: nature_status, nature_nearby, nature_taxon,
+  nature_observation; CLI `eva nature status|nearby|taxon|observation`).
+  nature_nearby queries GET https://api.inaturalist.org/v1/observations with
+  lat, lng, radius (kilometres, <=50, default 5), per_page (<=25, default 15),
+  order_by=observed_on, optional taxon_name and quality_grade
+  (research|casual|needs_id, default research; all omits the filter) and
+  normalizes results to {id, observed_on, common_name, scientific_name,
+  iconic_taxon, place_guess, lat, lon, user, url, photo_url, quality_grade,
+  licence, obscured}. nature_taxon queries GET
+  https://api.inaturalist.org/v1/taxa?q=&per_page= (limit <=20, default 10)
+  and normalizes {id, name, common_name, rank, observations_count,
+  iconic_taxon, url}. nature_observation fetches
+  https://api.inaturalist.org/v1/observations/{id} into {id, species_guess,
+  taxon, observed_on, place_guess, description_short, description_truncated,
+  photos, url, licence, quality_grade, lat, lon, user, obscured, source,
+  verified_on}; an unknown id is an HTTP 200 empty results list mapped to
+  not_found. /v1/taxa/{id} and /v1/places/autocomplete?q= were verified live;
+  /v1/places?q= is not a route (HTTP 404). Photos are normalized to medium
+  HTTPS URLs by replacing the size qualifier. Production transport is stdlib
+  urllib only: HTTPS GET to api.inaturalist.org with User-Agent "Eva Nature
+  Desk/0.1 (contact@example.invalid)", per-request timeout and 8 MiB response
+  cap. No API key, telemetry, subprocesses, extra dependencies or local files.
+  Citizen science caveats: community IDs may be wrong or tentative (research
+  grade is a quality signal, not a guarantee); coordinates may be obscured for
+  sensitive taxa; observation and photo licences vary per observer/photo
+  (CC0/CC-BY/CC-BY-NC/etc. or none — null means all rights reserved; photos on
+  inaturalist-open-data are open-licensed, static.inaturalist.org photos are
+  not). Check each record's licence before reuse; never assume all iNaturalist
+  data is openly licensed. Global coverage with uneven density; iNaturalist
+  asks callers to stay <=60 requests/minute (hard throttle 100/min) and under
+  10,000/day; each tool call makes one request.
+requires_hermes: ">=1.1.0"
+provides_tools:
+  - nature_nearby
+  - nature_observation
+  - nature_status
+  - nature_taxon
+provides_hooks: []
+provides_middleware: []
+config_schema:
+  request_timeout_seconds:
+    type: int
+    default: 15
+    label: "HTTP timeout (seconds)"
+    description: "Per-request timeout for iNaturalist requests (1-120, default 15)."
+  default_nearby_limit:
+    type: int
+    default: 15
+    label: "Default nearby limit"
+    description: "Observations returned by nature_nearby when limit is omitted (1-25, default 15)."
+  default_taxon_limit:
+    type: int
+    default: 10
+    label: "Default taxon limit"
+    description: "Taxa returned by nature_taxon when limit is omitted (1-20, default 10)."
+tags:
+  - nature
+  - biodiversity
+  - inaturalist
+  - citizen-science
+  - wildlife
+  - research
