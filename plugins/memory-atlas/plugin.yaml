@@ -8,7 +8,7 @@ license: MIT
 description: >
   Memory Atlas for Eva: a holographic mind-map over your library and Eva
   Echo archive. Files (markdown, text, HTML, docx/odt/xlsx/pptx/epub, PDF,
-  images via OCR when tesseract is present) are extracted to editable,
+  images via OCR: tesseract, else gocr/ocrad over netpbm) are extracted to editable,
   copyable text, chunked with overlap, and linked into a graph: entity
   nodes from capitalized phrases, [[wikilinks]], frontmatter tags and
   archive keywords; exact-sha dedupe; near-duplicate flagging by token

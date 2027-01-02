@@ -392,3 +392,20 @@ def test_merge_entities_folds_variants(monkeypatch, tmp_path):
     assert any(e["id"] == canonical for e in store.neighbours(note))
     assert store.resolve("atlas plan")["id"] == canonical
     store.close()
+
+
+def test_ocr_fallback_reads_text_from_image(tmp_path):
+    core = _sub("atlas_core")
+    which = core.shutil.which
+    if not (which("gocr") and which("pbmtext") and which("pnmtopng") and which("anytopnm")):
+        import pytest
+        pytest.skip("netpbm/gocr not installed")
+    import subprocess
+    png = tmp_path / "sample.png"
+    with open(png, "wb") as out:
+        subprocess.run("pbmtext -builtin fixed -space 4 'ATLAS OCR 2027' | pnmtopng", shell=True,
+                       stdout=out, check=True)
+    text, status = core.extract_text(png)
+    assert status == "ok"
+    assert "ATLAS" in text.upper() and "2027" in text
+    assert len(text.split()) >= 2

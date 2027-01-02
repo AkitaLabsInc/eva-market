@@ -9,7 +9,7 @@ that turns a shoebox of notes into an explorable memory palace.
    - markdown/text/CSV/JSON direct; HTML stripped to prose
    - `.docx`, `.odt`, `.xlsx`, `.pptx`, `.epub` unpacked from their zip XML
    - `.pdf` via `pypdf`/`PyPDF2`/`pdfminer` when present, else a built-in extractor that handles Flate streams, literal/hex strings, TJ arrays, Td/TD/T* line breaks and ToUnicode CMaps (bfchar/bfrange)
-   - images via `tesseract` when installed — otherwise recorded honestly as `needs_ocr`
+   - images via OCR: `tesseract` when installed, else `gocr`/`ocrad` over a netpbm conversion (small pkgsrc installs: gocr adds ~10 MB, ocrad <1 MB) — otherwise recorded honestly as `needs_ocr`
 2. **Chunk** — long texts split into ~1200-char overlapping chunks linked `part_of` their file, with character spans (and PDF page numbers where present).
 3. **Link** — entity nodes from capitalized phrases, `[[wikilinks]]`, frontmatter tags and
    Eva Echo keywords (all aliased for recall); exact-content dedupe by sha; near-duplicate

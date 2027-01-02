@@ -354,6 +354,53 @@ def _pdf_to_text(data: bytes) -> str:
     return _pdf_streams_text(data)
 
 
+def _ocr_image(path: Path) -> tuple[str, str]:
+    """OCR: tesseract first, else gocr/ocrad over a netpbm conversion (small installs)."""
+    tesseract = shutil.which("tesseract")
+    if tesseract:
+        try:
+            proc = subprocess.run([tesseract, str(path), "stdout"], capture_output=True,
+                                  text=True, timeout=120)
+            if proc.returncode == 0 and proc.stdout.strip():
+                return proc.stdout, "ok"
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    converters = [shutil.which(name) for name in ("anytopnm", "pngtopnm", "jpegtopnm")]
+    converted = None
+    for converter in converters:
+        if not converter:
+            continue
+        try:
+            proc = subprocess.run([converter, str(path)], capture_output=True, timeout=120)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if proc.returncode == 0 and proc.stdout:
+            converted = proc.stdout
+            break
+    if converted:
+        import tempfile
+        handle, temp_path = tempfile.mkstemp(suffix=".pnm", prefix="atlas-ocr-")
+        try:
+            with os.fdopen(handle, "wb") as out:
+                out.write(converted)
+            for tool, args in (("gocr", ["-i", temp_path]), ("ocrad", [temp_path])):
+                binary = shutil.which(tool)
+                if not binary:
+                    continue
+                try:
+                    proc = subprocess.run([binary, *args], capture_output=True, text=True, timeout=120)
+                except (OSError, subprocess.TimeoutExpired):
+                    continue
+                if proc.returncode == 0 and proc.stdout.strip():
+                    return proc.stdout, "ok"
+        finally:
+            try:
+                os.unlink(temp_path)
+            except OSError:
+                pass
+    return "", "needs_ocr"
+
+
 def extract_text(path: Path, *, max_bytes: int = 20 * 1024 * 1024) -> tuple[str, str]:
     """Returns (text, status) where status is ok | needs_ocr | unsupported."""
     suffix = path.suffix.lower()
@@ -374,12 +421,7 @@ def extract_text(path: Path, *, max_bytes: int = 20 * 1024 * 1024) -> tuple[str,
     if suffix == ".pdf":
         return _pdf_to_text(data), "ok"
     if suffix in _IMAGE_SUFFIXES:
-        tesseract = shutil.which("tesseract")
-        if tesseract:
-            proc = subprocess.run([tesseract, str(path), "stdout"], capture_output=True, text=True, timeout=120)
-            if proc.returncode == 0 and proc.stdout.strip():
-                return proc.stdout, "ok"
-        return "", "needs_ocr"
+        return _ocr_image(path)
     return "", "unsupported"
 
 
